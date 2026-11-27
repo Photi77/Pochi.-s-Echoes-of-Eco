@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All rights reserved"
 
 [[mixins]]
-file="pochimod_geo.mixins.json"
+config="pochimod_geo.mixins.json"
 
 [[mods]]
 modId="pochimod"
