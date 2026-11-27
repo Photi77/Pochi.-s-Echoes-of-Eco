@@ -1,0 +1,158 @@
+package net.pochi.pochimod.geo.world;
+
+import net.pochi.pochimod.geo.GeoMap;
+import net.pochi.pochimod.geo.GeoSample;
+import net.pochi.pochimod.geo.GeoSettings;
+import net.pochi.pochimod.geo.Noise;
+import net.pochi.pochimod.geo.river.RiverField;
+import net.pochi.pochimod.geo.river.RiverNetwork;
+import net.pochi.pochimod.geo.river.RiverSettings;
+import net.pochi.pochimod.geo.river.TerrainColumn;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+/**
+ * The terrain of one world seed, ready for chunk generation. No Minecraft classes are used here,
+ * so it can be tested outside the game.
+ *
+ * Caching, from coarse to fine:
+ *   - RiverNetwork: drainage tiles (4096 blocks), memoized area and water level.
+ *   - regions: one RiverField per 512x512 block region (segments + lakes binned for fast lookup).
+ *   - columns: a small per-thread cache, because the density function asks for the same column
+ *     many times (every Y of a noise cell, the water pass, biome sampling).
+ *
+ * Thread safety: worldgen runs on many threads. Regions are created with computeIfAbsent; the
+ * column cache is per thread; RiverNetwork serializes its own memoization.
+ */
+public final class GeoWorld {
+    public static final int REGION = 512;
+    private static final int MAX_REGIONS = 1024;
+    private static final ConcurrentHashMap<Long, GeoWorld> WORLDS = new ConcurrentHashMap<>();
+
+    public static GeoWorld forSeed(long seed) { return WORLDS.computeIfAbsent(seed, GeoWorld::new); }
+
+    /** Call when the server stops, so a new world with another seed does not keep old caches. */
+    public static void clearAll() { WORLDS.clear(); }
+
+    private final long seed;
+    private final GeoSettings gs;
+    private final RiverSettings rs;
+    private final GeoMap geo;
+    private final RiverNetwork net;
+    private final long sVariant;
+    private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
+    private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
+    private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
+
+    private GeoWorld(long seed) {
+        this(seed, GeoSettings.defaults(seed), RiverSettings.defaults());
+    }
+
+    public GeoWorld(long seed, GeoSettings gs, RiverSettings rs) {
+        this.seed = seed;
+        this.gs = gs;
+        this.rs = rs;
+        this.geo = new GeoMap(gs);
+        this.net = new RiverNetwork(geo, rs);
+        this.sVariant = Noise.hash(seed, 70, 1);
+    }
+
+    public long seed() { return seed; }
+    public GeoSettings settings() { return gs; }
+    public RiverNetwork network() { return net; }
+
+    // ------------------------------------------------------------------ columns
+
+    /** Column at block (x, z). Values are for the block centre. */
+    public GeoColumn column(int x, int z) {
+        ColumnCache c = columns.get();
+        GeoColumn col = c.get(x, z);
+        if (col == null) {
+            col = compute(x, z);
+            c.put(x, z, col);
+        }
+        return col;
+    }
+
+    private GeoColumn compute(int x, int z) {
+        double cx = x + 0.5, cz = z + 0.5;
+        GeoSample s = geo.sample(cx, cz);
+        TerrainColumn t = region(x, z).column(cx, cz, s.y());
+        return new GeoColumn(t, s, continents(t, s), erosion(t, s), ridges(t, s, cx, cz));
+    }
+
+    private RiverField region(int x, int z) {
+        int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
+        long key = ((long) rx << 32) ^ (rz & 0xFFFFFFFFL);
+        RiverField f = regions.get(key);
+        if (f != null) return f;
+        f = regions.computeIfAbsent(key, k -> {
+            regionOrder.add(k);
+            return new RiverField(net, (double) rx * REGION, (double) rz * REGION,
+                    (double) rx * REGION + REGION, (double) rz * REGION + REGION);
+        });
+        while (regions.size() > MAX_REGIONS) {
+            Long old = regionOrder.poll();
+            if (old == null) break;
+            regions.remove(old);
+        }
+        return f;
+    }
+
+    // ------------------------------------------------------------------ biome parameters
+
+    /** Ocean depth -> deep/ocean continentalness; land -> coast..far inland by crust. */
+    private double continents(TerrainColumn t, GeoSample s) {
+        if (t.kind() == TerrainColumn.Kind.OCEAN) {
+            double depth = clamp((gs.seaLevel() - t.terrainY()) / gs.oceanDepth(), 0, 1);
+            return -0.2 - 0.85 * Math.sqrt(depth);                 // -0.2 (shallow) .. -1.05 (deep)
+        }
+        return -0.16 + 1.16 * Noise.smoothstep(0, 0.6, s.crust()); // -0.16 (beach band) .. 1.0
+    }
+
+    /** Mountains (tectonic uplift or high ground) -> low erosion; plains -> high erosion. */
+    private double erosion(TerrainColumn t, GeoSample s) {
+        double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
+        return clamp(0.55 - 1.5 * Math.max(s.uplift(), h * 1.6), -1, 0.9);
+    }
+
+    /** |weirdness| grows with height (peaks near 2/3); 0 in river channels -> river biomes. */
+    private double ridges(TerrainColumn t, GeoSample s, double x, double z) {
+        if (t.kind() == TerrainColumn.Kind.RIVER) return 0;
+        double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
+        double mag = 0.12 + 0.55 * clamp(h * 1.6 + s.uplift() * 0.3, 0, 1);
+        double sign = Noise.fbm(sVariant, x / 1500.0, z / 1500.0, 2) >= 0 ? 1 : -1;
+        return sign * mag;
+    }
+
+    private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    // ------------------------------------------------------------------ cache
+
+    /** Direct-mapped per-thread cache: cheap, no allocation on hits, old entries simply overwritten. */
+    private static final class ColumnCache {
+        private static final int SIZE = 1 << 13;
+        private final long[] keys = new long[SIZE];
+        private final GeoColumn[] values = new GeoColumn[SIZE];
+
+        private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xFFFFFFFFL); }
+
+        private static int slot(int x, int z) {
+            int h = x * 0x9E3779B1 ^ z * 0x85EBCA77;
+            return (h ^ (h >>> 15)) & (SIZE - 1);
+        }
+
+        GeoColumn get(int x, int z) {
+            int i = slot(x, z);
+            GeoColumn v = values[i];
+            return v != null && keys[i] == key(x, z) ? v : null;
+        }
+
+        void put(int x, int z, GeoColumn v) {
+            int i = slot(x, z);
+            keys[i] = key(x, z);
+            values[i] = v;
+        }
+    }
+}

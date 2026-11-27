@@ -2,6 +2,9 @@ modLoader="javafml"
 loaderVersion="[4,)"
 license="All rights reserved"
 
+[[mixins]]
+file="pochimod_geo.mixins.json"
+
 [[mods]]
 modId="pochimod"
 version="0.0.5-1.21.11"

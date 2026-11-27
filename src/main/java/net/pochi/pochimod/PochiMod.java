@@ -48,6 +48,7 @@ import net.pochi.pochimod.world.biome.ModTerraBlenderAPI;
 import net.pochi.pochimod.world.biome.surface.ModSurfaceRules;
 import net.pochi.pochimod.world.feature.ModFeature;
 import net.pochi.pochimod.world.feature.ModTreeDecoratorType;
+import net.pochi.pochimod.world.feature.ModTrunkPlacerTypes;
 import org.slf4j.Logger;
 import terrablender.api.SurfaceRuleManager;
 
@@ -73,10 +74,12 @@ public class PochiMod {
         ModFluidTypes.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModTreeDecoratorType.register(modEventBus);
+        ModTrunkPlacerTypes.register(modEventBus);
         ModTerraBlenderAPI.registerRegions();
         ModEnchantments.register(modEventBus);
         ModFeature.register(modEventBus);
         ModPotions.register(modEventBus);
+        net.pochi.pochimod.geo.mc.GeoRegistration.register(modEventBus, MOD_ID);
         ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.COMMON, VitalConfig.SPEC, "EchoesOfEco/vital.toml");
         // GeckoLib auto-initializes in 4.x
         ModAttachments.register(modEventBus);
@@ -779,8 +782,7 @@ public class PochiMod {
             event.accept(ModItems.VANADIUM_ALLOY_PICKAXE.get());
             event.accept(ModItems.VANADIUM_ALLOY_SHOVEL.get());
             event.accept(ModItems.VANADIUM_ALLOY_SWORD.get());
-            event.accept(ModItems.HOOK_SHOT.get());
-            event.accept(ModItems.GRAPPLING.get());
+            event.accept(ModItems.WEB_SHOOTER.get());
             //event.accept(ModBlocks.CREATE_TNT.get());
             event.accept(ModItems.TONBOKIRI.get());
             event.accept(ModItems.PICKAXE_ROD.get());
@@ -1019,6 +1021,7 @@ public class PochiMod {
             EntityRenderers.register(ModEntityTypes.PICKAXE_HEAD.get(), PickaxeHeadRenderer::new);
 
             EntityRenderers.register(HOOK_ARROW.get(), HookArrowRenderer::new);
+            EntityRenderers.register(ModEntityTypes.WEB_HOOK.get(), WebHookRenderer::new);
             EntityRenderers.register(ICE_PROJECTILE.get(), ThrownItemRenderer::new);
             EntityRenderers.register(SCYTHE_PROJECTILE.get(), ThrownItemRenderer::new);
             EntityRenderers.register(SUMMONED_CLIONE.get(), SummonedClioneEntityRenderer::new);
