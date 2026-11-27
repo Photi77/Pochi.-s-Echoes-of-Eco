@@ -48,6 +48,7 @@ public final class RiverField {
     private final double[] lake;              // per cell: lake level or NaN
     private final double[] cellWater;         // per cell: water level of the routing node
     private final double[] cellBase;          // per cell: routing ground height
+    private final double[] cellFilled;        // per cell: priority-flood fill height
     private final long sWarpX, sWarpZ, sPlain, sWall, sMeanderX, sMeanderZ;
     private int riverSegs;
 
@@ -71,11 +72,13 @@ public final class RiverField {
         lake = new double[cw * ch];
         cellWater = new double[cw * ch];
         cellBase = new double[cw * ch];
+        cellFilled = new double[cw * ch];
         for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) {
             boolean ocean = net.isOcean(cx0 + i, cz0 + j);
             lake[j * cw + i] = ocean ? Double.NaN : net.lakeLevel(cx0 + i, cz0 + j);
             cellWater[j * cw + i] = ocean ? sea : net.water(cx0 + i, cz0 + j);
             cellBase[j * cw + i] = net.base(cx0 + i, cz0 + j);
+            cellFilled[j * cw + i] = ocean ? sea : net.filled(cx0 + i, cz0 + j);
         }
 
         int reachCells = (int) Math.ceil(rs.valleyReach() / C) + 2;
@@ -218,7 +221,8 @@ public final class RiverField {
 
         // lakes: the shoreline follows the fine terrain, not the 32-block routing cells.
         // A nearby lake's level applies if this cell drains into the same water body (its own water
-        // level reaches the lake); never to an outlet below it or a cell across a divide.
+        // level reaches the lake); or if the routing's priority-flood fill raised this cell to the
+        // lake level (same basin). Radius ±3 matches the region margin so seams stay consistent.
         double L = lake[b];
         if (Double.isNaN(L)) {
             for (int dz = -3; dz <= 3; dz++)
@@ -227,9 +231,10 @@ public final class RiverField {
                     if (nbx < 0 || nbz < 0 || nbx >= cw || nbz >= ch) continue;
                     double ln = lake[nbz * cw + nbx];
                     if (Double.isNaN(ln) || (!Double.isNaN(L) && ln <= L)) continue;
-                    // only cells that drain into the lake (their water level reaches it) belong to it;
-                    // a cell across a divide stays dry even if its fine ground dips below the level
-                    if (cellWater[b] >= ln - 0.5) L = ln;
+                    // include cells that drain into the lake (water level reaches it) OR are in the
+                    // same basin (priority-flood raised to the lake level); exclude cells across a
+                    // divide that happens to be at low elevation (their filled level is lower)
+                    if (cellWater[b] >= ln - 0.5 || cellFilled[b] >= ln - 0.5) L = ln;
                 }
         }
         // a lake never spreads over the floodplain of a river that runs below its level (its outlet)
