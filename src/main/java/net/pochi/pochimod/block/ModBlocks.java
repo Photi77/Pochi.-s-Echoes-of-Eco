@@ -1,17 +1,12 @@
 package net.pochi.pochimod.block;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -25,7 +20,6 @@ import net.pochi.pochimod.block.custom.bush.*;
 import net.pochi.pochimod.block.custom.cauldrons.ModCauldronBlock;
 import net.pochi.pochimod.block.custom.cauldrons.RiceMaltBlock;
 import net.pochi.pochimod.block.custom.crops.*;
-import net.pochi.pochimod.block.custom.modleaves.*;
 import net.pochi.pochimod.fluid.ModFluids;
 import net.pochi.pochimod.item.ModItems;
 import net.pochi.pochimod.util.ModCauldronInteraction;
@@ -35,7 +29,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class ModBlocks {
-
 
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(PochiMod.MOD_ID);
@@ -49,217 +42,18 @@ public class ModBlocks {
                             .lightLevel((state) -> 15)
                             .noOcclusion());
 
-    //宝石の国
-    public static final DeferredHolder<Block, Block> CINNABAR_BLOCK = registryBlock("cinnabar_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                return 8;})
-                    .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> BUDDING_CINNABAR = registryBlock("budding_cinnabar", BuddingCinnabar::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> CINNABAR_CLUSTER = registryBlock("cinnabar_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_CINNABAR_BUD = registryBlock("large_cinnabar_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_CINNABAR_BUD = registryBlock("medium_cinnabar_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_CINNABAR_BUD = registryBlock("small_cinnabar_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
+    /* ---- 宝石（塊、芽生えたブロック、芽、クラスターの一式） ---- */
 
-    public static final DeferredHolder<Block, Block> BLACK_DIAMOND_BLOCK = registryBlock("black_diamond_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_BLACK_DIAMOND = registryBlock("budding_black_diamond", BuddingBlackDiamond::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> BLACK_DIAMOND_CLUSTER = registryBlock("black_diamond_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_BLACK_DIAMOND_BUD = registryBlock("large_black_diamond_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_BLACK_DIAMOND_BUD = registryBlock("medium_black_diamond_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_BLACK_DIAMOND_BUD = registryBlock("small_black_diamond_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> YELLOW_DIAMOND_BLOCK = registryBlock("yellow_diamond_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_YELLOW_DIAMOND = registryBlock("budding_yellow_diamond", BuddingYellowDiamond::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> YELLOW_DIAMOND_CLUSTER = registryBlock("yellow_diamond_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_YELLOW_DIAMOND_BUD = registryBlock("large_yellow_diamond_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_YELLOW_DIAMOND_BUD = registryBlock("medium_yellow_diamond_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_YELLOW_DIAMOND_BUD = registryBlock("small_yellow_diamond_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> MORGANITE_BLOCK = registryBlock("morganite_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_MORGANITE = registryBlock("budding_morganite", BuddingMorganite::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> MORGANITE_CLUSTER = registryBlock("morganite_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_MORGANITE_BUD = registryBlock("large_morganite_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_MORGANITE_BUD = registryBlock("medium_morganite_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_MORGANITE_BUD = registryBlock("small_morganite_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> GOSHENITE_BLOCK = registryBlock("goshenite_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_GOSHENITE = registryBlock("budding_goshenite", BuddingGoshenite::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> GOSHENITE_CLUSTER = registryBlock("goshenite_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_GOSHENITE_BUD = registryBlock("large_goshenite_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_GOSHENITE_BUD = registryBlock("medium_goshenite_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_GOSHENITE_BUD = registryBlock("small_goshenite_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> RUTILE_BLOCK = registryBlock("rutile_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_RUTILE = registryBlock("budding_rutile",
-            BuddingRutile::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> RUTILE_CLUSTER = registryBlock("rutile_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_RUTILE_BUD = registryBlock("large_rutile_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_RUTILE_BUD = registryBlock("medium_rutile_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_RUTILE_BUD = registryBlock("small_rutile_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> JADE_BLOCK = registryBlock("jade_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_JADE = registryBlock("budding_jade", BuddingJade::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> JADE_CLUSTER = registryBlock("jade_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_JADE_BUD = registryBlock("large_jade_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_JADE_BUD = registryBlock("medium_jade_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_JADE_BUD = registryBlock("small_jade_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> EUCLASE_BLOCK = registryBlock("euclase_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_EUCLASE = registryBlock("budding_euclase", BuddingEuclase::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> EUCLASE_CLUSTER = registryBlock("euclase_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_EUCLASE_BUD = registryBlock("large_euclase_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_EUCLASE_BUD = registryBlock("medium_euclase_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_EUCLASE_BUD = registryBlock("small_euclase_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> ALEXANDRITE_BLOCK = registryBlock("alexandrite_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_ALEXANDRITE = registryBlock("budding_alexandrite", BuddingAlexandrite::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> ALEXANDRITE_CLUSTER = registryBlock("alexandrite_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_ALEXANDRITE_BUD = registryBlock("large_alexandrite_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_ALEXANDRITE_BUD = registryBlock("medium_alexandrite_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_ALEXANDRITE_BUD = registryBlock("small_alexandrite_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
-
-    public static final DeferredHolder<Block, Block> PHOSPHOPHYLITE_BLOCK = registryBlock("phosphophylite_block",
-            AmethystBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_50874_) -> {
-                        return 8;})
-                    .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> BUDDING_PHOSPHOPHYLITE = registryBlock("budding_phosphophylite", BuddingPhosphophylite::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f)
-            .requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, Block> PHOSPHOPHYLITE_CLUSTER = registryBlock("phosphophylite_cluster", props -> new AmethystClusterBlock(7, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152632_) -> {
-        return 5;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> LARGE_PHOSPHOPHYLITE_BUD = registryBlock("large_phosphophylite_bud", props -> new AmethystClusterBlock(5, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152629_) -> {
-        return 4;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> MEDIUM_PHOSPHOPHYLITE_BUD = registryBlock("medium_phosphophylite_bud", props -> new AmethystClusterBlock(4, 3, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_152617_) -> {
-        return 2;
-    }).pushReaction(PushReaction.DESTROY));
-    public static final DeferredHolder<Block, Block> SMALL_PHOSPHOPHYLITE_BUD = registryBlock("small_phosphophylite_bud", props -> new AmethystClusterBlock(3, 4, props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(3f).lightLevel((p_187409_) -> {
-        return 1;
-    }).pushReaction(PushReaction.DESTROY));
+    public static final GemSet CINNABAR = GemSet.register("cinnabar");
+    public static final GemSet BLACK_DIAMOND = GemSet.register("black_diamond");
+    public static final GemSet YELLOW_DIAMOND = GemSet.register("yellow_diamond");
+    public static final GemSet MORGANITE = GemSet.register("morganite");
+    public static final GemSet GOSHENITE = GemSet.register("goshenite");
+    public static final GemSet RUTILE = GemSet.register("rutile");
+    public static final GemSet JADE = GemSet.register("jade", BuddingJade::new);
+    public static final GemSet EUCLASE = GemSet.register("euclase");
+    public static final GemSet ALEXANDRITE = GemSet.register("alexandrite");
+    public static final GemSet PHOSPHOPHYLITE = GemSet.register("phosphophylite");
 
     //鉱石
     public static final DeferredHolder<Block, Block> SALT_BLOCK = registryBlock("salt_block",
@@ -282,7 +76,6 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
 
-
     public static final DeferredHolder<Block, Block> NETHERRACK_CHROMITE_ORE = registryBlock("netherrack_chromite_ore",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
@@ -298,7 +91,6 @@ public class ModBlocks {
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(4f)
                     .requiresCorrectToolForDrops());
-
 
     public static final DeferredHolder<Block, Block> NETHERRACK_FLUORITE_ORE = registryBlock("netherrack_fluorite_ore",
             Block::new,
@@ -316,12 +108,10 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
 
-
     public static final DeferredHolder<Block, Block> NETHERRACK_ALUNITE_ORE = registryBlock("netherrack_alunite_ore",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
-
 
     //ボーキサイト
     public static final DeferredHolder<Block, Block> BAUXITE_ORE = registryBlock("bauxite_ore",
@@ -334,12 +124,10 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
 
-
     public static final DeferredHolder<Block, Block> NETHERRACK_BAUXITE_ORE = registryBlock("netherrack_bauxite_ore",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
-
 
     //チタン
     public static final DeferredHolder<Block, Block> TITANIUM_ORE = registryBlock("titanium_ore",
@@ -352,12 +140,10 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(6f)
                     .requiresCorrectToolForDrops());
 
-
     public static final DeferredHolder<Block, Block> NETHERRACK_TITANIUM_ORE = registryBlock("netherrack_titanium_ore",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(6f)
                     .requiresCorrectToolForDrops());
-
 
     //マグネシウム
     public static final DeferredHolder<Block, Block> MAGUNESIUM_ORE = registryBlock("magunesium_ore",
@@ -369,7 +155,6 @@ public class ModBlocks {
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
-
 
     public static final DeferredHolder<Block, Block> NETHERRACK_MAGUNESIUM_ORE = registryBlock("netherrack_magunesium_ore",
             Block::new,
@@ -387,12 +172,10 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
 
-
     public static final DeferredHolder<Block, Block> NETHERRACK_VANADIUM_ORE = registryBlock("netherrack_vanadium_ore",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
-
 
     //建材・塊
     public static final DeferredHolder<Block, Block> CHROMITE_BLOCK = registryBlock("chromite_block",
@@ -440,132 +223,40 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
 
-
     //特殊ブロック
     public static final DeferredHolder<Block, Block> SANITARY_BLOCK = registryBlock("sanitary_block",
             SanitaryBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(5f)
                     .requiresCorrectToolForDrops());
 
-
     //農作物
-    public static final DeferredHolder<Block, Block> ASPARAGUS = BLOCKS.registerBlock("asparagus",
-            AsparagusBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CABBAGE = BLOCKS.registerBlock("cabbage",
-            CabbageBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> RICE_BLOCK = BLOCKS.registerBlock("rice",
-            RiceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> MINT_BLOCK = BLOCKS.registerBlock("mint",
-            MintBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> TOMATO_BLOCK = BLOCKS.registerBlock("tomato",
-            TomatoBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CORN_BLOCK = BLOCKS.registerBlock("corn",
-            CornBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> ONION_BLOCK = BLOCKS.registerBlock("onion",
-            OnionBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> GINGER_BLOCK = BLOCKS.registerBlock("ginger",
-            GingerBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> GREEN_PEPPER_BLOCK = BLOCKS.registerBlock("green_pepper",
-            GreenPepperBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> PAPRIKA_BLOCK = BLOCKS.registerBlock("paprika",
-            PaprikaBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> EGGPLANT_BLOCK = BLOCKS.registerBlock("eggplant",
-            EggplantBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> WHITE_RADISH_BLOCK = BLOCKS.registerBlock("white_radish",
-            WhiteRadishBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CHILI_PEPPER_BLOCK = BLOCKS.registerBlock("chili_pepper",
-            ChiliPepperBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> BASIL_BLOCK = BLOCKS.registerBlock("basil",
-            BasilBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> LOTUS_ROOT_BLOCK = BLOCKS.registerBlock("lotus_root",
-            LotusRootBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
+    public static final DeferredHolder<Block, Block> ASPARAGUS = crop("asparagus", () -> ModItems.ASPARAGUS_SEEDS.get());
+    public static final DeferredHolder<Block, Block> CABBAGE = crop("cabbage", () -> ModItems.CABBAGE_SEEDS.get());
+    public static final DeferredHolder<Block, Block> RICE_BLOCK = crop("rice", () -> ModItems.RICE_SEEDS.get());
+    public static final DeferredHolder<Block, Block> MINT_BLOCK = crop("mint", () -> ModItems.MINT_SEEDS.get());
+    public static final DeferredHolder<Block, Block> TOMATO_BLOCK = crop("tomato", () -> ModItems.TOMATO_SEEDS.get());
+    public static final DeferredHolder<Block, Block> CORN_BLOCK = crop("corn", () -> ModItems.CORN_SEEDS.get());
+    public static final DeferredHolder<Block, Block> ONION_BLOCK = crop("onion", () -> ModItems.ONION_SEEDS.get());
+    public static final DeferredHolder<Block, Block> GINGER_BLOCK = crop("ginger", () -> ModItems.GINGER_SEEDS.get());
+    public static final DeferredHolder<Block, Block> GREEN_PEPPER_BLOCK = crop("green_pepper", () -> ModItems.GREEN_PEPPER_SEEDS.get());
+    public static final DeferredHolder<Block, Block> PAPRIKA_BLOCK = crop("paprika", () -> ModItems.PAPRIKA_SEEDS.get());
+    public static final DeferredHolder<Block, Block> EGGPLANT_BLOCK = crop("eggplant", () -> ModItems.EGGPLANT_SEEDS.get());
+    public static final DeferredHolder<Block, Block> WHITE_RADISH_BLOCK = crop("white_radish", () -> ModItems.WHITE_RADISH_SEEDS.get());
+    // FIXME: 唐辛子の種がアスパラガスの種になっている（整理前からの挙動）。意図したものでなければ CHILI_PEPPER_SEEDS に直す
+    public static final DeferredHolder<Block, Block> CHILI_PEPPER_BLOCK = crop("chili_pepper", () -> ModItems.ASPARAGUS_SEEDS.get());
+    // FIXME: バジルの種がキャベツの種になっている（整理前からの挙動）。意図したものでなければ BASIL_SEEDS に直す
+    public static final DeferredHolder<Block, Block> BASIL_BLOCK = crop("basil", () -> ModItems.CABBAGE_SEEDS.get());
+    public static final DeferredHolder<Block, Block> LOTUS_ROOT_BLOCK = crop("lotus_root", () -> ModItems.LOTUS_ROOT_SEEDS.get());
 
     //鉱石の作物
-    public static final DeferredHolder<Block, Block> CROP_DIAMOND = BLOCKS.registerBlock("crop_diamond",
-            CropDiamond::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_COAL = BLOCKS.registerBlock("crop_coal",
-            CropCoal::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_COPPER = BLOCKS.registerBlock("crop_copper",
-            CropCopper::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_REDSTONE = BLOCKS.registerBlock("crop_redstone",
-            CropRedStone::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_LAPIS = BLOCKS.registerBlock("crop_lapis",
-            CropLapis::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_IRON = BLOCKS.registerBlock("crop_iron",
-            CropIron::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_GOLD = BLOCKS.registerBlock("crop_gold",
-            CropGold::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CROP_EMERALD = BLOCKS.registerBlock("crop_emerald",
-            CropEmerald::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS)
-                    .strength(0.2f).noCollision().noOcclusion());
-
+    public static final DeferredHolder<Block, Block> CROP_DIAMOND = crop("crop_diamond", () -> Items.DIAMOND);
+    public static final DeferredHolder<Block, Block> CROP_COAL = crop("crop_coal", () -> Items.COAL);
+    public static final DeferredHolder<Block, Block> CROP_COPPER = crop("crop_copper", () -> Items.RAW_COPPER);
+    public static final DeferredHolder<Block, Block> CROP_REDSTONE = crop("crop_redstone", () -> Items.REDSTONE);
+    public static final DeferredHolder<Block, Block> CROP_LAPIS = crop("crop_lapis", () -> Items.LAPIS_LAZULI);
+    public static final DeferredHolder<Block, Block> CROP_IRON = crop("crop_iron", () -> Items.RAW_IRON);
+    public static final DeferredHolder<Block, Block> CROP_GOLD = crop("crop_gold", () -> Items.RAW_GOLD);
+    public static final DeferredHolder<Block, Block> CROP_EMERALD = crop("crop_emerald", () -> Items.EMERALD);
 
     //作業台
     public static final DeferredHolder<Block, Block> BFURNACE_BLOCK = registryBlock("bfurnace_block",
@@ -593,1329 +284,60 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1f)
                     .noOcclusion());
 
-
-    //木
-    //カベルネソービニヨン
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_LOG = registryBlock("cabernet_sauvignon_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_WOOD = registryBlock("cabernet_sauvignon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_CABERNET_SAUVIGNON_LOG = registryBlock("stripped_cabernet_sauvignon_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_CABERNET_SAUVIGNON_WOOD = registryBlock("stripped_cabernet_sauvignon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_PLANKS = registryBlock("cabernet_sauvignon_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_LEAVES = registryBlock("cabernet_sauvignon_leaves",
-            props -> new CabernetLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_SAPLING = registryBlock("cabernet_sauvignon_sapling",
-            props -> new SaplingBlock(SauviconTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> GRAPE_BLOCK = BLOCKS.registerBlock("grape_block",
-            GrapeBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    //ここまでで一種類の木
-
-    //楓
-    public static final DeferredHolder<Block, Block> MAPLE_LOG = registryBlock("maple_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> MAPLE_WOOD = registryBlock("maple_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_MAPLE_LOG = registryBlock("stripped_maple_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_MAPLE_WOOD = registryBlock("stripped_maple_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> MAPLE_PLANKS = registryBlock("maple_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> MAPLE_LEAVES = registryBlock("maple_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-    public static final DeferredHolder<Block, Block> MAPLE_SAPLING = registryBlock("maple_sapling",
-            props -> new SaplingBlock(MapleTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-
-    //シナモン
-    public static final DeferredHolder<Block, Block> CINNAMON_LOG = registryBlock("cinnamon_log",
-            ModFlammableRotatedPillarDropBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> CINNAMON_WOOD = registryBlock("cinnamon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_CINNAMON_LOG = registryBlock("stripped_cinnamon_log",
-            ModFlammableRotatedPillarDropBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_CINNAMON_WOOD = registryBlock("stripped_cinnamon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> CINNAMON_PLANKS = registryBlock("cinnamon_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> CINNAMON_LEAVES = registryBlock("cinnamon_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-    public static final DeferredHolder<Block, Block> CINNAMON_SAPLING = registryBlock("cinnamon_sapling",
-            props -> new SaplingBlock(CinnamonTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-
-    //コーラの木
-    public static final DeferredHolder<Block, Block> COLA_LOG = registryBlock("cola_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> COLA_WOOD = registryBlock("cola_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_COLA_LOG = registryBlock("stripped_cola_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_COLA_WOOD = registryBlock("stripped_cola_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> COLA_PLANKS = registryBlock("cola_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> COLA_LEAVES = registryBlock("cola_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-
-    public static final DeferredHolder<Block, Block> COLA_SAPLING = registryBlock("cola_sapling",
-            props -> new SaplingBlock(ColaTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    public static final DeferredHolder<Block, Block> COLA_FRUIT = BLOCKS.registerBlock("cola_fruit",
-            ColaBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-
-    public static final DeferredHolder<Block, Block> LEMON_LOG = registryBlock("lemon_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> LEMON_WOOD = registryBlock("lemon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_LEMON_LOG = registryBlock("stripped_lemon_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_LEMON_WOOD = registryBlock("stripped_lemon_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> LEMON_PLANKS = registryBlock("lemon_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> LEMON_LEAVES = registryBlock("lemon_leaves",
-            props -> new LemonLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> LEMON_SAPLING = registryBlock("lemon_sapling",
-            props -> new SaplingBlock(LemonTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> LEMON_BLOCK = BLOCKS.registerBlock("lemon_block",
-            LemonBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> PLUM_LOG = registryBlock("plum_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> PLUM_WOOD = registryBlock("plum_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_PLUM_LOG = registryBlock("stripped_plum_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_PLUM_WOOD = registryBlock("stripped_plum_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> PLUM_PLANKS = registryBlock("plum_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> PLUM_LEAVES = registryBlock("plum_leaves",
-            props -> new PlumLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> PLUM_SAPLING = registryBlock("plum_sapling",
-            props -> new SaplingBlock(PlumTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> PLUM_BLOCK = BLOCKS.registerBlock("plum_block",
-            PlumBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> CHERRY_LOG = registryBlock("cherry_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> CHERRY_WOOD = registryBlock("cherry_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_CHERRY_LOG = registryBlock("stripped_cherry_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_CHERRY_WOOD = registryBlock("stripped_cherry_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> CHERRY_PLANKS = registryBlock("cherry_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> CHERRY_LEAVES = registryBlock("cherry_leaves",
-            props -> new CheryLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> CHERRY_SAPLING = registryBlock("cherry_sapling",
-            props -> new SaplingBlock(CherryTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> CHERRY_BLOCK = BLOCKS.registerBlock("cherry_block",
-            CherryBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> BANANA_LOG = registryBlock("banana_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> BANANA_WOOD = registryBlock("banana_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_BANANA_LOG = registryBlock("stripped_banana_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_BANANA_WOOD = registryBlock("stripped_banana_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> BANANA_PLANKS = registryBlock("banana_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> BANANA_LEAVES = registryBlock("banana_leaves",
-            props -> new BananaLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> BANANA_SAPLING = registryBlock("banana_sapling",
-            props -> new SaplingBlock(BananaTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> BANANA_BLOCK = BLOCKS.registerBlock("banana_block",
-            BananaBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> PEACH_LOG = registryBlock("peach_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> PEACH_WOOD = registryBlock("peach_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_PEACH_LOG = registryBlock("stripped_peach_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_PEACH_WOOD = registryBlock("stripped_peach_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> PEACH_PLANKS = registryBlock("peach_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> PEACH_LEAVES = registryBlock("peach_leaves",
-            props -> new PeachLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> PEACH_SAPLING = registryBlock("peach_sapling",
-            props -> new SaplingBlock(PeachTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> PEACH_BLOCK = BLOCKS.registerBlock("peach_block",
-            PeachBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> COCONUT_LOG = registryBlock("coconut_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> COCONUT_WOOD = registryBlock("coconut_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_COCONUT_LOG = registryBlock("stripped_coconut_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_COCONUT_WOOD = registryBlock("stripped_coconut_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> COCONUT_PLANKS = registryBlock("coconut_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> COCONUT_LEAVES = registryBlock("coconut_leaves",
-            props -> new CoconutLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> COCONUT_SAPLING = registryBlock("coconut_sapling",
-            props -> new SaplingBlock(CoconutTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> COCONUT_BLOCK = BLOCKS.registerBlock("coconut_block",
-            CoconutBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> ALMOND_LOG = registryBlock("almond_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> ALMOND_WOOD = registryBlock("almond_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_ALMOND_LOG = registryBlock("stripped_almond_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_ALMOND_WOOD = registryBlock("stripped_almond_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> ALMOND_PLANKS = registryBlock("almond_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> ALMOND_LEAVES = registryBlock("almond_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-
-    public static final DeferredHolder<Block, Block> ALMOND_SAPLING = registryBlock("almond_sapling",
-            props -> new SaplingBlock(AlmondTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    public static final DeferredHolder<Block, Block> ALMOND_FRUIT = BLOCKS.registerBlock("almond_fruit",
-            AlmondBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-
-    public static final DeferredHolder<Block, Block> DURIAN_LOG = registryBlock("durian_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> DURIAN_WOOD = registryBlock("durian_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_DURIAN_LOG = registryBlock("stripped_durian_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_DURIAN_WOOD = registryBlock("stripped_durian_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> DURIAN_PLANKS = registryBlock("durian_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> DURIAN_LEAVES = registryBlock("durian_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-
-    public static final DeferredHolder<Block, Block> DURIAN_SAPLING = registryBlock("durian_sapling",
-            props -> new SaplingBlock(DurianTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    public static final DeferredHolder<Block, Block> DURIAN_FRUIT = BLOCKS.registerBlock("durian_fruit",
-            DurianBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-
-    public static final DeferredHolder<Block, Block> COFFEE_LOG = registryBlock("coffee_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> COFFEE_WOOD = registryBlock("coffee_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_COFFEE_LOG = registryBlock("stripped_coffee_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_COFFEE_WOOD = registryBlock("stripped_coffee_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> COFFEE_PLANKS = registryBlock("coffee_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> COFFEE_LEAVES = registryBlock("coffee_leaves",
-            props -> new LeavesBlock(0.1f, props){
-                @Override public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.LeavesBlock> codec() { throw new UnsupportedOperationException(); }
-                @Override protected void spawnFallingLeavesParticle(net.minecraft.world.level.Level lvl, net.minecraft.core.BlockPos bpos, net.minecraft.util.RandomSource rnd) {}
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
-
-
-    public static final DeferredHolder<Block, Block> COFFEE_SAPLING = registryBlock("coffee_sapling",
-            props -> new SaplingBlock(CoffeeTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    public static final DeferredHolder<Block, Block> COFFEE_FRUIT = BLOCKS.registerBlock("coffee_fruit",
-            CoffeeBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-
-
-    public static final DeferredHolder<Block, Block> KIWI_LOG = registryBlock("kiwi_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredHolder<Block, Block> KIWI_WOOD = registryBlock("kiwi_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD));
-    public static final DeferredHolder<Block, Block> STRIPPED_KIWI_LOG = registryBlock("stripped_kiwi_log",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
-    public static final DeferredHolder<Block, Block> STRIPPED_KIWI_WOOD = registryBlock("stripped_kiwi_wood",
-            ModFlammableRotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
-
-
-    public static final DeferredHolder<Block, Block> KIWI_PLANKS = registryBlock("kiwi_planks",
-            props -> new Block(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 5;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 20;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-
-    public static final DeferredHolder<Block, Block> KIWI_LEAVES = registryBlock("kiwi_leaves",
-            props -> new KiwiLeavesBlock(props){
-
-                @Override
-                public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return true;
-                }
-
-                @Override
-                public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 30;
-                }
-
-                @Override
-                public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-                    return 60;
-                }
-            },
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> KIWI_SAPLING = registryBlock("kiwi_sapling",
-            props -> new SaplingBlock(KiwiTreeGrower.INSTANCE, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING));
-
-    //ブドウブロック
-    //葉っぱにぶらさがるやつ
-    public static final DeferredHolder<Block, Block> KIWI_BLOCK = BLOCKS.registerBlock("kiwi_block",
-            KiwiBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
-
-
-    public static final DeferredHolder<Block, Block> TEA_BUSH = registryBlock("tea_bush",
-            TeaBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> OLIVE_BUSH = registryBlock("olive_bush",
-            OliveBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> BLUE_BERRY_BUSH = registryBlock("blue_berry_bush",
-            BlueBerryBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> HOP_BUSH = registryBlock("hop_bush",
-            HopBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-    public static final DeferredHolder<Block, Block> PEPPER_BUSH = registryBlock("pepper_bush",
-            PepperBushBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F,3.0F).sound(SoundType.WOOD).noOcclusion());
-
-
-    //ハーフブロック、フェンス等
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_STAIRS = registryBlock("cabernet_sauvignon_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_SLAB = registryBlock("cabernet_sauvignon_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_FENCE = registryBlock("cabernet_sauvignon_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_FENCE_GATE = registryBlock("cabernet_sauvignon_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_BUTTON = registryBlock("cabernet_sauvignon_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                ,  BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_PRESSURE_PLATE = registryBlock("cabernet_sauvignon_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).noCollision().strength(0.5F));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_DOOR = registryBlock("cabernet_sauvignon_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_TRAPDOOR = registryBlock("cabernet_sauvignon_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-
-    public static final DeferredHolder<Block, Block> MAPLE_STAIRS = registryBlock("maple_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> MAPLE_SLAB = registryBlock("maple_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> MAPLE_FENCE = registryBlock("maple_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> MAPLE_FENCE_GATE = registryBlock("maple_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> MAPLE_BUTTON = registryBlock("maple_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.OAK_PLANKS).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                ,  BlockSetType.OAK,30, true));
-
-    public static final DeferredHolder<Block, Block> MAPLE_PRESSURE_PLATE = registryBlock("maple_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F));
-    public static final DeferredHolder<Block, Block> MAPLE_DOOR = registryBlock("maple_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> MAPLE_TRAPDOOR = registryBlock("maple_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-    public static final DeferredHolder<Block, Block> CINNAMON_STAIRS = registryBlock("cinnamon_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> CINNAMON_SLAB = registryBlock("cinnamon_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SLAB)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CINNAMON_FENCE = registryBlock("cinnamon_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CINNAMON_FENCE_GATE = registryBlock("cinnamon_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> CINNAMON_BUTTON = registryBlock("cinnamon_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                ,  BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> CINNAMON_PRESSURE_PLATE = registryBlock("cinnamon_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F));
-    public static final DeferredHolder<Block, Block> CINNAMON_DOOR = registryBlock("cinnamon_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> CINNAMON_TRAPDOOR = registryBlock("cinnamon_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-    public static final DeferredHolder<Block, Block> COLA_STAIRS = registryBlock("cola_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> COLA_SLAB = registryBlock("cola_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SLAB)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COLA_FENCE = registryBlock("cola_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COLA_FENCE_GATE = registryBlock("cola_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> COLA_BUTTON = registryBlock("cola_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                ,  BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> COLA_PRESSURE_PLATE = registryBlock("cola_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COLA_DOOR = registryBlock("cola_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> COLA_TRAPDOOR = registryBlock("cola_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-    public static final DeferredHolder<Block, Block> LEMON_STAIRS = registryBlock("lemon_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> LEMON_SLAB = registryBlock("lemon_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> LEMON_FENCE = registryBlock("lemon_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> LEMON_FENCE_GATE = registryBlock("lemon_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> LEMON_BUTTON = registryBlock("lemon_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> LEMON_PRESSURE_PLATE = registryBlock("lemon_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> LEMON_DOOR = registryBlock("lemon_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> LEMON_TRAPDOOR = registryBlock("lemon_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> PLUM_STAIRS = registryBlock("plum_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> PLUM_SLAB = registryBlock("plum_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PLUM_FENCE = registryBlock("plum_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PLUM_FENCE_GATE = registryBlock("plum_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> PLUM_BUTTON = registryBlock("plum_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> PLUM_PRESSURE_PLATE = registryBlock("plum_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PLUM_DOOR = registryBlock("plum_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> PLUM_TRAPDOOR = registryBlock("plum_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> CHERRY_STAIRS = registryBlock("cherry_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> CHERRY_SLAB = registryBlock("cherry_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CHERRY_FENCE = registryBlock("cherry_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CHERRY_FENCE_GATE = registryBlock("cherry_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> CHERRY_BUTTON = registryBlock("cherry_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> CHERRY_PRESSURE_PLATE = registryBlock("cherry_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> CHERRY_DOOR = registryBlock("cherry_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> CHERRY_TRAPDOOR = registryBlock("cherry_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> BANANA_STAIRS = registryBlock("banana_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> BANANA_SLAB = registryBlock("banana_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> BANANA_FENCE = registryBlock("banana_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> BANANA_FENCE_GATE = registryBlock("banana_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> BANANA_BUTTON = registryBlock("banana_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> BANANA_PRESSURE_PLATE = registryBlock("banana_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> BANANA_DOOR = registryBlock("banana_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> BANANA_TRAPDOOR = registryBlock("banana_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> COCONUT_STAIRS = registryBlock("coconut_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> COCONUT_SLAB = registryBlock("coconut_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COCONUT_FENCE = registryBlock("coconut_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COCONUT_FENCE_GATE = registryBlock("coconut_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> COCONUT_BUTTON = registryBlock("coconut_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> COCONUT_PRESSURE_PLATE = registryBlock("coconut_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COCONUT_DOOR = registryBlock("coconut_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> COCONUT_TRAPDOOR = registryBlock("coconut_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> PEACH_STAIRS = registryBlock("peach_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> PEACH_SLAB = registryBlock("peach_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PEACH_FENCE = registryBlock("peach_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PEACH_FENCE_GATE = registryBlock("peach_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> PEACH_BUTTON = registryBlock("peach_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> PEACH_PRESSURE_PLATE = registryBlock("peach_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> PEACH_DOOR = registryBlock("peach_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> PEACH_TRAPDOOR = registryBlock("peach_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-
-    public static final DeferredHolder<Block, Block> ALMOND_STAIRS = registryBlock("almond_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> ALMOND_SLAB = registryBlock("almond_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> ALMOND_FENCE = registryBlock("almond_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> ALMOND_FENCE_GATE = registryBlock("almond_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> ALMOND_BUTTON = registryBlock("almond_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> ALMOND_PRESSURE_PLATE = registryBlock("almond_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> ALMOND_DOOR = registryBlock("almond_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> ALMOND_TRAPDOOR = registryBlock("almond_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-
-    public static final DeferredHolder<Block, Block> DURIAN_STAIRS = registryBlock("durian_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> DURIAN_SLAB = registryBlock("durian_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> DURIAN_FENCE = registryBlock("durian_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> DURIAN_FENCE_GATE = registryBlock("durian_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> DURIAN_BUTTON = registryBlock("durian_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> DURIAN_PRESSURE_PLATE = registryBlock("durian_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> DURIAN_DOOR = registryBlock("durian_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> DURIAN_TRAPDOOR = registryBlock("durian_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
-    public static final DeferredHolder<Block, Block> COFFEE_STAIRS = registryBlock("coffee_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> COFFEE_SLAB = registryBlock("coffee_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COFFEE_FENCE = registryBlock("coffee_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COFFEE_FENCE_GATE = registryBlock("coffee_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> DURIAN_BUTTON = registryBlock("durian_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                , BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> COFFEE_PRESSURE_PLATE = registryBlock("coffee_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noCollision().strength(0.5F).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> COFFEE_DOOR = registryBlock("coffee_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> COFFEE_TRAPDOOR = registryBlock("coffee_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion().isValidSpawn(ModBlocks::never));
-
+    /* ---- 木（原木、葉、苗木、建材の一式）。木を足すときはここに1つ足す ---- */
+
+    public static final WoodSet CABERNET_SAUVIGNON = WoodSet.builder("cabernet_sauvignon", () -> SauviconTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.GRAPE_BLOCK.get()).vanillaGateAndPlate().build();
+    public static final WoodSet MAPLE = WoodSet.builder("maple", () -> MapleTreeGrower.INSTANCE).build();
+    // 原木の皮をはぐとシナモンが採れる
+    public static final WoodSet CINNAMON = WoodSet.builder("cinnamon", () -> CinnamonTreeGrower.INSTANCE)
+            .logs(ModFlammableRotatedPillarDropBlock::new).build();
+    public static final WoodSet COLA = WoodSet.builder("cola", () -> ColaTreeGrower.INSTANCE).build();
+    public static final WoodSet LEMON = WoodSet.builder("lemon", () -> LemonTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    // FIXME: プラム、チェリー、バナナ、ピーチ、ココナッツの葉は、骨粉でレモンがぶら下がる（整理前からの挙動）。
+    //        意図したものでなければ、LEMON_BLOCK を PLUM_BLOCK などに直す
+    public static final WoodSet PLUM = WoodSet.builder("plum", () -> PlumTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    public static final WoodSet CHERRY = WoodSet.builder("cherry", () -> CherryTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    public static final WoodSet BANANA = WoodSet.builder("banana", () -> BananaTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    public static final WoodSet PEACH = WoodSet.builder("peach", () -> PeachTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    public static final WoodSet COCONUT = WoodSet.builder("coconut", () -> CoconutTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+    public static final WoodSet ALMOND = WoodSet.builder("almond", () -> AlmondTreeGrower.INSTANCE).build();
+    public static final WoodSet DURIAN = WoodSet.builder("durian", () -> DurianTreeGrower.INSTANCE).build();
+    // FIXME: コーヒーの木だけ、斧で皮をはげない（整理前からの挙動）。意図したものでなければ notStrippable() を消す
+    public static final WoodSet COFFEE = WoodSet.builder("coffee", () -> CoffeeTreeGrower.INSTANCE).notStrippable().build();
+    public static final WoodSet KIWI = WoodSet.builder("kiwi", () -> KiwiTreeGrower.INSTANCE)
+            .hangingFruit(() -> ModBlocks.KIWI_BLOCK.get()).vanillaGateAndPlate().build();
+
+    /* ---- 葉にぶら下がる実（苗木としても植えられる） ---- */
+
+    public static final DeferredHolder<Block, Block> GRAPE_BLOCK = hangingFruit("grape_block", () -> SauviconTreeGrower.INSTANCE, () -> ModItems.GRAPE.get(), CABERNET_SAUVIGNON);
+    public static final DeferredHolder<Block, Block> LEMON_BLOCK = hangingFruit("lemon_block", () -> LemonTreeGrower.INSTANCE, () -> ModItems.LEMON.get(), LEMON);
+    public static final DeferredHolder<Block, Block> PLUM_BLOCK = hangingFruit("plum_block", () -> PlumTreeGrower.INSTANCE, () -> ModItems.PLUM.get(), PLUM);
+    public static final DeferredHolder<Block, Block> CHERRY_BLOCK = hangingFruit("cherry_block", () -> CherryTreeGrower.INSTANCE, () -> ModItems.CHERRY.get(), CHERRY);
+    public static final DeferredHolder<Block, Block> BANANA_BLOCK = hangingFruit("banana_block", () -> BananaTreeGrower.INSTANCE, () -> ModItems.BANANA.get(), BANANA);
+    public static final DeferredHolder<Block, Block> PEACH_BLOCK = hangingFruit("peach_block", () -> PeachTreeGrower.INSTANCE, () -> ModItems.PEACH.get(), PEACH);
+    public static final DeferredHolder<Block, Block> COCONUT_BLOCK = hangingFruit("coconut_block", () -> CoconutTreeGrower.INSTANCE, () -> ModItems.COCONUT.get(), COCONUT);
+    // FIXME: キウイの実を植えると、レモンの木が育つ（整理前からの挙動）。意図したものでなければ KiwiTreeGrower に直す
+    public static final DeferredHolder<Block, Block> KIWI_BLOCK = hangingFruit("kiwi_block", () -> LemonTreeGrower.INSTANCE, () -> ModItems.KIWI.get(), KIWI);
+
+    /* ---- 幹の横に付く実 ---- */
+
+    public static final DeferredHolder<Block, Block> COLA_FRUIT = wallFruit("cola_fruit", COLA);
+    public static final DeferredHolder<Block, Block> ALMOND_FRUIT = wallFruit("almond_fruit", ALMOND);
+    public static final DeferredHolder<Block, Block> DURIAN_FRUIT = wallFruit("durian_fruit", DURIAN);
+    public static final DeferredHolder<Block, Block> COFFEE_FRUIT = wallFruit("coffee_fruit", COFFEE);
+
+    public static final DeferredHolder<Block, Block> TEA_BUSH = bush("tea_bush", () -> ModItems.TEA.get());
+    public static final DeferredHolder<Block, Block> OLIVE_BUSH = bush("olive_bush", () -> ModItems.OLIVE.get());
+    public static final DeferredHolder<Block, Block> BLUE_BERRY_BUSH = bush("blue_berry_bush", () -> ModItems.BLUE_BERRY.get());
+    public static final DeferredHolder<Block, Block> HOP_BUSH = bush("hop_bush", () -> ModItems.HOP.get());
+    public static final DeferredHolder<Block, Block> PEPPER_BUSH = bush("pepper_bush", () -> ModItems.PEPPER.get());
 
     public static final DeferredHolder<Block, Block> RAW_COFFEE_BLOCK = registryBlock("raw_coffee_block",
             Block::new,
@@ -1931,35 +353,6 @@ public class ModBlocks {
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)
                     .requiresCorrectToolForDrops());
-
-    public static final DeferredHolder<Block, Block> KIWI_STAIRS = registryBlock("kiwi_stairs",
-            props -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
-    public static final DeferredHolder<Block, Block> KIWI_SLAB = registryBlock("kiwi_slab",
-            SlabBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> KIWI_FENCE = registryBlock("kiwi_fence",
-            FenceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(2f).sound(SoundType.WOOD));
-    public static final DeferredHolder<Block, Block> KIWI_FENCE_GATE = registryBlock("kiwi_fence_gate",
-            props -> new FenceGateBlock(WoodType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE).strength(2.0F,3.0F));
-    //public static final DeferredHolder<Block, Block> CABERNET_SAUVIGNON_BUTTON = registryBlock("cabernet_sauvignon_button",
-    //        () -> new ButtonBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATION).noCollision()
-    //                .strength(0.5F).sound(SoundType.WOOD).requiredFeatures(FeatureFlags.UPDATE_1_20)
-    //                ,  BlockSetType.OAK,30, true));
-    public static final DeferredHolder<Block, Block> KIWI_PRESSURE_PLATE = registryBlock("kiwi_pressure_plate",
-            props -> new PressurePlateBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).noCollision().strength(0.5F));
-    public static final DeferredHolder<Block, Block> KIWI_DOOR = registryBlock("kiwi_door",
-            props -> new DoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
-    public static final DeferredHolder<Block, Block> KIWI_TRAPDOOR = registryBlock("kiwi_trapdoor",
-            props -> new TrapDoorBlock(BlockSetType.OAK, props),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
-                    .strength(3.0F).noOcclusion().isValidSpawn(ModBlocks::never));
 
     //花
     public static final DeferredHolder<Block, Block> QUEEN_OF_NIGHT = registryBlock("queen_of_night",
@@ -1998,11 +391,9 @@ public class ModBlocks {
             props -> new FlowerBlock(MobEffects.GLOWING, 5, props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DANDELION));
 
-
     //public static final DeferredHolder<Block, Block> CHAIR = registryBlock("chair",
     //        () -> new ChainBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(4f)
     //                .requiresCorrectToolForDrops().noOcclusion()));
-
 
     //液体とCauldron
     public static final DeferredHolder<Block, LiquidBlock> CLEAN_WATER_BLOCK = BLOCKS.registerBlock("clean_water_block",
@@ -2231,13 +622,33 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(6f).noOcclusion()
                     .requiresCorrectToolForDrops());
 
-
-
-    private static boolean never(BlockState p_50779_, BlockGetter p_50780_, BlockPos p_50781_, EntityType<?> p_50782_) {
-        return (boolean)false;
+    /** 成長段階が4つの作物 */
+    private static DeferredHolder<Block, Block> crop(String name, Supplier<? extends ItemLike> seed) {
+        return BLOCKS.registerBlock(name, props -> new SeedCropBlock(props, seed),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS).strength(0.2f).noCollision().noOcclusion());
     }
 
-    private static <T extends Block> DeferredHolder<Block, T> registryBlock(String name, Function<BlockBehaviour.Properties, T> factory, Supplier<BlockBehaviour.Properties> props) {
+    /** 右クリックで収穫できる茂み */
+    private static DeferredHolder<Block, Block> bush(String name, Supplier<? extends ItemLike> harvest) {
+        return registryBlock(name, props -> new HarvestBushBlock(props, harvest),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    /** 葉にぶら下がる実 */
+    private static DeferredHolder<Block, Block> hangingFruit(String name, Supplier<TreeGrower> grower, Supplier<? extends ItemLike> fruit, WoodSet wood) {
+        return BLOCKS.registerBlock(name, props -> new HangingFruitBlock(props, grower.get(), fruit, wood.leaves()),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak()
+                        .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    }
+
+    /** 幹の横に付く実 */
+    private static DeferredHolder<Block, Block> wallFruit(String name, WoodSet wood) {
+        return BLOCKS.registerBlock(name, props -> new WallFruitBlock(props, wood.wood()),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    /** ブロックと、そのアイテムを登録する */
+    static <T extends Block> DeferredHolder<Block, T> registryBlock(String name, Function<BlockBehaviour.Properties, T> factory, Supplier<BlockBehaviour.Properties> props) {
         DeferredHolder<Block, T> toReturn = BLOCKS.registerBlock(name, factory, props);
         registryBlockItem(name, toReturn);
         return toReturn;

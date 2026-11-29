@@ -3,15 +3,7 @@ package net.pochi.pochimod.event;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
-import net.minecraft.world.entity.animal.bee.Bee;
-import net.minecraft.world.entity.animal.chicken.Chicken;
-import net.minecraft.world.entity.animal.dolphin.Dolphin;
-import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.monster.Silverfish;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
@@ -21,9 +13,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
@@ -33,10 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.effect.Dreamer;
 import net.pochi.pochimod.effect.ModEffects;
-import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.entity.custom.*;
-import net.pochi.pochimod.entity.projectile.DecoyTailEntity;
-import net.pochi.pochimod.entity.projectile.SummonedClioneEntity;
 import net.pochi.pochimod.item.ModItems;
 import net.pochi.pochimod.world.biome.ModBiomes;
 import net.pochi.pochimod.world.biome.chunkgen.CalderaSurfaceBuilder;
@@ -212,85 +199,4 @@ public class ModEvents {
         //}
 
     }
-
-    @EventBusSubscriber(modid = PochiMod.MOD_ID)
-    public static class ModEventBusEvents {
-        @SubscribeEvent
-        public static void entityAttributeEvent(EntityAttributeCreationEvent event) {
-            event.put(ModEntityTypes.SPARROW.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.DEER.get(), DeerEntity.setAttributes());
-            event.put(ModEntityTypes.DOE.get(), DoeEntity.setAttributes());
-            event.put(ModEntityTypes.SAKABAN.get(), Sakaban.setAttributes());
-            event.put(ModEntityTypes.CICADA.get(), Cicada.setAttributes());
-            event.put(ModEntityTypes.DRAGONFLY.get(), Dragonfly.setAttributes());
-            event.put(ModEntityTypes.BUTTERFLY.get(), Butterfly.setAttributes());
-            event.put(ModEntityTypes.LONG_TIT.get(), LongTailTit.setAttributes());
-            event.put(ModEntityTypes.SEAL.get(), GiantOtter.createAttributes().build());
-            event.put(ModEntityTypes.HERMIT_CRAB.get(), Chicken.createAttributes().build());
-            event.put(ModEntityTypes.MINI_HIPO.get(), MiniHipo.createAttributes().build());
-            event.put(ModEntityTypes.MONGOOSE.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.ANT.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.ETUPIRKA.get(), Etupirka.setAttributes());
-            event.put(ModEntityTypes.SNAKE.get(), Silverfish.createAttributes().build());
-            event.put(ModEntityTypes.PEACOCK.get(), Peacock.setAttributes());
-            event.put(ModEntityTypes.BURROWING_OWL.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.FOLIVORE.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.GUYANA_RUPICOLA.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.GIANT_OTTER.get(), GiantOtter.setAttributes());
-            event.put(ModEntityTypes.HARPY_EAGLE.get(), HarpyEagle.setAttributes());
-            event.put(ModEntityTypes.PERISSO.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.RATEL.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.MUSK_CAT.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.WOMBAT.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.BEAVER.get(), GiantOtter.setAttributes());
-            event.put(ModEntityTypes.HAMMER_HEAD.get(), Dolphin.createAttributes().build());
-            event.put(ModEntityTypes.LEAFY_SEA.get(), Dolphin.createAttributes().build());
-            event.put(ModEntityTypes.KIWI.get(), Chicken.createAttributes().build());
-            event.put(ModEntityTypes.ROCK_PENGUIN.get(), GiantOtter.setAttributes());
-            event.put(ModEntityTypes.SKUNK.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.STURGEON.get(), Dolphin.createAttributes().build());
-            event.put(ModEntityTypes.QUOKKA.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.WOOD_PECKER.get(), SparrowEntity.setAttributes());
-
-            event.put(ModEntityTypes.FELIS.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.FRUIT_FLY.get(), Bee.createAttributes().build());
-            event.put(ModEntityTypes.INDICATOR_IDAE.get(), SparrowEntity.setAttributes());
-            event.put(ModEntityTypes.MANTIS_SHRIMP.get(), MantisShrimp.createAttributes().build());
-            event.put(ModEntityTypes.MEERKAT.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.PALLAS_CAT.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.PANGOLIN.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.PORCUPINE.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.TAPIR.get(), Wolf.createAttributes().build());
-
-            event.put(ModEntityTypes.BETTA.get(), Betta.createLivingAttributes().build());
-            //event.put(ModEntityTypes.ALBATROSS.get(), HarpyEagle.setAttributes());
-            event.put(ModEntityTypes.IBERIAN_PIG.get(), IberianPig.createAttributes().build());
-            event.put(ModEntityTypes.EMU.get(), Emu.createAttributes().build());
-            event.put(ModEntityTypes.CAPYBARA.get(), Capybara.createAttributes().build());
-            event.put(ModEntityTypes.CHAMELEON.get(), Chameleon.createAttributes().build());
-            event.put(ModEntityTypes.PLATYPUS.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.GIRAFFE.get(), Giraffe.createAttributes().build());
-            event.put(ModEntityTypes.CLIONE.get(), Clione.createAttributes().build());
-            event.put(ModEntityTypes.SOOTY_SHEARWATER.get(), SootyShearwater.createAttributes().build());
-            event.put(ModEntityTypes.ASIAN_BEAR.get(), AsianBear.createAttributes().build());
-            event.put(ModEntityTypes.ELECTRIC_CATFISH.get(), ElectricCatfish.createAttributes().build());
-            event.put(ModEntityTypes.FLOWER_MANTIS.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.CASSOWARY.get(), Cassowary.createAttributes().build());
-            event.put(ModEntityTypes.ANCIENT_LIZARD.get(), AncientLizard.createAttributes().build());
-            event.put(ModEntityTypes.MOLE.get(), Mole.createAttributes().build());
-            event.put(ModEntityTypes.URAL_OWL.get(), HarpyEagle.setAttributes());
-            event.put(ModEntityTypes.LEOPARD_GECKO.get(), LeopardGecko.createAttributes().build());
-            event.put(ModEntityTypes.CROCODILE.get(), Wolf.createAttributes().build());
-            event.put(ModEntityTypes.RHINO.get(), Rhino.createAttributes().build());
-            event.put(ModEntityTypes.SQUIRREL.get(), Squirrel.createAttributes().build());
-
-
-            event.put(ModEntityTypes.ORE_SEARCH.get(), Zombie.createAttributes().build());
-            event.put(ModEntityTypes.DIRT_GOLEM.get(), LongTailTit.setAttributes());
-            event.put(ModEntityTypes.PICKAXE_HEAD.get(), IronGolem.createAttributes().build());
-            event.put(ModEntityTypes.SUMMONED_CLIONE.get(), SummonedClioneEntity.createAttributes().build());
-            event.put(ModEntityTypes.DECOY_TAIL.get(), DecoyTailEntity.createAttributes().build());
-        }
-    }
 }
-

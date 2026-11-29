@@ -1280,901 +1280,901 @@ public class ModRecipeProvider extends RecipeProvider {
         //ここまでで一種類
 
         //木材
-        planksFromLog(ModBlocks.CABERNET_SAUVIGNON_PLANKS.get(), ModItemTags.Items.CABERNET_SAUVIGNON_LOGS,4);
-        woodFromLogs(ModBlocks.CABERNET_SAUVIGNON_WOOD.get(), ModBlocks.CABERNET_SAUVIGNON_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_CABERNET_SAUVIGNON_WOOD.get(), ModBlocks.STRIPPED_CABERNET_SAUVIGNON_LOG.get());
+        planksFromLog(ModBlocks.CABERNET_SAUVIGNON.planks().get(), ModItemTags.Items.CABERNET_SAUVIGNON_LOGS,4);
+        woodFromLogs(ModBlocks.CABERNET_SAUVIGNON.wood().get(), ModBlocks.CABERNET_SAUVIGNON.log().get());
+        woodFromLogs(ModBlocks.CABERNET_SAUVIGNON.strippedWood().get(), ModBlocks.CABERNET_SAUVIGNON.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_BUTTON.get())
-        //        .requires(ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        //        .requires(ModBlocks.CABERNET_SAUVIGNON.planks().get())
         //        .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_DOOR.get(),3)
-                .define('B', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.door().get(),3)
+                .define('B', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_FENCE.get(),3)
-                .define('B', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.fence().get(),3)
+                .define('B', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_FENCE_GATE.get())
-                .define('E', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.fenceGate().get())
+                .define('E', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.pressurePlate().get())
+                .define('E', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_SLAB.get(),6)
-                .define('E', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.slab().get(),6)
+                .define('E', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_STAIRS.get(),4)
-                .define('E', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.stairs().get(),4)
+                .define('E', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.CABERNET_SAUVIGNON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CABERNET_SAUVIGNON.trapdoor().get(),2)
+                .define('E', ModBlocks.CABERNET_SAUVIGNON.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_cabernet_sauvignon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CABERNET_SAUVIGNON.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.MAPLE_PLANKS.get(), ModItemTags.Items.MAPLE_LOGS,4);
-        woodFromLogs(ModBlocks.MAPLE_WOOD.get(), ModBlocks.MAPLE_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_MAPLE_WOOD.get(), ModBlocks.STRIPPED_MAPLE_LOG.get());
+        planksFromLog(ModBlocks.MAPLE.planks().get(), ModItemTags.Items.MAPLE_LOGS,4);
+        woodFromLogs(ModBlocks.MAPLE.wood().get(), ModBlocks.MAPLE.log().get());
+        woodFromLogs(ModBlocks.MAPLE.strippedWood().get(), ModBlocks.MAPLE.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_BUTTON.get())
-        //        .requires(ModBlocks.MAPLE_PLANKS.get())
+        //        .requires(ModBlocks.MAPLE.planks().get())
         //        .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_DOOR.get(),3)
-                .define('B', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.door().get(),3)
+                .define('B', ModBlocks.MAPLE.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_FENCE.get(),3)
-                .define('B', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.fence().get(),3)
+                .define('B', ModBlocks.MAPLE.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_FENCE_GATE.get())
-                .define('E', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.fenceGate().get())
+                .define('E', ModBlocks.MAPLE.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.pressurePlate().get())
+                .define('E', ModBlocks.MAPLE.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_SLAB.get(),6)
-                .define('E', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.slab().get(),6)
+                .define('E', ModBlocks.MAPLE.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_STAIRS.get(),4)
-                .define('E', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.stairs().get(),4)
+                .define('E', ModBlocks.MAPLE.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.MAPLE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.MAPLE.trapdoor().get(),2)
+                .define('E', ModBlocks.MAPLE.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_maple_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.MAPLE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.MAPLE.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.CHERRY_PLANKS.get(), ModItemTags.Items.CHERRY_LOGS,4);
-        woodFromLogs(ModBlocks.CHERRY_WOOD.get(), ModBlocks.CHERRY_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_CHERRY_WOOD.get(), ModBlocks.STRIPPED_CHERRY_LOG.get());
+        planksFromLog(ModBlocks.CHERRY.planks().get(), ModItemTags.Items.CHERRY_LOGS,4);
+        woodFromLogs(ModBlocks.CHERRY.wood().get(), ModBlocks.CHERRY.log().get());
+        woodFromLogs(ModBlocks.CHERRY.strippedWood().get(), ModBlocks.CHERRY.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_BUTTON.get())
-        //        .requires(ModBlocks.CHERRY_PLANKS.get())
+        //        .requires(ModBlocks.CHERRY.planks().get())
         //        .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_DOOR.get(),3)
-                .define('B', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.door().get(),3)
+                .define('B', ModBlocks.CHERRY.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_FENCE.get(),3)
-                .define('B', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.fence().get(),3)
+                .define('B', ModBlocks.CHERRY.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_FENCE_GATE.get())
-                .define('E', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.fenceGate().get())
+                .define('E', ModBlocks.CHERRY.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.pressurePlate().get())
+                .define('E', ModBlocks.CHERRY.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_SLAB.get(),6)
-                .define('E', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.slab().get(),6)
+                .define('E', ModBlocks.CHERRY.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_STAIRS.get(),4)
-                .define('E', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.stairs().get(),4)
+                .define('E', ModBlocks.CHERRY.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.CHERRY_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CHERRY.trapdoor().get(),2)
+                .define('E', ModBlocks.CHERRY.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_cherry_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CHERRY_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CHERRY.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.BANANA_PLANKS.get(), ModItemTags.Items.BANANA_LOGS,4);
-        woodFromLogs(ModBlocks.BANANA_WOOD.get(), ModBlocks.BANANA_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_BANANA_WOOD.get(), ModBlocks.STRIPPED_BANANA_LOG.get());
+        planksFromLog(ModBlocks.BANANA.planks().get(), ModItemTags.Items.BANANA_LOGS,4);
+        woodFromLogs(ModBlocks.BANANA.wood().get(), ModBlocks.BANANA.log().get());
+        woodFromLogs(ModBlocks.BANANA.strippedWood().get(), ModBlocks.BANANA.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.BANANA_BUTTON.get())
-        //        .requires(ModBlocks.BANANA_PLANKS.get())
+        //        .requires(ModBlocks.BANANA.planks().get())
         //        .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.BANANA.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_DOOR.get(),3)
-                .define('B', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.door().get(),3)
+                .define('B', ModBlocks.BANANA.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_FENCE.get(),3)
-                .define('B', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.fence().get(),3)
+                .define('B', ModBlocks.BANANA.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_FENCE_GATE.get())
-                .define('E', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.fenceGate().get())
+                .define('E', ModBlocks.BANANA.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.pressurePlate().get())
+                .define('E', ModBlocks.BANANA.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_SLAB.get(),6)
-                .define('E', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.slab().get(),6)
+                .define('E', ModBlocks.BANANA.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_STAIRS.get(),4)
-                .define('E', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.stairs().get(),4)
+                .define('E', ModBlocks.BANANA.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.BANANA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.BANANA.trapdoor().get(),2)
+                .define('E', ModBlocks.BANANA.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_banana_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.BANANA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.BANANA.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.COCONUT_PLANKS.get(), ModItemTags.Items.COCONUT_LOGS,4);
-        woodFromLogs(ModBlocks.COCONUT_WOOD.get(), ModBlocks.COCONUT_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_COCONUT_WOOD.get(), ModBlocks.STRIPPED_COCONUT_LOG.get());
+        planksFromLog(ModBlocks.COCONUT.planks().get(), ModItemTags.Items.COCONUT_LOGS,4);
+        woodFromLogs(ModBlocks.COCONUT.wood().get(), ModBlocks.COCONUT.log().get());
+        woodFromLogs(ModBlocks.COCONUT.strippedWood().get(), ModBlocks.COCONUT.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_BUTTON.get())
-        //        .requires(ModBlocks.COCONUT_PLANKS.get())
+        //        .requires(ModBlocks.COCONUT.planks().get())
         //        .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_DOOR.get(),3)
-                .define('B', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.door().get(),3)
+                .define('B', ModBlocks.COCONUT.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_FENCE.get(),3)
-                .define('B', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.fence().get(),3)
+                .define('B', ModBlocks.COCONUT.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_FENCE_GATE.get())
-                .define('E', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.fenceGate().get())
+                .define('E', ModBlocks.COCONUT.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.pressurePlate().get())
+                .define('E', ModBlocks.COCONUT.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_SLAB.get(),6)
-                .define('E', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.slab().get(),6)
+                .define('E', ModBlocks.COCONUT.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_STAIRS.get(),4)
-                .define('E', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.stairs().get(),4)
+                .define('E', ModBlocks.COCONUT.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.COCONUT_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COCONUT.trapdoor().get(),2)
+                .define('E', ModBlocks.COCONUT.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_coconut_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COCONUT_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COCONUT.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.PEACH_PLANKS.get(), ModItemTags.Items.PEACH_LOGS,4);
-        woodFromLogs(ModBlocks.PEACH_WOOD.get(), ModBlocks.PEACH_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_PEACH_WOOD.get(), ModBlocks.STRIPPED_PEACH_LOG.get());
+        planksFromLog(ModBlocks.PEACH.planks().get(), ModItemTags.Items.PEACH_LOGS,4);
+        woodFromLogs(ModBlocks.PEACH.wood().get(), ModBlocks.PEACH.log().get());
+        woodFromLogs(ModBlocks.PEACH.strippedWood().get(), ModBlocks.PEACH.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.PEACH_BUTTON.get())
-        //        .requires(ModBlocks.PEACH_PLANKS.get())
+        //        .requires(ModBlocks.PEACH.planks().get())
         //        .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.PEACH.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_DOOR.get(),3)
-                .define('B', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.door().get(),3)
+                .define('B', ModBlocks.PEACH.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_FENCE.get(),3)
-                .define('B', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.fence().get(),3)
+                .define('B', ModBlocks.PEACH.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_FENCE_GATE.get())
-                .define('E', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.fenceGate().get())
+                .define('E', ModBlocks.PEACH.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.pressurePlate().get())
+                .define('E', ModBlocks.PEACH.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_SLAB.get(),6)
-                .define('E', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.slab().get(),6)
+                .define('E', ModBlocks.PEACH.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_STAIRS.get(),4)
-                .define('E', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.stairs().get(),4)
+                .define('E', ModBlocks.PEACH.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.PEACH_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PEACH.trapdoor().get(),2)
+                .define('E', ModBlocks.PEACH.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_peach_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PEACH_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PEACH.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.ALMOND_PLANKS.get(), ModItemTags.Items.ALMOND_LOGS,4);
-        woodFromLogs(ModBlocks.ALMOND_WOOD.get(), ModBlocks.ALMOND_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_ALMOND_WOOD.get(), ModBlocks.STRIPPED_ALMOND_LOG.get());
+        planksFromLog(ModBlocks.ALMOND.planks().get(), ModItemTags.Items.ALMOND_LOGS,4);
+        woodFromLogs(ModBlocks.ALMOND.wood().get(), ModBlocks.ALMOND.log().get());
+        woodFromLogs(ModBlocks.ALMOND.strippedWood().get(), ModBlocks.ALMOND.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_BUTTON.get())
-        //        .requires(ModBlocks.ALMOND_PLANKS.get())
+        //        .requires(ModBlocks.ALMOND.planks().get())
         //        .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_DOOR.get(),3)
-                .define('B', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.door().get(),3)
+                .define('B', ModBlocks.ALMOND.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_FENCE.get(),3)
-                .define('B', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.fence().get(),3)
+                .define('B', ModBlocks.ALMOND.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_FENCE_GATE.get())
-                .define('E', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.fenceGate().get())
+                .define('E', ModBlocks.ALMOND.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.pressurePlate().get())
+                .define('E', ModBlocks.ALMOND.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_SLAB.get(),6)
-                .define('E', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.slab().get(),6)
+                .define('E', ModBlocks.ALMOND.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_STAIRS.get(),4)
-                .define('E', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.stairs().get(),4)
+                .define('E', ModBlocks.ALMOND.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.ALMOND_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.ALMOND.trapdoor().get(),2)
+                .define('E', ModBlocks.ALMOND.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_almond_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.ALMOND_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.ALMOND.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.DURIAN_PLANKS.get(), ModItemTags.Items.DURIAN_LOGS,4);
-        woodFromLogs(ModBlocks.DURIAN_WOOD.get(), ModBlocks.DURIAN_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_DURIAN_WOOD.get(), ModBlocks.STRIPPED_DURIAN_LOG.get());
+        planksFromLog(ModBlocks.DURIAN.planks().get(), ModItemTags.Items.DURIAN_LOGS,4);
+        woodFromLogs(ModBlocks.DURIAN.wood().get(), ModBlocks.DURIAN.log().get());
+        woodFromLogs(ModBlocks.DURIAN.strippedWood().get(), ModBlocks.DURIAN.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_BUTTON.get())
-        //        .requires(ModBlocks.DURIAN_PLANKS.get())
+        //        .requires(ModBlocks.DURIAN.planks().get())
         //        .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_DOOR.get(),3)
-                .define('B', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.door().get(),3)
+                .define('B', ModBlocks.DURIAN.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_FENCE.get(),3)
-                .define('B', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.fence().get(),3)
+                .define('B', ModBlocks.DURIAN.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_FENCE_GATE.get())
-                .define('E', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.fenceGate().get())
+                .define('E', ModBlocks.DURIAN.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.pressurePlate().get())
+                .define('E', ModBlocks.DURIAN.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_SLAB.get(),6)
-                .define('E', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.slab().get(),6)
+                .define('E', ModBlocks.DURIAN.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_STAIRS.get(),4)
-                .define('E', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.stairs().get(),4)
+                .define('E', ModBlocks.DURIAN.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.DURIAN_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.DURIAN.trapdoor().get(),2)
+                .define('E', ModBlocks.DURIAN.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_durian_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.DURIAN_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.DURIAN.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.PLUM_PLANKS.get(), ModItemTags.Items.PLUM_LOGS,4);
-        woodFromLogs(ModBlocks.PLUM_WOOD.get(), ModBlocks.PLUM_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_PLUM_WOOD.get(), ModBlocks.STRIPPED_PLUM_LOG.get());
+        planksFromLog(ModBlocks.PLUM.planks().get(), ModItemTags.Items.PLUM_LOGS,4);
+        woodFromLogs(ModBlocks.PLUM.wood().get(), ModBlocks.PLUM.log().get());
+        woodFromLogs(ModBlocks.PLUM.strippedWood().get(), ModBlocks.PLUM.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.PLUM_BUTTON.get())
-        //        .requires(ModBlocks.PLUM_PLANKS.get())
+        //        .requires(ModBlocks.PLUM.planks().get())
         //        .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.PLUM.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_DOOR.get(),3)
-                .define('B', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.door().get(),3)
+                .define('B', ModBlocks.PLUM.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_FENCE.get(),3)
-                .define('B', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.fence().get(),3)
+                .define('B', ModBlocks.PLUM.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_FENCE_GATE.get())
-                .define('E', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.fenceGate().get())
+                .define('E', ModBlocks.PLUM.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.pressurePlate().get())
+                .define('E', ModBlocks.PLUM.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_SLAB.get(),6)
-                .define('E', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.slab().get(),6)
+                .define('E', ModBlocks.PLUM.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_STAIRS.get(),4)
-                .define('E', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.stairs().get(),4)
+                .define('E', ModBlocks.PLUM.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.PLUM_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.PLUM.trapdoor().get(),2)
+                .define('E', ModBlocks.PLUM.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_plum_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.PLUM_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.PLUM.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.COLA_PLANKS.get(), ModItemTags.Items.COLA_LOGS,4);
-        woodFromLogs(ModBlocks.COLA_WOOD.get(), ModBlocks.COLA_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_COLA_WOOD.get(), ModBlocks.STRIPPED_COLA_LOG.get());
+        planksFromLog(ModBlocks.COLA.planks().get(), ModItemTags.Items.COLA_LOGS,4);
+        woodFromLogs(ModBlocks.COLA.wood().get(), ModBlocks.COLA.log().get());
+        woodFromLogs(ModBlocks.COLA.strippedWood().get(), ModBlocks.COLA.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.COLA_BUTTON.get())
-        //        .requires(ModBlocks.COLA_PLANKS.get())
+        //        .requires(ModBlocks.COLA.planks().get())
         //        .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.COLA.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_DOOR.get(),3)
-                .define('B', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.door().get(),3)
+                .define('B', ModBlocks.COLA.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_FENCE.get(),3)
-                .define('B', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.fence().get(),3)
+                .define('B', ModBlocks.COLA.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_FENCE_GATE.get())
-                .define('E', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.fenceGate().get())
+                .define('E', ModBlocks.COLA.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.pressurePlate().get())
+                .define('E', ModBlocks.COLA.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_SLAB.get(),6)
-                .define('E', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.slab().get(),6)
+                .define('E', ModBlocks.COLA.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_STAIRS.get(),4)
-                .define('E', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.stairs().get(),4)
+                .define('E', ModBlocks.COLA.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.COLA_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COLA.trapdoor().get(),2)
+                .define('E', ModBlocks.COLA.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_cola_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COLA_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COLA.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.LEMON_PLANKS.get(), ModItemTags.Items.LEMON_LOGS,4);
-        woodFromLogs(ModBlocks.LEMON_WOOD.get(), ModBlocks.LEMON_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_LEMON_WOOD.get(), ModBlocks.STRIPPED_LEMON_LOG.get());
+        planksFromLog(ModBlocks.LEMON.planks().get(), ModItemTags.Items.LEMON_LOGS,4);
+        woodFromLogs(ModBlocks.LEMON.wood().get(), ModBlocks.LEMON.log().get());
+        woodFromLogs(ModBlocks.LEMON.strippedWood().get(), ModBlocks.LEMON.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.LEMON_BUTTON.get())
-        //        .requires(ModBlocks.LEMON_PLANKS.get())
+        //        .requires(ModBlocks.LEMON.planks().get())
         //        .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.LEMON.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_DOOR.get(),3)
-                .define('B', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.door().get(),3)
+                .define('B', ModBlocks.LEMON.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_FENCE.get(),3)
-                .define('B', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.fence().get(),3)
+                .define('B', ModBlocks.LEMON.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_FENCE_GATE.get())
-                .define('E', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.fenceGate().get())
+                .define('E', ModBlocks.LEMON.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.pressurePlate().get())
+                .define('E', ModBlocks.LEMON.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_SLAB.get(),6)
-                .define('E', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.slab().get(),6)
+                .define('E', ModBlocks.LEMON.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_STAIRS.get(),4)
-                .define('E', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.stairs().get(),4)
+                .define('E', ModBlocks.LEMON.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.LEMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.LEMON.trapdoor().get(),2)
+                .define('E', ModBlocks.LEMON.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_lemon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.LEMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.LEMON.planks().get()).build()))
                 .save(consumer);
         //ここまでで一種類
 
-        planksFromLog(ModBlocks.CINNAMON_PLANKS.get(), ModItemTags.Items.CINNAMON_LOGS,4);
-        woodFromLogs(ModBlocks.CINNAMON_WOOD.get(), ModBlocks.CINNAMON_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_CINNAMON_WOOD.get(), ModBlocks.STRIPPED_CINNAMON_LOG.get());
+        planksFromLog(ModBlocks.CINNAMON.planks().get(), ModItemTags.Items.CINNAMON_LOGS,4);
+        woodFromLogs(ModBlocks.CINNAMON.wood().get(), ModBlocks.CINNAMON.log().get());
+        woodFromLogs(ModBlocks.CINNAMON.strippedWood().get(), ModBlocks.CINNAMON.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_BUTTON.get())
-        //        .requires(ModBlocks.CINNAMON_PLANKS.get())
+        //        .requires(ModBlocks.CINNAMON.planks().get())
         //        .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_DOOR.get(),3)
-                .define('B', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.door().get(),3)
+                .define('B', ModBlocks.CINNAMON.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_FENCE.get(),3)
-                .define('B', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.fence().get(),3)
+                .define('B', ModBlocks.CINNAMON.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_FENCE_GATE.get())
-                .define('E', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.fenceGate().get())
+                .define('E', ModBlocks.CINNAMON.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.pressurePlate().get())
+                .define('E', ModBlocks.CINNAMON.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_SLAB.get(),6)
-                .define('E', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.slab().get(),6)
+                .define('E', ModBlocks.CINNAMON.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_STAIRS.get(),4)
-                .define('E', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.stairs().get(),4)
+                .define('E', ModBlocks.CINNAMON.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.CINNAMON_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.CINNAMON.trapdoor().get(),2)
+                .define('E', ModBlocks.CINNAMON.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_cinnamon_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.CINNAMON_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.CINNAMON.planks().get()).build()))
                 .save(consumer);
 
 
 
-        planksFromLog(ModBlocks.COFFEE_PLANKS.get(), ModItemTags.Items.COFFEE_LOGS,4);
-        woodFromLogs(ModBlocks.COFFEE_WOOD.get(), ModBlocks.COFFEE_LOG.get());
-        woodFromLogs(ModBlocks.STRIPPED_COFFEE_WOOD.get(), ModBlocks.STRIPPED_COFFEE_LOG.get());
+        planksFromLog(ModBlocks.COFFEE.planks().get(), ModItemTags.Items.COFFEE_LOGS,4);
+        woodFromLogs(ModBlocks.COFFEE.wood().get(), ModBlocks.COFFEE.log().get());
+        woodFromLogs(ModBlocks.COFFEE.strippedWood().get(), ModBlocks.COFFEE.strippedLog().get());
 
         //ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_BUTTON.get())
-        //        .requires(ModBlocks.COFFEE_PLANKS.get())
+        //        .requires(ModBlocks.COFFEE.planks().get())
         //        .unlockedBy("has_COFFEE_planks", inventoryTrigger(ItemPredicate.Builder.item()
-        //                .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+        //                .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
         //        .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_DOOR.get(),3)
-                .define('B', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.door().get(),3)
+                .define('B', ModBlocks.COFFEE.planks().get())
                 .pattern("BB")
                 .pattern("BB")
                 .pattern("BB")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_FENCE.get(),3)
-                .define('B', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.fence().get(),3)
+                .define('B', ModBlocks.COFFEE.planks().get())
                 .define('E', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_FENCE_GATE.get())
-                .define('E', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.fenceGate().get())
+                .define('E', ModBlocks.COFFEE.planks().get())
                 .define('B', Items.STICK)
                 .pattern("BEB")
                 .pattern("BEB")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_PRESSURE_PLATE.get())
-                .define('E', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.pressurePlate().get())
+                .define('E', ModBlocks.COFFEE.planks().get())
                 .pattern("EE")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_SLAB.get(),6)
-                .define('E', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.slab().get(),6)
+                .define('E', ModBlocks.COFFEE.planks().get())
                 .pattern("EEE")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_STAIRS.get(),4)
-                .define('E', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.stairs().get(),4)
+                .define('E', ModBlocks.COFFEE.planks().get())
                 .pattern("E  ")
                 .pattern("EE ")
                 .pattern("EEE")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE_TRAPDOOR.get(),2)
-                .define('E', ModBlocks.COFFEE_PLANKS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.COFFEE.trapdoor().get(),2)
+                .define('E', ModBlocks.COFFEE.planks().get())
                 .pattern("EEE")
                 .pattern("EEE")
                 .unlockedBy("has_coffee_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(this.items, ModBlocks.COFFEE_PLANKS.get()).build()))
+                        .of(this.items, ModBlocks.COFFEE.planks().get()).build()))
                 .save(consumer);
 
         ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModBlocks.RAW_COFFEE_BLOCK.get())

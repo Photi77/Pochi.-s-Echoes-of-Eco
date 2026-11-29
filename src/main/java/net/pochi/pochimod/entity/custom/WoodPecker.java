@@ -242,7 +242,7 @@ public class WoodPecker extends Animal implements FlyingAnimal {
          */
         protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
             BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(ModBlocks.MAPLE_LOG.get());
+            return blockstate.is(ModBlocks.MAPLE.log().get());
         }
 
         /**
@@ -265,7 +265,7 @@ public class WoodPecker extends Animal implements FlyingAnimal {
         protected void onReachedTarget() {
             if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)WoodPecker.this.level(), WoodPecker.this)).canGrief()) {
                 BlockState blockstate = WoodPecker.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(ModBlocks.MAPLE_LOG.get())) {
+                if (blockstate.is(ModBlocks.MAPLE.log().get())) {
                     this.stripped(blockstate, blockPos);
                     ticksWaited = 0;
                 }
@@ -285,7 +285,7 @@ public class WoodPecker extends Animal implements FlyingAnimal {
             }
 
             WoodPecker.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
-            WoodPecker.this.level().setBlock(pos, ModBlocks.STRIPPED_MAPLE_LOG.get().defaultBlockState(),11);
+            WoodPecker.this.level().setBlock(pos, ModBlocks.MAPLE.strippedLog().get().defaultBlockState(),11);
         }
 
         public boolean canUse() {

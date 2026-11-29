@@ -175,7 +175,7 @@ public class DeerEntity extends AbstractHorse{
          */
         protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
             BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(ModBlocks.CINNAMON_LOG.get());
+            return blockstate.is(ModBlocks.CINNAMON.log().get());
         }
 
         /**
@@ -198,7 +198,7 @@ public class DeerEntity extends AbstractHorse{
         protected void onReachedTarget() {
             if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)DeerEntity.this.level(), DeerEntity.this)).canGrief()) {
                 BlockState blockstate = DeerEntity.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(ModBlocks.CINNAMON_LOG.get())) {
+                if (blockstate.is(ModBlocks.CINNAMON.log().get())) {
                     this.stripped(blockstate, blockPos);
                     ticksWaited = 0;
                 }
@@ -218,7 +218,7 @@ public class DeerEntity extends AbstractHorse{
             }
 
             DeerEntity.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
-            DeerEntity.this.level().setBlock(pos, ModBlocks.STRIPPED_CINNAMON_LOG.get().defaultBlockState(),11);
+            DeerEntity.this.level().setBlock(pos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState(),11);
         }
 
         public boolean canUse() {

@@ -186,11 +186,11 @@ public class Kiwi extends Animal {
                 }
             } else {
                 if (itemstack.isEmpty()) {
-                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, ModBlocks.KIWI_SAPLING.get().asItem().getDefaultInstance());
+                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, ModBlocks.KIWI.sapling().get().asItem().getDefaultInstance());
                     --j;
                 }
                 if (j > 0) {
-                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(ModBlocks.KIWI_SAPLING.get().asItem(), j));
+                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(ModBlocks.KIWI.sapling().get().asItem(), j));
                 }
             }
 

@@ -9,7 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.pochi.pochimod.block.ModBlocks;
-import net.pochi.pochimod.block.custom.fruits.CoffeeBlock;
+import net.pochi.pochimod.block.custom.fruits.WallFruitBlock;
 import net.pochi.pochimod.world.feature.ModTreeDecoratorType;
 
 import java.util.List;
@@ -46,7 +46,7 @@ public class CoffeeDecorator extends TreeDecorator {
                         Direction direction1 = direction.getOpposite();
                         BlockPos blockpos = p_226026_.offset(direction1.getStepX(), 0, direction1.getStepZ());
                         if (pContext.isAir(blockpos)) {
-                            pContext.setBlock(blockpos, ModBlocks.COFFEE_FRUIT.get().defaultBlockState().setValue(CoffeeBlock.AGE, Integer.valueOf(randomsource.nextInt(3))).setValue(CoffeeBlock.FACING, direction));
+                            pContext.setBlock(blockpos, ModBlocks.COFFEE_FRUIT.get().defaultBlockState().setValue(WallFruitBlock.AGE, Integer.valueOf(randomsource.nextInt(3))).setValue(WallFruitBlock.FACING, direction));
                         }
                     }
                 }

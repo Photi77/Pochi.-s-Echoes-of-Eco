@@ -134,46 +134,46 @@ public class ModPlacedFeatures {
 
 
         register(context,SAUVICON_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SAUVICON_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.CABERNET_SAUVIGNON_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.CABERNET_SAUVIGNON.sapling().get()));
 
         register(context,MAPLE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.MAPLE_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.MAPLE_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.MAPLE.sapling().get()));
 
         register(context,CINNAMON_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.CINNAMON_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.CINNAMON_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.CINNAMON.sapling().get()));
 
         register(context,COLA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.COLA_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.COLA_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),ModBlocks.COLA.sapling().get()));
 
         register(context,LEMON_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.LEMON_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.LEMON_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.LEMON.sapling().get()));
 
         register(context,PLUM_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.PLUM_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.PLUM_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.PLUM.sapling().get()));
 
         register(context,CHERRY_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.CHERRY_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.CHERRY_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.CHERRY.sapling().get()));
 
         register(context,BANANA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.BANANA_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.BANANA_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.BANANA.sapling().get()));
 
         register(context,COCONUT_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.COCONUT_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.COCONUT_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.COCONUT.sapling().get()));
 
         register(context,PEACH_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.PEACH_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.PEACH_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.PEACH.sapling().get()));
 
         register(context,ALMOND_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.ALMOND_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.ALMOND_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.ALMOND.sapling().get()));
 
         register(context,DURIAN_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.DURIAN_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.DURIAN_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.DURIAN.sapling().get()));
 
         register(context,COFFEE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.COFFEE_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.COFFEE_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.COFFEE.sapling().get()));
 
         register(context,KIWI_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.KIWI_KEY),
-                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.KIWI_SAPLING.get()));
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.KIWI.sapling().get()));
 
 
         register(context,CHROMITE_PLACED_KEY,configuredFeatures.getOrThrow(ModConfiguredFeatures.OVERWORLD_CHROMITE_ORE_KEY),

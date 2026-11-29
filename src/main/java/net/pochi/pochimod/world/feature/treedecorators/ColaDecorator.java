@@ -9,7 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.pochi.pochimod.block.ModBlocks;
-import net.pochi.pochimod.block.custom.fruits.ColaBlock;
+import net.pochi.pochimod.block.custom.fruits.WallFruitBlock;
 import net.pochi.pochimod.world.feature.ModTreeDecoratorType;
 
 import java.util.List;
@@ -48,7 +48,7 @@ public class ColaDecorator extends TreeDecorator {
                         Direction direction1 = direction.getOpposite();
                         BlockPos blockpos = p_226026_.offset(direction1.getStepX(), 0, direction1.getStepZ());
                         if (pContext.isAir(blockpos)) {
-                            pContext.setBlock(blockpos, ModBlocks.COLA_FRUIT.get().defaultBlockState().setValue(ColaBlock.AGE, Integer.valueOf(randomsource.nextInt(3))).setValue(ColaBlock.FACING, direction));
+                            pContext.setBlock(blockpos, ModBlocks.COLA_FRUIT.get().defaultBlockState().setValue(WallFruitBlock.AGE, Integer.valueOf(randomsource.nextInt(3))).setValue(WallFruitBlock.FACING, direction));
                         }
                     }
                 }

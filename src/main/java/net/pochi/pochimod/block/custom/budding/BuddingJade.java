@@ -29,13 +29,13 @@ public class BuddingJade extends BuddingAmethystBlock {
             BlockState blockstate = p_220899_.getBlockState(blockpos);
             Block block = null;
             if (canClusterGrowAtState(blockstate)) {
-                block = ModBlocks.SMALL_JADE_BUD.get();
-            } else if (blockstate.is(ModBlocks.SMALL_JADE_BUD.get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = ModBlocks.MEDIUM_JADE_BUD.get();
-            } else if (blockstate.is(ModBlocks.MEDIUM_JADE_BUD.get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = ModBlocks.LARGE_JADE_BUD.get();
-            } else if (blockstate.is(ModBlocks.LARGE_JADE_BUD.get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
-                block = ModBlocks.JADE_CLUSTER.get();
+                block = ModBlocks.JADE.smallBud().get();
+            } else if (blockstate.is(ModBlocks.JADE.smallBud().get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
+                block = ModBlocks.JADE.mediumBud().get();
+            } else if (blockstate.is(ModBlocks.JADE.mediumBud().get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
+                block = ModBlocks.JADE.largeBud().get();
+            } else if (blockstate.is(ModBlocks.JADE.largeBud().get()) && blockstate.getValue(AmethystClusterBlock.FACING) == direction) {
+                block = ModBlocks.JADE.cluster().get();
             }
 
             if (block != null) {

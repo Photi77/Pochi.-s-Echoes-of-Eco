@@ -225,45 +225,45 @@ public class ModConfiguredFeatures {
 
         //カベルネソービニヨン
         register(context,SAUVICON_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.GRAPE_BLOCK.get().defaultBlockState().setValue(GrapeBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.GRAPE_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        GrapeBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_SAUVICON_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.CABERNET_SAUVIGNON.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.GRAPE_BLOCK.get().defaultBlockState().setValue(GrapeBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.GRAPE_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        GrapeBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
 
         //楓
         register(context,MAPLE_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.MAPLE_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.MAPLE.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.MAPLE_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.MAPLE.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2)).build());
 
         //シナモン
         register(context,CINNAMON_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.CINNAMON_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.CINNAMON.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.CINNAMON_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.CINNAMON.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2)).build());
 
@@ -274,161 +274,161 @@ public class ModConfiguredFeatures {
 
         //lemon
         register(context,LEMON_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.LEMON_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.LEMON.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.LEMON_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.LEMON.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.LEMON_BLOCK.get().defaultBlockState().setValue(LemonBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.LEMON_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        LemonBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
 
 
         register(context,TALL_LEMON_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.LEMON_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.LEMON.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.LEMON_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.LEMON.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.LEMON_BLOCK.get().defaultBlockState().setValue(LemonBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.LEMON_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        LemonBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,PLUM_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.PLUM_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.PLUM.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.PLUM_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.PLUM.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PLUM_BLOCK.get().defaultBlockState().setValue(PlumBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PLUM_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        PlumBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_PLUM_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.PLUM_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.PLUM.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.PLUM_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.PLUM.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PLUM_BLOCK.get().defaultBlockState().setValue(PlumBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PLUM_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        PlumBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,CHERRY_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.CHERRY_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.CHERRY.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.CHERRY_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.CHERRY.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.CHERRY_BLOCK.get().defaultBlockState().setValue(CherryBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.CHERRY_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        CherryBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_CHERRY_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.CHERRY_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.CHERRY.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.CHERRY_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.CHERRY.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.CHERRY_BLOCK.get().defaultBlockState().setValue(CherryBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.CHERRY_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        CherryBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,BANANA_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.BANANA_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.BANANA.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.BANANA_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.BANANA.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.BANANA_BLOCK.get().defaultBlockState().setValue(BananaBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.BANANA_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        BananaBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_BANANA_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.BANANA_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.BANANA.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.BANANA_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.BANANA.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.BANANA_BLOCK.get().defaultBlockState().setValue(BananaBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.BANANA_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        BananaBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,COCONUT_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.COCONUT_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.COCONUT.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.COCONUT_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.COCONUT.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.COCONUT_BLOCK.get().defaultBlockState().setValue(CoconutBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.COCONUT_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        CoconutBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_COCONUT_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.COCONUT_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.COCONUT.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.COCONUT_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.COCONUT.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.COCONUT_BLOCK.get().defaultBlockState().setValue(CoconutBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.COCONUT_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        CoconutBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,PEACH_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.PEACH_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.PEACH.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.PEACH_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.PEACH.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PEACH_BLOCK.get().defaultBlockState().setValue(PeachBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PEACH_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        PeachBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_PEACH_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.PEACH_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.PEACH.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.PEACH_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.PEACH.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PEACH_BLOCK.get().defaultBlockState().setValue(PeachBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.PEACH_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        PeachBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,ALMOND_KEY,Feature.TREE, creatAlmondTree().decorators(ImmutableList.of(new AlmondDecorator(0.5F),
@@ -445,29 +445,29 @@ public class ModConfiguredFeatures {
 
 
         register(context,KIWI_KEY ,Feature.TREE,new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.KIWI_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.KIWI.log().get()),
                 new StraightTrunkPlacer(5, 6, 3),
-                BlockStateProvider.simple(ModBlocks.KIWI_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.KIWI.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.KIWI_BLOCK.get().defaultBlockState().setValue(GrapeBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.KIWI_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        KiwiBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
         register(context,TALL_KIWI_KEY ,Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.KIWI_LOG.get()),
+                BlockStateProvider.simple(ModBlocks.KIWI.log().get()),
                 new StraightTrunkPlacer(4, 5, 2),
-                BlockStateProvider.simple(ModBlocks.KIWI_LEAVES.get()),
+                BlockStateProvider.simple(ModBlocks.KIWI.leaves().get()),
                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 4),
                 new TwoLayersFeatureSize(1, 0, 2))
                 .decorators(List.of(
                         new AttachedToLeavesDecorator(0.14F, 1, 0,
-                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.KIWI_BLOCK.get().defaultBlockState().setValue(GrapeBlock.HANGING,
+                                new RandomizedIntStateProvider(BlockStateProvider.simple(ModBlocks.KIWI_BLOCK.get().defaultBlockState().setValue(HangingFruitBlock.HANGING,
                                         Boolean.valueOf(true))),
-                                        KiwiBlock.AGE,
+                                        HangingFruitBlock.AGE,
                                         UniformInt.of(0, 4)), 2, List.of(Direction.DOWN)))).ignoreVines().build());
 
 
@@ -550,30 +550,30 @@ public class ModConfiguredFeatures {
 
         register(context, CINNABAR_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.CINNABAR_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_CINNABAR.get()),
+                        BlockStateProvider.simple(ModBlocks.CINNABAR.block().get()), BlockStateProvider.simple(ModBlocks.CINNABAR.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_CINNABAR_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_CINNABAR_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_CINNABAR_BUD.get().defaultBlockState(), ModBlocks.CINNABAR_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.CINNABAR.smallBud().get().defaultBlockState(), ModBlocks.CINNABAR.mediumBud().get().defaultBlockState(),
+                                ModBlocks.CINNABAR.largeBud().get().defaultBlockState(), ModBlocks.CINNABAR.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, BLACK_DIAMOND_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.BLACK_DIAMOND_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_BLACK_DIAMOND.get()),
+                        BlockStateProvider.simple(ModBlocks.BLACK_DIAMOND.block().get()), BlockStateProvider.simple(ModBlocks.BLACK_DIAMOND.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_BLACK_DIAMOND_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_BLACK_DIAMOND_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_BLACK_DIAMOND_BUD.get().defaultBlockState(), ModBlocks.BLACK_DIAMOND_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.BLACK_DIAMOND.smallBud().get().defaultBlockState(), ModBlocks.BLACK_DIAMOND.mediumBud().get().defaultBlockState(),
+                                ModBlocks.BLACK_DIAMOND.largeBud().get().defaultBlockState(), ModBlocks.BLACK_DIAMOND.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, YELLOW_DIAMOND_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.YELLOW_DIAMOND_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_YELLOW_DIAMOND.get()),
+                        BlockStateProvider.simple(ModBlocks.YELLOW_DIAMOND.block().get()), BlockStateProvider.simple(ModBlocks.YELLOW_DIAMOND.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_YELLOW_DIAMOND_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_YELLOW_DIAMOND_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_YELLOW_DIAMOND_BUD.get().defaultBlockState(), ModBlocks.YELLOW_DIAMOND_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.YELLOW_DIAMOND.smallBud().get().defaultBlockState(), ModBlocks.YELLOW_DIAMOND.mediumBud().get().defaultBlockState(),
+                                ModBlocks.YELLOW_DIAMOND.largeBud().get().defaultBlockState(), ModBlocks.YELLOW_DIAMOND.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
@@ -581,70 +581,70 @@ public class ModConfiguredFeatures {
 
         register(context, MORGANITE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.MORGANITE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_MORGANITE.get()),
+                        BlockStateProvider.simple(ModBlocks.MORGANITE.block().get()), BlockStateProvider.simple(ModBlocks.MORGANITE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_MORGANITE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_MORGANITE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_MORGANITE_BUD.get().defaultBlockState(), ModBlocks.MORGANITE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.MORGANITE.smallBud().get().defaultBlockState(), ModBlocks.MORGANITE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.MORGANITE.largeBud().get().defaultBlockState(), ModBlocks.MORGANITE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, GOSHENITE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.GOSHENITE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_GOSHENITE.get()),
+                        BlockStateProvider.simple(ModBlocks.GOSHENITE.block().get()), BlockStateProvider.simple(ModBlocks.GOSHENITE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_GOSHENITE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_GOSHENITE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_GOSHENITE_BUD.get().defaultBlockState(), ModBlocks.GOSHENITE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.GOSHENITE.smallBud().get().defaultBlockState(), ModBlocks.GOSHENITE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.GOSHENITE.largeBud().get().defaultBlockState(), ModBlocks.GOSHENITE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, RUTILE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.RUTILE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_RUTILE.get()),
+                        BlockStateProvider.simple(ModBlocks.RUTILE.block().get()), BlockStateProvider.simple(ModBlocks.RUTILE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_RUTILE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_RUTILE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_RUTILE_BUD.get().defaultBlockState(), ModBlocks.RUTILE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.RUTILE.smallBud().get().defaultBlockState(), ModBlocks.RUTILE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.RUTILE.largeBud().get().defaultBlockState(), ModBlocks.RUTILE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, JADE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.JADE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_JADE.get()),
+                        BlockStateProvider.simple(ModBlocks.JADE.block().get()), BlockStateProvider.simple(ModBlocks.JADE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_JADE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_JADE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_JADE_BUD.get().defaultBlockState(), ModBlocks.JADE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.JADE.smallBud().get().defaultBlockState(), ModBlocks.JADE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.JADE.largeBud().get().defaultBlockState(), ModBlocks.JADE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, EUCLASE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.EUCLASE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_EUCLASE.get()),
+                        BlockStateProvider.simple(ModBlocks.EUCLASE.block().get()), BlockStateProvider.simple(ModBlocks.EUCLASE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_EUCLASE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_EUCLASE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_EUCLASE_BUD.get().defaultBlockState(), ModBlocks.EUCLASE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.EUCLASE.smallBud().get().defaultBlockState(), ModBlocks.EUCLASE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.EUCLASE.largeBud().get().defaultBlockState(), ModBlocks.EUCLASE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, ALEXANDRITE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.ALEXANDRITE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_ALEXANDRITE.get()),
+                        BlockStateProvider.simple(ModBlocks.ALEXANDRITE.block().get()), BlockStateProvider.simple(ModBlocks.ALEXANDRITE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_ALEXANDRITE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_ALEXANDRITE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_ALEXANDRITE_BUD.get().defaultBlockState(), ModBlocks.ALEXANDRITE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.ALEXANDRITE.smallBud().get().defaultBlockState(), ModBlocks.ALEXANDRITE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.ALEXANDRITE.largeBud().get().defaultBlockState(), ModBlocks.ALEXANDRITE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
 
         register(context, PHOSPHOPHYLITE_GEODE, Feature.GEODE,
                 new GeodeConfiguration(new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR),
-                        BlockStateProvider.simple(ModBlocks.PHOSPHOPHYLITE_BLOCK.get()), BlockStateProvider.simple(ModBlocks.BUDDING_PHOSPHOPHYLITE.get()),
+                        BlockStateProvider.simple(ModBlocks.PHOSPHOPHYLITE.block().get()), BlockStateProvider.simple(ModBlocks.PHOSPHOPHYLITE.budding().get()),
                         BlockStateProvider.simple(Blocks.CALCITE), BlockStateProvider.simple(Blocks.SMOOTH_BASALT),
-                        List.of(ModBlocks.SMALL_PHOSPHOPHYLITE_BUD.get().defaultBlockState(), ModBlocks.MEDIUM_PHOSPHOPHYLITE_BUD.get().defaultBlockState(),
-                                ModBlocks.LARGE_PHOSPHOPHYLITE_BUD.get().defaultBlockState(), ModBlocks.PHOSPHOPHYLITE_CLUSTER.get().defaultBlockState()),
+                        List.of(ModBlocks.PHOSPHOPHYLITE.smallBud().get().defaultBlockState(), ModBlocks.PHOSPHOPHYLITE.mediumBud().get().defaultBlockState(),
+                                ModBlocks.PHOSPHOPHYLITE.largeBud().get().defaultBlockState(), ModBlocks.PHOSPHOPHYLITE.cluster().get().defaultBlockState()),
                         BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS), new GeodeLayerSettings(1.7D, 2.2D, 3.2D, 4.2D),
                         new GeodeCrackSettings(0.95D, 2.0D, 2), 0.35D, 0.083D, true,
                         UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05D, 1));
@@ -655,19 +655,19 @@ public class ModConfiguredFeatures {
     }
 
     private static TreeConfiguration.TreeConfigurationBuilder createColaTree() {
-        return createStraightBlobTree(ModBlocks.COLA_LOG, ModBlocks.COLA_LEAVES, 4, 8, 0, 2);
+        return createStraightBlobTree(ModBlocks.COLA.log(), ModBlocks.COLA.leaves(), 4, 8, 0, 2);
     }
 
     private static TreeConfiguration.TreeConfigurationBuilder creatAlmondTree() {
-        return createStraightBlobTree(ModBlocks.ALMOND_LOG, ModBlocks.ALMOND_LEAVES, 4, 8, 0, 2);
+        return createStraightBlobTree(ModBlocks.ALMOND.log(), ModBlocks.ALMOND.leaves(), 4, 8, 0, 2);
     }
 
     private static TreeConfiguration.TreeConfigurationBuilder createDurianTree() {
-        return createStraightBlobTree(ModBlocks.DURIAN_LOG, ModBlocks.DURIAN_LEAVES, 4, 8, 0, 2);
+        return createStraightBlobTree(ModBlocks.DURIAN.log(), ModBlocks.DURIAN.leaves(), 4, 8, 0, 2);
     }
 
     private static TreeConfiguration.TreeConfigurationBuilder createCoffeeTree() {
-        return createStraightBlobTree(ModBlocks.COFFEE_LOG, ModBlocks.COFFEE_LEAVES, 4, 8, 0, 2);
+        return createStraightBlobTree(ModBlocks.COFFEE.log(), ModBlocks.COFFEE.leaves(), 4, 8, 0, 2);
     }
 
     public static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String name) {
