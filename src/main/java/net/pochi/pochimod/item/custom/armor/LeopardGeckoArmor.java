@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
@@ -41,8 +42,24 @@ public class LeopardGeckoArmor extends Item {
     // 再生中のデバフ
     public static final float REGEN_SPEED_PENALTY = -0.20F;
 
-    public LeopardGeckoArmor(Holder<ArmorMaterial> p_40386_, ArmorType p_266831_, Properties p_40388_) {
-        super(p_40388_);
+    public LeopardGeckoArmor(Holder<ArmorMaterial> material, ArmorType type, Properties properties) {
+        super(withArmorComponents(properties, material.value(), type));
+    }
+
+    /**
+     * 1.21.2 以降、ArmorItem はなくなり、防具は Equippable などのコンポーネントで表す。
+     * Item.Properties#humanoidArmor と同じ内容から、耐久値だけを除いたもの。
+     * 1.21.1 のベルトは durability を指定せずに登録していた（耐久値なし）ため、それに合わせる。
+     */
+    private static Properties withArmorComponents(Properties properties, ArmorMaterial material, ArmorType type) {
+        return properties
+                .attributes(material.createAttributes(type))
+                .enchantable(material.enchantmentValue())
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(type.getSlot())
+                                .setEquipSound(material.equipSound())
+                                .setAsset(material.assetId())
+                                .build());
     }
     private PlayState predicate(AnimationTest animationState) {
         return PlayState.STOP;
