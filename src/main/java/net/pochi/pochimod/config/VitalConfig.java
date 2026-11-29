@@ -69,6 +69,14 @@ public class VitalConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_NUTRITION_DEBUFFS;
     public static final ModConfigSpec.BooleanValue ENABLE_EXCESS_EFFECTS;
 
+    // ========== 栄養→空腹度同期 ==========
+    public static final ModConfigSpec.BooleanValue ENABLE_NUTRITION_HUNGER_SYNC;
+    public static final ModConfigSpec.IntValue NUTRITION_HUNGER_SYNC_INTERVAL;
+    public static final ModConfigSpec.DoubleValue NUTRITION_FULL_AVERAGE;
+
+    // ========== 開発用 ==========
+    public static final ModConfigSpec.BooleanValue DEBUG_NUTRITION_LOG;
+
     //モード
     //public static final ModConfigSpec.ConfigValue<HungerSystemMode> HUNGER_SYSTEM_MODE;
 
@@ -285,6 +293,30 @@ public class VitalConfig {
                 .comment("Enable debuffs from excess nutrition (over 120/150)")
                 .comment("Lipid excess causes movement slowdown (obesity), carb excess causes hunger, etc.")
                 .define("enableExcessEffects", true);
+
+        // ===== 栄養→空腹度同期 =====
+        BUILDER.comment(" ");
+        BUILDER.comment("Nutrition to Hunger Sync");
+
+        ENABLE_NUTRITION_HUNGER_SYNC = BUILDER
+                .comment("Sync nutrition average to vanilla hunger bar")
+                .define("enableNutritionHungerSync", false);
+
+        NUTRITION_HUNGER_SYNC_INTERVAL = BUILDER
+                .comment("Interval in ticks for nutrition-hunger sync")
+                .defineInRange("nutritionHungerSyncInterval", 100, 1, 24000);
+
+        NUTRITION_FULL_AVERAGE = BUILDER
+                .comment("Nutrition average value considered 'full' (maps to hunger=20)")
+                .defineInRange("nutritionFullAverage", 100.0, 1.0, 1000.0);
+
+        // ===== 開発用 =====
+        BUILDER.comment(" ");
+        BUILDER.comment("Development / Debug");
+
+        DEBUG_NUTRITION_LOG = BUILDER
+                .comment("[DEV] Log nutrition data flow (sync, eating, Vital Check GUI). Keep false in normal play.")
+                .define("debugNutritionLog", false);
 
         ////モード
         //BUILDER.comment(" ");

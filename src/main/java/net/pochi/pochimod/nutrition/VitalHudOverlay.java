@@ -47,6 +47,9 @@ public class VitalHudOverlay implements GuiLayer {
     private static final int MARKER_DEFICIENCY = 0xFFFFFF00;  // 黄色: 欠乏ライン
     private static final int MARKER_EXCESS     = 0xFFFF6600;  // 橙色: 過剰ライン
 
+    // 文字色は ARGB。1.21.6 以降、アルファが 0 の文字は描かれない
+    private static final int TEXT_COLOR = 0xFFFFFFFF;
+
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -60,7 +63,7 @@ public class VitalHudOverlay implements GuiLayer {
 
         PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
         int startX = MARGIN;
-        int startY = screenHeight - (BAR_HEIGHT + BAR_SPACING) * 5 - MARGIN;
+        int startY = screenHeight - (BAR_HEIGHT + BAR_SPACING) * 6 - MARGIN;
 
         // 水分バー (MAX=100, 過剰なし)
         renderBar(guiGraphics, "H", startX, startY,
@@ -70,7 +73,7 @@ public class VitalHudOverlay implements GuiLayer {
         NutritionType[] types = NutritionType.getAllTypes();
         for (int i = 0; i < types.length; i++) {
             NutritionType type = types[i];
-            int y = startY + BAR_HEIGHT * (i + 1);
+            int y = startY + (BAR_HEIGHT + BAR_SPACING) * (i + 1);
             renderBar(guiGraphics, getShortLabel(type), startX, y,
                     vitalData.getNutrition(type), NutritionType.MAX_VALUE, true);
         }
@@ -86,7 +89,7 @@ public class VitalHudOverlay implements GuiLayer {
         Minecraft mc = Minecraft.getInstance();
 
         // ラベル
-        g.drawString(mc.font, label, x, y, 0xFFFFFF, true);
+        g.drawString(mc.font, label, x, y, TEXT_COLOR, true);
 
         int labelWidth = mc.font.width(label);
         int barX = x + labelWidth + 5;

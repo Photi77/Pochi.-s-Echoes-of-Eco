@@ -58,7 +58,9 @@ public record SyncVitalDataPacket(int hydration, int[] nutritionValues) implemen
 
     public static void handle(SyncVitalDataPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // FMLEnvironment.dist check removed in 1.21.11; handler is registered client-side only
+            // playToClient で登録しているので、このハンドラはクライアントでしか呼ばれない。
+            // ClientPacketHandler（Minecraft を参照する）はこのラムダの中でしか触らないため、
+            // 専用サーバーでは読み込まれない。
             ClientPacketHandler.handleSyncVitalData(packet);
         });
     }

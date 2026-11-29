@@ -27,13 +27,16 @@ public class VitalCheckScreen extends Screen {
     private static final int BORDER_COLOR = 0xFF8B8B8B;
     private static final int BAR_BACKGROUND_COLOR = 0xFF3A3A3A;
     private static final int HYDRATION_COLOR = 0xFF55AAFF; // 水色
+    // 文字色は ARGB。1.21.6 以降、アルファが 0 の文字は描かれない
+    private static final int TEXT_COLOR = 0xFFFFFFFF;
 
     private final PlayerVitalData vitalData;
     private int leftPos;
     private int topPos;
+    private boolean loggedFirstRender;
 
     public VitalCheckScreen(PlayerVitalData vitalData) {
-        super(Component.translatable("gui.yourmod.vital_check.title"));
+        super(Component.translatable("gui.pochimod.vital_check.title"));
         this.vitalData = vitalData;
     }
 
@@ -44,18 +47,26 @@ public class VitalCheckScreen extends Screen {
         // 画面中央に配置
         this.leftPos = (this.width - WINDOW_WIDTH) / 2;
         this.topPos = (this.height - WINDOW_HEIGHT) / 2;
+        NutritionDebug.log("[GUI 4/5] VitalCheckScreen#init size={}x{} pos=({}, {})",
+                this.width, this.height, leftPos, topPos);
+        this.loggedFirstRender = false;
 
         // 閉じるボタンを追加
         this.addRenderableWidget(Button.builder(
-                Component.translatable("gui.yourmod.vital_check.close"),
+                Component.translatable("gui.pochimod.vital_check.close"),
                 button -> this.onClose()
         ).bounds(leftPos + WINDOW_WIDTH / 2 - 50, topPos + WINDOW_HEIGHT - 30, 100, 20).build());
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        // 背景を暗くする
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        // 背景（暗くする・ぼかす）は 1.21.6 以降 Screen#renderWithTooltipAndSubtitles が
+        // render の前に描く。ここで renderBackground を呼ぶとぼかしが二重になり、
+        // "Can only blur once per frame" で落ちる。
+        if (!loggedFirstRender) {
+            loggedFirstRender = true;
+            NutritionDebug.log("[GUI 4/5] VitalCheckScreen#render 1フレーム目 {}", vitalData);
+        }
 
         // ウィンドウ背景
         renderWindow(guiGraphics);
@@ -94,12 +105,12 @@ public class VitalCheckScreen extends Screen {
      * タイトルを描画
      */
     private void renderTitle(GuiGraphics guiGraphics) {
-        Component title = Component.translatable("gui.yourmod.vital_check.title");
+        Component title = Component.translatable("gui.pochimod.vital_check.title");
         int titleWidth = this.font.width(title);
         int titleX = leftPos + (WINDOW_WIDTH - titleWidth) / 2;
         int titleY = topPos + 15;
 
-        guiGraphics.drawString(this.font, title, titleX, titleY, 0xFFFFFF, true);
+        guiGraphics.drawString(this.font, title, titleX, titleY, TEXT_COLOR, true);
     }
 
     /**
@@ -110,8 +121,8 @@ public class VitalCheckScreen extends Screen {
         int barY = topPos + BAR_START_Y;
 
         // ラベル
-        Component label = Component.translatable("gui.yourmod.vital_check.hydration");
-        guiGraphics.drawString(this.font, label, barX, barY - 12, 0xFFFFFF, false);
+        Component label = Component.translatable("gui.pochimod.vital_check.hydration");
+        guiGraphics.drawString(this.font, label, barX, barY - 12, TEXT_COLOR, false);
 
         // バー背景
         guiGraphics.fill(barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_BACKGROUND_COLOR);
@@ -126,7 +137,7 @@ public class VitalCheckScreen extends Screen {
         int textWidth = this.font.width(valueText);
         int textX = barX + (BAR_WIDTH - textWidth) / 2;
         int textY = barY + (BAR_HEIGHT - 8) / 2;
-        guiGraphics.drawString(this.font, valueText, textX, textY, 0xFFFFFF, true);
+        guiGraphics.drawString(this.font, valueText, textX, textY, TEXT_COLOR, true);
     }
 
     /**
@@ -151,23 +162,23 @@ public class VitalCheckScreen extends Screen {
     private void renderNutritionBar(GuiGraphics guiGraphics, NutritionType type, int x, int y) {
         // ラベル（栄養素名）
         Component label = type.getDisplayName();
-        guiGraphics.drawString(this.font, label, x, y - 12, 0xFFFFFF, false);
+        guiGraphics.drawString(this.font, label, x, y - 12, TEXT_COLOR, false);
 
         // バー背景
         guiGraphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, BAR_BACKGROUND_COLOR);
 
         // バー（栄養値に応じた長さ）
         int nutritionValue = vitalData.getNutrition(type);
-        int filledWidth = (int) ((nutritionValue / 100.0) * BAR_WIDTH);
+        int filledWidth = (int) ((nutritionValue / (float) NutritionType.MAX_VALUE) * BAR_WIDTH);
         int barColor = type.getColor();
-        guiGraphics.fill(x, y, x + filledWidth, y + BAR_HEIGHT, barColor);
+        guiGraphics.fill(x, y, x + Math.min(filledWidth, BAR_WIDTH), y + BAR_HEIGHT, barColor);
 
         // 数値表示
-        String valueText = nutritionValue + " / 100";
+        String valueText = nutritionValue + " / " + NutritionType.MAX_VALUE;
         int textWidth = this.font.width(valueText);
         int textX = x + (BAR_WIDTH - textWidth) / 2;
         int textY = y + (BAR_HEIGHT - 8) / 2;
-        guiGraphics.drawString(this.font, valueText, textX, textY, 0xFFFFFF, true);
+        guiGraphics.drawString(this.font, valueText, textX, textY, TEXT_COLOR, true);
     }
 
     /**
@@ -180,7 +191,7 @@ public class VitalCheckScreen extends Screen {
         int hydrationBarY = topPos + BAR_START_Y;
         if (isMouseOver(mouseX, mouseY, barX, hydrationBarY, BAR_WIDTH, BAR_HEIGHT)) {
             guiGraphics.setTooltipForNextFrame(this.font,
-                    Component.translatable("gui.yourmod.vital_check.hydration.tooltip"),
+                    Component.translatable("gui.pochimod.vital_check.hydration.tooltip"),
                     mouseX, mouseY);
         }
 
@@ -192,7 +203,7 @@ public class VitalCheckScreen extends Screen {
             int barY = startY + (i * BAR_SPACING);
 
             if (isMouseOver(mouseX, mouseY, barX, barY, BAR_WIDTH, BAR_HEIGHT)) {
-                String tooltipKey = "gui.yourmod.vital_check.nutrition." + type.getName() + ".tooltip";
+                String tooltipKey = "gui.pochimod.vital_check.nutrition." + type.getName() + ".tooltip";
                 guiGraphics.setTooltipForNextFrame(this.font,
                         Component.translatable(tooltipKey),
                         mouseX, mouseY);
