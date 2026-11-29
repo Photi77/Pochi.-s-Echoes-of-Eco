@@ -32,7 +32,7 @@ public class MineralPickaxeItem extends AbstractMineralItem {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         // ツルハシ対象ブロックかチェック
-        if (!net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE.equals(state.getBlock())) {
+        if (!state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)) {
             return 1.0f;
         }
         ToolNBTHelper.ToolData data = AbstractMineralItem.getToolData(stack);
@@ -58,7 +58,7 @@ public class MineralPickaxeItem extends AbstractMineralItem {
      */
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        if (!net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE.equals(state.getBlock())) {
+        if (!state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)) {
             return false;
         }
         ToolNBTHelper.ToolData data = AbstractMineralItem.getToolData(stack);

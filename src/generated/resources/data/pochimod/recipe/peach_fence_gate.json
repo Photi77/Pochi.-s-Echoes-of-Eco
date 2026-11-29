@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:stick"
+    },
+    "E": {
+      "item": "pochimod:peach_planks"
+    }
+  },
+  "pattern": [
+    "BEB",
+    "BEB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:peach_fence_gate"
+  }
+}

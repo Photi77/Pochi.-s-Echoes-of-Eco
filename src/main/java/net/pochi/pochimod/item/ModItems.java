@@ -303,11 +303,8 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> SOUL_SPELL = ITEMS.registerItem("soul_spell",
             SoulSandItem::new);
 
-    public static final DeferredHolder<Item, Item> HOOK_SHOT = ITEMS.registerItem("hook_shot",
-            HookShot::new);
-
-    public static final DeferredHolder<Item, Item> GRAPPLING = ITEMS.registerItem("grappling",
-            Grappling::new);
+    public static final DeferredHolder<Item, Item> WEB_SHOOTER = ITEMS.registerItem("web_shooter",
+            WebShooterItem::new);
 
     public static final DeferredHolder<Item, Item> TONBOKIRI = ITEMS.registerItem("tonbokiri",
             Tonbokiri::new);
@@ -1043,6 +1040,10 @@ public class ModItems {
             VitalCheckItem::new,
             new Item.Properties().stacksTo(1)); // スタック不可
 
+    public static final DeferredHolder<Item, Item> FLAMINGO_FEATHER = ITEMS.registerSimpleItem("flamingo_feather");
+
+    public static final DeferredHolder<Item, Item> GECKO_GRIP_BOOTS = ITEMS.registerItem("gecko_grip_boots",
+            GeckoGripBoots::new);
 
 
     public static void register(IEventBus eventBus) {

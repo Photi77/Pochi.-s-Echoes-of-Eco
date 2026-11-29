@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hammer_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:hammer_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:hammer_head_pickaxe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hammer_head"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:hammer_head_pickaxe"
+    ]
+  }
+}

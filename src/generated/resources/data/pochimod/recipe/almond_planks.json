@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "pochimod:almond_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "pochimod:almond_planks"
+  }
+}

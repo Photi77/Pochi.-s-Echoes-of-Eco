@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:soul_sand"
+    },
+    "E": {
+      "item": "minecraft:book"
+    }
+  },
+  "pattern": [
+    " B ",
+    "BEB",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:soul_spell"
+  }
+}

@@ -11,12 +11,6 @@ public class FoodNutritionData {
 
     private final Map<NutritionType, Integer> nutritionValues;
     private final int hydrationValue;
-    private int carbohydrate;
-    private int protein;
-    private int lipid;
-    private int vitamin;
-    private int mineral;
-    private int hydration;
 
     private FoodNutritionData(Builder builder) {
         this.nutritionValues = new EnumMap<>(builder.nutritionValues);

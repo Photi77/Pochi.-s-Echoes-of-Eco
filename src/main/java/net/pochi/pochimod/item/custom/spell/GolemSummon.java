@@ -29,9 +29,9 @@ public class GolemSummon extends Item {
             dirtGolem.setTame(true, true);
             dirtGolem.setInSittingPose(false);
             p_41432_.addFreshEntity(dirtGolem);
-            p_41433_.getCooldowns().addCooldown(itemStack,1000);
         }
-
-        return InteractionResult.FAIL;
+        // クールダウンは両側で設定してクライアントにも表示する
+        p_41433_.getCooldowns().addCooldown(itemStack, 1000);
+        return InteractionResult.SUCCESS;
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,9 +27,6 @@ import net.pochi.pochimod.util.MoonPhaseUtil;
 import java.util.List;
 
 public class LunarClawBladeItem extends Item {
-    private static final String BEAR_CRUSH_COOLDOWN_TAG = "lunar_claw_bear_crush_cd";
-    private static final String SHADOW_CLAW_COOLDOWN_TAG = "lunar_claw_shadow_claw_cd";
-
     private static final int BEAR_CRUSH_COOLDOWN = 200; // 15秒
     private static final int SHADOW_CLAW_COOLDOWN = 100; // 12秒
 
@@ -50,8 +46,6 @@ public class LunarClawBladeItem extends Item {
     private static final int SHADOW_CLAW_HIT_INTERVAL = 20; // 20tick = 1秒
     private static final int INVISIBILITY_DURATION = 40; // 2秒
     private static final double SHADOW_CLAW_RANGE = 4.0;
-    private static int times = 0;
-
     public LunarClawBladeItem(Properties properties) {
         super(properties);
     }
@@ -79,8 +73,7 @@ public class LunarClawBladeItem extends Item {
         if (mode == 0) {
             return this.useBearCrush(level, player, hand, itemStack);
         } else if (mode == 1) {
-            times = 15;
-            return InteractionResult.SUCCESS;
+            return this.useShadowClaw(level, player, hand, itemStack);
         }
 
         return InteractionResult.PASS;
@@ -90,7 +83,7 @@ public class LunarClawBladeItem extends Item {
      * ベアークラッシュ（満月期の特殊攻撃）
      */
     private InteractionResult useBearCrush(Level level, Player player, InteractionHand hand, ItemStack itemStack) {
-        if (this.isOnCooldown(player, BEAR_CRUSH_COOLDOWN_TAG)) {
+        if (player.getCooldowns().isOnCooldown(itemStack)) {
             if (level.isClientSide()) {
                 level.playSound(player, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.0F);
@@ -112,10 +105,10 @@ public class LunarClawBladeItem extends Item {
             if (success) {
                 EquipmentSlot bearSlot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
                 itemStack.hurtAndBreak(BEAR_CRUSH_DURABILITY, player, bearSlot);
-                this.setCooldown(player, BEAR_CRUSH_COOLDOWN_TAG, BEAR_CRUSH_COOLDOWN);
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
         }
+        player.getCooldowns().addCooldown(itemStack, BEAR_CRUSH_COOLDOWN);
 
         return InteractionResult.SUCCESS;
     }
@@ -124,7 +117,7 @@ public class LunarClawBladeItem extends Item {
      * シャドウクロウ（新月期の特殊攻撃）
      */
     private InteractionResult useShadowClaw(Level level, Player player, InteractionHand hand, ItemStack itemStack) {
-        if (this.isOnCooldown(player, SHADOW_CLAW_COOLDOWN_TAG)) {
+        if (player.getCooldowns().isOnCooldown(itemStack)) {
             if (level.isClientSide()) {
                 level.playSound(player, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.0F);
@@ -146,11 +139,11 @@ public class LunarClawBladeItem extends Item {
             if (success) {
                 EquipmentSlot shadowSlot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
                 itemStack.hurtAndBreak(SHADOW_CLAW_DURABILITY, player, shadowSlot);
-                this.setCooldown(player, SHADOW_CLAW_COOLDOWN_TAG, SHADOW_CLAW_COOLDOWN);
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
         }
 
+        player.getCooldowns().addCooldown(itemStack, SHADOW_CLAW_COOLDOWN);
         return InteractionResult.SUCCESS;
     }
 
@@ -191,23 +184,8 @@ public class LunarClawBladeItem extends Item {
         return true;
     }
 
-    @Override
-    public void inventoryTick(ItemStack p_41404_, net.minecraft.server.level.ServerLevel p_41405_, Entity p_41406_, net.minecraft.world.entity.EquipmentSlot p_41407_) {
-        super.inventoryTick(p_41404_, p_41405_, p_41406_, p_41407_);
-        if(!p_41405_.isClientSide()) {
-            if (times == 10) {
-                this.performShadowClaw(p_41405_, (Player) p_41406_);
-            } else if (times == 5) {
-                this.performShadowClaw(p_41405_, (Player) p_41406_);
-            } else if (times == 0) {
-                this.performShadowClaw(p_41405_, (Player) p_41406_);
-            }
-            times--;
-        }
-    }
 
-
-    /**
+/**
      * シャドウクロウ実行
      */
     /**
@@ -409,25 +387,6 @@ public class LunarClawBladeItem extends Item {
                 0.8F,
                 1.5F
         );
-    }
-
-    private boolean isOnCooldown(Player player, String tag) {
-        return player.getPersistentData().contains(tag) &&
-                player.getPersistentData().getLongOr(tag, 0L) > player.level().getGameTime();
-    }
-
-    private void setCooldown(Player player, String tag, int ticks) {
-        long cooldownEnd = player.level().getGameTime() + ticks;
-        player.getPersistentData().putLong(tag, cooldownEnd);
-    }
-
-    private int getRemainingCooldown(Player player, String tag) {
-        if (!isOnCooldown(player, tag)) {
-            return 0;
-        }
-
-        long remaining = player.getPersistentData().getLongOr(tag, 0L) - player.level().getGameTime();
-        return (int)(remaining / 20);
     }
 
     @Override

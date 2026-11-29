@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stainless_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:stainless"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:stainless_leggings"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stainless_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:stainless_leggings"
+    ]
+  }
+}

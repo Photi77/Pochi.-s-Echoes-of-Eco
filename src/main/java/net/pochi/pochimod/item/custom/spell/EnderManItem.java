@@ -29,8 +29,8 @@ public class EnderManItem extends Item {
                 p_41433_.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
             }
         }
-        p_41433_.getCooldowns().addCooldown(itemStack,200);
-        return InteractionResult.FAIL;
+        p_41433_.getCooldowns().addCooldown(itemStack, 200);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

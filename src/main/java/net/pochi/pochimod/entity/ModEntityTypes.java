@@ -475,6 +475,42 @@ public class ModEntityTypes {
                             .sized(0.4f, 0.4f)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Flamingo>> FLAMINGO =
+            ENTITY_TYPES.register("flamingo",
+                    key -> EntityType.Builder.of(Flamingo::new, MobCategory.CREATURE)
+                            .sized(0.4f, 0.4f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<YakushimaAkakokko>> YAKUSHIMA_AKAKOKKO =
+            ENTITY_TYPES.register("yakushima_akakokko",
+                    key -> EntityType.Builder.of(YakushimaAkakokko::new, MobCategory.CREATURE)
+                            .sized(0.4f, 0.4f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<YakushimaDeer>> YAKUSHIMA_DEER =
+            ENTITY_TYPES.register("yakushima_deer",
+                    key -> EntityType.Builder.of(YakushimaDeer::new, MobCategory.CREATURE)
+                            .sized(0.4f, 0.4f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Octopus>> OCTOPUS =
+            ENTITY_TYPES.register("octopus",
+                    key -> EntityType.Builder.of(Octopus::new, MobCategory.CREATURE)
+                            .sized(0.8f, 0.8f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Wobbegong>> WOBBEGONG =
+            ENTITY_TYPES.register("wobbegong",
+                    key -> EntityType.Builder.of(Wobbegong::new, MobCategory.CREATURE)
+                            .sized(1.4f, 0.4f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<YakushimaMouse>> YAKUSHIMA_MOUSE =
+            ENTITY_TYPES.register("yakushima_mouse",
+                    key -> EntityType.Builder.of(YakushimaMouse::new, MobCategory.CREATURE)
+                            .sized(0.3f, 0.2f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
 
 
     //動物じゃない
@@ -489,6 +525,15 @@ public class ModEntityTypes {
                     key -> EntityType.Builder.<HookArrow>of(HookArrow::new, MobCategory.MISC)
                             .sized(0.5f, 0.5f)
                             .setTrackingRange(100)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<net.pochi.pochimod.entity.projectile.WebHookProjectile>> WEB_HOOK =
+            ENTITY_TYPES.register("web_hook",
+                    key -> EntityType.Builder.<net.pochi.pochimod.entity.projectile.WebHookProjectile>of(
+                                    net.pochi.pochimod.entity.projectile.WebHookProjectile::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F)
+                            .setTrackingRange(128)
                             .setShouldReceiveVelocityUpdates(true)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 

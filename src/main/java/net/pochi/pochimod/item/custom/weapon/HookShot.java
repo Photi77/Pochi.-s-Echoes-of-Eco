@@ -32,6 +32,6 @@ public class HookShot extends BowItem {
 
         p_40672_.playSound((Player)null, p_40673_.getX(), p_40673_.getY(), p_40673_.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (p_40672_.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
         p_40673_.awardStat(Stats.ITEM_USED.get(this));
-        return InteractionResult.FAIL;
+        return InteractionResult.SUCCESS;
     }
 }

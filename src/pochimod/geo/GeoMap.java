@@ -115,7 +115,8 @@ public final class GeoMap {
                     Site pk = sites[k];
                     margin = Math.min(margin, Math.sqrt(sq(qx - pk.x) + sq(qz - pk.z)) - di);
                 }
-                double mask = Noise.smoothstep(-0.06 * ps, 0.06 * ps, margin);
+                double mask = Noise.smoothstep(-0.06 * ps, 0.06 * ps, margin)
+                        * (1.0 - Noise.smoothstep(reach * 0.8, reach, ad));   // no hard cut at the reach limit
                 if (mask <= 0) continue;
                 if (mask > 0.5) minEdge = Math.min(minEdge, ad);
 
@@ -156,7 +157,11 @@ public final class GeoMap {
                     double fnx = pi.id < pj.id ? nx : -nx, fnz = pi.id < pj.id ? nz : -nz;
                     double along = wx * -fnz + wz * fnx;
                     double across = wx * fnx + wz * fnz;
-                    double r = Noise.ridged(sRidge, along / (s.ridgeScale() * 3.2), across / s.ridgeScale(), 6);
+                    // bend the crests: without this they run as perfectly parallel stripes
+                    double rs = s.ridgeScale();
+                    double bendA = rs * 0.9 * Noise.fbm(sRidge + 101, along / (rs * 2.5), across / (rs * 2.5), 3);
+                    double bendC = rs * 0.6 * Noise.fbm(sRidge + 102, along / (rs * 1.7), across / (rs * 1.7), 3);
+                    double r = Noise.ridged(sRidge, (along + bendA) / (rs * 2.0), (across + bendC) / rs, 6);
                     ridgeWeighted += v * r;
                     ridgeWeight += v;
                 } else {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "pochimod:coconut_planks"
+    }
+  },
+  "pattern": [
+    "EE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:coconut_pressure_plate"
+  }
+}

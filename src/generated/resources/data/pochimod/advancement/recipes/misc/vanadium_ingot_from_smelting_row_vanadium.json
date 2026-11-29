@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_row_vanadium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:row_vanadium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:vanadium_ingot_from_smelting_row_vanadium"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_row_vanadium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:vanadium_ingot_from_smelting_row_vanadium"
+    ]
+  }
+}

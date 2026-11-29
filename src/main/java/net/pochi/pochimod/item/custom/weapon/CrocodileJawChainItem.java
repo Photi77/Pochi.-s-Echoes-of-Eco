@@ -14,10 +14,8 @@ import net.pochi.pochimod.entity.projectile.JawChainProjectileEntity;
 
 public class CrocodileJawChainItem extends Item {
 
-    private static final int COOLDOWN_TICKS = 100; // 10秒
+    private static final int COOLDOWN_TICKS = 100;
     private static final int DURABILITY_COST = 15;
-
-    private static final String COOLDOWN_TAG = "crocodile_jaw_chain_cooldown";
 
     public CrocodileJawChainItem(Properties properties) {
         super(properties);
@@ -27,8 +25,8 @@ public class CrocodileJawChainItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
 
-        // クールダウン中
-        if (this.isOnCooldown(player)) {
+        // クールダウン中（getCooldowns() を使うことでクライアントにも正しく表示される）
+        if (player.getCooldowns().isOnCooldown(itemStack)) {
             if (level.isClientSide()) {
                 level.playSound(player, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.0F);
@@ -47,43 +45,22 @@ public class CrocodileJawChainItem extends Item {
 
         // サーバー側でのみ処理
         if (!level.isClientSide()) {
-            // 顎鎖を射出
             JawChainProjectileEntity jawChain = new JawChainProjectileEntity(level, player);
             jawChain.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
             level.addFreshEntity(jawChain);
 
-            // 耐久値消費
             itemStack.hurtAndBreak(DURABILITY_COST, player, hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
-
-            // クールダウン設定
-            this.setCooldown(player);
-
-            // 統計
             player.awardStat(Stats.ITEM_USED.get(this));
         }
 
-        // サウンド再生
+        // クールダウン設定（両側で呼ぶことでクライアントのUIにも反映される）
+        player.getCooldowns().addCooldown(itemStack, COOLDOWN_TICKS);
+
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.IRON_GOLEM_ATTACK, SoundSource.PLAYERS,
                 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
 
         return InteractionResult.SUCCESS;
-    }
-
-    /**
-     * クールダウン中かチェック
-     */
-    private boolean isOnCooldown(Player player) {
-        return player.getPersistentData().contains(COOLDOWN_TAG) &&
-                player.getPersistentData().getLongOr(COOLDOWN_TAG, 0L) > player.level().getGameTime();
-    }
-
-    /**
-     * クールダウンを設定
-     */
-    private void setCooldown(Player player) {
-        long cooldownEnd = player.level().getGameTime() + COOLDOWN_TICKS;
-        player.getPersistentData().putLong(COOLDOWN_TAG, cooldownEnd);
     }
 
     @Override

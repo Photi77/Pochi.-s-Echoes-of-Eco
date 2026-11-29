@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class SnakeModel extends GeoModel<Snake> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/snake.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "snake");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class SnakeModel extends GeoModel<Snake> {
 
     @Override
     public Identifier getAnimationResource(Snake animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/snake.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "snake");
     }
 }

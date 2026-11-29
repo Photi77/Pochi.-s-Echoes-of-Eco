@@ -30,13 +30,11 @@ public class SoulSandItem extends Item {
 
     @Override
     public InteractionResult use(Level p_41432_, Player p_41433_, InteractionHand p_41434_) {
-        Player player = p_41433_;
         ItemStack itemstack = p_41433_.getItemInHand(p_41434_);
-        if (player != null) {
-            player.startUsingItem(p_41434_);
-        }
-        player.getCooldowns().addCooldown(itemstack,1000);
-        return InteractionResult.PASS;
+        p_41433_.startUsingItem(p_41434_);
+        p_41433_.getCooldowns().addCooldown(itemstack, 1000);
+        // CONSUME を返すことでチャージ系アイテムとしてエンジンに認識させる
+        return InteractionResult.CONSUME;
     }
 
     @Override

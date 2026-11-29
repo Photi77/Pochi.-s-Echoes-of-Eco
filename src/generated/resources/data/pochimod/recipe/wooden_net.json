@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "minecraft:oak_planks"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "BB",
+    "C ",
+    "E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:wooden_net"
+  }
+}

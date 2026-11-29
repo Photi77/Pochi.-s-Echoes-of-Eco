@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class DragonflyModel extends GeoModel<Dragonfly> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/dragonfly.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "dragonfly");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class DragonflyModel extends GeoModel<Dragonfly> {
 
     @Override
     public Identifier getAnimationResource(Dragonfly animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/dragonfly.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "dragonfly");
     }
 }

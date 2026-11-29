@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "pochimod:fried_lotus_root"
+    },
+    {
+      "item": "pochimod:fried_lotus_root"
+    },
+    {
+      "item": "pochimod:fried_lotus_root"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:radish_minced_meat"
+  }
+}

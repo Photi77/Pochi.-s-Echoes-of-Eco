@@ -30,7 +30,7 @@ import java.util.stream.IntStream;
  * Water level rules (water = river surface Y), applied from the sea upstream:
  *   - always >= the receiver's level                 -> rivers never flow uphill
  *   - target: receiver + gradient(area) * length     -> concave long profile
- *   - >= ground - maxIncision(width)                 -> where the ground rises faster than the river
+ *   - >= ground - incision(area)                     -> where the ground rises faster than the river
  *                                                       can cut, the surface steps up (rapids, falls)
  *   - <= ground - 1, unless the receiver is higher   -> rivers sit in the land, not on it
  * A lake is simply where the water ends up above the ground: a basin whose rim is higher than
@@ -249,7 +249,7 @@ public final class RiverNetwork {
             double len = Math.hypot(nodeX(c[0], c[1]) - nodeX(c[0] + DX[c[2]], c[1] + DZ[c[2]]),
                                     nodeZ(c[0], c[1]) - nodeZ(c[0] + DX[c[2]], c[1] + DZ[c[2]]));
             double w = downstream + rs.gradient(a) * len;                      // the target gradient
-            w = Math.max(w, t.base[o] - rs.maxIncision(rs.width(a)));          // too steep -> rapids
+            w = Math.max(w, t.base[o] - rs.incision(a));                       // too steep -> rapids
             w = Math.min(w, Math.max(downstream, t.base[o] - 1.0));            // sit in the land
             // (if downstream is above this cell's ground, w = downstream: the cell is under a lake)
             t.water[o] = w;

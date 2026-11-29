@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_row_magunesium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:row_magunesium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:magunesium_ingot_from_smelting_row_magunesium"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_row_magunesium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:magunesium_ingot_from_smelting_row_magunesium"
+    ]
+  }
+}

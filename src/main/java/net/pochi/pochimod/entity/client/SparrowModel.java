@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class SparrowModel extends GeoModel<SparrowEntity> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/sparrow.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "sparrow");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class SparrowModel extends GeoModel<SparrowEntity> {
 
     @Override
     public Identifier getAnimationResource(SparrowEntity animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/sparrow.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "sparrow");
     }
 }

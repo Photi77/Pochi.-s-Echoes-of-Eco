@@ -23,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.pochi.pochimod.entity.ModEntityTypes;
@@ -160,4 +162,23 @@ public class HermitCrab extends Animal {
         return p_27600_.is(Items.SALMON);
     }
 
+    public boolean isTame() {
+        return false;
+    }
+
+    public enum BlockBehavior {
+        ANVIL, OBSIDIAN, TNT, MAGMA, FIRE, SAND_GRAVEL, CACTUS, NONE;
+
+        public static BlockBehavior of(BlockState state) {
+            Block block = state.getBlock();
+            if (block == Blocks.ANVIL || block == Blocks.CHIPPED_ANVIL || block == Blocks.DAMAGED_ANVIL) return ANVIL;
+            if (block == Blocks.OBSIDIAN || block == Blocks.CRYING_OBSIDIAN) return OBSIDIAN;
+            if (block == Blocks.TNT) return TNT;
+            if (block == Blocks.MAGMA_BLOCK) return MAGMA;
+            if (block == Blocks.FIRE || block == Blocks.SOUL_FIRE) return FIRE;
+            if (block == Blocks.SAND || block == Blocks.RED_SAND || block == Blocks.GRAVEL) return SAND_GRAVEL;
+            if (block == Blocks.CACTUS) return CACTUS;
+            return NONE;
+        }
+    }
 }

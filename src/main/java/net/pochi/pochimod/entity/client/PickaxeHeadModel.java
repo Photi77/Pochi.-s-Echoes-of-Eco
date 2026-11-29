@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class PickaxeHeadModel extends GeoModel<PickaxeHead> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/iron_head.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "iron_head");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class PickaxeHeadModel extends GeoModel<PickaxeHead> {
 
     @Override
     public Identifier getAnimationResource(PickaxeHead animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/iron_head.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "iron_head");
     }
 }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "pochimod:chili_pepper"
+    },
+    {
+      "item": "pochimod:onion"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:peperoncino"
+  }
+}

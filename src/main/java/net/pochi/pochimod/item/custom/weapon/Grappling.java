@@ -55,7 +55,7 @@ public class Grappling extends Item {
                 }
             }
         }
-        return InteractionResult.FAIL;
+        return InteractionResult.SUCCESS;
     }
 
     public void setView(HitResult result){

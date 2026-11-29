@@ -10,7 +10,7 @@ public class FlyChestBoatModel extends GeoModel<FlyingChestBoatEntity> {
 
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/chest_flyboat.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "chest_flyboat");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class FlyChestBoatModel extends GeoModel<FlyingChestBoatEntity> {
 
     @Override
     public Identifier getAnimationResource(FlyingChestBoatEntity animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/yoshi.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "yoshi");
     }
 }

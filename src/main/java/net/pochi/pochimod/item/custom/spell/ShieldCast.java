@@ -22,7 +22,7 @@ public class ShieldCast extends Item {
         if(!p_41432_.isClientSide()){
            p_41433_.addEffect(new MobEffectInstance(ModEffects.SHIELD,200,1,true,false,false));
         }
-        p_41433_.getCooldowns().addCooldown(itemStack,1000);
-        return InteractionResult.FAIL;
+        p_41433_.getCooldowns().addCooldown(itemStack, 1000);
+        return InteractionResult.SUCCESS;
     }
 }

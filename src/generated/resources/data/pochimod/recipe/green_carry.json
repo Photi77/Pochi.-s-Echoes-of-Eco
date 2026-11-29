@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_chicken"
+    },
+    {
+      "item": "pochimod:basil"
+    },
+    {
+      "item": "pochimod:cinnamon"
+    },
+    {
+      "item": "pochimod:tomato"
+    },
+    {
+      "item": "pochimod:onion"
+    },
+    {
+      "item": "pochimod:rice"
+    }
+  ],
+  "result": {
+    "count": 5,
+    "id": "pochimod:green_carry"
+  }
+}

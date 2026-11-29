@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class OreSlimeModel extends GeoModel<OreSlime> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/oreslime.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "oreslime");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class OreSlimeModel extends GeoModel<OreSlime> {
 
     @Override
     public Identifier getAnimationResource(OreSlime animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/model.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "model");
     }
 }

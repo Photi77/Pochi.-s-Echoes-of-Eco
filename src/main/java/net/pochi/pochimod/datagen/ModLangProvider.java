@@ -487,7 +487,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModItems.VANADIUM_ALLOY_SHOVEL.get(), "バナジウムのシャベル");
             this.add(ModItems.VANADIUM_ALLOY_SWORD.get(), "バナジウムの剣");
 
-            this.add(ModItems.HOOK_SHOT.get(), "フックショット");
+            this.add(ModItems.WEB_SHOOTER.get(), "ウェブシューター");
             //this.add(ModBlocks.CREATE_TNT.get(), "創造のTNT");
             this.add(ModItems.SHIELD_CAST.get(), "リフレクター");
             this.add(ModItems.REVERSAL.get(), "洗脳の呪い");
@@ -1046,7 +1046,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModItems.VANADIUM_ALLOY_SHOVEL.get(), "Vanadium Shovel");
             this.add(ModItems.VANADIUM_ALLOY_SWORD.get(), "Vanadium Sword");
 
-            this.add(ModItems.HOOK_SHOT.get(), "Hook Shot");
+            this.add(ModItems.WEB_SHOOTER.get(), "Web Shooter");
 
             this.add(ModItems.CHROMITE_HELMET.get(), "Chrome Helmet");
             this.add(ModItems.CHROMITE_CHESTPLATE.get(), "Chrome Chestplate");

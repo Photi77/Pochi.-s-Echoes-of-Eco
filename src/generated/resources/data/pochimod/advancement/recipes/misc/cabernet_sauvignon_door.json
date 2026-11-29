@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cabernet_sauvignon_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:cabernet_sauvignon_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:cabernet_sauvignon_door"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cabernet_sauvignon_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:cabernet_sauvignon_door"
+    ]
+  }
+}

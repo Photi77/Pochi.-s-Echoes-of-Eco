@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:cooked_beef"
+    },
+    {
+      "item": "pochimod:tomato"
+    },
+    {
+      "item": "pochimod:paprika"
+    },
+    {
+      "item": "pochimod:chili_pepper"
+    }
+  ],
+  "result": {
+    "count": 5,
+    "id": "pochimod:tacos"
+  }
+}

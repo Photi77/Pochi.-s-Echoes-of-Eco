@@ -9,7 +9,7 @@ import software.bernie.geckolib.renderer.base.GeoRenderState;
 public class PerissoArmorModel extends GeoModel<PerissoArmor> {
     @Override
     public Identifier getModelResource(GeoRenderState state) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "geo/periso_armor.geo.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "periso_armor");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class PerissoArmorModel extends GeoModel<PerissoArmor> {
 
     @Override
     public Identifier getAnimationResource(PerissoArmor animatable) {
-        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "animations/model.animation.json");
+        return Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "model");
     }
 }

@@ -40,8 +40,8 @@ public class Reversal extends Item {
                 }
             }
         }
-        p_41433_.getCooldowns().addCooldown(itemStack,1000);
-        return InteractionResult.FAIL;
+        p_41433_.getCooldowns().addCooldown(itemStack, 1000);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

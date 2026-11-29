@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "pochimod:asparagus"
+    },
+    {
+      "item": "pochimod:asparagus"
+    },
+    {
+      "item": "pochimod:asparagus"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:asparagus_bacon"
+  }
+}

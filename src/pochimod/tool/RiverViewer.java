@@ -75,8 +75,9 @@ public final class RiverViewer {
             }
         });
         double tCols = (System.nanoTime() - t1) / 1e6;
-        System.out.printf(Locale.ROOT, "river network: %.0f ms (%d tiles, %d segments) | columns: %.0f ms (%.2f us/column)%n",
-                tNet, net.tilesLoaded(), field.segmentCount(), tCols, tCols * 1000 / (W * H));
+        System.out.printf(Locale.ROOT, "river network: %.0f ms (%d tiles, %d river + %d valley segments) | columns: %.0f ms (%.2f us/column)%n",
+                tNet, net.tilesLoaded(), field.riverSegmentCount(), field.segmentCount() - field.riverSegmentCount(),
+                tCols, tCols * 1000 / (W * H));
 
         double[] base = new double[W * H], ter = new double[W * H];
         for (int k = 0; k < W * H; k++) { base[k] = col[k].baseY(); ter[k] = col[k].terrainY(); }
@@ -91,7 +92,10 @@ public final class RiverViewer {
         writeDrainage(out, col, shade, after, W, H, sc, gs, caption);
         Trace main = traceMainRiver(net, rs, x0, z0, x0 + W * sc, z0 + H * sc);
         writeLongProfile(out, main, rs, gs, caption);
-        writeStats(out, col, before, after, main, W, H, sc, gs, rs, tNet, tCols, net.tilesLoaded());
+        double[] slopeBase = Viewer.slope(base, W, H, sc), slopeTer = Viewer.slope(ter, W, H, sc);
+        writeSlope(out, slopeTer, col, W, H, sc, caption);
+        writeOblique(out, col, shade, W, H, sc, gs, caption);
+        writeStats(out, col, before, after, main, W, H, sc, gs, rs, tNet, tCols, net.tilesLoaded(), slopeBase, slopeTer);
         System.out.println("wrote " + new File(out).getAbsolutePath());
     }
 
@@ -193,6 +197,66 @@ public final class RiverViewer {
         }
         Viewer.decorate(img, sc, caption, "drainage check: pink = dry closed basin left after carving (fewer is better), blue = water");
         ImageIO.write(img, "png", new File(out, "drainage.png"));
+    }
+
+    static void writeSlope(String out, double[] sl, TerrainColumn[] col, int W, int H, double sc, String caption) throws IOException {
+        BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+        for (int k = 0; k < W * H; k++) {
+            double d = sl[k];
+            int c;
+            TerrainColumn.Kind kd = col[k].kind();
+            if (kd == TerrainColumn.Kind.OCEAN) c = Viewer.rgb(60, 90, 130);
+            else if (kd != TerrainColumn.Kind.LAND) c = Viewer.rgb(70, 150, 215);
+            else if (d < 5) c = Viewer.rgb(235, 240, 220);
+            else if (d < 15) c = Viewer.rgb(150, 200, 120);
+            else if (d < 30) c = Viewer.rgb(235, 210, 90);
+            else if (d < 45) c = Viewer.rgb(235, 140, 60);
+            else c = Viewer.rgb(190, 40, 40);
+            img.setRGB(k % W, k / W, c);
+        }
+        Viewer.decorate(img, sc, caption, "slope after erosion: <5 / 5-15 / 15-30 / 30-45 / >45 deg");
+        ImageIO.write(img, "png", new File(out, "slope.png"));
+    }
+
+    /** Bird's-eye view from the south, true vertical scale x1.5, painter's algorithm per column. */
+    static void writeOblique(String out, TerrainColumn[] col, double[] shade, int W, int H, double sc,
+                             GeoSettings gs, String caption) throws IOException {
+        double tilt = 0.5, vex = 1.5;
+        double maxRise = (gs.maxY() - gs.seaLevel()) * vex / sc;
+        int OH = (int) (H * tilt + maxRise + 60);
+        BufferedImage img = new BufferedImage(W, OH, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setPaint(new GradientPaint(0, 0, new Color(150, 185, 225), 0, OH, new Color(225, 235, 245)));
+        g.fillRect(0, 0, W, OH);
+        g.dispose();
+        double base = 50 + maxRise;
+        for (int i = 0; i < W; i++) {
+            int horizon = OH;
+            boolean front = true;
+            for (int j = H - 1; j >= 0; j--) {
+                int k = j * W + i;
+                TerrainColumn c = col[k];
+                double top = Double.isNaN(c.waterY()) ? c.terrainY() : Math.max(c.terrainY(), c.waterY());
+                int y = (int) Math.round(base + j * tilt - (top - gs.seaLevel()) * vex / sc);
+                if (y >= horizon) continue;
+                int rgb;
+                switch (c.kind()) {
+                    case RIVER -> rgb = Viewer.rgb(45, 115, 205);
+                    case LAKE -> rgb = Viewer.rgb(80, 155, 215);
+                    case OCEAN -> rgb = Viewer.shadeRgb(Viewer.terrainColour(c.terrainY(), gs), 0.95);
+                    default -> rgb = Viewer.shadeRgb(Viewer.terrainColour(c.terrainY(), gs), 0.4 + 0.8 * shade[k]);
+                }
+                // slight haze with distance
+                double haze = 0.35 * (1.0 - (double) j / H);
+                rgb = Viewer.mix(rgb, Viewer.rgb(200, 215, 235), haze);
+                for (int yy = Math.max(0, y); yy < Math.min(horizon, OH); yy++)
+                    img.setRGB(i, yy, front && yy > y + 1 ? Viewer.rgb(95, 85, 75) : rgb);   // front cut face
+                front = false;
+                horizon = Math.max(0, y);
+            }
+        }
+        Viewer.decorate(img, sc, caption, "bird's-eye view from the south (vertical x1.5)");
+        ImageIO.write(img, "png", new File(out, "oblique.png"));
     }
 
     // ------------------------------------------------------------------ long profile
@@ -363,8 +427,9 @@ public final class RiverViewer {
 
     static void writeStats(String out, TerrainColumn[] col, Drainage before, Drainage after, Trace main,
                            int W, int H, double sc, GeoSettings gs, RiverSettings rs,
-                           double tNet, double tCols, int tiles) throws IOException {
+                           double tNet, double tCols, int tiles, double[] slopeBase, double[] slopeTer) throws IOException {
         int n = W * H, land = 0, river = 0, lake = 0, leak = 0, closedBefore = 0, closedAfter = 0;
+        int[] sb = new int[3], st = new int[3];   // >30, >45, >60 deg
         double[] lenByClass = new double[6];
         for (int k = 0; k < n; k++) {
             TerrainColumn c = col[k];
@@ -379,6 +444,11 @@ public final class RiverViewer {
             if (c.kind() == TerrainColumn.Kind.LAKE) lake++;
             if (c.leak()) leak++;
             if (c.kind() == TerrainColumn.Kind.LAND) {
+                for (int q = 0; q < 3; q++) {
+                    double lim = 30 + 15 * q;
+                    if (slopeBase[k] > lim) sb[q]++;
+                    if (slopeTer[k] > lim) st[q]++;
+                }
                 if (before.filled[k] - c.baseY() > 1.5) closedBefore++;
                 if (after.filled[k] - c.terrainY() > 1.5) closedAfter++;
             }
@@ -393,6 +463,9 @@ public final class RiverViewer {
             pw.printf(Locale.ROOT, "dry closed basins  step1 -> step2   %5.1f %% -> %5.1f %% of land%n",
                     100.0 * closedBefore / Math.max(1, land), 100.0 * closedAfter / Math.max(1, land));
             pw.printf(Locale.ROOT, "leaks (dry bank below the river level)  %d px%n", leak);
+            pw.printf(Locale.ROOT, "dry land slope  >30 / >45 / >60 deg   before %4.1f / %4.1f / %4.1f %%  ->  after %4.1f / %4.1f / %4.1f %%%n",
+                    100.0 * sb[0] / Math.max(1, land), 100.0 * sb[1] / Math.max(1, land), 100.0 * sb[2] / Math.max(1, land),
+                    100.0 * st[0] / Math.max(1, land), 100.0 * st[1] / Math.max(1, land), 100.0 * st[2] / Math.max(1, land));
             pw.println("river surface by gradient (share of river pixels):");
             String[] lab = {"> 1/30 (rapids/falls)", "1/30-1/100", "1/100-1/250", "1/250-1/500", "< 1/500", "flat (lake)"};
             for (int i = 0; i < 6; i++) pw.printf(Locale.ROOT, "   %-22s %5.1f %%%n", lab[i], 100.0 * lenByClass[i] / Math.max(1, river));

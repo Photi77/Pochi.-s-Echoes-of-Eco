@@ -179,4 +179,22 @@ public class ModModelLayers {
 
     public static final ModelLayerLocation CHAMELEON_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "chameleon_layer"),"chameleon_layer");
+
+    public static final ModelLayerLocation OCTOPUS_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "octopus_layer"),"octopus_layer");
+
+    public static final ModelLayerLocation WOBBEGONG_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "wobbegong_layer"),"wobbegong_layer");
+
+    public static final ModelLayerLocation FLAMINGO_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "flamingo_layer"),"flamingo_layer");
+
+    public static final ModelLayerLocation YAKUSHIMA_AKAKOKKO_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "yakusima_akakokko_layer"),"yakusima_akakokko_layer");
+
+    public static final ModelLayerLocation YAKUSHIMA_DEER_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "yakusima_deer_layer"),"yakusima_deer_layer");
+
+    public static final ModelLayerLocation YAKUSHIMA_MOUSE_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "yakusima_mouse_layer"),"yakusima_mouse_layer");
 }

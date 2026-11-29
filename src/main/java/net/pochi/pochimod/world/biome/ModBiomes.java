@@ -34,6 +34,8 @@ public class ModBiomes {
     public static final ResourceKey<Biome> GIANT_CAUSEWAY_BIOME = register("giant_causeway_biome");
     public static final ResourceKey<Biome> TABLE_MOUNTAIN_BIOME = register("table_mountain_biome");
 
+    public static final ResourceKey<Biome> NATRON_LAKE_BIOME = register("natron_lake_biome");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));
@@ -45,6 +47,7 @@ public class ModBiomes {
         context.register(TENSHI_BIOME,tenshiBiome(context));
         context.register(CRYSTAL_CAVE,crystalCaveBiome(context));
         context.register(ZHANGJAI_BIOME,zhangjiaBiome(context));
+        context.register(NATRON_LAKE_BIOME,natronLakeBiome(context));
         //context.register(CALDERA_BIOME,calderBiome(context));
     }
 
@@ -361,6 +364,25 @@ public class ModBiomes {
                         .build())
                 .mobSpawnSettings(spawnBuilder.build())
                 .generationSettings(biomeBuilder.build())
+                .build();
+    }
+
+    public static Biome natronLakeBiome(BootstrapContext<Biome> context) {
+        MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.commonSpawns(spawnBuilder);
+        BiomeGenerationSettings.Builder biomeBuilder =
+                new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE), context.lookup(Registries.CONFIGURED_CARVER));
+        globalOverworldGeneration(biomeBuilder);
+        BiomeDefaultFeatures.addDefaultOres(biomeBuilder);
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .downfall(0.0f)
+                .temperature(1.5f)
+                .generationSettings(biomeBuilder.build())
+                .mobSpawnSettings(spawnBuilder.build())
+                .specialEffects(new BiomeSpecialEffects.Builder()
+                        .waterColor(0xD4C870)
+                        .build())
                 .build();
     }
 

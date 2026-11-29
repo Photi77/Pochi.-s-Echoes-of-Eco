@@ -397,6 +397,7 @@ public class FastNoiseLite
     }
 
 
+
     /// <summary>
     /// 2D warps the input position using current domain warp settings
     /// </summary>

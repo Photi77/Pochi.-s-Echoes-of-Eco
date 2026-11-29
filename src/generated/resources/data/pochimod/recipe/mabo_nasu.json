@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "pochimod:eggplant"
+    },
+    {
+      "item": "pochimod:eggplant"
+    },
+    {
+      "item": "pochimod:eggplant"
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "pochimod:chili_pepper"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:mabo_nasu"
+  }
+}

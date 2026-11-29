@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "pochimod:fluorite_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "pochimod:row_fluorite"
+  }
+}

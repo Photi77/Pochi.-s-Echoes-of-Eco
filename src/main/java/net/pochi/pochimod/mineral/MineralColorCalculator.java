@@ -51,12 +51,12 @@ public final class MineralColorCalculator {
      * アイテムレンダリング用
      */
     public static int hexToInt(String colorHex) {
-        if (colorHex == null || colorHex.isEmpty()) return 0xFFFFFF;
+        if (colorHex == null || colorHex.isEmpty()) return 0xFFFFFFFF;
         try {
             String stripped = colorHex.startsWith("#") ? colorHex.substring(1) : colorHex;
-            return Integer.parseInt(stripped, 16);
+            return 0xFF000000 | Integer.parseInt(stripped, 16);
         } catch (NumberFormatException e) {
-            return 0xFFFFFF;
+            return 0xFFFFFFFF;
         }
     }
 }

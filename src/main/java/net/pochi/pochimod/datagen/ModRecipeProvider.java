@@ -2307,14 +2307,14 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, Items.BOOK).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.HOOK_SHOT.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.WEB_SHOOTER.get())
                 .define('B', Items.IRON_PICKAXE)
                 .define('E', Items.STRING)
                 .define('C', Items.CROSSBOW)
                 .pattern("B")
                 .pattern("E")
                 .pattern("C")
-                .unlockedBy("has_bread", inventoryTrigger(ItemPredicate.Builder.item()
+                .unlockedBy("has_iron_ingot", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(this.items, Items.IRON_INGOT).build()))
                 .save(consumer);
 
