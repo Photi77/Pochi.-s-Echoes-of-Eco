@@ -488,7 +488,7 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> COLA = ITEMS.registerItem("cola",
             props -> new BlockItem(ModBlocks.COLA_FRUIT.get(), props),
-            new Item.Properties().food(ModFoods.VEGETABLE1));
+            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> TOMATO = ITEMS.registerItem("tomato",
             CustomFoodItems.TomatoItem::new);
@@ -534,11 +534,11 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> ALMOND = ITEMS.registerItem("almond",
             props -> new BlockItem(ModBlocks.ALMOND_FRUIT.get(), props),
-            new Item.Properties().food(ModFoods.VEGETABLE1));
+            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> DURIAN = ITEMS.registerItem("durian",
             props -> new BlockItem(ModBlocks.DURIAN_FRUIT.get(), props),
-            new Item.Properties().food(ModFoods.VEGETABLE1));
+            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> OLIVE = ITEMS.registerItem("olive",
             CustomFoodItems.OliveItem::new);
