@@ -57,7 +57,10 @@ public class VitalHudOverlay implements GuiLayer {
 
         if (player == null) return;
         if (minecraft.options.hideGui) return;
-        if (minecraft.getDebugOverlay().showDebugScreen()) return;
+        // F3 画面を開いている間だけ隠す（1.21.1 と同じ）。
+        // 1.21.9 以降の showDebugScreen() は、デバッグ項目を1つでも「常に表示」にすると
+        // F3 を閉じていても true を返すので使わない（N-19）
+        if (minecraft.debugEntries.isOverlayVisible()) return;
 
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
 
