@@ -12,7 +12,7 @@
 | N-02 | GUI | Vital Check の画面と HUD に、文字が1つも出ない | N-01 を直したあとで画面を開く。HUD は常に見える | 1.21.6 以降、`GuiGraphics.drawString` はアルファ値が 0 の色を描かない（`ARGB.alpha(color) != 0` の確認）。1.21.1 では `Font` がアルファを自動で補っていた。`0xFFFFFF` を使っている箇所が全滅する。根拠：ソース確認 | P1 | 修正済み（未確認） 31e950e |
 | N-03 | GUI | Vital Check の栄養素バーの中身（色）が見えない | 画面を開く | `NutritionType` の色が `0xFFDD55` のようにアルファなしで、`fill` に渡すと透明になる。**1.21.1 でも同じだった可能性が高い**（fill は 1.21.1 でもアルファを補わない）。根拠：推定 | P3 | 未着手 |
 | N-04 | GUI | 画面とツールチップの文字が、翻訳キーのまま出る（`gui.pochimod.vital_check.title` など） | 画面を開く | lang にキーがない。1.21.1 は `yourmod.*` で、そちらも未登録だった。さらに 1.21.11 では、生成済みの lang（`src/generated/resources/assets/pochimod/lang/*.json`）そのものがコミット 247abf6 で消えている（G-01 を参照） | P3 | ユーザーが対応 |
-| N-05 | 栄養 | 尻尾ベルトを装備できない。蓄える、尻尾を切る、速度ボーナスがすべて動かない | ベルトを持って脚の装備欄に入れようとする | `LeopardGeckoArmor` が `Item` を継承するだけで、素材と部位を捨てている。1.21.2 以降の防具は `Item.Properties#humanoidArmor(material, type)`（Equippable コンポーネント）が必要。耐久値もないので、尻尾を切るときの耐久消費も効かない。根拠：コード確認 | P1 | 修正済み（未確認） f5d7454。耐久値は 1.21.1 に合わせて付けていない（N-17 を参照） |
+| N-05 | 栄養 | 尻尾ベルトを装備できない。蓄える、尻尾を切る、速度ボーナスがすべて動かない | ベルトを持って脚の装備欄に入れようとする | `LeopardGeckoArmor` が `Item` を継承するだけで、素材と部位を捨てている。1.21.2 以降の防具は `Item.Properties#humanoidArmor(material, type)`（Equippable コンポーネント）が必要。耐久値もないので、尻尾を切るときの耐久消費も効かない。根拠：コード確認 | P1 | 修正済み（未確認） f5d7454。耐久値は N-17 で追加 |
 | N-06 | 栄養 | 栄養系の食べ物（ARROW、INV、MOON、HABU など15種）を食べても、効果が付かない | 該当する食べ物を食べる | `ModFoods` の移行で `.effect(...)` がすべて消えた。1.21.2 以降の効果は `Consumable` の `onConsume(ApplyStatusEffectsConsumeEffect)` で付ける | P1 | 対応不要。効果付きの定義（ARROW など）は 1.21.1 でもどのアイテムからも使われていなかった。f1513cf でコメントに記録 |
 | N-07 | 栄養 | `ModFoods` を使う食べ物で、満腹度の回復量（saturation）と食べる速さが 1.21.1 と違う | VEGETABLE1〜4、FRYPAN5〜8 の食べ物を食べる | `saturationModifier(m)` を `new FoodProperties(n, m, false)` に置き換えたので、旧 n×m×2 が新 m になった（例：FRYPAN5 は 12 → 1.2）。`.fast()`（食べる時間 0.8 秒）もなくなった | P2 | 修正済み（未確認） f1513cf |
 | N-08 | 互換 | Pam's HC2 などの JSON 設定（`nutrition_compat.json`）が反映されない | 設定ファイルに値を書いて、クラフトや食事を試す | `JsonNutritionRegistry.load()` がどこからも呼ばれていない。※1.21.1 にはなかったクラス | P1 | 未着手 |
@@ -23,7 +23,7 @@
 | N-13 | 栄養 | 尻尾ベルトのメッセージと、一部のコメントが文字化けしている | ベルトを付けて満腹のときに食べる | Shift_JIS と UTF-8 の取り違えで、ソースの中の文字列が壊れている（`LeopardGeckoArmorEventHandler`、`ActionBasedConsumptionHandler`）。1.21.1 も同じ | P3 | 未着手 |
 | N-14 | アイテム | Vital Check のテクスチャが紫と黒になる | インベントリで見る | 起動ログ：`Missing textures in model pochimod:item/vital_check`。`textures/item/vital_check.png` がない | P3 | 未着手 |
 | N-15 | 栄養 | 設計にある「壊血病、痛風、糖尿病」などの病名が出ない | — | 1.21.1 にも 1.21.11 にも実装がない。レベルに応じてバニラの効果を付けるだけ。移行のバグではない | — | 記録のみ |
-| N-17 | 栄養 | 尻尾を切る（自切）が、手動でも自動でも発動しない。発動したとしても、再生中のまま戻らない | ベルトを付けて HP30%以下になる、または Shift を長押しする | ①ベルトに耐久値がない（最大耐久 0）ので、`耐久値 + 50 > 最大耐久` の判定で必ず止まる。②再生の残り時間を減らす `LeopardGeckoArmor.onArmorTick` を、どこからも呼んでいない（`@Override` でもない）。**どちらも 1.21.1 と同じ**で、移行のバグではない。直すには、耐久値を付けるかどうかを決める必要がある | P1 | 確認待ち（仕様の相談） |
+| N-17 | 栄養 | 尻尾を切る（自切）が、手動でも自動でも発動しない。発動したとしても、再生中のまま戻らない | ベルトを付けて HP30%以下になる、または Shift を長押しする | ①ベルトに耐久値がない（最大耐久 0）ので、`耐久値 + 50 > 最大耐久` の判定で必ず止まる。②再生の残り時間を減らす `LeopardGeckoArmor.onArmorTick` を、どこからも呼んでいない（`@Override` でもない）。**どちらも 1.21.1 と同じ**で、移行のバグではない。直すには、耐久値を付けるかどうかを決める必要がある | P1 | 修正済み（未確認）。ユーザーの指示で直した（2026-11-30）。耐久値 250（自切5回分、仮の値）、修理は羽根、装備中に毎 tick onArmorTick を呼んで再生時間を進める |
 | N-18 | 描画 | 尻尾ベルトを付けても、体に見た目が出ない（またはテクスチャがない） | ベルトを装備する | 1.21.4 以降の装備の見た目には `assets/pochimod/equipment/leopa.json` と `textures/entity/equipment/humanoid_leggings/leopa.png` が必要だが、どちらもない。1.21.1 でも、テクスチャが `assets/minecraft/` に置かれていて、参照先の `pochimod` とずれていた | P3 | 未着手 |
 | N-16 | 同期 | （起きる可能性）専用サーバーで、クライアント専用のクラスを読み込んで落ちる | 専用サーバーで起動 → Vital Check を使う、など | `VitalCheckItem` が `Minecraft` と `VitalCheckScreen` を直接 import している。`@OnlyIn` も外された。`SyncVitalDataPacket` の dist 確認も消えた。根拠：推定（専用サーバーでは未確認） | P0? | 修正済み（未確認） 31e950e。VitalCheckItem から client の import をなくした。パケット側は playToClient かつラムダの中だけで参照するので変更なし |
 
@@ -54,4 +54,5 @@
   2. 新しいテスト用ワールドで Vital Check を右クリックする → ログに `[NutritionDebug] [GUI 1/5]` から `[GUI 4/5]` まで出て、画面が開き、文字とバーが見えること（5/5 は目で見て確認）
   3. HUD（左下）の H / 栄養素のラベル文字が見えること
   4. 尻尾ベルトを脚の装備欄に入れられること。防御が5上がること。満腹のときに食べると「尻尾に蓄えた」メッセージが出ること（N-13 の文字化けは残る）
+  4b. HP30%以下になる、または Shift を2秒長押しすると自切が発動すること。耐久が50減ること。60秒（1200 tick）たつと再生中の状態が終わること
   5. cola / almond / durian を食べる時間が短い（0.8 秒）こと

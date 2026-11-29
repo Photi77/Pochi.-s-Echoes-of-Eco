@@ -130,6 +130,11 @@ public class LeopardGeckoArmorEventHandler {
             return;
         }
 
+        // 再生（自切のあと）の残り時間を進める。
+        // onArmorTick は 1.21.1 でもどこからも呼ばれておらず、再生が終わらなかった（N-17）。
+        // 装備している間だけ進める。
+        ((LeopardGeckoArmor) leggings.getItem()).onArmorTick(leggings, player.level(), player);
+
         // 貅閻ｹ蠎ｦ閾ｪ蜍戊｣懷・
         FoodData foodData = player.getFoodData();
         if (foodData.getFoodLevel() < 20) {

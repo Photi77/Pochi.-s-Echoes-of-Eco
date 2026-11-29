@@ -32,6 +32,8 @@ public class LeopardGeckoArmor extends Item {
     public static final float MAX_NUTRITION = 20.0F;
     public static final int REGENERATION_DURATION = 1200; // 60秒
     public static final int AUTOTOMY_DURABILITY_COST = 50;
+    /** ベルトの耐久値。自切 5 回分（5 回目で壊れる）。仮の値なので、調整はフェーズDで決める */
+    public static final int DURABILITY = 250;
     public static final float AUTOTOMY_HP_THRESHOLD = 0.3F; // 30%
 
     // 移動速度ボーナス
@@ -48,11 +50,16 @@ public class LeopardGeckoArmor extends Item {
 
     /**
      * 1.21.2 以降、ArmorItem はなくなり、防具は Equippable などのコンポーネントで表す。
-     * Item.Properties#humanoidArmor と同じ内容から、耐久値だけを除いたもの。
-     * 1.21.1 のベルトは durability を指定せずに登録していた（耐久値なし）ため、それに合わせる。
+     * Item.Properties#humanoidArmor と同じ内容を付ける。
+     *
+     * 耐久値は素材（ArmorMaterial）からではなく {@link #DURABILITY} で決める。
+     * 自切は耐久を {@link #AUTOTOMY_DURABILITY_COST} 使うので、耐久値がないと発動できない（N-17）。
+     * 修理の素材は 1.21.1 の素材定義（ModArmorMaterials.LEOPA）と同じ羽根。
      */
     private static Properties withArmorComponents(Properties properties, ArmorMaterial material, ArmorType type) {
         return properties
+                .durability(DURABILITY)
+                .repairable(Items.FEATHER)
                 .attributes(material.createAttributes(type))
                 .enchantable(material.enchantmentValue())
                 .component(DataComponents.EQUIPPABLE,
