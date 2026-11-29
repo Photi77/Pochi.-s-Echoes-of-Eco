@@ -75,7 +75,7 @@
 - 1.21.11 では `CraftingNutritionInheritanceHandler` も同じクラフトで栄養を上書きする（Resolver 経由、品質係数がかかる）
 
 ## 6. GUI
-- `item/custom/tool/VitalCheckItem`：クライアント側で `use` が呼ばれると、`Minecraft.setScreen(new VitalCheckScreen(data))` を直接呼ぶ。パケットも Menu も使わない
+- `item/custom/tool/VitalCheckItem`：クライアント側で `use` が呼ばれると、`client/VitalCheckClient.openScreen` が `Minecraft.setScreen(new VitalCheckScreen(data))` を呼ぶ。パケットも Menu も使わない（31e950e で、client のクラスをアイテムから分けた）
 - `nutrition/VitalCheckScreen`（`Screen`）：背景、水分バー、栄養素バー5本、閉じるボタン、ツールチップ
 - `nutrition/VitalHudOverlay`（`GuiLayer`）：`RegisterGuiLayersEvent.registerAboveAll("vital_hud")` で**常に表示されるHUD**。左下にバー6本。1.21.1 でも登録されていた
 - 翻訳キー：`gui.pochimod.vital_check.*`、`item.pochimod.vital_check.tooltip.*`、`nutrition.type.*`
@@ -83,6 +83,7 @@
 
 ## 7. 設定
 - `config/VitalConfig`（COMMON、`config/EchoesOfEco/vital.toml`）：減る量と間隔、行動ごとの消費、難易度倍率、欠乏の効果を ON にするか、栄養→満腹度の同期（1.21.11 で追加）
+- `vital.toml` の `debugNutritionLog`（開発用、既定 false）：`nutrition/NutritionDebug` を通して、GUI の各段と同期の受信をログに出す（31e950e で追加）
 - `config/ActionConsumptionConfig`：`VitalConfig` の値を `Map<NutritionType,Integer>` にまとめて返すヘルパー
 - `config/EchoesOfEco/nutrition_compat.json`：JsonNutritionRegistry 用（読み込まれていない）
 
