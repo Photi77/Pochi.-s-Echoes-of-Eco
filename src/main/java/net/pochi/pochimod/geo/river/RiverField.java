@@ -237,12 +237,13 @@ public final class RiverField {
                     if (cellWater[b] >= ln - 0.5 || cellFilled[b] >= ln - 0.5) L = ln;
                 }
         }
+        // ocean always wins over a nearby lake's spreading (terrain below sea stays ocean)
+        if (terrain <= sea) {
+            return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0, false);
+        }
         // a lake never spreads over the floodplain of a river that runs below its level (its outlet)
         if (!Double.isNaN(L) && terrain < L && !(plainWater < L - 0.5)) {
             return new TerrainColumn(baseY, terrain, L, TerrainColumn.Kind.LAKE, 0, 0, false);
-        }
-        if (terrain <= sea) {
-            return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0, false);
         }
         boolean leak = bankWater < Double.POSITIVE_INFINITY && terrain < bankWater - 0.5;
         return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, leak);
