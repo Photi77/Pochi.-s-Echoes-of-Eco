@@ -2,6 +2,7 @@ package net.pochi.pochimod.mineral.tools;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -22,10 +23,12 @@ import java.util.function.Consumer;
  */
 public class MineralArmorItem extends Item {
 
+    private final EquipmentSlot slot;
     private final int slotIndex;
 
     public MineralArmorItem(ArmorType slot, Properties properties) {
         super(equippable(slot, properties));
+        this.slot = slot.getSlot();
         this.slotIndex = switch (slot.getSlot()) {
             case HEAD  -> 0;
             case CHEST -> 1;
@@ -50,6 +53,10 @@ public class MineralArmorItem extends Item {
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         return ItemAttributeModifiers.EMPTY;
+    }
+
+    public EquipmentSlot getSlot() {
+        return slot;
     }
 
     public int getSlotIndex() {

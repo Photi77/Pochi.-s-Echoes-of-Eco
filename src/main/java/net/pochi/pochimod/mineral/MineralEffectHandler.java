@@ -36,7 +36,7 @@ import net.pochi.pochimod.mineral.tools.ToolNBTHelper;
  *   Forge縺ｮ繧､繝吶Φ繝医ヰ繧ｹ縺ｫ逋ｻ骭ｲ:
  *   NeoForge.EVENT_BUS.register(new MineralEffectHandler());
  */
-@EventBusSubscriber
+@EventBusSubscriber(modid = PochiMod.MOD_ID)
 public class MineralEffectHandler {
 
     // 繧ｨ繝輔ぉ繧ｯ繝医・邯咏ｶ壽凾髢難ｼ・ick・・- 豈撒ick莉倅ｸ弱↑縺ｮ縺ｧ遏ｭ繧√〒OK
@@ -162,7 +162,7 @@ public class MineralEffectHandler {
         float toughness  = MineralStatCalculator.calcToughnessBonus(primary, secondary);
         float knockback  = MineralStatCalculator.calcKnockbackResistance(primary, secondary);
 
-        EquipmentSlotGroup slotGroup = EquipmentSlotGroup.bySlot(armorItem.getEquipmentSlot(stack));
+        EquipmentSlotGroup slotGroup = EquipmentSlotGroup.bySlot(armorItem.getSlot());
 
         event.addModifier(Attributes.ARMOR,
                 new AttributeModifier(

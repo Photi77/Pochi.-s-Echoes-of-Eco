@@ -79,7 +79,6 @@ public class PochiMod {
 
         modEventBus.addListener(this::commonSetup);
 
-        NeoForge.EVENT_BUS.register(MineralEffectHandler.class);
         NeoForge.EVENT_BUS.register(this);
     }
 
