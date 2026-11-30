@@ -1,4 +1,9 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:never"
+    }
+  ],
   "type": "neoforge:add_spawns",
   "biomes": [
     "minecraft:warm_ocean",

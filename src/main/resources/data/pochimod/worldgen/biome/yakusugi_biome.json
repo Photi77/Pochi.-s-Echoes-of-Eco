@@ -94,26 +94,7 @@
       }
     ],
     "axolotls": [],
-    "creature": [
-      {
-        "type": "pochimod:yakushima_deer",
-        "maxCount": 4,
-        "minCount": 2,
-        "weight": 8
-      },
-      {
-        "type": "pochimod:yakushima_mouse",
-        "maxCount": 6,
-        "minCount": 3,
-        "weight": 12
-      },
-      {
-        "type": "pochimod:yakushima_akakokko",
-        "maxCount": 3,
-        "minCount": 1,
-        "weight": 6
-      }
-    ],
+    "creature": [],
     "misc": [],
     "monster": [
       {

@@ -84,14 +84,7 @@
       }
     ],
     "axolotls": [],
-    "creature": [
-      {
-        "type": "pochimod:flamingo",
-        "maxCount": 8,
-        "minCount": 3,
-        "weight": 8
-      }
-    ],
+    "creature": [],
     "misc": [],
     "monster": [
       {
