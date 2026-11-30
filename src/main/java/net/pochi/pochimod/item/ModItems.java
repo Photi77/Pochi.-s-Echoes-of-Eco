@@ -1,5 +1,9 @@
 package net.pochi.pochimod.item;
 
+import java.util.function.UnaryOperator;
+import net.pochi.pochimod.nutrition.FoodNutritionRegistry;
+import net.pochi.pochimod.nutrition.FoodNutritionData;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -237,187 +241,88 @@ public class ModItems {
     //public static final DeferredHolder<Item, Item> PANGOLIN_CHESTPLATE = ITEMS.register("pangolin_chestplate",
     //        () -> new PangolinArmor(ModArmorMaterials.ROCK_PENGUIN, ArmorType.BOOTS, new Item.Properties()));
 
-    //食べ物
-    public static final DeferredHolder<Item, Item> CAVIAR = ITEMS.registerItem("caviar",
-            CustomFoodItems.CaviarItem::new);
+    /*
+     * 食べ物と飲み物
+     * - バニラ満腹度20相当の食事量で、各栄養素が100に届くように決める
+     * - 食べ物：食材の実態に合わせる（スパイス=1、野菜=2〜4、料理=7〜10）
+     * - 飲み物：水分補給を中心に、素材に応じた栄養素を足す
+     * - 栄養素は、食材の実際の成分に基づく
+     */
+    public static final DeferredHolder<Item, Item> CAVIAR = food("caviar", 6, 1.5f, data -> data.protein(40).lipid(20).mineral(20)); // キャビア: 高タンパク・高ミネラルの高級食材
+    public static final DeferredHolder<Item, Item> CABBAGE_LEAF = food("cabbage", 3, 0.4f, data -> data.vitamin(25).mineral(10).hydration(15)); // キャベツ
+    public static final DeferredHolder<Item, Item> ASPARAGUS = food("asparagus", 2, 0.4f, data -> data.vitamin(35).mineral(15).hydration(10)); // アスパラガス
+    public static final DeferredHolder<Item, Item> GRAPE = food("grape", 3, 0.5f, data -> data.vitamin(25).carbohydrate(20)); // ぶどう
+    public static final DeferredHolder<Item, Item> LEMON = food("lemon", 2, 0.3f, data -> data.vitamin(50).carbohydrate(5)); // レモン: ビタミンC筆頭
+    public static final DeferredHolder<Item, Item> CINNAMON = food("cinnamon", 1, 0.2f, data -> data.mineral(10).vitamin(10)); // シナモン（スパイス）
+    public static final DeferredHolder<Item, Item> ROW_RICE = food("row_rice", 5, 0.7f, data -> data.carbohydrate(50));
+    public static final DeferredHolder<Item, Item> RICE = food("rice", 5, 0.7f, data -> data.carbohydrate(50)); // 米: 炭水化物の主役
+    public static final DeferredHolder<Item, Item> MINT = food("mint", 5, 0.7f, data -> data.carbohydrate(50));
 
-    public static final DeferredHolder<Item, Item> CABBAGE_LEAF = ITEMS.registerItem("cabbage",
-            CustomFoodItems.CabbageItem::new);
-
-    public static final DeferredHolder<Item, Item> ASPARAGUS = ITEMS.registerItem("asparagus",
-            CustomFoodItems.AsparagusItem::new);
-
-    public static final DeferredHolder<Item, Item> GRAPE = ITEMS.registerItem("grape",
-            CustomFoodItems.GrapeItem::new);
-
-    public static final DeferredHolder<Item, Item> LEMON = ITEMS.registerItem("lemon",
-            CustomFoodItems.LemonItem::new);
-
-    public static final DeferredHolder<Item, Item> CINNAMON = ITEMS.registerItem("cinnamon",
-            CustomFoodItems.CinnamonItem::new);
-
-    public static final DeferredHolder<Item, Item> ROW_RICE = ITEMS.registerItem("row_rice",
-            CustomFoodItems.RiceItem::new);
-
-    public static final DeferredHolder<Item, Item> RICE = ITEMS.registerItem("rice",
-            CustomFoodItems.RiceItem::new);
-
-    public static final DeferredHolder<Item, Item> MINT = ITEMS.registerItem("mint",
-            CustomFoodItems.RiceItem::new);
-
+    // 食べ物としての案（未使用）: 満腹度 3, 0.5f, .carbohydrate(20).vitamin(10)
     public static final DeferredHolder<Item, Item> COLA = ITEMS.registerItem("cola",
             props -> new BlockItem(ModBlocks.COLA_FRUIT.get(), props),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
-    public static final DeferredHolder<Item, Item> TOMATO = ITEMS.registerItem("tomato",
-            CustomFoodItems.TomatoItem::new);
+    public static final DeferredHolder<Item, Item> TOMATO = food("tomato", 2, 0.3f, data -> data.vitamin(30).carbohydrate(10).hydration(15)); // トマト
+    public static final DeferredHolder<Item, Item> CORN = food("corn", 4, 0.5f, data -> data.carbohydrate(30).vitamin(15)); // コーン
+    public static final DeferredHolder<Item, Item> ONION = food("onion", 2, 0.3f, data -> data.vitamin(20).mineral(15).hydration(10)); // タマネギ
+    public static final DeferredHolder<Item, Item> GINGER = food("ginger", 1, 0.2f, data -> data.vitamin(15).mineral(10)); // ショウガ（スパイス）
+    public static final DeferredHolder<Item, Item> GREEN_PEPPER = food("green_pepper", 2, 0.3f, data -> data.vitamin(40).mineral(10)); // ピーマン: ビタミンC豊富
+    public static final DeferredHolder<Item, Item> PAPRIKA = food("paprika", 2, 0.3f, data -> data.vitamin(45).carbohydrate(5)); // パプリカ: ビタミンC最高峰野菜
+    public static final DeferredHolder<Item, Item> EGGPLANT = food("eggplant", 2, 0.3f, data -> data.vitamin(15).carbohydrate(10).mineral(10).hydration(10)); // ナス
+    public static final DeferredHolder<Item, Item> WHITE_RADISH = food("white_radish", 2, 0.3f, data -> data.vitamin(20).mineral(15).hydration(15)); // 大根
+    public static final DeferredHolder<Item, Item> PLUM = food("plum", 3, 0.5f, data -> data.vitamin(20).carbohydrate(15).mineral(10)); // 梅
+    public static final DeferredHolder<Item, Item> CHERRY = food("cherry", 3, 0.5f, data -> data.vitamin(20).carbohydrate(20)); // チェリー
+    public static final DeferredHolder<Item, Item> BANANA = food("banana", 4, 0.6f, data -> data.carbohydrate(40).vitamin(25).mineral(15)); // バナナ: カリウム豊富
+    public static final DeferredHolder<Item, Item> COCONUT = food("coconut", 4, 0.7f, data -> data.lipid(25).carbohydrate(15).mineral(15)); // ココナッツ
+    public static final DeferredHolder<Item, Item> PEACH = food("peach", 3, 0.5f, data -> data.vitamin(20).carbohydrate(20).hydration(10)); // 桃
+    public static final DeferredHolder<Item, Item> KIWI = food("kiwi", 3, 0.5f, data -> data.vitamin(45).carbohydrate(15).mineral(10)); // キウイ: ビタミンC豊富
 
-    public static final DeferredHolder<Item, Item> CORN = ITEMS.registerItem("corn",
-            CustomFoodItems.CornItem::new);
-
-    public static final DeferredHolder<Item, Item> ONION = ITEMS.registerItem("onion",
-            CustomFoodItems.OnionItem::new);
-
-    public static final DeferredHolder<Item, Item> GINGER = ITEMS.registerItem("ginger",
-            CustomFoodItems.GingerItem::new);
-
-    public static final DeferredHolder<Item, Item> GREEN_PEPPER = ITEMS.registerItem("green_pepper",
-            CustomFoodItems.GreenPepperItem::new);
-
-    public static final DeferredHolder<Item, Item> PAPRIKA = ITEMS.registerItem("paprika",
-            CustomFoodItems.PaprikaItem::new);
-
-    public static final DeferredHolder<Item, Item> EGGPLANT = ITEMS.registerItem("eggplant",
-            CustomFoodItems.EggPlantItem::new);
-
-    public static final DeferredHolder<Item, Item> WHITE_RADISH = ITEMS.registerItem("white_radish",
-            CustomFoodItems.WhiteRadishItem::new);
-
-    public static final DeferredHolder<Item, Item> PLUM = ITEMS.registerItem("plum",
-            CustomFoodItems.PlumItem::new);
-
-    public static final DeferredHolder<Item, Item> CHERRY = ITEMS.registerItem("cherry",
-            CustomFoodItems.CherryItem::new);
-
-    public static final DeferredHolder<Item, Item> BANANA = ITEMS.registerItem("banana",
-            CustomFoodItems.BananaItem::new);
-
-    public static final DeferredHolder<Item, Item> COCONUT = ITEMS.registerItem("coconut",
-            CustomFoodItems.CoconutItem::new);
-
-    public static final DeferredHolder<Item, Item> PEACH = ITEMS.registerItem("peach",
-            CustomFoodItems.PeachItem::new);
-
-    public static final DeferredHolder<Item, Item> KIWI = ITEMS.registerItem("kiwi",
-            CustomFoodItems.KiwiItem::new);
-
+    // 食べ物としての案（未使用）: 満腹度 4, 0.8f, .lipid(30).protein(25).vitamin(20).mineral(15)
     public static final DeferredHolder<Item, Item> ALMOND = ITEMS.registerItem("almond",
             props -> new BlockItem(ModBlocks.ALMOND_FRUIT.get(), props),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
+    // 食べ物としての案（未使用）: 満腹度 5, 0.7f, .carbohydrate(25).lipid(10).vitamin(15)
     public static final DeferredHolder<Item, Item> DURIAN = ITEMS.registerItem("durian",
             props -> new BlockItem(ModBlocks.DURIAN_FRUIT.get(), props),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
-    public static final DeferredHolder<Item, Item> OLIVE = ITEMS.registerItem("olive",
-            CustomFoodItems.OliveItem::new);
-
-    public static final DeferredHolder<Item, Item> BLUE_BERRY = ITEMS.registerItem("blue_berry",
-            CustomFoodItems.BlueBerryItem::new);
-
-    public static final DeferredHolder<Item, Item> CHILI_PEPPER = ITEMS.registerItem("chili_pepper",
-            CustomFoodItems.ChiliPepperItem::new);
-
-    public static final DeferredHolder<Item, Item> BASIL = ITEMS.registerItem("basil",
-            CustomFoodItems.BasilItem::new);
-
-    public static final DeferredHolder<Item, Item> LOTUS_ROOT = ITEMS.registerItem("lotus_root",
-            CustomFoodItems.LotusRootItem::new);
-
-    public static final DeferredHolder<Item, Item> TOMATO_SAND = ITEMS.registerItem("tomato_sand",
-            CustomFoodItems.TomatoSandItem::new);
-
-    public static final DeferredHolder<Item, Item> BANANA_SAND = ITEMS.registerItem("banana_sand",
-            CustomFoodItems.BananaSandItem::new);
-
-    public static final DeferredHolder<Item, Item> PEACH_SAND = ITEMS.registerItem("peach_sand",
-            CustomFoodItems.PeachSandItem::new);
-
-    public static final DeferredHolder<Item, Item> APPLE_SAND = ITEMS.registerItem("apple_sand",
-            CustomFoodItems.AppleSandItem::new);
-
-    public static final DeferredHolder<Item, Item> GRAPE_SAND = ITEMS.registerItem("grape_sand",
-            CustomFoodItems.GrapeSandItem::new);
+    public static final DeferredHolder<Item, Item> OLIVE = food("olive", 2, 0.5f, data -> data.lipid(35).vitamin(10).mineral(10)); // オリーブ: 良質な脂質
+    public static final DeferredHolder<Item, Item> BLUE_BERRY = food("blue_berry", 2, 0.5f, data -> data.vitamin(35).carbohydrate(15)); // ブルーベリー: アントシアニン
+    public static final DeferredHolder<Item, Item> CHILI_PEPPER = food("chili_pepper", 1, 0.2f, data -> data.vitamin(40)); // チリペッパー（スパイス）: カプサイシン
+    public static final DeferredHolder<Item, Item> BASIL = food("basil", 1, 0.2f, data -> data.vitamin(20).mineral(10)); // バジル（ハーブ）
+    public static final DeferredHolder<Item, Item> LOTUS_ROOT = food("lotus_root", 3, 0.5f, data -> data.carbohydrate(25).vitamin(15).mineral(20)); // レンコン: ミネラル・炭水化物
+    public static final DeferredHolder<Item, Item> TOMATO_SAND = food("tomato_sand", 6, 0.7f, data -> data.carbohydrate(30).vitamin(20)); // トマトサンド
+    public static final DeferredHolder<Item, Item> BANANA_SAND = food("banana_sand", 6, 0.7f, data -> data.carbohydrate(40).vitamin(15).mineral(10)); // バナナサンド
+    public static final DeferredHolder<Item, Item> PEACH_SAND = food("peach_sand", 6, 0.7f, data -> data.carbohydrate(30).vitamin(15)); // 桃サンド
+    public static final DeferredHolder<Item, Item> APPLE_SAND = food("apple_sand", 6, 0.7f, data -> data.carbohydrate(35).vitamin(15)); // りんごサンド
+    public static final DeferredHolder<Item, Item> GRAPE_SAND = food("grape_sand", 6, 0.7f, data -> data.carbohydrate(35).vitamin(20)); // ぶどうサンド
 
     //frypanレシピ
-    public static final DeferredHolder<Item, Item> ASPARAGUS_BACON = ITEMS.registerItem("asparagus_bacon",
-            CustomFoodItems.AsparagusBaconItem::new);
-
-    public static final DeferredHolder<Item, Item> GINGER_PORK = ITEMS.registerItem("ginger_pork",
-            CustomFoodItems.GingerPorkItem::new);
-
-    public static final DeferredHolder<Item, Item> FRIED_EGGPLANT = ITEMS.registerItem("fried_eggplant",
-            CustomFoodItems.FriedEggplantItem::new);
-
-    public static final DeferredHolder<Item, Item> CHINJAOLOSE = ITEMS.registerItem("chinjaolose",
-            CustomFoodItems.ChinjaoloseeItem::new);
-
-    public static final DeferredHolder<Item, Item> POPCORN = ITEMS.registerItem("popcorn",
-            CustomFoodItems.PopcornItem::new);
-
-    public static final DeferredHolder<Item, Item> PIZZA_BRED = ITEMS.registerItem("pizza_bread",
-            CustomFoodItems.PizzaBredItem::new);
-
-    public static final DeferredHolder<Item, Item> BOILED_FISH = ITEMS.registerItem("boiled_fish",
-            CustomFoodItems.BoiledFishItem::new);
-
-    public static final DeferredHolder<Item, Item> CORN_SOUP = ITEMS.registerItem("corn_soup",
-            CustomFoodItems.CornSoupItem::new);
-
-    public static final DeferredHolder<Item, Item> HAMBURGER = ITEMS.registerItem("hamburger",
-            CustomFoodItems.HambugerItem::new);
-
-    public static final DeferredHolder<Item, Item> PEPERONCINO = ITEMS.registerItem("peperoncino",
-            CustomFoodItems.PeperoncinoItem::new);
-
-    public static final DeferredHolder<Item, Item> MABO_NASU = ITEMS.registerItem("mabo_nasu",
-            CustomFoodItems.MaboNasuItem::new);
-
-    public static final DeferredHolder<Item, Item> BAKED_CORN = ITEMS.registerItem("baked_corn",
-            CustomFoodItems.BakedCornItem::new);
-
-    public static final DeferredHolder<Item, Item> RADISH_MINCED_MEAT = ITEMS.registerItem("radish_minced_meat",
-            CustomFoodItems.RadishMinciMeatItem::new);
-
-    public static final DeferredHolder<Item, Item> CHICKEN_EGG = ITEMS.registerItem("chicken_egg",
-            CustomFoodItems.ChickenEggItem::new);
-
-    public static final DeferredHolder<Item, Item> GENOVESE = ITEMS.registerItem("genovese",
-            CustomFoodItems.GenoveseItem::new);
-
-    public static final DeferredHolder<Item, Item> FRIED_ALMOND = ITEMS.registerItem("fried_almond",
-            CustomFoodItems.FriedAlmondItem::new);
-
-    public static final DeferredHolder<Item, Item> GREEN_CARRY = ITEMS.registerItem("green_carry",
-            CustomFoodItems.GreenCarryItem::new);
-
-    public static final DeferredHolder<Item, Item> GREEN_PEPPER_MINCED_MEAT = ITEMS.registerItem("green_pepper_minced_meat",
-            CustomFoodItems.GreenPepperMincedMeatItem::new);
-
-    public static final DeferredHolder<Item, Item> PEPE_CABBAGE = ITEMS.registerItem("pepe_cabbage",
-            CustomFoodItems.PepeCabbageItem::new);
-
-    public static final DeferredHolder<Item, Item> FRIED_LOTUS_ROOT = ITEMS.registerItem("fried_lotus_root",
-            CustomFoodItems.FriedLotusRootItem::new);
-
-    public static final DeferredHolder<Item, Item> LOTUS_ROOT_MINCED_MEAT = ITEMS.registerItem("lotus_root_minced_meat",
-            CustomFoodItems.LotusRootMincedMeatItem::new);
-
-    public static final DeferredHolder<Item, Item> GAPRAO = ITEMS.registerItem("gaprao",
-            CustomFoodItems.GapraoItem::new);
-
-    public static final DeferredHolder<Item, Item> TACOS = ITEMS.registerItem("tacos",
-            CustomFoodItems.TacosItem::new);
+    public static final DeferredHolder<Item, Item> ASPARAGUS_BACON = food("asparagus_bacon", 8, 1.0f, data -> data.protein(30).lipid(25).vitamin(20)); // アスパラガスベーコン
+    public static final DeferredHolder<Item, Item> GINGER_PORK = food("ginger_pork", 8, 1.1f, data -> data.protein(40).lipid(30).vitamin(10)); // 生姜焼き
+    public static final DeferredHolder<Item, Item> FRIED_EGGPLANT = food("fried_eggplant", 7, 0.9f, data -> data.vitamin(20).lipid(25).carbohydrate(15)); // 揚げナス
+    public static final DeferredHolder<Item, Item> CHINJAOLOSE = food("chinjaolose", 8, 1.0f, data -> data.protein(35).vitamin(30).lipid(20)); // 青椒肉絲
+    public static final DeferredHolder<Item, Item> POPCORN = food("popcorn", 5, 0.6f, data -> data.carbohydrate(35).lipid(10)); // ポップコーン
+    public static final DeferredHolder<Item, Item> PIZZA_BRED = food("pizza_bread", 8, 0.9f, data -> data.carbohydrate(40).protein(25).lipid(20)); // ピザパン
+    public static final DeferredHolder<Item, Item> BOILED_FISH = food("boiled_fish", 8, 1.1f, data -> data.protein(45).mineral(20).hydration(10)); // 煮魚
+    public static final DeferredHolder<Item, Item> CORN_SOUP = food("corn_soup", 7, 0.8f, data -> data.carbohydrate(30).vitamin(20).hydration(20)); // コーンスープ
+    public static final DeferredHolder<Item, Item> HAMBURGER = food("hamburger", 9, 1.0f, data -> data.protein(35).carbohydrate(35).lipid(30)); // ハンバーガー
+    public static final DeferredHolder<Item, Item> PEPERONCINO = food("peperoncino", 8, 0.9f, data -> data.carbohydrate(40).vitamin(20).lipid(15)); // ペペロンチーノ
+    public static final DeferredHolder<Item, Item> MABO_NASU = food("mabo_nasu", 8, 1.0f, data -> data.protein(25).vitamin(20).lipid(15).carbohydrate(15)); // 麻婆茄子
+    public static final DeferredHolder<Item, Item> BAKED_CORN = food("baked_corn", 6, 0.8f, data -> data.carbohydrate(35).vitamin(15)); // 焼きとうもろこし
+    public static final DeferredHolder<Item, Item> RADISH_MINCED_MEAT = food("radish_minced_meat", 8, 1.0f, data -> data.protein(30).vitamin(20).mineral(15)); // 大根のひき肉炒め
+    public static final DeferredHolder<Item, Item> CHICKEN_EGG = food("chicken_egg", 4, 0.8f, data -> data.protein(35).lipid(25).mineral(20)); // 鶏の卵
+    public static final DeferredHolder<Item, Item> GENOVESE = food("genovese", 8, 0.9f, data -> data.carbohydrate(40).vitamin(20).lipid(20)); // ジェノベーゼ
+    public static final DeferredHolder<Item, Item> FRIED_ALMOND = food("fried_almond", 6, 0.9f, data -> data.lipid(30).protein(20).carbohydrate(10)); // 揚げアーモンド
+    public static final DeferredHolder<Item, Item> GREEN_CARRY = food("green_carry", 9, 1.1f, data -> data.protein(25).vitamin(30).lipid(20).carbohydrate(20)); // グリーンカレー
+    public static final DeferredHolder<Item, Item> GREEN_PEPPER_MINCED_MEAT = food("green_pepper_minced_meat", 8, 1.0f, data -> data.protein(35).vitamin(25).lipid(20)); // ピーマンのひき肉詰め
+    public static final DeferredHolder<Item, Item> PEPE_CABBAGE = food("pepe_cabbage", 5, 0.7f, data -> data.vitamin(30).carbohydrate(15).mineral(10)); // ぺぺキャベツ
+    public static final DeferredHolder<Item, Item> FRIED_LOTUS_ROOT = food("fried_lotus_root", 7, 0.9f, data -> data.carbohydrate(30).lipid(20).mineral(15)); // 揚げレンコン
+    public static final DeferredHolder<Item, Item> LOTUS_ROOT_MINCED_MEAT = food("lotus_root_minced_meat", 8, 1.0f, data -> data.protein(30).carbohydrate(20).mineral(15)); // レンコンのひき肉炒め
+    public static final DeferredHolder<Item, Item> GAPRAO = food("gaprao", 9, 1.1f, data -> data.protein(35).vitamin(25).lipid(20).carbohydrate(15)); // ガパオライス
+    public static final DeferredHolder<Item, Item> TACOS = food("tacos", 9, 1.0f, data -> data.protein(30).carbohydrate(35).lipid(20).vitamin(15)); // タコス
 
     public static final DeferredHolder<Item, Item> TEA = ITEMS.registerItem("tea",
             Item::new);
@@ -442,108 +347,47 @@ public class ModItems {
             FireWood::new);
 
     //飲み物
-    public static final DeferredHolder<Item, Item> FILTERED_WATER = ITEMS.registerItem("filtered_water",
-            CustomFoodItems.FilteredWaterItem::new);
-
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_MILK = ITEMS.registerItem("bottle_of_milk",
-            CustomFoodItems.BottleMilkItem::new);
-
-    public static final DeferredHolder<Item, Item> MAPLE_WATER = ITEMS.registerItem("maple_water",
-            CustomFoodItems.MapleWaterItem::new);
-
-    public static final DeferredHolder<Item, Item> MAPLE_SYRUP = ITEMS.registerItem("maple_syrup",
-            CustomFoodItems.MapleSyrupItem::new);
-
-    public static final DeferredHolder<Item, Item> COFFEE = ITEMS.registerItem("coffe",
-            CustomFoodItems.CoffeeItem::new);
-
-    public static final DeferredHolder<Item, Item> MUSK_COFFEE = ITEMS.registerItem("musk_coffe",
-            CustomFoodItems.KopiLuwakCoffeeItem::new);
+    public static final DeferredHolder<Item, Item> FILTERED_WATER = drink("filtered_water", data -> data.hydration(80)); // 浄水: 純粋な水分補給
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_MILK = drink("bottle_of_milk", data -> data.protein(20).lipid(15).mineral(25).hydration(50)); // 牛乳: タンパク質・カルシウム豊富
+    public static final DeferredHolder<Item, Item> MAPLE_WATER = drink("maple_water", data -> data.carbohydrate(10).mineral(10).hydration(65)); // メープルウォーター: 微糖・ミネラル入り
+    public static final DeferredHolder<Item, Item> MAPLE_SYRUP = drink("maple_syrup", data -> data.carbohydrate(50).mineral(15).hydration(20)); // メープルシロップ: 高糖質・ミネラル
+    public static final DeferredHolder<Item, Item> COFFEE = drink("coffe", data -> data.vitamin(15).hydration(35)); // コーヒー: ポリフェノール・抗酸化
+    public static final DeferredHolder<Item, Item> MUSK_COFFEE = drink("musk_coffe", data -> data.vitamin(20).hydration(35)); // コピ・ルアク: 高品質コーヒー、抗酸化物質豊富
 
     //distiller
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHISKEY = ITEMS.registerItem("bottle_of_whiskey",
-            CustomFoodItems.WhiskeyItem::new);
-
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHITE_LIQUOR = ITEMS.registerItem("bottle_of_white_liquor",
-            CustomFoodItems.WhiteLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_COLA = ITEMS.registerItem("bottle_of_cola",
-            CustomFoodItems.ColaItem::new);
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHISKEY = drink("bottle_of_whiskey", data -> data.carbohydrate(15).hydration(15)); // ウイスキー: アルコール脱水
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHITE_LIQUOR = drink("bottle_of_white_liquor", data -> data.carbohydrate(10).hydration(15)); // 白酒: 蒸留酒
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_COLA = drink("bottle_of_cola", data -> data.carbohydrate(35).hydration(40)); // コーラ: 高糖質炭酸
 
     //酒樽
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_RED_WINE = ITEMS.registerItem("bottle_of_red_wine",
-            CustomFoodItems.RedWineItem::new);
-
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHITE_WINE = ITEMS.registerItem("bottle_of_white_wine",
-            CustomFoodItems.WhiteWineItem::new);
-
-    public static final DeferredHolder<Item, Item> BOTTLE_OF_SAKE = ITEMS.registerItem("bottle_of_sake",
-            CustomFoodItems.SakeItem::new);
-
-    public static final DeferredHolder<Item, Item> PEACH_LIQUEUR = ITEMS.registerItem("peach_liqueur",
-            CustomFoodItems.PeachLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> PLUM_LIQUEUR = ITEMS.registerItem("plum_liqueur",
-            CustomFoodItems.PlumLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> LEMON_LIQUEUR = ITEMS.registerItem("lemon_liqueur",
-            CustomFoodItems.LemonLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> MINT_LIQUEUR = ITEMS.registerItem("mint_liqueur",
-            CustomFoodItems.MintLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> APPLE_LIQUEUR = ITEMS.registerItem("apple_liqueur",
-            CustomFoodItems.AppleLiquorItem::new);
-
-    public static final DeferredHolder<Item, Item> HABU_LIQUEUR = ITEMS.registerItem("habu_liqueur",
-            CustomFoodItems.HabuLiquorItem::new);
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_RED_WINE = drink("bottle_of_red_wine", data -> data.vitamin(25).carbohydrate(10).hydration(25)); // 赤ワイン: ポリフェノール豊富
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_WHITE_WINE = drink("bottle_of_white_wine", data -> data.vitamin(10).carbohydrate(15).hydration(30)); // 白ワイン
+    public static final DeferredHolder<Item, Item> BOTTLE_OF_SAKE = drink("bottle_of_sake", data -> data.carbohydrate(20).protein(5).hydration(25)); // 日本酒: 米由来
+    public static final DeferredHolder<Item, Item> PEACH_LIQUEUR = drink("peach_liqueur", data -> data.vitamin(15).carbohydrate(20).hydration(20)); // 桃リキュール
+    public static final DeferredHolder<Item, Item> PLUM_LIQUEUR = drink("plum_liqueur", data -> data.vitamin(20).mineral(10).hydration(20)); // 梅酒: ミネラル豊富
+    public static final DeferredHolder<Item, Item> LEMON_LIQUEUR = drink("lemon_liqueur", data -> data.vitamin(25).carbohydrate(15).hydration(20)); // レモンリキュール: ビタミンC
+    public static final DeferredHolder<Item, Item> MINT_LIQUEUR = drink("mint_liqueur", data -> data.vitamin(15).carbohydrate(15).hydration(20)); // ミントリキュール
+    public static final DeferredHolder<Item, Item> APPLE_LIQUEUR = drink("apple_liqueur", data -> data.vitamin(15).carbohydrate(20).hydration(20)); // りんごリキュール
+    public static final DeferredHolder<Item, Item> HABU_LIQUEUR = drink("habu_liqueur", data -> data.protein(15).vitamin(10).hydration(15)); // ハブ酒: ハブ由来タンパク質
 
     //大釜で酒作る
-    public static final DeferredHolder<Item, Item> ASPERGILLUS = ITEMS.registerItem("aspergillus",
-            CustomFoodItems.AspergillusItem::new);
-
-    public static final DeferredHolder<Item, Item> JAPANESE_YEAST = ITEMS.registerItem("japanese_yeast",
-            CustomFoodItems.JYeastItem::new);
+    public static final DeferredHolder<Item, Item> ASPERGILLUS = drink("aspergillus", data -> data.mineral(20).vitamin(25).hydration(5)); // 麹: ビタミンB群・ミネラル
+    public static final DeferredHolder<Item, Item> JAPANESE_YEAST = drink("japanese_yeast", data -> data.vitamin(30).mineral(15).protein(10).hydration(5)); // 酵母: ビタミンB群豊富
 
     //mixerで作る飲み物
-    public static final DeferredHolder<Item, Item> GRAPE_JUICE = ITEMS.registerItem("grape_juice",
-            CustomFoodItems.GrapeJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> APPLE_JUICE = ITEMS.registerItem("apple_juice",
-            CustomFoodItems.AppleJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> LEMON_JUICE = ITEMS.registerItem("lemon_juice",
-            CustomFoodItems.LemonJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> PEACH_JUICE = ITEMS.registerItem("peach_juice",
-            CustomFoodItems.PeachJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> PLUM_JUICE = ITEMS.registerItem("plum_juice",
-            CustomFoodItems.PlumJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> BANANA_JUICE = ITEMS.registerItem("banana_juice",
-            CustomFoodItems.BananaJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> ALMOND_MILK = ITEMS.registerItem("almond_juice",
-            CustomFoodItems.AlmondJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> COCONUT_MILK = ITEMS.registerItem("coconut_milk",
-            CustomFoodItems.CoconutJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> SMOOTHIE = ITEMS.registerItem("smoothie",
-            CustomFoodItems.SmoothieJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> MIX_JUICE = ITEMS.registerItem("mix_juice",
-            CustomFoodItems.MixJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> MIX_AU_LAIT = ITEMS.registerItem("mix_au_lait",
-            CustomFoodItems.MixAuLaitJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> CHOCOLATE = ITEMS.registerItem("chocolate",
-            CustomFoodItems.ChocoJuiceItem::new);
-
-    public static final DeferredHolder<Item, Item> CHOCO_MINT = ITEMS.registerItem("choco_mint",
-            CustomFoodItems.ChocoMintJuiceItem::new);
+    public static final DeferredHolder<Item, Item> GRAPE_JUICE = drink("grape_juice", data -> data.vitamin(30).carbohydrate(25).hydration(55)); // ぶどうジュース: ポリフェノール
+    public static final DeferredHolder<Item, Item> APPLE_JUICE = drink("apple_juice", data -> data.vitamin(25).carbohydrate(20).hydration(55)); // りんごジュース
+    public static final DeferredHolder<Item, Item> LEMON_JUICE = drink("lemon_juice", data -> data.vitamin(45).carbohydrate(10).hydration(60)); // レモンジュース: ビタミンC最強
+    public static final DeferredHolder<Item, Item> PEACH_JUICE = drink("peach_juice", data -> data.vitamin(25).carbohydrate(20).hydration(55)); // 桃ジュース
+    public static final DeferredHolder<Item, Item> PLUM_JUICE = drink("plum_juice", data -> data.vitamin(25).mineral(15).hydration(55)); // 梅ジュース: ミネラル豊富
+    public static final DeferredHolder<Item, Item> BANANA_JUICE = drink("banana_juice", data -> data.carbohydrate(35).vitamin(20).mineral(15).hydration(45)); // バナナジュース: カリウム豊富
+    public static final DeferredHolder<Item, Item> ALMOND_MILK = drink("almond_juice", data -> data.protein(20).lipid(15).mineral(15).hydration(50)); // アーモンドジュース(アーモンドミルク): 植物性タンパク
+    public static final DeferredHolder<Item, Item> COCONUT_MILK = drink("coconut_milk", data -> data.mineral(30).carbohydrate(10).hydration(70)); // ココナッツジュース: 電解質豊富
+    public static final DeferredHolder<Item, Item> SMOOTHIE = drink("smoothie", data -> data.vitamin(30).carbohydrate(20).protein(10).hydration(50)); // スムージー: 総合栄養
+    public static final DeferredHolder<Item, Item> MIX_JUICE = drink("mix_juice", data -> data.vitamin(30).carbohydrate(25).hydration(55)); // ミックスジュース
+    public static final DeferredHolder<Item, Item> MIX_AU_LAIT = drink("mix_au_lait", data -> data.protein(20).carbohydrate(20).lipid(15).mineral(15).hydration(40)); // ミックスオレ: 牛乳入りジュース
+    public static final DeferredHolder<Item, Item> CHOCOLATE = drink("chocolate", data -> data.carbohydrate(30).lipid(20).mineral(10).hydration(35)); // チョコジュース
+    public static final DeferredHolder<Item, Item> CHOCO_MINT = drink("choco_mint", data -> data.carbohydrate(25).lipid(15).vitamin(10).hydration(40)); // チョコミントジュース
 
     //種
     public static final DeferredHolder<Item, Item> ASPARAGUS_SEEDS = ITEMS.registerItem("asparagus_seeds",
@@ -813,6 +657,28 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> GECKO_GRIP_BOOTS = ITEMS.registerItem("gecko_grip_boots",
             GeckoGripBoots::new);
+
+    /**
+     * 栄養を持つ食べ物
+     * @param nutrition  バニラの満腹度
+     * @param saturation 隠し満腹度の倍率
+     * @param data       栄養素と水分
+     */
+    private static DeferredHolder<Item, Item> food(String name, int nutrition, float saturation, UnaryOperator<FoodNutritionData.Builder> data) {
+        return ITEMS.registerItem(name, props -> withNutrition(new Item(props.food(
+                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build())), data));
+    }
+
+    private static Item withNutrition(Item item, UnaryOperator<FoodNutritionData.Builder> data) {
+        FoodNutritionRegistry.register(item, data.apply(FoodNutritionData.builder()).build());
+        return item;
+    }
+
+    /** 栄養を持つ飲み物。満腹でも飲める */
+    private static DeferredHolder<Item, Item> drink(String name, UnaryOperator<FoodNutritionData.Builder> data) {
+        return ITEMS.registerItem(name, props -> withNutrition(new PotionItem(props.food(
+                new FoodProperties.Builder().alwaysEdible().build())), data));
+    }
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
