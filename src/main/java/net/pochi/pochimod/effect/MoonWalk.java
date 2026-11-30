@@ -1,7 +1,7 @@
 package net.pochi.pochimod.effect;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,11 +20,11 @@ public class MoonWalk extends MobEffect {
         Player player = (Player) pLivingEntity;
 
         if(!level.isClientSide()) {
-            if (Minecraft.getInstance().options.keyJump.consumeClick() && !player.onGround()) {
-                player.getPersistentData().putBoolean("jump", true);
-            } else {
-                player.getPersistentData().putBoolean("jump", false);
-            }
+            // サーバーの処理なので、キーの状態はクライアントから届いた入力で見る（押した瞬間だけ反応する）
+            boolean held = player instanceof ServerPlayer serverPlayer && serverPlayer.getLastClientInput().jump();
+            boolean pressed = held && !player.getPersistentData().getBooleanOr("jumpHeld", false);
+            player.getPersistentData().putBoolean("jumpHeld", held);
+            player.getPersistentData().putBoolean("jump", pressed && !player.onGround());
         }
 
         if (player.getPersistentData().getBooleanOr("jump", false)) {
