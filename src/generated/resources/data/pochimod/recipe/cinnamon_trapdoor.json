@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:cinnamon_planks"
-    }
+    "E": "pochimod:cinnamon_planks"
   },
   "pattern": [
     "EEE",

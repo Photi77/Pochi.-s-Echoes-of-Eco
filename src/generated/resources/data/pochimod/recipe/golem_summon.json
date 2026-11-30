@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:dirt"
-    },
-    "E": {
-      "item": "minecraft:book"
-    }
+    "B": "minecraft:dirt",
+    "E": "minecraft:book"
   },
   "pattern": [
     " B ",

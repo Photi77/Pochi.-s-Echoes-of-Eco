@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:stick"
-    },
-    "E": {
-      "item": "pochimod:durian_planks"
-    }
+    "B": "minecraft:stick",
+    "E": "pochimod:durian_planks"
   },
   "pattern": [
     "BEB",

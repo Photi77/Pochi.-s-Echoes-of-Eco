@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:row_alunite"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:row_alunite",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "B",

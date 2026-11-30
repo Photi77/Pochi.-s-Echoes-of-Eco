@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:string"
-    },
-    "C": {
-      "item": "minecraft:diamond"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "minecraft:string",
+    "C": "minecraft:diamond",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BB",

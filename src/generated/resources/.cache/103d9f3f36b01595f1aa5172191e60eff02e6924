@@ -1,8 +1,9 @@
-// 1.21.11	2026-03-17T09:58:38.4113634	Registries
+// 1.21.11	2026-11-30T08:55:40.2667791	Registries
 1e0f41956dfb6e37bfa449415254301e73439a84 data/pochimod/worldgen/biome/blackrock_biome.json
 59500a742623aa98c80a3d1fa8cbcb85609eaca8 data/pochimod/worldgen/biome/cappadocia_biome.json
 7fa53215aa30531aa369045a66cf71445e0f6835 data/pochimod/worldgen/biome/crystal_cave.json
 7ab2031fe73105eff70f240f10e4b21bb751666e data/pochimod/worldgen/biome/guyana_biome.json
+c5a8f32ce46c22765ec34665f1fc90c0ce0288d0 data/pochimod/worldgen/biome/natron_lake_biome.json
 f7696f69e9c668387c39de36afa5412eec6dfdd9 data/pochimod/worldgen/biome/pamukkale_biome.json
 74b8bbb974d7b1c09f5861f525345a028f78fb5a data/pochimod/worldgen/biome/rainbow_wood_biome.json
 95ddf68c2fd0e5398d433078f259f30c01c95441 data/pochimod/worldgen/biome/salt_field_biome.json

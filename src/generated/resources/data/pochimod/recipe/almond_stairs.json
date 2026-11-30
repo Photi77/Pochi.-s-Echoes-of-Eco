@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:almond_planks"
-    }
+    "E": "pochimod:almond_planks"
   },
   "pattern": [
     "E  ",

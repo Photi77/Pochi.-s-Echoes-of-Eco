@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bread": {
+    "has_row_titanium": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:iron_ingot"
+            "items": "pochimod:row_titanium"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:hook_shot"
+        "recipe": "minecraft:titanium_ingot_from_smelting_row_titanium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bread"
+      "has_row_titanium"
     ]
   ],
   "rewards": {
     "recipes": [
-      "pochimod:hook_shot"
+      "minecraft:titanium_ingot_from_smelting_row_titanium"
     ]
   }
 }

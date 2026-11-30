@@ -6,14 +6,10 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "pochimod:duralumin"
-    },
-    "i": {
-      "item": "minecraft:chest"
-    }
+    "#": "pochimod:duralumin",
+    "i": "minecraft:chest"
   },
   "result": {
-    "item": "minecraft:white_shulker_box"
+    "id": "minecraft:white_shulker_box"
   }
 }

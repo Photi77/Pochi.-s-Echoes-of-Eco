@@ -3,9 +3,7 @@
   "category": "food",
   "cookingtime": 600,
   "experience": 0.35,
-  "ingredient": {
-    "item": "pochimod:row_coffee_beans"
-  },
+  "ingredient": "pochimod:row_coffee_beans",
   "result": {
     "count": 1,
     "id": "pochimod:coffee_beans"

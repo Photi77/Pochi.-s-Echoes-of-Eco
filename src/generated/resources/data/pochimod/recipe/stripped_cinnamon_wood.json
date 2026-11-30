@@ -3,9 +3,7 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": {
-      "item": "pochimod:stripped_cinnamon_log"
-    }
+    "#": "pochimod:stripped_cinnamon_log"
   },
   "pattern": [
     "##",

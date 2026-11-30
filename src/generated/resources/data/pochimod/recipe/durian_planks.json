@@ -3,9 +3,7 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "tag": "pochimod:durian_logs"
-    }
+    "#pochimod:durian_logs"
   ],
   "result": {
     "count": 4,

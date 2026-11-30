@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:cabernet_sauvignon_planks"
-    }
+    "B": "pochimod:cabernet_sauvignon_planks"
   },
   "pattern": [
     "BB",

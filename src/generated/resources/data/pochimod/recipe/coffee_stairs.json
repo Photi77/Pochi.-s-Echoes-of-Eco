@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:coffee_planks"
-    }
+    "E": "pochimod:coffee_planks"
   },
   "pattern": [
     "E  ",

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:titan_alloy"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:titan_alloy",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BB",

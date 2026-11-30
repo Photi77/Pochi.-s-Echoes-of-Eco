@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:string"
-    },
-    "C": {
-      "item": "minecraft:oak_planks"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "minecraft:string",
+    "C": "minecraft:oak_planks",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BB",

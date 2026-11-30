@@ -3,9 +3,7 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "tag": "pochimod:cinnamon_logs"
-    }
+    "#pochimod:cinnamon_logs"
   ],
   "result": {
     "count": 4,

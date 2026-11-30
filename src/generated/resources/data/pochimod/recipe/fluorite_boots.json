@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:row_fluorite"
-    }
+    "B": "pochimod:row_fluorite"
   },
   "pattern": [
     "B B",

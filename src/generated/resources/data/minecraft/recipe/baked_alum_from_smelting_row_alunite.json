@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "bauxite",
-  "ingredient": {
-    "item": "pochimod:row_bauxite"
-  },
+  "group": "alunite",
+  "ingredient": "pochimod:row_alunite",
   "result": {
     "count": 1,
-    "id": "pochimod:aluminium_ingot"
+    "id": "pochimod:baked_alum"
   }
 }

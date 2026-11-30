@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:duralumin"
-    }
+    "B": "pochimod:duralumin"
   },
   "pattern": [
     "B B",

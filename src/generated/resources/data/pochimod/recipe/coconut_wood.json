@@ -3,9 +3,7 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": {
-      "item": "pochimod:coconut_log"
-    }
+    "#": "pochimod:coconut_log"
   },
   "pattern": [
     "##",

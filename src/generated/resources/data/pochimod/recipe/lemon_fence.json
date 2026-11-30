@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:lemon_planks"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:lemon_planks",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BEB",

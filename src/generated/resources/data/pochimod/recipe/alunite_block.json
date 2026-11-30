@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:row_alunite"
-    }
+    "B": "pochimod:row_alunite"
   },
   "pattern": [
     "BBB",

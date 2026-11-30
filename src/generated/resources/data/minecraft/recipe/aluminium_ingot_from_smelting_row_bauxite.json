@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "magunesium",
-  "ingredient": {
-    "item": "pochimod:row_magunesium"
-  },
+  "group": "bauxite",
+  "ingredient": "pochimod:row_bauxite",
   "result": {
     "count": 1,
-    "id": "pochimod:magunesium_ingot"
+    "id": "pochimod:aluminium_ingot"
   }
 }

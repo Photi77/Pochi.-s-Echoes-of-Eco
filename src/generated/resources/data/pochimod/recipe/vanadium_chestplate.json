@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:vanadium_ingot"
-    }
+    "B": "pochimod:vanadium_ingot"
   },
   "pattern": [
     "B B",

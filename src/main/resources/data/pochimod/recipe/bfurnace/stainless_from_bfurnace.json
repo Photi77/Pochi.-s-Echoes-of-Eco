@@ -1,14 +1,10 @@
 {
   "type": "pochimod:bfurnace",
   "ingredients": [
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "pochimod:chromite_ingot"
-    }
+    "minecraft:iron_ingot",
+    "pochimod:chromite_ingot"
   ],
   "output": {
-    "item": "pochimod:stainless"
+    "id": "pochimod:stainless"
   }
 }

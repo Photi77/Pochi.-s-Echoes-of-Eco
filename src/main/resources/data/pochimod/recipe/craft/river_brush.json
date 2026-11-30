@@ -6,14 +6,10 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:iron_ore"
-    },
-    "i": {
-      "item": "minecraft:iron_bars"
-    }
+    "#": "minecraft:iron_ore",
+    "i": "minecraft:iron_bars"
   },
   "result": {
-    "item": "pochimod:river_brush"
+    "id": "pochimod:river_brush"
   }
 }

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:magunesium_ingot"
-    }
+    "B": "pochimod:magunesium_ingot"
   },
   "pattern": [
     "B B",

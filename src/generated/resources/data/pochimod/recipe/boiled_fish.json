@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:cooked_cod"
-    },
-    {
-      "item": "pochimod:ginger"
-    }
+    "minecraft:cooked_cod",
+    "pochimod:ginger"
   ],
   "result": {
     "count": 3,

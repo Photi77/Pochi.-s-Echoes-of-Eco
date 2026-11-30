@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:electron"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:electron",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "B",

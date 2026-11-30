@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:aluminium_ingot"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:aluminium_ingot",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BB",

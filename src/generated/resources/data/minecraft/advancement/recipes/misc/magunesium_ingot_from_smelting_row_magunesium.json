@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_row_alunite": {
+    "has_row_magunesium": {
       "conditions": {
         "items": [
           {
-            "items": "pochimod:row_alunite"
+            "items": "pochimod:row_magunesium"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:baked_alum_from_smelting_row_alunite"
+        "recipe": "minecraft:magunesium_ingot_from_smelting_row_magunesium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_row_alunite"
+      "has_row_magunesium"
     ]
   ],
   "rewards": {
     "recipes": [
-      "pochimod:baked_alum_from_smelting_row_alunite"
+      "minecraft:magunesium_ingot_from_smelting_row_magunesium"
     ]
   }
 }

@@ -11,28 +11,25 @@ import net.pochi.pochimod.PochiMod;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * データ生成。{@code gradlew runClientData} で、言語、レシピ、ルートテーブル、地形をすべて生成する。
+ * <p>
+ * 生成のたびに、登録していない Provider が前に作ったファイルは消される。Provider を減らすときは注意。
+ * 手で書いたファイルも消されることがあるので、src/generated ではなく src/main/resources に置くこと。
+ */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public class DataGenerators {
 
     @SubscribeEvent
-    public static void gatherClientData(GatherDataEvent.Client event) {
+    public static void gatherData(GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        generator.addProvider(true, new ModLangProvider.ModLangJP(
-                packOutput));
-        generator.addProvider(true, new ModLangProvider.ModLangUS(
-                packOutput));
-    }
 
-    @SubscribeEvent
-    public static void gatherServerData(GatherDataEvent.Server event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        generator.addProvider(true, new ModWorldGenProvider(
-                packOutput,
-                lookupProvider
-        ));
+        generator.addProvider(true, new ModLangProvider.ModLangJP(packOutput));
+        generator.addProvider(true, new ModLangProvider.ModLangUS(packOutput));
+        generator.addProvider(true, new ModWorldGenProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new ModRecipeProvider.Runner(packOutput, lookupProvider));
+        generator.addProvider(true, ModLootTableProvider.create(packOutput, lookupProvider));
     }
 }

@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:cooked_beef"
-    },
-    {
-      "item": "minecraft:bamboo"
-    },
-    {
-      "item": "minecraft:bamboo"
-    },
-    {
-      "item": "pochimod:green_pepper"
-    },
-    {
-      "item": "pochimod:green_pepper"
-    }
+    "minecraft:cooked_beef",
+    "minecraft:bamboo",
+    "minecraft:bamboo",
+    "pochimod:green_pepper",
+    "pochimod:green_pepper"
   ],
   "result": {
     "count": 5,

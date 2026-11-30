@@ -26,6 +26,8 @@ import net.pochi.pochimod.item.ModItems;
 import java.util.Set;
 
 import net.minecraft.core.HolderLookup;
+import net.pochi.pochimod.PochiMod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ModBlockLootTables extends BlockLootSubProvider {
     public ModBlockLootTables(HolderLookup.Provider registries) {
@@ -132,7 +134,10 @@ public class ModBlockLootTables extends BlockLootSubProvider {
 
 
 
-        dropOther(ModBlocks.BUBBLE.get(), Items.AIR);
+        add(ModBlocks.BUBBLE.get(), noDrop());
+        add(ModBlocks.SOLIDIFIED_LAVA.get(), noDrop());
+        add(ModBlocks.POTTERY_ON_WHEEL.get(), noDrop());
+        dropSelf(ModBlocks.POTTERS_WHEEL.get());
         dropSelf(ModBlocks.SALT_BLOCK.get());
 
         add(ModBlocks.CHROMITE_ORE.get(),
@@ -657,8 +662,17 @@ public class ModBlockLootTables extends BlockLootSubProvider {
 
     }
 
+    /** ルートテーブルを定義したブロックだけを対象にする。定義のないブロックは、壊しても何も落とさない */
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return ModBlocks.BLOCKS.getEntries().stream().map(h -> (Block) h.value())::iterator;
+        return ModBlocks.BLOCKS.getEntries().stream()
+                .map(holder -> (Block) holder.value())
+                .filter(block -> {
+                    boolean defined = block.getLootTable().map(this.map::containsKey).orElse(false);
+                    if (!defined && block.getLootTable().isPresent()) {
+                        PochiMod.LOGGER.warn("ルートテーブルが未定義: {}", BuiltInRegistries.BLOCK.getKey(block));
+                    }
+                    return defined;
+                })::iterator;
     }
 }

@@ -3,9 +3,7 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "tag": "pochimod:coffee_logs"
-    }
+    "#pochimod:coffee_logs"
   ],
   "result": {
     "count": 4,

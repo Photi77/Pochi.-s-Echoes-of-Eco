@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:cooked_porkchop"
-    },
-    {
-      "item": "minecraft:cooked_porkchop"
-    },
-    {
-      "item": "minecraft:cooked_porkchop"
-    },
-    {
-      "item": "pochimod:asparagus"
-    },
-    {
-      "item": "pochimod:asparagus"
-    },
-    {
-      "item": "pochimod:asparagus"
-    }
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_porkchop",
+    "pochimod:asparagus",
+    "pochimod:asparagus",
+    "pochimod:asparagus"
   ],
   "result": {
     "count": 3,

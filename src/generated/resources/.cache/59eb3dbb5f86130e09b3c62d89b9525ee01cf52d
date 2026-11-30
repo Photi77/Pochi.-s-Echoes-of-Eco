@@ -1,4 +1,4 @@
-// 1.21.1	2026-04-01T10:37:33.1702962	Loot Tables
+// 1.21.11	2026-11-30T08:55:40.2615998	Loot Tables
 7f12e4644852e26cdb21766963effc06e8df7012 data/pochimod/loot_table/blocks/alexandrite_block.json
 02de2a05582128c23f60ac8377cf72c3de1f1836 data/pochimod/loot_table/blocks/alexandrite_cluster.json
 edea86e622bf97cb8fa8134f1c14e4ee362f95dd data/pochimod/loot_table/blocks/almond_door.json
@@ -37,7 +37,7 @@ c4f61d596b4781cd10ed383d5db8b1ea8519fe77 data/pochimod/loot_table/blocks/basil.j
 08bb5c6ac406b52a6e1a57871cf65399e4183675 data/pochimod/loot_table/blocks/black_diamond_block.json
 57878ba2ea4614c379baf3aca237aa89270fdc45 data/pochimod/loot_table/blocks/black_diamond_cluster.json
 866fd5f55b10bbdf4a0e2b2be46eda047336b029 data/pochimod/loot_table/blocks/blue_berry_bush.json
-ca27bb742252aab59305d13bc3056227eedb2fe6 data/pochimod/loot_table/blocks/bubble.json
+272087526cd1ed15d37970f06db3461bd8107eb8 data/pochimod/loot_table/blocks/bubble.json
 b1bc5ba88df8993fb39e7395667737c95032d1d8 data/pochimod/loot_table/blocks/budding_alexandrite.json
 7ec0cd78bb138eb2ccad42caa1157261dd6cca16 data/pochimod/loot_table/blocks/budding_black_diamond.json
 cece6fdb08bf77e1dc76962dfed022d56855f3e6 data/pochimod/loot_table/blocks/budding_cinnabar.json
@@ -242,7 +242,6 @@ da848b134677ac40c26cb6fd0c3c605ea7a8e0c5 data/pochimod/loot_table/blocks/medium_
 053816e6994a50fa2e1f268bfdc3ffa64277a44d data/pochimod/loot_table/blocks/morganite_block.json
 7e7fa78e180decfaa9d439ef52767945de859c4d data/pochimod/loot_table/blocks/morganite_cluster.json
 1d5d378398ccc6313f427d6f8a776d4d38f6efaa data/pochimod/loot_table/blocks/musk_coffee_block.json
-42eec152dd9e15935d96869ae087f9b66d44c3c6 data/pochimod/loot_table/blocks/natron_block.json
 9dcf07667f89b906aaa25c4f2032626b0e3481f8 data/pochimod/loot_table/blocks/netherrack_alunite_ore.json
 6226cd6273e981981f6721354d9706a655170035 data/pochimod/loot_table/blocks/netherrack_bauxite_ore.json
 2d675f04cd171b35748e153718e07eef6d0f6c48 data/pochimod/loot_table/blocks/netherrack_chromite_ore.json
@@ -285,7 +284,7 @@ e5a6e23785ef3d5dbbb5ba0c1ab80cf505bef4db data/pochimod/loot_table/blocks/plum_sl
 8033bea3f67d363d96966fb76bc9ee8ba82e852d data/pochimod/loot_table/blocks/plum_trapdoor.json
 726f3f3eb579e180e3ab9252c4ef455c0b5285d4 data/pochimod/loot_table/blocks/plum_wood.json
 58bec2344386d6eeeb57793328a2b29bd95b7d16 data/pochimod/loot_table/blocks/potters_wheel.json
-945f907f841906f5bbd3cc172f8e7d279b141f57 data/pochimod/loot_table/blocks/pottery_on_wheel.json
+176019720c4af5cccf68ce2b47a208e7662d7f8c data/pochimod/loot_table/blocks/pottery_on_wheel.json
 7180707f119402babb5ec09803c73a7774296bdc data/pochimod/loot_table/blocks/queen_of_night.json
 7f5708f880dce503b2f10f428582d81fff0d5ca5 data/pochimod/loot_table/blocks/rainbow_wood.json
 6cd634defce6fdd65ec2a11842102c183d270e88 data/pochimod/loot_table/blocks/raw_coffee_block.json
@@ -310,7 +309,7 @@ da3b95c0a1a5a938c8a074902e3e55dc74ccf270 data/pochimod/loot_table/blocks/small_m
 f8e703747eae9c6fd39631c7b2edf930ab969416 data/pochimod/loot_table/blocks/small_phosphophylite_bud.json
 e904de692a86c70f46df20a5c06617543250f8b1 data/pochimod/loot_table/blocks/small_rutile_bud.json
 ca8fdda5e53dc115ecd1ac58a6ef3f77b83c0886 data/pochimod/loot_table/blocks/small_yellow_diamond_bud.json
-196486a236643ecbc3219e9ac6f866d91ddb6b18 data/pochimod/loot_table/blocks/solidified_lava.json
+d60fcfb70afd6cea848a793401f5fa786daaa74d data/pochimod/loot_table/blocks/solidified_lava.json
 c4ab105aeac09beedb14a3988fa088dea3095c11 data/pochimod/loot_table/blocks/stainless_block.json
 617aa1d4d8381bf7f5f44c7830a35590aa98172b data/pochimod/loot_table/blocks/stripped_almond_log.json
 ac2f9a058c39dcc619ab398c26daa4820dc975b2 data/pochimod/loot_table/blocks/stripped_almond_wood.json

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:vanadium_ingot"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:vanadium_ingot",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BBB",

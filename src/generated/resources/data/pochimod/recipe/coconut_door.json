@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:coconut_planks"
-    }
+    "B": "pochimod:coconut_planks"
   },
   "pattern": [
     "BB",

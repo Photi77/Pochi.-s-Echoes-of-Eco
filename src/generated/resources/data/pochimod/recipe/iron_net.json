@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:string"
-    },
-    "C": {
-      "item": "minecraft:iron_ingot"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "minecraft:string",
+    "C": "minecraft:iron_ingot",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BB",

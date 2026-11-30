@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_row_chromite": {
+    "has_row_bauxite": {
       "conditions": {
         "items": [
           {
-            "items": "pochimod:row_chromite"
+            "items": "pochimod:row_bauxite"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chromite_ingot_from_smelting_row_chromite"
+        "recipe": "minecraft:aluminium_ingot_from_smelting_row_bauxite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_row_chromite"
+      "has_row_bauxite"
     ]
   ],
   "rewards": {
     "recipes": [
-      "pochimod:chromite_ingot_from_smelting_row_chromite"
+      "minecraft:aluminium_ingot_from_smelting_row_bauxite"
     ]
   }
 }

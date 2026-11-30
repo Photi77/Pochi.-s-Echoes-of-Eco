@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:bread"
-    },
-    "E": {
-      "item": "minecraft:apple"
-    }
+    "B": "minecraft:bread",
+    "E": "minecraft:apple"
   },
   "pattern": [
     "B",

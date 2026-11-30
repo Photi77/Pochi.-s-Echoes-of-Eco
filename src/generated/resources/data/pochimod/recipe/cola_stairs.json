@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:cola_planks"
-    }
+    "E": "pochimod:cola_planks"
   },
   "pattern": [
     "E  ",

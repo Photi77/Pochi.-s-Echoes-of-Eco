@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "pochimod:stainless"
-    },
-    "X": {
-      "item": "minecraft:glass_bottle"
-    }
+    "#": "pochimod:stainless",
+    "X": "minecraft:glass_bottle"
   },
   "pattern": [
     " # ",
@@ -14,6 +10,6 @@
     "###"
   ],
   "result": {
-    "item": "pochimod:mixer_block"
+    "id": "pochimod:mixer_block"
   }
 }

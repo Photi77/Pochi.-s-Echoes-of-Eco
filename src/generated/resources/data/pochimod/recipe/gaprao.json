@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "pochimod:rice"
-    },
-    {
-      "item": "minecraft:cooked_beef"
-    },
-    {
-      "item": "pochimod:tomato"
-    },
-    {
-      "item": "pochimod:paprika"
-    },
-    {
-      "item": "pochimod:onion"
-    }
+    "pochimod:rice",
+    "minecraft:cooked_beef",
+    "pochimod:tomato",
+    "pochimod:paprika",
+    "pochimod:onion"
   ],
   "result": {
     "count": 5,

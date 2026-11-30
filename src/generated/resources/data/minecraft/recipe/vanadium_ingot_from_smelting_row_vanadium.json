@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "chromite",
-  "ingredient": {
-    "item": "pochimod:row_chromite"
-  },
+  "group": "vanadium",
+  "ingredient": "pochimod:row_vanadium",
   "result": {
     "count": 1,
-    "id": "pochimod:chromite_ingot"
+    "id": "pochimod:vanadium_ingot"
   }
 }

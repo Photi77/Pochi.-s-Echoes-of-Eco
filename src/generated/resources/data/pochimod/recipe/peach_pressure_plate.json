@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:peach_planks"
-    }
+    "E": "pochimod:peach_planks"
   },
   "pattern": [
     "EE"

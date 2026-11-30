@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:stainless"
-    },
-    "D": {
-      "item": "pochimod:dragonfly_wings"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:stainless",
+    "D": "pochimod:dragonfly_wings",
+    "E": "minecraft:stick"
   },
   "pattern": [
     " DB",

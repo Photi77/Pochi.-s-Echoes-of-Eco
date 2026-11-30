@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "pochimod:chromite_block"
-    }
+    "pochimod:chromite_block"
   ],
   "result": {
     "count": 9,

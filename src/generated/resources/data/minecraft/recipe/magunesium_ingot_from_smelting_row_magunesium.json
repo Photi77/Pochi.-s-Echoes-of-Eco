@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "vanadium",
-  "ingredient": {
-    "item": "pochimod:row_vanadium"
-  },
+  "group": "magunesium",
+  "ingredient": "pochimod:row_magunesium",
   "result": {
     "count": 1,
-    "id": "pochimod:vanadium_ingot"
+    "id": "pochimod:magunesium_ingot"
   }
 }

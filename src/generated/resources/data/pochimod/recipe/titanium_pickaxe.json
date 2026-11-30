@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:titanium_ingot"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:titanium_ingot",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "BBB",

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:bread"
-    },
-    "E": {
-      "item": "pochimod:banana"
-    }
+    "B": "minecraft:bread",
+    "E": "pochimod:banana"
   },
   "pattern": [
     "B",

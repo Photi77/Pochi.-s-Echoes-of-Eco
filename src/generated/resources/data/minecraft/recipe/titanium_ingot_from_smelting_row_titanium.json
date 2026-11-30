@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "alunite",
-  "ingredient": {
-    "item": "pochimod:row_alunite"
-  },
+  "group": "titanium",
+  "ingredient": "pochimod:row_titanium",
   "result": {
     "count": 1,
-    "id": "pochimod:baked_alum"
+    "id": "pochimod:titanium_ingot"
   }
 }

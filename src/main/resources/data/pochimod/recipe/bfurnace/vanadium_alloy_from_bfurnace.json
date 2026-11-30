@@ -1,14 +1,10 @@
 {
   "type": "pochimod:bfurnace",
   "ingredients": [
-    {
-      "item": "pochimod:vanadium_ingot"
-    },
-    {
-      "item": "pochimod:chromite_ingot"
-    }
+    "pochimod:vanadium_ingot",
+    "pochimod:chromite_ingot"
   ],
   "output": {
-    "item": "pochimod:vanadium_alloy"
+    "id": "pochimod:vanadium_alloy"
   }
 }

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:chromite_ingot"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:chromite_ingot",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "B",

@@ -3,12 +3,10 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "group": "titanium",
-  "ingredient": {
-    "item": "pochimod:row_titanium"
-  },
+  "group": "chromite",
+  "ingredient": "pochimod:row_chromite",
   "result": {
     "count": 1,
-    "id": "pochimod:titanium_ingot"
+    "id": "pochimod:chromite_ingot"
   }
 }

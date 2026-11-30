@@ -36,19 +36,9 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'pochimod'
         }
 
+        // データ生成はこれ1つ（言語、レシピ、ルートテーブル、地形）
         clientData {
             clientData()
-            programArgument '--mod'
-            programArgument 'pochimod'
-            programArgument '--all'
-            programArgument '--output'
-            programArgument file('src/generated/resources/').absolutePath
-            programArgument '--existing'
-            programArgument file('src/main/resources/').absolutePath
-        }
-
-        serverData {
-            serverData()
             programArgument '--mod'
             programArgument 'pochimod'
             programArgument '--all'

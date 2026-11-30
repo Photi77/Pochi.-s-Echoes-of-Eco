@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:iron_pickaxe",
+    "C": "minecraft:crossbow",
+    "E": "minecraft:string"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:web_shooter"
+  }
+}

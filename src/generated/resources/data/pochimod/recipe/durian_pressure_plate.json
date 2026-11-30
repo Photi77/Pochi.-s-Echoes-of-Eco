@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "pochimod:durian_planks"
-    }
+    "E": "pochimod:durian_planks"
   },
   "pattern": [
     "EE"

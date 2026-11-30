@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:hammer_head"
-    },
-    "E": {
-      "item": "minecraft:stick"
-    }
+    "B": "pochimod:hammer_head",
+    "E": "minecraft:stick"
   },
   "pattern": [
     "B",

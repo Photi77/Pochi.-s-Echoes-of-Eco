@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_row_magunesium": {
+    "has_row_vanadium": {
       "conditions": {
         "items": [
           {
-            "items": "pochimod:row_magunesium"
+            "items": "pochimod:row_vanadium"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_ingot_from_smelting_row_magunesium"
+        "recipe": "minecraft:vanadium_ingot_from_smelting_row_vanadium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_row_magunesium"
+      "has_row_vanadium"
     ]
   ],
   "rewards": {
     "recipes": [
-      "pochimod:magunesium_ingot_from_smelting_row_magunesium"
+      "minecraft:vanadium_ingot_from_smelting_row_vanadium"
     ]
   }
 }

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:soul_sand"
-    },
-    "E": {
-      "item": "minecraft:book"
-    }
+    "B": "minecraft:soul_sand",
+    "E": "minecraft:book"
   },
   "pattern": [
     " B ",

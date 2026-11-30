@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:bread"
-    },
-    {
-      "item": "pochimod:tomato"
-    },
-    {
-      "item": "pochimod:green_pepper"
-    }
+    "minecraft:bread",
+    "pochimod:tomato",
+    "pochimod:green_pepper"
   ],
   "result": {
     "count": 3,

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "pochimod:coffee_beans"
-    }
+    "B": "pochimod:coffee_beans"
   },
   "pattern": [
     "BBB",

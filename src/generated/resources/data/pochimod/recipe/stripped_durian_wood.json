@@ -3,9 +3,7 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": {
-      "item": "pochimod:stripped_durian_log"
-    }
+    "#": "pochimod:stripped_durian_log"
   },
   "pattern": [
     "##",
