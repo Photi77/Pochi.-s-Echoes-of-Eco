@@ -254,13 +254,12 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> GRAPE = food("grape", 3, 0.5f, data -> data.vitamin(25).carbohydrate(20)); // ぶどう
     public static final DeferredHolder<Item, Item> LEMON = food("lemon", 2, 0.3f, data -> data.vitamin(50).carbohydrate(5)); // レモン: ビタミンC筆頭
     public static final DeferredHolder<Item, Item> CINNAMON = food("cinnamon", 1, 0.2f, data -> data.mineral(10).vitamin(10)); // シナモン（スパイス）
-    public static final DeferredHolder<Item, Item> ROW_RICE = food("row_rice", 5, 0.7f, data -> data.carbohydrate(50));
+    public static final DeferredHolder<Item, Item> ROW_RICE = food("row_rice", 1, 0.2f, data -> data.carbohydrate(15)); // 籾米: 炊く前
     public static final DeferredHolder<Item, Item> RICE = food("rice", 5, 0.7f, data -> data.carbohydrate(50)); // 米: 炭水化物の主役
-    public static final DeferredHolder<Item, Item> MINT = food("mint", 5, 0.7f, data -> data.carbohydrate(50));
+    public static final DeferredHolder<Item, Item> MINT = food("mint", 1, 0.2f, data -> data.vitamin(20).mineral(10)); // ミント
 
-    // 食べ物としての案（未使用）: 満腹度 3, 0.5f, .carbohydrate(20).vitamin(10)
     public static final DeferredHolder<Item, Item> COLA = ITEMS.registerItem("cola",
-            props -> new BlockItem(ModBlocks.COLA_FRUIT.get(), props),
+            props -> withNutrition(new BlockItem(ModBlocks.COLA_FRUIT.get(), props), data -> data.carbohydrate(20).vitamin(10)),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> TOMATO = food("tomato", 2, 0.3f, data -> data.vitamin(30).carbohydrate(10).hydration(15)); // トマト
@@ -278,14 +277,12 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> PEACH = food("peach", 3, 0.5f, data -> data.vitamin(20).carbohydrate(20).hydration(10)); // 桃
     public static final DeferredHolder<Item, Item> KIWI = food("kiwi", 3, 0.5f, data -> data.vitamin(45).carbohydrate(15).mineral(10)); // キウイ: ビタミンC豊富
 
-    // 食べ物としての案（未使用）: 満腹度 4, 0.8f, .lipid(30).protein(25).vitamin(20).mineral(15)
     public static final DeferredHolder<Item, Item> ALMOND = ITEMS.registerItem("almond",
-            props -> new BlockItem(ModBlocks.ALMOND_FRUIT.get(), props),
+            props -> withNutrition(new BlockItem(ModBlocks.ALMOND_FRUIT.get(), props), data -> data.lipid(30).protein(25).vitamin(20).mineral(15)),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
-    // 食べ物としての案（未使用）: 満腹度 5, 0.7f, .carbohydrate(25).lipid(10).vitamin(15)
     public static final DeferredHolder<Item, Item> DURIAN = ITEMS.registerItem("durian",
-            props -> new BlockItem(ModBlocks.DURIAN_FRUIT.get(), props),
+            props -> withNutrition(new BlockItem(ModBlocks.DURIAN_FRUIT.get(), props), data -> data.carbohydrate(25).lipid(10).vitamin(15)),
             new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> OLIVE = food("olive", 2, 0.5f, data -> data.lipid(35).vitamin(10).mineral(10)); // オリーブ: 良質な脂質

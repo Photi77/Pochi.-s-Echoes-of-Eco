@@ -166,7 +166,6 @@ public interface ModCauldronInteraction extends CauldronInteraction {
         addBucket(WHITE_WINE, ModItems.WHITE_WINE_BUCKET.get());
         addPortion(GRAPE, ModItems.GRAPE.get());
         takePortion(GRAPE_JUICE, Items.GLASS_BOTTLE, ModItems.GRAPE_JUICE.get());
-        takePortion(WHITE_GRAPE_JUICE, ModItems.GRAPE_JUICE.get(), ModItems.GRAPE_JUICE.get());
         takePortion(WHITE_GRAPE_JUICE, Items.GLASS_BOTTLE, ModItems.GRAPE_JUICE.get());
         addPortion(APPLE, Items.APPLE);
         takePortion(APPLE_JUICE, Items.GLASS_BOTTLE, ModItems.APPLE_JUICE.get());
