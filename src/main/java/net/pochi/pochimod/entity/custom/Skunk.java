@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -30,11 +31,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class Skunk extends Animal {
+public class Skunk extends WalkingAnimal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -57,7 +56,6 @@ public class Skunk extends Animal {
         super(p_27557_, p_27558_);
     }
 
-
     @Override
     public boolean hurtServer(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_32820_, float p_32821_) {
         AreaEffectCloud areaeffectcloud = new AreaEffectCloud(pLevel, this.getX(), this.getY(), this.getZ());
@@ -71,7 +69,6 @@ public class Skunk extends Animal {
         pLevel.addFreshEntity(areaeffectcloud);
         return false;
     }
-
 
     protected SoundEvent getAmbientSound() {
         return SoundEvents.PIG_AMBIENT;
@@ -93,35 +90,6 @@ public class Skunk extends Animal {
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
         return ModEntityTypes.SKUNK.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
-
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F, this.tickCount);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-
     }
 
     @Override

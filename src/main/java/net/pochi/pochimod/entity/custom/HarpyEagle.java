@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.FlappingBird;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,11 +16,8 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -34,16 +32,7 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
 
-public class HarpyEagle extends Animal implements FlyingAnimal {
-
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
-    public float flap;
-    public float flapSpeed;
-    public float oFlapSpeed;
-    public float oFlap;
-    private float flapping = 1.0F;
-    private float nextFlap = 1.0F;
+public class HarpyEagle extends FlappingBird {
 
     public HarpyEagle(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -62,14 +51,6 @@ public class HarpyEagle extends Animal implements FlyingAnimal {
                 .add(Attributes.MOVEMENT_SPEED, 0.5f).build();
     }
 
-    protected PathNavigation createNavigation(Level pLevel) {
-        FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
-        flyingpathnavigation.setCanOpenDoors(false);
-        flyingpathnavigation.setCanFloat(true);
-        //flyingpathnavigation.setCanPassDoors(true); // removed in 1.21.11
-        return flyingpathnavigation;
-    }
-
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 2.0D, true));
@@ -86,51 +67,8 @@ public class HarpyEagle extends Animal implements FlyingAnimal {
         return pSize.height() * 0.6F;
     }
 
-    public void aiStep() {
-        super.aiStep();
-        this.calculateFlapping();
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-    }
-
-    private void calculateFlapping() {
-        this.oFlap = this.flap;
-        this.oFlapSpeed = this.flapSpeed;
-        this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
-        if (!this.onGround() && this.flapping < 1.0F) {
-            this.flapping = 1.0F;
-        }
-
-        this.flapping *= 0.9F;
-        Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround() && vec3.y < 0.0D) {
-            this.setDeltaMovement(vec3.multiply(1.0D, 0.6D, 1.0D));
-        }
-
-        this.flap += this.flapping * 2.0F;
-    }
-
     public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
         return false;
-    }
-
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
-    }
-
-    protected boolean isFlapping() {
-        return this.flyDist > this.nextFlap;
-    }
-
-    protected void onFlap() {
-        this.playSound(SoundEvents.PARROT_FLY, 0.15F, 1.0F);
-        this.nextFlap = this.flyDist + this.flapSpeed / 2.0F;
     }
 
     @Nullable
@@ -138,8 +76,6 @@ public class HarpyEagle extends Animal implements FlyingAnimal {
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
         return ModEntityTypes.HARPY_EAGLE.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
-
-
 
     protected SoundEvent getAmbientSound() {
         return SoundEvents.PARROT_AMBIENT;
@@ -162,26 +98,8 @@ public class HarpyEagle extends Animal implements FlyingAnimal {
     }
 
     @Override
-    public boolean isFlying() {
-        return !this.onGround();
-    }
-
-    public Vec3 getLeashOffset() {
-        return new Vec3(0.0D, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
-    }
-
-    @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Items.CHICKEN);
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
     }
 
     static class SparrowWanderGoal extends WaterAvoidingRandomFlyingGoal {
@@ -222,6 +140,5 @@ public class HarpyEagle extends Animal implements FlyingAnimal {
             return null;
         }
     }
-
 
 }
