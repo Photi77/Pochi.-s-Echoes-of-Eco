@@ -15,7 +15,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.custom.*;
 import net.pochi.pochimod.block.custom.fruits.*;
-import net.pochi.pochimod.block.custom.budding.*;
 import net.pochi.pochimod.block.custom.bush.*;
 import net.pochi.pochimod.block.custom.cauldrons.ModCauldronBlock;
 import net.pochi.pochimod.block.custom.cauldrons.RiceMaltBlock;
@@ -50,7 +49,7 @@ public class ModBlocks {
     public static final GemSet MORGANITE = GemSet.register("morganite");
     public static final GemSet GOSHENITE = GemSet.register("goshenite");
     public static final GemSet RUTILE = GemSet.register("rutile");
-    public static final GemSet JADE = GemSet.register("jade", BuddingJade::new);
+    public static final GemSet JADE = GemSet.register("jade");
     public static final GemSet EUCLASE = GemSet.register("euclase");
     public static final GemSet ALEXANDRITE = GemSet.register("alexandrite");
     public static final GemSet PHOSPHOPHYLITE = GemSet.register("phosphophylite");
@@ -242,10 +241,8 @@ public class ModBlocks {
     public static final DeferredHolder<Block, Block> PAPRIKA_BLOCK = crop("paprika", () -> ModItems.PAPRIKA_SEEDS.get());
     public static final DeferredHolder<Block, Block> EGGPLANT_BLOCK = crop("eggplant", () -> ModItems.EGGPLANT_SEEDS.get());
     public static final DeferredHolder<Block, Block> WHITE_RADISH_BLOCK = crop("white_radish", () -> ModItems.WHITE_RADISH_SEEDS.get());
-    // FIXME: 唐辛子の種がアスパラガスの種になっている（整理前からの挙動）。意図したものでなければ CHILI_PEPPER_SEEDS に直す
-    public static final DeferredHolder<Block, Block> CHILI_PEPPER_BLOCK = crop("chili_pepper", () -> ModItems.ASPARAGUS_SEEDS.get());
-    // FIXME: バジルの種がキャベツの種になっている（整理前からの挙動）。意図したものでなければ BASIL_SEEDS に直す
-    public static final DeferredHolder<Block, Block> BASIL_BLOCK = crop("basil", () -> ModItems.CABBAGE_SEEDS.get());
+    public static final DeferredHolder<Block, Block> CHILI_PEPPER_BLOCK = crop("chili_pepper", () -> ModItems.CHILI_PEPPER_SEEDS.get());
+    public static final DeferredHolder<Block, Block> BASIL_BLOCK = crop("basil", () -> ModItems.BASIL_SEEDS.get());
     public static final DeferredHolder<Block, Block> LOTUS_ROOT_BLOCK = crop("lotus_root", () -> ModItems.LOTUS_ROOT_SEEDS.get());
 
     //鉱石の作物
@@ -295,22 +292,19 @@ public class ModBlocks {
     public static final WoodSet COLA = WoodSet.builder("cola", () -> ColaTreeGrower.INSTANCE).build();
     public static final WoodSet LEMON = WoodSet.builder("lemon", () -> LemonTreeGrower.INSTANCE)
             .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
-    // FIXME: プラム、チェリー、バナナ、ピーチ、ココナッツの葉は、骨粉でレモンがぶら下がる（整理前からの挙動）。
-    //        意図したものでなければ、LEMON_BLOCK を PLUM_BLOCK などに直す
     public static final WoodSet PLUM = WoodSet.builder("plum", () -> PlumTreeGrower.INSTANCE)
-            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+            .hangingFruit(() -> ModBlocks.PLUM_BLOCK.get()).build();
     public static final WoodSet CHERRY = WoodSet.builder("cherry", () -> CherryTreeGrower.INSTANCE)
-            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+            .hangingFruit(() -> ModBlocks.CHERRY_BLOCK.get()).build();
     public static final WoodSet BANANA = WoodSet.builder("banana", () -> BananaTreeGrower.INSTANCE)
-            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+            .hangingFruit(() -> ModBlocks.BANANA_BLOCK.get()).build();
     public static final WoodSet PEACH = WoodSet.builder("peach", () -> PeachTreeGrower.INSTANCE)
-            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+            .hangingFruit(() -> ModBlocks.PEACH_BLOCK.get()).build();
     public static final WoodSet COCONUT = WoodSet.builder("coconut", () -> CoconutTreeGrower.INSTANCE)
-            .hangingFruit(() -> ModBlocks.LEMON_BLOCK.get()).build();
+            .hangingFruit(() -> ModBlocks.COCONUT_BLOCK.get()).build();
     public static final WoodSet ALMOND = WoodSet.builder("almond", () -> AlmondTreeGrower.INSTANCE).build();
     public static final WoodSet DURIAN = WoodSet.builder("durian", () -> DurianTreeGrower.INSTANCE).build();
-    // FIXME: コーヒーの木だけ、斧で皮をはげない（整理前からの挙動）。意図したものでなければ notStrippable() を消す
-    public static final WoodSet COFFEE = WoodSet.builder("coffee", () -> CoffeeTreeGrower.INSTANCE).notStrippable().build();
+    public static final WoodSet COFFEE = WoodSet.builder("coffee", () -> CoffeeTreeGrower.INSTANCE).build();
     public static final WoodSet KIWI = WoodSet.builder("kiwi", () -> KiwiTreeGrower.INSTANCE)
             .hangingFruit(() -> ModBlocks.KIWI_BLOCK.get()).vanillaGateAndPlate().build();
 
@@ -323,8 +317,7 @@ public class ModBlocks {
     public static final DeferredHolder<Block, Block> BANANA_BLOCK = hangingFruit("banana_block", () -> BananaTreeGrower.INSTANCE, () -> ModItems.BANANA.get(), BANANA);
     public static final DeferredHolder<Block, Block> PEACH_BLOCK = hangingFruit("peach_block", () -> PeachTreeGrower.INSTANCE, () -> ModItems.PEACH.get(), PEACH);
     public static final DeferredHolder<Block, Block> COCONUT_BLOCK = hangingFruit("coconut_block", () -> CoconutTreeGrower.INSTANCE, () -> ModItems.COCONUT.get(), COCONUT);
-    // FIXME: キウイの実を植えると、レモンの木が育つ（整理前からの挙動）。意図したものでなければ KiwiTreeGrower に直す
-    public static final DeferredHolder<Block, Block> KIWI_BLOCK = hangingFruit("kiwi_block", () -> LemonTreeGrower.INSTANCE, () -> ModItems.KIWI.get(), KIWI);
+    public static final DeferredHolder<Block, Block> KIWI_BLOCK = hangingFruit("kiwi_block", () -> KiwiTreeGrower.INSTANCE, () -> ModItems.KIWI.get(), KIWI);
 
     /* ---- 幹の横に付く実 ---- */
 

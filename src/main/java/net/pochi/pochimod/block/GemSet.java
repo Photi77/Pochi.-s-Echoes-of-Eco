@@ -12,7 +12,6 @@ import net.pochi.pochimod.block.custom.budding.BuddingGemBlock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * 1種類の宝石のブロック一式（塊、芽生えたブロック、芽3段階、クラスター）。アメジストと同じ構成。
@@ -30,7 +29,7 @@ public final class GemSet {
     private final DeferredHolder<Block, Block> largeBud;
     private final DeferredHolder<Block, Block> cluster;
 
-    private GemSet(String name, Function<Properties, Block> buddingFactory) {
+    private GemSet(String name) {
         this.name = name;
         this.block = ModBlocks.registryBlock(name + "_block", AmethystBlock::new,
                 () -> base().lightLevel(state -> 8).requiresCorrectToolForDrops());
@@ -39,18 +38,13 @@ public final class GemSet {
         this.largeBud = bud("large_" + name + "_bud", 5, 3, 4);
         this.cluster = bud(name + "_cluster", 7, 3, 5);
         this.budding = ModBlocks.registryBlock("budding_" + name,
-                buddingFactory != null ? buddingFactory : props -> new BuddingGemBlock(props, smallBud, mediumBud, largeBud, cluster),
+                props -> new BuddingGemBlock(props, smallBud, mediumBud, largeBud, cluster),
                 () -> base().requiresCorrectToolForDrops());
         ALL.add(this);
     }
 
     public static GemSet register(String name) {
-        return new GemSet(name, null);
-    }
-
-    /** 芽生えたブロックだけ、独自の育ち方にする */
-    public static GemSet register(String name, Function<Properties, Block> buddingFactory) {
-        return new GemSet(name, buddingFactory);
+        return new GemSet(name);
     }
 
     private static Properties base() {

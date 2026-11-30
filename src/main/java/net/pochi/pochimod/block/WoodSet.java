@@ -65,9 +65,9 @@ public final class WoodSet {
         this.strippedLog = block("stripped_" + name + "_log", builder.strippedLogFactory, () -> Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
         this.strippedWood = block("stripped_" + name + "_wood", ModFlammableRotatedPillarBlock::new, () -> Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
         this.log = block(name + "_log",
-                builder.logFactory != null ? builder.logFactory : pillar(builder.strippable, strippedLog),
+                builder.logFactory != null ? builder.logFactory : pillar(strippedLog),
                 () -> Properties.ofFullCopy(Blocks.OAK_LOG));
-        this.wood = block(name + "_wood", pillar(builder.strippable, strippedWood), () -> Properties.ofFullCopy(Blocks.OAK_WOOD));
+        this.wood = block(name + "_wood", pillar(strippedWood), () -> Properties.ofFullCopy(Blocks.OAK_WOOD));
 
         // 葉と苗木
         Supplier<? extends Block> fruit = builder.hangingFruit;
@@ -100,10 +100,8 @@ public final class WoodSet {
         return ModBlocks.registryBlock(name, factory, properties);
     }
 
-    private static Function<Properties, Block> pillar(boolean strippable, Supplier<Block> stripped) {
-        return strippable
-                ? props -> new ModFlammableRotatedPillarBlock(props, stripped)
-                : ModFlammableRotatedPillarBlock::new;
+    private static Function<Properties, Block> pillar(Supplier<Block> stripped) {
+        return props -> new ModFlammableRotatedPillarBlock(props, stripped);
     }
 
     /**
@@ -165,7 +163,6 @@ public final class WoodSet {
         private Supplier<? extends Block> hangingFruit;
         private Function<Properties, Block> logFactory;
         private Function<Properties, Block> strippedLogFactory = ModFlammableRotatedPillarBlock::new;
-        private boolean strippable = true;
         private boolean vanillaGateAndPlate = false;
 
         private Builder(String name, Supplier<TreeGrower> grower) {
@@ -183,12 +180,6 @@ public final class WoodSet {
         public Builder logs(Function<Properties, Block> factory) {
             this.logFactory = factory;
             this.strippedLogFactory = factory;
-            return this;
-        }
-
-        /** 斧で皮をはげないようにする */
-        public Builder notStrippable() {
-            this.strippable = false;
             return this;
         }
 
