@@ -4,13 +4,18 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.server.level.ServerPlayer;
+import net.pochi.pochimod.item.client.GeoArmorProvider;
+import net.pochi.pochimod.item.client.RockPenguinArmorRenderer;
 import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.animation.object.PlayState;
+
+import java.util.function.Consumer;
 
 public class RockPenguinArmor extends Item implements GeoItem, ArmorEffect {
 
@@ -42,6 +47,9 @@ public class RockPenguinArmor extends Item implements GeoItem, ArmorEffect {
         }
     }
 
-
-    // initializeClient removed in NeoForge 1.21.11; register via RegisterClientExtensionsEvent instead
+    /** クライアントでだけ呼ばれる */
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoArmorProvider(RockPenguinArmorRenderer::new));
+    }
 }
