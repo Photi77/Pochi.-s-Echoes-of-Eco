@@ -9,11 +9,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.item.ModItems;
@@ -26,7 +23,7 @@ public class DuraluminArmorItem extends Item {
 
     private int count = 0;
 
-    public DuraluminArmorItem(Holder<ArmorMaterial> p_40386_, ArmorType p_266831_, Properties p_40388_) {
+    public DuraluminArmorItem(Properties p_40388_) {
         super(p_40388_);
     }
     public void onArmorTick(ItemStack stack, Level level, Player player) {
@@ -69,10 +66,10 @@ public class DuraluminArmorItem extends Item {
         }
     }
     private boolean hasFullSuitOfArmorOn(Player player) {
-        boolean boots = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(ModItems.DURALUMIN_BOOTS.get());
-        boolean leggings = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(ModItems.DURALUMIN_LEGGINGS.get());
-        boolean chestplate = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.DURALUMIN_CHESTPLATE.get());
-        boolean helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.DURALUMIN_HELMET.get());
+        boolean boots = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(ModItems.DURALUMIN_ARMOR.boots().get());
+        boolean leggings = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(ModItems.DURALUMIN_ARMOR.leggings().get());
+        boolean chestplate = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.DURALUMIN_ARMOR.chestplate().get());
+        boolean helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.DURALUMIN_ARMOR.helmet().get());
 
         return helmet && leggings && chestplate && boots;
     }

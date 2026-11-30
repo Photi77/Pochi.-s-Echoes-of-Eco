@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:vanadium_alloy"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:vanadium_alloy"
+      }
+    ]
+  }
+}

@@ -25,7 +25,6 @@ public class ModItems {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(PochiMod.MOD_ID);
 
-
     public static final DeferredHolder<Item, Item> MINERAL_SWORD = ITEMS.registerItem("mineral_sword",
             MineralSwordItem::new);
     public static final DeferredHolder<Item, Item> MINERAL_PICKAXE = ITEMS.registerItem("mineral_pickaxe",
@@ -56,7 +55,6 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> RIVER_BRUSH = ITEMS.registerItem("river_brush",
             RiverBrushItem::new,
             new Item.Properties().durability(64)); // バニラブラシと同耐久
-
 
     public static final DeferredHolder<Item, Item> COMPOST = ITEMS.registerItem("compost",
             CompostItem::new,
@@ -122,10 +120,9 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> HAMMER_HEAD = ITEMS.registerItem("hammer_head",
             Item::new);
 
-
     //ツール
     public static final DeferredHolder<Item, Item> HAMMER_HEAD_PICKAXE = ITEMS.registerItem("hammer_head_pickaxe",
-            HammerHeadPickaxe::new);
+            props -> new HammerHeadPickaxe(props.pickaxe(ToolMaterial.IRON, 1.0F, -2.8F)));
 
     //public static final DeferredHolder<Item, Item> MANTIS_SHRIMP_GRAB = ITEMS.register("mantis_shrimp_grab",
     //        () -> new HammerHeadPickaxe(3, -2.4F,
@@ -135,139 +132,18 @@ public class ModItems {
     //        () -> new HammerHeadPickaxe(3, -2.4F,
     //                new Item.Properties()));
 
-    public static final DeferredHolder<Item, Item> CHROMITE_SWORD = ITEMS.registerItem("chromite_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_PICKAXE = ITEMS.registerItem("chromite_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_SHOVEL = ITEMS.registerItem("chromite_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_AXE = ITEMS.registerItem("chromite_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_HOE = ITEMS.registerItem("chromite_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> FLUORITE_SWORD = ITEMS.registerItem("fluorite_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_PICKAXE = ITEMS.registerItem("fluorite_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_SHOVEL = ITEMS.registerItem("fluorite_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_AXE = ITEMS.registerItem("fluorite_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_HOE = ITEMS.registerItem("fluorite_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> ALUNITE_SWORD = ITEMS.registerItem("alunite_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUNITE_PICKAXE = ITEMS.registerItem("alunite_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUNITE_SHOVEL = ITEMS.registerItem("alunite_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUNITE_AXE = ITEMS.registerItem("alunite_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUNITE_HOE = ITEMS.registerItem("alunite_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> STAINLESS_SWORD = ITEMS.registerItem("stainless_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_PICKAXE = ITEMS.registerItem("stainless_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_SHOVEL = ITEMS.registerItem("stainless_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_AXE = ITEMS.registerItem("stainless_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_HOE = ITEMS.registerItem("stainless_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> ALUMINIUM_SWORD = ITEMS.registerItem("aluminium_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_PICKAXE = ITEMS.registerItem("aluminium_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_SHOVEL = ITEMS.registerItem("aluminium_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_AXE = ITEMS.registerItem("aluminium_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_HOE = ITEMS.registerItem("aluminium_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> TITANIUM_SWORD = ITEMS.registerItem("titanium_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_PICKAXE = ITEMS.registerItem("titanium_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_SHOVEL = ITEMS.registerItem("titanium_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_AXE = ITEMS.registerItem("titanium_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_HOE = ITEMS.registerItem("titanium_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_SWORD = ITEMS.registerItem("magunesium_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_PICKAXE = ITEMS.registerItem("magunesium_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_SHOVEL = ITEMS.registerItem("magunesium_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_AXE = ITEMS.registerItem("magunesium_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_HOE = ITEMS.registerItem("magunesium_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> VANADIUM_SWORD = ITEMS.registerItem("vanadium_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_PICKAXE = ITEMS.registerItem("vanadium_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_SHOVEL = ITEMS.registerItem("vanadium_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_AXE = ITEMS.registerItem("vanadium_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_HOE = ITEMS.registerItem("vanadium_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> DURALUMIN_SWORD = ITEMS.registerItem("duralumin_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> DURALUMIN_PICKAXE = ITEMS.registerItem("duralumin_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> DURALUMIN_SHOVEL = ITEMS.registerItem("duralumin_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> DURALUMIN_AXE = ITEMS.registerItem("duralumin_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> DURALUMIN_HOE = ITEMS.registerItem("duralumin_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_SWORD = ITEMS.registerItem("titan_alloy_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_PICKAXE = ITEMS.registerItem("titan_alloy_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_SHOVEL = ITEMS.registerItem("titan_alloy_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_AXE = ITEMS.registerItem("titan_alloy_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_HOE = ITEMS.registerItem("titan_alloy_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> ELECTRON_SWORD = ITEMS.registerItem("electron_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ELECTRON_PICKAXE = ITEMS.registerItem("electron_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ELECTRON_SHOVEL = ITEMS.registerItem("electron_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ELECTRON_AXE = ITEMS.registerItem("electron_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ELECTRON_HOE = ITEMS.registerItem("electron_hoe",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_SWORD = ITEMS.registerItem("vanadium_alloy_sword",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_PICKAXE = ITEMS.registerItem("vanadium_alloy_pickaxe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_SHOVEL = ITEMS.registerItem("vanadium_alloy_shovel",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_AXE = ITEMS.registerItem("vanadium_alloy_axe",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_HOE = ITEMS.registerItem("vanadium_alloy_hoe",
-            Item::new,
-            new Item.Properties().stacksTo(1)
-                            .rarity(Rarity.RARE));
+    public static final ToolSet CHROMITE_TOOLS = ToolSet.register("chromite", ToolMaterial.IRON);
+    public static final ToolSet FLUORITE_TOOLS = ToolSet.register("fluorite", ModTiers.FLUORITE);
+    public static final ToolSet ALUNITE_TOOLS = ToolSet.register("alunite", ToolMaterial.IRON);
+    public static final ToolSet STAINLESS_TOOLS = ToolSet.register("stainless", ModTiers.STAINLESS);
+    public static final ToolSet ALUMINIUM_TOOLS = ToolSet.register("aluminium", ToolMaterial.IRON);
+    public static final ToolSet TITANIUM_TOOLS = ToolSet.register("titanium", ToolMaterial.IRON);
+    public static final ToolSet MAGUNESIUM_TOOLS = ToolSet.register("magunesium", ToolMaterial.IRON);
+    public static final ToolSet VANADIUM_TOOLS = ToolSet.register("vanadium", ToolMaterial.IRON);
+    public static final ToolSet DURALUMIN_TOOLS = ToolSet.register("duralumin", ToolMaterial.IRON);
+    public static final ToolSet TITAN_ALLOY_TOOLS = ToolSet.register("titan_alloy", ToolMaterial.IRON);
+    public static final ToolSet ELECTRON_TOOLS = ToolSet.register("electron", ToolMaterial.IRON);
+    public static final ToolSet VANADIUM_ALLOY_TOOLS = ToolSet.register("vanadium_alloy", ToolMaterial.IRON);
 
     //呪文系
    public static final DeferredHolder<Item, Item> CROCODILE_JAW_CHAIN = ITEMS.registerItem("crocodile_jaw_chain",
@@ -332,119 +208,27 @@ public class ModItems {
             new Item.Properties().durability(30));
 
     //防具
-    public static final DeferredHolder<Item, Item> CHROMITE_HELMET = ITEMS.registerItem("chromite_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_CHESTPLATE = ITEMS.registerItem("chromite_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_LEGGINGS = ITEMS.registerItem("chromite_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> CHROMITE_BOOTS = ITEMS.registerItem("chromite_boots",
-            Item::new);
+    public static final ArmorSet CHROMITE_ARMOR = ArmorSet.register("chromite", ModArmorMaterials.CHROMITE);
+    public static final ArmorSet FLUORITE_ARMOR = ArmorSet.register("fluorite", ModArmorMaterials.FLUORITE);
+    public static final ArmorSet STAINLESS_ARMOR = ArmorSet.register("stainless", ModArmorMaterials.STAINLESS);
+    public static final ArmorSet ALUMINIUM_ARMOR = ArmorSet.register("aluminium", ModArmorMaterials.ALUMINIUM);
+    public static final ArmorSet TITANIUM_ARMOR = ArmorSet.register("titanium", ModArmorMaterials.TITANIUM);
+    public static final ArmorSet MAGUNESIUM_ARMOR = ArmorSet.register("magunesium", ModArmorMaterials.MAGUNESIUM);
+    public static final ArmorSet VANADIUM_ARMOR = ArmorSet.register("vanadium", ModArmorMaterials.VANADIUM);
+    public static final ArmorSet DURALUMIN_ARMOR = ArmorSet.register("duralumin", ModArmorMaterials.DURALUMIN, DuraluminArmorItem::new);
+    public static final ArmorSet TITAN_ALLOY_ARMOR = ArmorSet.register("titan_alloy", ModArmorMaterials.TITAN_ALLOY);
+    public static final ArmorSet ELECTRON_ARMOR = ArmorSet.register("electron", ModArmorMaterials.ELECTRON, ElectronArmorItem::new);
+    public static final ArmorSet VANADIUM_ALLOY_ARMOR = ArmorSet.register("vanadium_alloy", ModArmorMaterials.VANADIUM_ALLOY);
 
-    public static final DeferredHolder<Item, Item> FLUORITE_HELMET = ITEMS.registerItem("fluorite_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_CHESTPLATE = ITEMS.registerItem("fluorite_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_LEGGINGS = ITEMS.registerItem("fluorite_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> FLUORITE_BOOTS = ITEMS.registerItem("fluorite_boots",
-            Item::new);
+    public static final DeferredHolder<Item, Item> PERISO_HELMET = ArmorSet.piece("periso_helmet", ModArmorMaterials.PERISO, ArmorType.HELMET, PerissoArmor::new);
 
-    public static final DeferredHolder<Item, Item> STAINLESS_HELMET = ITEMS.registerItem("stainless_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_CHESTPLATE = ITEMS.registerItem("stainless_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_LEGGINGS = ITEMS.registerItem("stainless_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> STAINLESS_BOOTS = ITEMS.registerItem("stainless_boots",
-            Item::new);
+    public static final DeferredHolder<Item, Item> ROCK_PENGUIN_BOOTS = ArmorSet.piece("rock_penguin_boots", ModArmorMaterials.ROCK_PENGUIN, ArmorType.BOOTS, RockPenguinArmor::new);
 
-    public static final DeferredHolder<Item, Item> ALUMINIUM_HELMET = ITEMS.registerItem("aluminium_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_CHESTPLATE = ITEMS.registerItem("aluminium_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_LEGGINGS = ITEMS.registerItem("aluminium_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> ALUMINIUM_BOOTS = ITEMS.registerItem("aluminium_boots",
-            Item::new);
+    public static final DeferredHolder<Item, Item> EMU_BOOTS = ArmorSet.piece("emu_boots", ModArmorMaterials.EMU, ArmorType.BOOTS, EmuArmorItem::new);
 
-    public static final DeferredHolder<Item, Item> TITANIUM_HELMET = ITEMS.registerItem("titanium_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_CHESTPLATE = ITEMS.registerItem("titanium_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_LEGGINGS = ITEMS.registerItem("titanium_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITANIUM_BOOTS = ITEMS.registerItem("titanium_boots",
-            Item::new);
+    public static final DeferredHolder<Item, Item> CASSOWARY_BOOTS = ArmorSet.piece("cassowary_boots", ModArmorMaterials.CASSOWARY, ArmorType.BOOTS, CassowaryArmorItem::new);
 
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_HELMET = ITEMS.registerItem("magunesium_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_CHESTPLATE = ITEMS.registerItem("magunesium_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_LEGGINGS = ITEMS.registerItem("magunesium_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> MAGUNESIUM_BOOTS = ITEMS.registerItem("magunesium_boots",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> VANADIUM_HELMET = ITEMS.registerItem("vanadium_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_CHESTPLATE = ITEMS.registerItem("vanadium_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_LEGGINGS = ITEMS.registerItem("vanadium_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_BOOTS = ITEMS.registerItem("vanadium_boots",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> DURALUMIN_HELMET = ITEMS.registerItem("duralumin_helmet",
-            props -> new DuraluminArmorItem(ModArmorMaterials.DURALUMIN, ArmorType.HELMET, props));
-    public static final DeferredHolder<Item, Item> DURALUMIN_CHESTPLATE = ITEMS.registerItem("duralumin_chestplate",
-            props -> new DuraluminArmorItem(ModArmorMaterials.DURALUMIN, ArmorType.CHESTPLATE, props));
-    public static final DeferredHolder<Item, Item> DURALUMIN_LEGGINGS = ITEMS.registerItem("duralumin_leggings",
-            props -> new DuraluminArmorItem(ModArmorMaterials.DURALUMIN, ArmorType.LEGGINGS, props));
-    public static final DeferredHolder<Item, Item> DURALUMIN_BOOTS = ITEMS.registerItem("duralumin_boots",
-            props -> new DuraluminArmorItem(ModArmorMaterials.DURALUMIN, ArmorType.BOOTS, props));
-
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_HELMET = ITEMS.registerItem("titan_alloy_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_CHESTPLATE = ITEMS.registerItem("titan_alloy_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_LEGGINGS = ITEMS.registerItem("titan_alloy_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> TITAN_ALLOY_BOOTS = ITEMS.registerItem("titan_alloy_boots",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> ELECTRON_HELMET = ITEMS.registerItem("electron_helmet",
-            props -> new ElectronArmorItem(ModArmorMaterials.ELECTRON, ArmorType.HELMET, props));
-    public static final DeferredHolder<Item, Item> ELECTRON_CHESTPLATE = ITEMS.registerItem("electron_chestplate",
-            props -> new ElectronArmorItem(ModArmorMaterials.ELECTRON, ArmorType.CHESTPLATE, props));
-    public static final DeferredHolder<Item, Item> ELECTRON_LEGGINGS = ITEMS.registerItem("electron_leggings",
-            props -> new ElectronArmorItem(ModArmorMaterials.ELECTRON, ArmorType.LEGGINGS, props));
-    public static final DeferredHolder<Item, Item> ELECTRON_BOOTS = ITEMS.registerItem("electron_boots",
-            props -> new ElectronArmorItem(ModArmorMaterials.ELECTRON, ArmorType.BOOTS, props));
-
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_HELMET = ITEMS.registerItem("vanadium_alloy_helmet",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_CHESTPLATE = ITEMS.registerItem("vanadium_alloy_chestplate",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_LEGGINGS = ITEMS.registerItem("vanadium_alloy_leggings",
-            Item::new);
-    public static final DeferredHolder<Item, Item> VANADIUM_ALLOY_BOOTS = ITEMS.registerItem("vanadium_alloy_boots",
-            Item::new);
-
-    public static final DeferredHolder<Item, Item> PERISO_HELMET = ITEMS.registerItem("periso_helmet",
-            props -> new PerissoArmor(ModArmorMaterials.PERISO, ArmorType.HELMET, props));
-
-    public static final DeferredHolder<Item, Item> ROCK_PENGUIN_BOOTS = ITEMS.registerItem("rock_penguin_boots",
-            props -> new RockPenguinArmor(ModArmorMaterials.ROCK_PENGUIN, ArmorType.BOOTS, props));
-
-    public static final DeferredHolder<Item, Item> EMU_BOOTS = ITEMS.registerItem("emu_boots",
-            props -> new EmuArmorItem(ModArmorMaterials.EMU, ArmorType.BOOTS, props));
-
-    public static final DeferredHolder<Item, Item> CASSOWARY_BOOTS = ITEMS.registerItem("cassowary_boots",
-            props -> new CassowaryArmorItem(ModArmorMaterials.CASSOWARY, ArmorType.BOOTS, props));
-
-    public static final DeferredHolder<Item, Item> ANCIENT_LIZARD_HELMET = ITEMS.registerItem("ancient_lizard_boots",
-            props -> new AncientLizardArmor(ModArmorMaterials.ANCIENT, ArmorType.HELMET, props));
+    public static final DeferredHolder<Item, Item> ANCIENT_LIZARD_HELMET = ArmorSet.piece("ancient_lizard_boots", ModArmorMaterials.ANCIENT, ArmorType.HELMET, AncientLizardArmor::new);
 
     public static final DeferredHolder<Item, Item> LEOPARD_GECKO_TAIL_BELT = ITEMS.registerItem("leopard_gecko_tail_belt",
             props -> new LeopardGeckoArmor(ModArmorMaterials.LEOPA,
@@ -453,11 +237,9 @@ public class ModItems {
     //public static final DeferredHolder<Item, Item> PANGOLIN_CHESTPLATE = ITEMS.register("pangolin_chestplate",
     //        () -> new PangolinArmor(ModArmorMaterials.ROCK_PENGUIN, ArmorType.BOOTS, new Item.Properties()));
 
-
     //食べ物
     public static final DeferredHolder<Item, Item> CAVIAR = ITEMS.registerItem("caviar",
             CustomFoodItems.CaviarItem::new);
-
 
     public static final DeferredHolder<Item, Item> CABBAGE_LEAF = ITEMS.registerItem("cabbage",
             CustomFoodItems.CabbageItem::new);
@@ -566,7 +348,6 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> GRAPE_SAND = ITEMS.registerItem("grape_sand",
             CustomFoodItems.GrapeSandItem::new);
-
 
     //frypanレシピ
     public static final DeferredHolder<Item, Item> ASPARAGUS_BACON = ITEMS.registerItem("asparagus_bacon",
@@ -679,7 +460,6 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> MUSK_COFFEE = ITEMS.registerItem("musk_coffe",
             CustomFoodItems.KopiLuwakCoffeeItem::new);
 
-
     //distiller
     public static final DeferredHolder<Item, Item> BOTTLE_OF_WHISKEY = ITEMS.registerItem("bottle_of_whiskey",
             CustomFoodItems.WhiskeyItem::new);
@@ -689,7 +469,6 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> BOTTLE_OF_COLA = ITEMS.registerItem("bottle_of_cola",
             CustomFoodItems.ColaItem::new);
-
 
     //酒樽
     public static final DeferredHolder<Item, Item> BOTTLE_OF_RED_WINE = ITEMS.registerItem("bottle_of_red_wine",
@@ -719,14 +498,12 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> HABU_LIQUEUR = ITEMS.registerItem("habu_liqueur",
             CustomFoodItems.HabuLiquorItem::new);
 
-
     //大釜で酒作る
     public static final DeferredHolder<Item, Item> ASPERGILLUS = ITEMS.registerItem("aspergillus",
             CustomFoodItems.AspergillusItem::new);
 
     public static final DeferredHolder<Item, Item> JAPANESE_YEAST = ITEMS.registerItem("japanese_yeast",
             CustomFoodItems.JYeastItem::new);
-
 
     //mixerで作る飲み物
     public static final DeferredHolder<Item, Item> GRAPE_JUICE = ITEMS.registerItem("grape_juice",
@@ -767,7 +544,6 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> CHOCO_MINT = ITEMS.registerItem("choco_mint",
             CustomFoodItems.ChocoMintJuiceItem::new);
-
 
     //種
     public static final DeferredHolder<Item, Item> ASPARAGUS_SEEDS = ITEMS.registerItem("asparagus_seeds",
@@ -846,10 +622,6 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> YEAST_BUCKET = ITEMS.registerItem("yeast_bucket",
             props -> new BucketItem(ModFluids.SOURCE_YEAST.get(), props),
             new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
-
-
-
-
 
     //卵
     public static final DeferredHolder<Item, Item> SPARROW_SPAWN_EGG = ITEMS.registerItem("sparrow_spawn_egg",
@@ -984,9 +756,6 @@ public class ModItems {
     public static final DeferredHolder<Item, Item> EVERY_EGG = ITEMS.registerItem("every_egg",
             EveryEgg::new);
 
-
-
-
     public static final DeferredHolder<Item, Item> POTTERS_WHEEL_ITEM = ITEMS.registerItem("potters_wheel",
             props -> new BlockItem(ModBlocks.POTTERS_WHEEL.get(), props));
 
@@ -1044,7 +813,6 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> GECKO_GRIP_BOOTS = ITEMS.registerItem("gecko_grip_boots",
             GeckoGripBoots::new);
-
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

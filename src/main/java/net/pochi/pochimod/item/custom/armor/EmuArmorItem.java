@@ -8,11 +8,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.item.ModItems;
@@ -22,7 +19,7 @@ public class EmuArmorItem extends Item {
     int effectTime = 0;
 
     private int count = 0;
-    public EmuArmorItem(Holder<ArmorMaterial> p_40386_, ArmorType p_266831_, Properties p_40388_) {
+    public EmuArmorItem(Properties p_40388_) {
         super(p_40388_);
     }
     public void onArmorTick(ItemStack stack, Level level, Player player) {

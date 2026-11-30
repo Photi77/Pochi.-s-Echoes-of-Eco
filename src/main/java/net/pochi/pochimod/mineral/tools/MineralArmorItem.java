@@ -1,14 +1,16 @@
 package net.pochi.pochimod.mineral.tools;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.pochi.pochimod.mineral.MineralColorCalculator;
+import net.minecraft.world.item.equipment.Equippable;
+import net.pochi.pochimod.item.ModArmorMaterials;
 import net.pochi.pochimod.mineral.MineralImpurity;
 
 import java.util.function.Consumer;
@@ -23,7 +25,7 @@ public class MineralArmorItem extends Item {
     private final int slotIndex;
 
     public MineralArmorItem(ArmorType slot, Properties properties) {
-        super(properties);
+        super(equippable(slot, properties));
         this.slotIndex = switch (slot.getSlot()) {
             case HEAD  -> 0;
             case CHEST -> 1;
@@ -34,17 +36,14 @@ public class MineralArmorItem extends Item {
     }
 
 
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            @Override
-            public int getDefaultDyeColor(ItemStack stack) {
-                ToolNBTHelper.ToolData data = AbstractMineralItem.getToolData(stack);
-                if (data != null && data.colorHex() != null && !data.colorHex().isEmpty()) {
-                    return 0xFF000000 | MineralColorCalculator.hexToInt(data.colorHex());
-                }
-                return 0xFFFFFFFF;
-            }
-        });
+    /** 防御値などは動的に決まるので、装備できることと見た目だけを設定する */
+    private static Properties equippable(ArmorType slot, Properties properties) {
+        ArmorMaterial material = ModArmorMaterials.MINERAL.value();
+        return properties.stacksTo(1)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(slot.getSlot())
+                        .setEquipSound(material.equipSound())
+                        .setAsset(material.assetId())
+                        .build());
     }
 
     /** 動的属性はItemAttributeModifierEventで付与するため空を返す */

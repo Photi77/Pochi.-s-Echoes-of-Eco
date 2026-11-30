@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:fluorite"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:fluorite"
+      }
+    ]
+  }
+}

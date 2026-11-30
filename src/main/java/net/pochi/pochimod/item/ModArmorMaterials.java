@@ -15,17 +15,20 @@ import java.util.Map;
 
 public class ModArmorMaterials {
 
+    /** 防具の耐久の倍率。1.21.1 では未設定（壊れない）だったので、仮に鉄と同じ値にしている */
+    private static final int DURABILITY = 15;
+
     private static Holder<ArmorMaterial> register(String name, Map<ArmorType, Integer> defense,
             int enchantmentValue, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> equipSound,
             float toughness, float knockbackResistance) {
         return Holder.direct(new ArmorMaterial(
-                1,
+                DURABILITY,
                 defense,
                 enchantmentValue,
                 equipSound,
                 toughness,
                 knockbackResistance,
-                ItemTags.REPAIRS_IRON_ARMOR,
+                ModTiers.repairTag(name),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name))));
     }
 
@@ -51,7 +54,7 @@ public class ModArmorMaterials {
             makeDefense(2, 5, 6, 2), 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F);
 
     public static final Holder<ArmorMaterial> FLUORITE = register("fluorite",
-            makeDefense(2, 4, 5, 2), 35, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F);
+            makeDefense(1, 4, 5, 2), 35, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F);
 
     public static final Holder<ArmorMaterial> STAINLESS = register("stainless",
             makeDefense(3, 6, 8, 3), 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F);

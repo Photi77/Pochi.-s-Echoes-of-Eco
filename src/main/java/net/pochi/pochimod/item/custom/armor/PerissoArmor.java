@@ -5,11 +5,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -27,7 +24,7 @@ public class PerissoArmor extends Item implements GeoItem {
 
     private int count = 0;
 
-    public PerissoArmor(Holder<ArmorMaterial> p_40386_, ArmorType p_266831_, Properties p_40388_) {
+    public PerissoArmor(Properties p_40388_) {
         super(p_40388_);
     }
     private PlayState predicate(AnimationTest animationState) {

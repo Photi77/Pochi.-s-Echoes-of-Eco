@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:stainless"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:stainless"
+      }
+    ]
+  }
+}

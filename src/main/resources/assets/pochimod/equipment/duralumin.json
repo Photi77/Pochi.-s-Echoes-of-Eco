@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:duralumin"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:duralumin"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:emu"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:emu"
+      }
+    ]
+  }
+}

@@ -255,7 +255,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer);
 
         //ツール
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_TOOLS.sword().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -265,7 +265,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_TOOLS.pickaxe().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -275,7 +275,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_TOOLS.shovel().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -285,7 +285,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_TOOLS.axe().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -295,7 +295,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_TOOLS.hoe().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -306,7 +306,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer);
         //ここまでで一種類
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_TOOLS.sword().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -316,7 +316,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_TOOLS.pickaxe().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -326,7 +326,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_TOOLS.shovel().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -336,7 +336,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_TOOLS.axe().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -346,7 +346,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_TOOLS.hoe().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -356,7 +356,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_TOOLS.sword().get())
                 .define('B', ModItems.ROW_ALUNITE.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -366,7 +366,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_ALUNITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_TOOLS.pickaxe().get())
                 .define('B', ModItems.ROW_ALUNITE.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -376,7 +376,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_ALUNITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_TOOLS.shovel().get())
                 .define('B', ModItems.ROW_ALUNITE.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -386,7 +386,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_ALUNITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_TOOLS.axe().get())
                 .define('B', ModItems.ROW_ALUNITE.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -396,7 +396,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_ALUNITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUNITE_TOOLS.hoe().get())
                 .define('B', ModItems.ROW_ALUNITE.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -406,7 +406,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_ALUNITE.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_TOOLS.sword().get())
                 .define('B', ModItems.STAINLESS.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -416,7 +416,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_TOOLS.pickaxe().get())
                 .define('B', ModItems.STAINLESS.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -426,7 +426,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_TOOLS.shovel().get())
                 .define('B', ModItems.STAINLESS.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -436,7 +436,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_TOOLS.axe().get())
                 .define('B', ModItems.STAINLESS.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -446,7 +446,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_TOOLS.hoe().get())
                 .define('B', ModItems.STAINLESS.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -456,7 +456,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_TOOLS.sword().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -466,7 +466,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_TOOLS.pickaxe().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -476,7 +476,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_TOOLS.shovel().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -486,7 +486,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_TOOLS.axe().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -496,7 +496,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_TOOLS.hoe().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -506,7 +506,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_TOOLS.sword().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -516,7 +516,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_TOOLS.pickaxe().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -526,7 +526,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_TOOLS.shovel().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -536,7 +536,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_TOOLS.axe().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -546,7 +546,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_TOOLS.hoe().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -556,7 +556,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_TOOLS.sword().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -566,7 +566,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_TOOLS.pickaxe().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -576,7 +576,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_TOOLS.shovel().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -586,7 +586,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_TOOLS.axe().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -596,7 +596,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_TOOLS.hoe().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -606,7 +606,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_TOOLS.sword().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -616,7 +616,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_TOOLS.pickaxe().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -626,7 +626,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_TOOLS.shovel().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -636,7 +636,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_TOOLS.axe().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -646,7 +646,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_TOOLS.hoe().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -656,7 +656,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_TOOLS.sword().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -666,7 +666,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_TOOLS.pickaxe().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -676,7 +676,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_TOOLS.shovel().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -686,7 +686,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_TOOLS.axe().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -696,7 +696,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_TOOLS.hoe().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -706,7 +706,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_TOOLS.sword().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -716,7 +716,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_TOOLS.pickaxe().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -726,7 +726,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_TOOLS.shovel().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -736,7 +736,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_TOOLS.axe().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -746,7 +746,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_TOOLS.hoe().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -756,7 +756,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_TOOLS.sword().get())
                 .define('B', ModItems.ELECTRON.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -766,7 +766,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_TOOLS.pickaxe().get())
                 .define('B', ModItems.ELECTRON.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -776,7 +776,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_TOOLS.shovel().get())
                 .define('B', ModItems.ELECTRON.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -786,7 +786,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_TOOLS.axe().get())
                 .define('B', ModItems.ELECTRON.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -796,7 +796,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_TOOLS.hoe().get())
                 .define('B', ModItems.ELECTRON.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -806,7 +806,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_SWORD.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_TOOLS.sword().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -816,7 +816,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_PICKAXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_TOOLS.pickaxe().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BBB")
@@ -826,7 +826,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_SHOVEL.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_TOOLS.shovel().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("B")
@@ -836,7 +836,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_AXE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_TOOLS.axe().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -846,7 +846,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_HOE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_TOOLS.hoe().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .define('E', Items.STICK)
                 .pattern("BB")
@@ -869,7 +869,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
 
         //防具
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_ARMOR.helmet().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -877,7 +877,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_ARMOR.chestplate().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -886,7 +886,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_ARMOR.leggings().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -895,7 +895,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.CHROMITE_ARMOR.boots().get())
                 .define('B', ModItems.CHROMITE_INGOT.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -903,7 +903,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.CHROMITE_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_ARMOR.helmet().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -911,7 +911,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_ARMOR.chestplate().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -920,7 +920,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_ARMOR.leggings().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -929,7 +929,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLUORITE_ARMOR.boots().get())
                 .define('B', ModItems.ROW_FLUORITE.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -937,7 +937,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ROW_FLUORITE.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_ARMOR.helmet().get())
                 .define('B', ModItems.STAINLESS.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -945,7 +945,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_ARMOR.chestplate().get())
                 .define('B', ModItems.STAINLESS.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -954,7 +954,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_ARMOR.leggings().get())
                 .define('B', ModItems.STAINLESS.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -963,7 +963,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.STAINLESS_ARMOR.boots().get())
                 .define('B', ModItems.STAINLESS.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -971,7 +971,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.STAINLESS.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_ARMOR.helmet().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -979,7 +979,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_ARMOR.chestplate().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -988,7 +988,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_ARMOR.leggings().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -997,7 +997,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ALUMINIUM_ARMOR.boots().get())
                 .define('B', ModItems.ALUMINIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1005,7 +1005,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ALUMINIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_ARMOR.helmet().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1013,7 +1013,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_ARMOR.chestplate().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1022,7 +1022,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_ARMOR.leggings().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1031,7 +1031,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITANIUM_ARMOR.boots().get())
                 .define('B', ModItems.TITANIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1039,7 +1039,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITANIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_ARMOR.helmet().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1047,7 +1047,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_ARMOR.chestplate().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1056,7 +1056,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_ARMOR.leggings().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1065,7 +1065,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.MAGUNESIUM_ARMOR.boots().get())
                 .define('B', ModItems.MAGUNESIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1073,7 +1073,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.MAGUNESIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ARMOR.helmet().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1081,7 +1081,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ARMOR.chestplate().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1090,7 +1090,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ARMOR.leggings().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1099,7 +1099,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ARMOR.boots().get())
                 .define('B', ModItems.VANADIUM_INGOT.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1107,7 +1107,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_INGOT.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_ARMOR.helmet().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1115,7 +1115,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_ARMOR.chestplate().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1124,7 +1124,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_ARMOR.leggings().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1133,7 +1133,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.DURALUMIN_ARMOR.boots().get())
                 .define('B', ModItems.DURALUMIN.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1141,7 +1141,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.DURALUMIN.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_ARMOR.helmet().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1149,7 +1149,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_ARMOR.chestplate().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1158,7 +1158,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_ARMOR.leggings().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1167,7 +1167,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.TITAN_ALLOY_ARMOR.boots().get())
                 .define('B', ModItems.TITAN_ALLOY.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1175,7 +1175,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.TITAN_ALLOY.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_ARMOR.helmet().get())
                 .define('B', ModItems.ELECTRON.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1183,7 +1183,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_ARMOR.chestplate().get())
                 .define('B', ModItems.ELECTRON.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1192,7 +1192,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_ARMOR.leggings().get())
                 .define('B', ModItems.ELECTRON.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1201,7 +1201,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.ELECTRON_ARMOR.boots().get())
                 .define('B', ModItems.ELECTRON.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -1209,7 +1209,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.ELECTRON.get()).build()))
                 .save(consumer);
         //ここまでで一種類
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_HELMET.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_ARMOR.helmet().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1217,7 +1217,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_CHESTPLATE.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_ARMOR.chestplate().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .pattern("B B")
                 .pattern("BBB")
@@ -1226,7 +1226,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_LEGGINGS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_ARMOR.leggings().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .pattern("BBB")
                 .pattern("B B")
@@ -1235,7 +1235,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .of(this.items, ModItems.VANADIUM_ALLOY.get()).build()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_BOOTS.get())
+        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.VANADIUM_ALLOY_ARMOR.boots().get())
                 .define('B', ModItems.VANADIUM_ALLOY.get())
                 .pattern("B B")
                 .pattern("B B")
@@ -2366,5 +2366,20 @@ public class ModRecipeProvider extends RecipeProvider {
 
     }
 
+    /** データ生成での実行用 */
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(net.minecraft.data.PackOutput output, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
 
+        @Override
+        protected RecipeProvider createRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
+            return new ModRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "PochiMod Recipes";
+        }
+    }
 }

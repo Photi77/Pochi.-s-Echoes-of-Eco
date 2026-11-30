@@ -2,11 +2,8 @@ package net.pochi.pochimod.item.custom.armor;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.animation.object.PlayState;
@@ -19,7 +16,7 @@ public class AncientLizardArmor extends Item {
     public static final int COOLDOWN_TICKS = 100; // 5遘・
     public static final int DURABILITY_COST = 10;
 
-    public AncientLizardArmor(Holder<ArmorMaterial> p_40386_, ArmorType p_266831_, Properties p_40388_) {
+    public AncientLizardArmor(Properties p_40388_) {
         super(p_40388_);
     }
     private PlayState predicate(AnimationTest animationState) {

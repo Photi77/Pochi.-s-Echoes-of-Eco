@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pochimod:titanium"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pochimod:titanium"
+      }
+    ]
+  }
+}
