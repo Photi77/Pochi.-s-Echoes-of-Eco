@@ -2,12 +2,8 @@ package net.pochi.pochimod.item.custom.armor;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
@@ -16,13 +12,9 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.animation.object.PlayState;
 
-public class RockPenguinArmor extends Item implements GeoItem {
+public class RockPenguinArmor extends Item implements GeoItem, ArmorEffect {
 
     private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
-
-    int effectTime = 0;
-
-    private int count = 0;
 
     public RockPenguinArmor(Properties p_40388_) {
         super(p_40388_);
@@ -41,10 +33,12 @@ public class RockPenguinArmor extends Item implements GeoItem {
         return cache;
     }
 
-    public void onArmorTick(ItemStack stack, Level level, Player player) {
-        if(!level.isClientSide()) {
-            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST,40,4));
-            player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE,40,4));
+    /** 高く跳び、速く泳げる */
+    @Override
+    public void tick(ServerPlayer player, State state) {
+        if (player.tickCount % 20 == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 4));
+            player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 40, 4));
         }
     }
 

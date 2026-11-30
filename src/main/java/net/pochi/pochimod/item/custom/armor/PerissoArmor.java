@@ -2,12 +2,9 @@ package net.pochi.pochimod.item.custom.armor;
 
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
@@ -16,13 +13,9 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.animation.object.PlayState;
 
-public class PerissoArmor extends Item implements GeoItem {
+public class PerissoArmor extends Item implements GeoItem, ArmorEffect {
 
     private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
-
-    int effectTime = 0;
-
-    private int count = 0;
 
     public PerissoArmor(Properties p_40388_) {
         super(p_40388_);
@@ -41,13 +34,12 @@ public class PerissoArmor extends Item implements GeoItem {
         return cache;
     }
 
-    public void onArmorTick(ItemStack stack, Level level, Player player) {
-        if(!level.isClientSide()) {
-            for (MobEffectInstance effectInstance : player.getActiveEffects()) {
-                // MobEffectCategoryがHARMFULに該当する場吁E
-                if (effectInstance.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
-                    player.removeEffect(effectInstance.getEffect());
-                }
+    /** 悪い効果をすべて取り除く */
+    @Override
+    public void tick(ServerPlayer player, State state) {
+        for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
+            if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+                player.removeEffect(effect.getEffect());
             }
         }
     }
