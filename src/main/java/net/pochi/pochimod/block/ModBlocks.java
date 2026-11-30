@@ -1,5 +1,6 @@
 package net.pochi.pochimod.block;
 
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
@@ -392,91 +393,47 @@ public class ModBlocks {
     public static final DeferredHolder<Block, LiquidBlock> CLEAN_WATER_BLOCK = BLOCKS.registerBlock("clean_water_block",
             props -> new LiquidBlock(ModFluids.SOURCE_CLEAN.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
-    public static final DeferredHolder<Block, Block> CLEAN_WATER_CAULDRON = BLOCKS.registerBlock("clean_water_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.CLEAN_WATER),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> CLEAN_WATER_CAULDRON = cauldron("clean_water_cauldron", ModCauldronInteraction.CLEAN_WATER);
     public static final DeferredHolder<Block, LiquidBlock> WHISKEY_BLOCK = BLOCKS.registerBlock("whiskey_block",
             props -> new LiquidBlock(ModFluids.SOURCE_WHISKEY.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> WHISKEY_CAULDRON = BLOCKS.registerBlock("whiskey_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.WHISKEY),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> ROW_WHISKEY_CAULDRON = BLOCKS.registerBlock("row_whiskey_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.CLEAN_WATER),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> WHISKEY_CAULDRON = cauldron("whiskey_cauldron", ModCauldronInteraction.WHISKEY);
+    public static final DeferredHolder<Block, Block> ROW_WHISKEY_CAULDRON = cauldron("row_whiskey_cauldron", ModCauldronInteraction.CLEAN_WATER);
 
     public static final DeferredHolder<Block, LiquidBlock> MAPLE_BLOCK = BLOCKS.registerBlock("maple_block",
             props -> new LiquidBlock(ModFluids.SOURCE_MAPLE.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> MAPLE_CAULDRON = BLOCKS.registerBlock("maple_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.MAPLE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> MAPLE_CAULDRON = cauldron("maple_cauldron", ModCauldronInteraction.MAPLE);
 
     public static final DeferredHolder<Block, LiquidBlock> SAKE_BLOCK = BLOCKS.registerBlock("sake_block",
             props -> new LiquidBlock(ModFluids.SOURCE_SAKE.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> SAKE_CAULDRON = BLOCKS.registerBlock("sake_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.SAKE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> WHITE_LIQUEUR_CAULDRON = BLOCKS.registerBlock("white_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.WHITE_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> HABU_LIQUEUR_CAULDRON = BLOCKS.registerBlock("habu_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.HABU_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> SAKE_CAULDRON = cauldron("sake_cauldron", ModCauldronInteraction.SAKE);
+    public static final DeferredHolder<Block, Block> WHITE_LIQUEUR_CAULDRON = cauldron("white_liqueur_cauldron", ModCauldronInteraction.WHITE_LIQUEUR);
+    public static final DeferredHolder<Block, Block> HABU_LIQUEUR_CAULDRON = cauldron("habu_liqueur_cauldron", ModCauldronInteraction.HABU_LIQUEUR);
 
     public static final DeferredHolder<Block, LiquidBlock> WINE_BLOCK = BLOCKS.registerBlock("wine_block",
             props -> new LiquidBlock(ModFluids.SOURCE_WINE.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> WINE_CAULDRON = BLOCKS.registerBlock("wine_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.WINE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> WINE_CAULDRON = cauldron("wine_cauldron", ModCauldronInteraction.WINE);
 
     public static final DeferredHolder<Block, LiquidBlock> WHITE_WINE_BLOCK = BLOCKS.registerBlock("white_wine_block",
             props -> new LiquidBlock(ModFluids.SOURCE_WHITE_WINE.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> WHITE_WINE_CAULDRON = BLOCKS.registerBlock("white_wine_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.WHITE_WINE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> RICE_CAULDRON_ROW = BLOCKS.registerBlock("rice_cauldron_row",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.R_RICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> RICE_CAULDRON_PROCESSED = BLOCKS.registerBlock("rice_cauldron_processed",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.P_RICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-    public static final DeferredHolder<Block, Block> J_MALT_CAULDRON = BLOCKS.registerBlock("j_malt_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.J_MALT),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> YEAST_STARTER_CAULDRON_ROW = BLOCKS.registerBlock("yeast_starter_cauldron_row",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.R_YEAST),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> YEAST_STARTER_CAULDRON_PROCESSED = BLOCKS.registerBlock("yeast_starter_cauldron_processed",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.P_YEAST),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> MASH_CAULDRON_ROW = BLOCKS.registerBlock("mash_cauldron_row",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.R_MASH),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> MASH_CAULDRON_PROCESSED = BLOCKS.registerBlock("mash_cauldron_processed",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.P_MASH),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> MASH_RICE_CAULDRON_PROCESSED = BLOCKS.registerBlock("mash_rice_cauldron_processed",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.P_MASH_RICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> WHITE_WINE_CAULDRON = cauldron("white_wine_cauldron", ModCauldronInteraction.WHITE_WINE);
+    public static final DeferredHolder<Block, Block> RICE_CAULDRON_ROW = cauldron("rice_cauldron_row", ModCauldronInteraction.R_RICE);
+    public static final DeferredHolder<Block, Block> RICE_CAULDRON_PROCESSED = cauldron("rice_cauldron_processed", ModCauldronInteraction.P_RICE);
+    public static final DeferredHolder<Block, Block> J_MALT_CAULDRON = cauldron("j_malt_cauldron", ModCauldronInteraction.J_MALT);
+    public static final DeferredHolder<Block, Block> YEAST_STARTER_CAULDRON_ROW = cauldron("yeast_starter_cauldron_row", ModCauldronInteraction.R_YEAST);
+    public static final DeferredHolder<Block, Block> YEAST_STARTER_CAULDRON_PROCESSED = cauldron("yeast_starter_cauldron_processed", ModCauldronInteraction.P_YEAST);
+    public static final DeferredHolder<Block, Block> MASH_CAULDRON_ROW = cauldron("mash_cauldron_row", ModCauldronInteraction.R_MASH);
+    public static final DeferredHolder<Block, Block> MASH_CAULDRON_PROCESSED = cauldron("mash_cauldron_processed", ModCauldronInteraction.P_MASH);
+    public static final DeferredHolder<Block, Block> MASH_RICE_CAULDRON_PROCESSED = cauldron("mash_rice_cauldron_processed", ModCauldronInteraction.P_MASH_RICE);
 
     public static final DeferredHolder<Block, Block> BOILED_RICE_BLOCK = registryBlock("boiled_rice_block",
             RiceMaltBlock::new,
@@ -498,97 +455,29 @@ public class ModBlocks {
             props -> new LiquidBlock(ModFluids.SOURCE_YEAST.get(), props),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable());
 
-    public static final DeferredHolder<Block, Block> GRAPE_CAULDRON = BLOCKS.registerBlock("gapre_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.GRAPE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> GRAPE_JUICE_CAULDRON = BLOCKS.registerBlock("grape_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.GRAPE_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> WHITE_GRAPE_JUICE_CAULDRON = BLOCKS.registerBlock("white_grape_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.WHITE_GRAPE_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> APPLE_CAULDRON = BLOCKS.registerBlock("apple_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.APPLE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> APPLE_JUICE_CAULDRON = BLOCKS.registerBlock("apple_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.APPLE_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> APPLE_LIQUEUR_CAULDRON = BLOCKS.registerBlock("apple_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.APPLE_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> LEMON_CAULDRON = BLOCKS.registerBlock("lemon_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.LEMON),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> LEMON_JUICE_CAULDRON = BLOCKS.registerBlock("lemon_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.LEMON_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> LEMON_LIQUEUR_CAULDRON = BLOCKS.registerBlock("lemon_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.LEMON_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PEACH_CAULDRON = BLOCKS.registerBlock("peach_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PEACH),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PEACH_JUICE_CAULDRON = BLOCKS.registerBlock("peach_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PEACH_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PEACH_LIQUEUR_CAULDRON = BLOCKS.registerBlock("peach_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PEACH_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PLUM_CAULDRON = BLOCKS.registerBlock("plum_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PLUM),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PLUM_JUICE_CAULDRON = BLOCKS.registerBlock("plum_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PLUM_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> PLUM_LIQUEUR_CAULDRON = BLOCKS.registerBlock("plum_liqueur_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.PLUM_LIQUEUR),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> BANANA_CAULDRON = BLOCKS.registerBlock("banana_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.BANANA),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> BANANA_JUICE_CAULDRON = BLOCKS.registerBlock("banana_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.BANANA_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> ALMON_CAULDRON = BLOCKS.registerBlock("almond_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.ALMOND),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> ALMON_JUICE_CAULDRON = BLOCKS.registerBlock("almond_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.ALMOND_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> COCONUT_CAULDRON = BLOCKS.registerBlock("coconut_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.COCONUT),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> COCONUT_JUICE_CAULDRON = BLOCKS.registerBlock("coconut_juice_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.COCONUT_JUICE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> COFFEE_CAULDRON = BLOCKS.registerBlock("coffee_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.COFFEE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
-
-    public static final DeferredHolder<Block, Block> MUSK_COFFEE_CAULDRON = BLOCKS.registerBlock("musk_coffee_cauldron",
-            props -> new ModCauldronBlock(props, ModCauldronInteraction.MUSK_COFFEE),
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
+    public static final DeferredHolder<Block, Block> GRAPE_CAULDRON = cauldron("gapre_cauldron", ModCauldronInteraction.GRAPE);
+    public static final DeferredHolder<Block, Block> GRAPE_JUICE_CAULDRON = cauldron("grape_juice_cauldron", ModCauldronInteraction.GRAPE_JUICE);
+    public static final DeferredHolder<Block, Block> WHITE_GRAPE_JUICE_CAULDRON = cauldron("white_grape_juice_cauldron", ModCauldronInteraction.WHITE_GRAPE_JUICE);
+    public static final DeferredHolder<Block, Block> APPLE_CAULDRON = cauldron("apple_cauldron", ModCauldronInteraction.APPLE);
+    public static final DeferredHolder<Block, Block> APPLE_JUICE_CAULDRON = cauldron("apple_juice_cauldron", ModCauldronInteraction.APPLE_JUICE);
+    public static final DeferredHolder<Block, Block> APPLE_LIQUEUR_CAULDRON = cauldron("apple_liqueur_cauldron", ModCauldronInteraction.APPLE_LIQUEUR);
+    public static final DeferredHolder<Block, Block> LEMON_CAULDRON = cauldron("lemon_cauldron", ModCauldronInteraction.LEMON);
+    public static final DeferredHolder<Block, Block> LEMON_JUICE_CAULDRON = cauldron("lemon_juice_cauldron", ModCauldronInteraction.LEMON_JUICE);
+    public static final DeferredHolder<Block, Block> LEMON_LIQUEUR_CAULDRON = cauldron("lemon_liqueur_cauldron", ModCauldronInteraction.LEMON_LIQUEUR);
+    public static final DeferredHolder<Block, Block> PEACH_CAULDRON = cauldron("peach_cauldron", ModCauldronInteraction.PEACH);
+    public static final DeferredHolder<Block, Block> PEACH_JUICE_CAULDRON = cauldron("peach_juice_cauldron", ModCauldronInteraction.PEACH_JUICE);
+    public static final DeferredHolder<Block, Block> PEACH_LIQUEUR_CAULDRON = cauldron("peach_liqueur_cauldron", ModCauldronInteraction.PEACH_LIQUEUR);
+    public static final DeferredHolder<Block, Block> PLUM_CAULDRON = cauldron("plum_cauldron", ModCauldronInteraction.PLUM);
+    public static final DeferredHolder<Block, Block> PLUM_JUICE_CAULDRON = cauldron("plum_juice_cauldron", ModCauldronInteraction.PLUM_JUICE);
+    public static final DeferredHolder<Block, Block> PLUM_LIQUEUR_CAULDRON = cauldron("plum_liqueur_cauldron", ModCauldronInteraction.PLUM_LIQUEUR);
+    public static final DeferredHolder<Block, Block> BANANA_CAULDRON = cauldron("banana_cauldron", ModCauldronInteraction.BANANA);
+    public static final DeferredHolder<Block, Block> BANANA_JUICE_CAULDRON = cauldron("banana_juice_cauldron", ModCauldronInteraction.BANANA_JUICE);
+    public static final DeferredHolder<Block, Block> ALMON_CAULDRON = cauldron("almond_cauldron", ModCauldronInteraction.ALMOND);
+    public static final DeferredHolder<Block, Block> ALMON_JUICE_CAULDRON = cauldron("almond_juice_cauldron", ModCauldronInteraction.ALMOND_JUICE);
+    public static final DeferredHolder<Block, Block> COCONUT_CAULDRON = cauldron("coconut_cauldron", ModCauldronInteraction.COCONUT);
+    public static final DeferredHolder<Block, Block> COCONUT_JUICE_CAULDRON = cauldron("coconut_juice_cauldron", ModCauldronInteraction.COCONUT_JUICE);
+    public static final DeferredHolder<Block, Block> COFFEE_CAULDRON = cauldron("coffee_cauldron", ModCauldronInteraction.COFFEE);
+    public static final DeferredHolder<Block, Block> MUSK_COFFEE_CAULDRON = cauldron("musk_coffee_cauldron", ModCauldronInteraction.MUSK_COFFEE);
 
     public static final DeferredHolder<Block, Block> POTTERS_WHEEL = BLOCKS.registerBlock("potters_wheel",
             PottersWheelBlock::new,
@@ -638,6 +527,12 @@ public class ModBlocks {
     private static DeferredHolder<Block, Block> wallFruit(String name, WoodSet wood) {
         return BLOCKS.registerBlock(name, props -> new WallFruitBlock(props, wood.wood()),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    /** 中身の入った大釜 */
+    private static DeferredHolder<Block, Block> cauldron(String name, CauldronInteraction.InteractionMap interactions) {
+        return BLOCKS.registerBlock(name, props -> new ModCauldronBlock(props, interactions),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
     }
 
     /** ブロックと、そのアイテムを登録する */

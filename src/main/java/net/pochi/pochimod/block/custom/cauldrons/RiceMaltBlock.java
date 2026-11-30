@@ -26,7 +26,6 @@ import java.util.Optional;
 
 public class RiceMaltBlock extends Block implements BucketPickup {
 
-    int dryTime = 0;
     public RiceMaltBlock(Properties p_56359_) {
         super(p_56359_);
     }
@@ -78,14 +77,11 @@ public class RiceMaltBlock extends Block implements BucketPickup {
         return true;
     }
 
+    /** 時間がたつと麹になる */
     @Override
-    public void tick(BlockState p_220702_, ServerLevel p_220703_, BlockPos p_220704_, RandomSource p_220705_) {
-        dryTime++;
-        if (p_220702_ == ModBlocks.JAPANESE_MALT_R.get().defaultBlockState()) {
-            if (dryTime >= 1) {
-                p_220703_.setBlockAndUpdate(p_220704_, ModBlocks.JAPANESE_MALT_P.get().defaultBlockState());
-            }
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.is(ModBlocks.JAPANESE_MALT_R.get())) {
+            level.setBlockAndUpdate(pos, ModBlocks.JAPANESE_MALT_P.get().defaultBlockState());
         }
-
     }
 }

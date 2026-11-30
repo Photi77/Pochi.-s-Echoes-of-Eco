@@ -2,7 +2,6 @@ package net.pochi.pochimod.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -15,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -22,7 +22,8 @@ import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.block.custom.cauldrons.ModCauldronBlock;
 import net.pochi.pochimod.item.ModItems;
 
-import java.util.Map;
+import java.util.function.IntPredicate;
+import java.util.function.Supplier;
 
 public interface ModCauldronInteraction extends CauldronInteraction {
 
@@ -71,121 +72,29 @@ public interface ModCauldronInteraction extends CauldronInteraction {
 
     CauldronInteraction.InteractionMap MUSK_COFFEE = CauldronInteraction.newInteractionMap("pochimod_musk_coffee");
 
-    CauldronInteraction FILL_CLEAN = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.CLEAN_WATER_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_WISKEY = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.WHISKEY_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_MAPLE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.MAPLE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_SAKE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.SAKE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_WINE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.WINE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_WHITE_WINE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.WHITE_WINE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_R_RICE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.RICE_CAULDRON_ROW.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_R_MASH = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_R_YEAST = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.YEAST_STARTER_CAULDRON_ROW.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_P_RICE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-    CauldronInteraction FILL_J_MALT = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.J_MALT_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_P_MASH = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.MASH_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_P_YEAST = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.YEAST_STARTER_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_MASH_RICE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.MASH_RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(4)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_GRAPE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.GRAPE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_APPLE = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.APPLE_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_LEMON = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.LEMON_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_PEACH = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.PEACH_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_PLUM = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.PLUM_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_BANANA = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.BANANA_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_ALMOND = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.ALMON_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-    CauldronInteraction FILL_COCONUT = (p_175683_, p_175684_, p_175685_, p_175686_, p_175687_, p_175688_) -> {
-        return addFruits(p_175684_, p_175685_, p_175686_, p_175687_, p_175688_,
-                ModBlocks.COCONUT_CAULDRON.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)), SoundEvents.BUCKET_EMPTY);
-    };
-
-
     @Override
-    InteractionResult interact(BlockState p_175711_, Level p_175712_, BlockPos p_175713_, Player p_175714_, InteractionHand p_175715_, ItemStack p_175716_);
+    InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack);
 
     static void bootstrap() {
-        addDefaultInteractions(EMPTY.map());
+        //空の大釜に入れる
+        fillEmpty(ModItems.FILTERED_WATER_BUCKET.get(), ModBlocks.CLEAN_WATER_CAULDRON, 4);
+        fillEmpty(ModItems.WHISKEY_BUCKET.get(), ModBlocks.WHISKEY_CAULDRON, 4);
+        fillEmpty(ModItems.MAPLE_BUCKET.get(), ModBlocks.MAPLE_CAULDRON, 4);
+        fillEmpty(ModItems.J_MALT_BUCKET.get(), ModBlocks.J_MALT_CAULDRON, 4);
+        fillEmpty(ModItems.RICE_BUCKET.get(), ModBlocks.RICE_CAULDRON_PROCESSED, 4);
+        fillEmpty(ModItems.SAKE_BUCKET.get(), ModBlocks.SAKE_CAULDRON, 4);
+        fillEmpty(ModItems.WINE_BUCKET.get(), ModBlocks.WINE_CAULDRON, 4);
+        fillEmpty(ModItems.WHITE_WINE_BUCKET.get(), ModBlocks.WHITE_WINE_CAULDRON, 4);
+        fillEmpty(ModItems.MASH_BUCKET.get(), ModBlocks.MASH_CAULDRON_PROCESSED, 4);
+        fillEmpty(ModItems.GRAPE.get(), ModBlocks.GRAPE_CAULDRON, 1);
+        fillEmpty(Items.APPLE, ModBlocks.APPLE_CAULDRON, 1);
+        fillEmpty(ModItems.LEMON.get(), ModBlocks.LEMON_CAULDRON, 1);
+        fillEmpty(ModItems.PEACH.get(), ModBlocks.PEACH_CAULDRON, 1);
+        fillEmpty(ModItems.PLUM.get(), ModBlocks.PLUM_CAULDRON, 1);
+        fillEmpty(ModItems.BANANA.get(), ModBlocks.BANANA_CAULDRON, 1);
+        fillEmpty(ModItems.ALMOND.get(), ModBlocks.ALMON_CAULDRON, 1);
+        fillEmpty(ModItems.COCONUT.get(), ModBlocks.COCONUT_CAULDRON, 1);
+
         //水を濾過する
         WATER.map().put(ModItems.BAKED_ALUM.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
             if (p_175704_.getValue(LayeredCauldronBlock.LEVEL) == 3) {
@@ -202,869 +111,197 @@ public interface ModCauldronInteraction extends CauldronInteraction {
         });
 
         //濾過水
-        CLEAN_WATER.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.FILTERED_WATER_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        CLEAN_WATER.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.FILTERED_WATER.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        CLEAN_WATER.map().put(ModItems.FILTERED_WATER_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(CLEAN_WATER, ModItems.FILTERED_WATER_BUCKET.get());
+        takePortion(CLEAN_WATER, Items.GLASS_BOTTLE, ModItems.FILTERED_WATER.get());
+        addBucket(CLEAN_WATER, ModItems.FILTERED_WATER_BUCKET.get(), true);
 
         //ウィスキー
-        WHISKEY.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.WHISKEY_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        WHISKEY.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BOTTLE_OF_WHISKEY.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        WHISKEY.map().put(ModItems.WHISKEY_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(WHISKEY, ModItems.WHISKEY_BUCKET.get());
+        takePortion(WHISKEY, Items.GLASS_BOTTLE, ModItems.BOTTLE_OF_WHISKEY.get());
+        addBucket(WHISKEY, ModItems.WHISKEY_BUCKET.get(), true);
 
         //メープル
-        MAPLE.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.MAPLE_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        MAPLE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.MAPLE_SYRUP.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        MAPLE.map().put(ModItems.MAPLE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(MAPLE, ModItems.MAPLE_BUCKET.get());
+        takePortion(MAPLE, Items.GLASS_BOTTLE, ModItems.MAPLE_SYRUP.get());
+        addBucket(MAPLE, ModItems.MAPLE_BUCKET.get(), true);
 
         //酒作り過程
         //濾過水に米を入れます、濾過水12に対して米1で大釜を米蒸す前の1に変換
-        CLEAN_WATER.map().put(ModItems.RICE.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) == 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175705_.setBlock(p_175706_,ModBlocks.RICE_CAULDRON_ROW.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(1)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        convert(CLEAN_WATER, ModItems.RICE.get(), level -> level == 12, ModBlocks.RICE_CAULDRON_ROW, 1, false);
         //米1の大釜に米でプラスして12まで
-        R_RICE.map().put(ModItems.RICE.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        addPortion(R_RICE, ModItems.RICE.get(), false);
         //蒸した後の窯にバケツで蒸米バケツ
-        P_RICE.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.RICE_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-            return InteractionResult.SUCCESS;
-        });
-
-        P_RICE.map().put(ModItems.RICE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        J_MALT.map().put(ModItems.J_MALT_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(P_RICE, ModItems.RICE_BUCKET.get());
+        addBucket(P_RICE, ModItems.RICE_BUCKET.get(), false);
+        addBucket(J_MALT, ModItems.J_MALT_BUCKET.get(), false);
 
         //おにぎり用
-        P_RICE.map().put(Items.BOWL, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.RICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-            return InteractionResult.SUCCESS;
-        });
+        takePortion(P_RICE, Items.BOWL, ModItems.RICE.get());
         //麹か蒸米の大釜にもう一つを追加すると麹と蒸米大釜に変化、その後、水を追加
-        J_MALT.map().put(ModItems.RICE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) == 4) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175705_.setBlock(p_175706_,ModBlocks.MASH_RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(8)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        P_RICE.map().put(ModItems.J_MALT_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) == 4) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175705_.setBlock(p_175706_,ModBlocks.MASH_RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(8)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        P_MASH_RICE.map().put(ModItems.FILTERED_WATER_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) == 8) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175705_.setBlock(p_175706_,ModBlocks.MASH_RICE_CAULDRON_PROCESSED.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(12)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        P_YEAST.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.YEAST_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        P_MASH.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.MASH_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        P_MASH.map().put(ModItems.MASH_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        convert(J_MALT, ModItems.RICE_BUCKET.get(), level -> level == 4, ModBlocks.MASH_RICE_CAULDRON_PROCESSED, 8, true);
+        convert(P_RICE, ModItems.J_MALT_BUCKET.get(), level -> level == 4, ModBlocks.MASH_RICE_CAULDRON_PROCESSED, 8, true);
+        convert(P_MASH_RICE, ModItems.FILTERED_WATER_BUCKET.get(), level -> level == 8, ModBlocks.MASH_RICE_CAULDRON_PROCESSED, 12, true);
+        takeBucket(P_YEAST, ModItems.YEAST_BUCKET.get());
+        takeBucket(P_MASH, ModItems.MASH_BUCKET.get());
+        addBucket(P_MASH, ModItems.MASH_BUCKET.get(), false);
 
         //酵母を入れて酒母
-        P_MASH_RICE.map().put(ModItems.JAPANESE_YEAST.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) >= 8) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175705_.setBlock(p_175706_,ModBlocks.YEAST_STARTER_CAULDRON_ROW.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(12)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        convert(P_MASH_RICE, ModItems.JAPANESE_YEAST.get(), level -> level >= 8, ModBlocks.YEAST_STARTER_CAULDRON_ROW, 12, true);
         //酒母を入れてもろみ
-        P_MASH_RICE.map().put(ModItems.YEAST_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) >= 8) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175705_.setBlock(p_175706_,ModBlocks.MASH_CAULDRON_ROW.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, Integer.valueOf(12)),11);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        convert(P_MASH_RICE, ModItems.YEAST_BUCKET.get(), level -> level >= 8, ModBlocks.MASH_CAULDRON_ROW, 12, true);
 
         //酒
-        SAKE.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.SAKE_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        SAKE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BOTTLE_OF_SAKE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        SAKE.map().put(ModItems.SAKE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(SAKE, ModItems.SAKE_BUCKET.get());
+        takePortion(SAKE, Items.GLASS_BOTTLE, ModItems.BOTTLE_OF_SAKE.get());
+        addBucket(SAKE, ModItems.SAKE_BUCKET.get(), true);
 
         //ワイン
-        WINE.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.WINE_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        WINE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BOTTLE_OF_RED_WINE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        WINE.map().put(ModItems.WINE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
+        takeBucket(WINE, ModItems.WINE_BUCKET.get());
+        takePortion(WINE, Items.GLASS_BOTTLE, ModItems.BOTTLE_OF_RED_WINE.get());
+        addBucket(WINE, ModItems.WINE_BUCKET.get(), true);
 
         //白ワイン
-        WHITE_WINE.map().put(Items.BUCKET, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.WHITE_WINE_BUCKET.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevel(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
+        takeBucket(WHITE_WINE, ModItems.WHITE_WINE_BUCKET.get());
+        takePortion(WHITE_WINE, Items.GLASS_BOTTLE, ModItems.BOTTLE_OF_WHITE_WINE.get());
+        addBucket(WHITE_WINE, ModItems.WHITE_WINE_BUCKET.get(), true);
+        addPortion(GRAPE, ModItems.GRAPE.get(), true);
+        takePortion(GRAPE_JUICE, Items.GLASS_BOTTLE, ModItems.GRAPE_JUICE.get());
+        takePortion(WHITE_GRAPE_JUICE, ModItems.GRAPE_JUICE.get(), ModItems.GRAPE_JUICE.get());
+
+
+        takePortion(WHITE_GRAPE_JUICE, Items.GLASS_BOTTLE, ModItems.GRAPE_JUICE.get());
+        addPortion(APPLE, Items.APPLE, true);
+        takePortion(APPLE_JUICE, Items.GLASS_BOTTLE, ModItems.APPLE_JUICE.get());
+        addPortion(LEMON, ModItems.LEMON.get(), true);
+        takePortion(LEMON_JUICE, Items.GLASS_BOTTLE, ModItems.LEMON_JUICE.get());
+        addPortion(PEACH, ModItems.PEACH.get(), true);
+        takePortion(PEACH_JUICE, Items.GLASS_BOTTLE, ModItems.PEACH_JUICE.get());
+        addPortion(PLUM, ModItems.PLUM.get(), true);
+        takePortion(PLUM_JUICE, Items.GLASS_BOTTLE, ModItems.PLUM_JUICE.get());
+        addPortion(BANANA, ModItems.BANANA.get(), true);
+        takePortion(BANANA_JUICE, Items.GLASS_BOTTLE, ModItems.BANANA_JUICE.get());
+        addPortion(ALMOND, ModItems.ALMOND.get(), true);
+        takePortion(ALMOND_JUICE, Items.GLASS_BOTTLE, ModItems.ALMOND_MILK.get());
+        addPortion(COCONUT, ModItems.COCONUT.get(), true);
+        takePortion(COCONUT_JUICE, Items.GLASS_BOTTLE, ModItems.COCONUT_MILK.get());
+        takePortion(WHITE_LIQUEUR, Items.GLASS_BOTTLE, ModItems.BOTTLE_OF_WHITE_LIQUOR.get());
+        takePortion(HABU_LIQUEUR, Items.GLASS_BOTTLE, ModItems.HABU_LIQUEUR.get());
+        takePortion(COFFEE, Items.GLASS_BOTTLE, ModItems.COFFEE.get());
+        takePortion(MUSK_COFFEE, Items.GLASS_BOTTLE, ModItems.MUSK_COFFEE.get());
+        takePortion(APPLE_LIQUEUR, Items.GLASS_BOTTLE, ModItems.APPLE_LIQUEUR.get());
+        takePortion(PEACH_LIQUEUR, Items.GLASS_BOTTLE, ModItems.PEACH_LIQUEUR.get());
+        takePortion(PLUM_LIQUEUR, Items.GLASS_BOTTLE, ModItems.PLUM_LIQUEUR.get());
+        takePortion(LEMON_LIQUEUR, Items.GLASS_BOTTLE, ModItems.LEMON_LIQUEUR.get());
+    }
+
+    /** 空の大釜に、材料や液体を入れる */
+    private static void fillEmpty(Item item, Supplier<Block> cauldron, int amount) {
+        EMPTY.map().put(item, (state, level, pos, player, hand, stack) -> {
+            if (!level.isClientSide()) {
+                player.awardStat(Stats.FILL_CAULDRON);
+                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                level.setBlockAndUpdate(pos, withLevel(cauldron, amount));
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
             }
-
-            return InteractionResult.SUCCESS;
-        });
-        WHITE_WINE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BOTTLE_OF_WHITE_WINE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-        WHITE_WINE.map().put(ModItems.WHITE_WINE_BUCKET.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.setItemInHand(p_175708_, ItemUtils.createFilledResult(p_175709_, p_175707_, new ItemStack(Items.BUCKET)));
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    ModCauldronBlock.addFillLevel(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        GRAPE.map().put(ModItems.GRAPE.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        GRAPE_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.GRAPE_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        WHITE_GRAPE_JUICE.map().put(ModItems.GRAPE_JUICE.get(), (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.GRAPE_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-
-        WHITE_GRAPE_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.GRAPE_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        APPLE.map().put(Items.APPLE, (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        APPLE_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.APPLE_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        LEMON.map().put(ModItems.LEMON.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        LEMON_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.LEMON_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        PEACH.map().put(ModItems.PEACH.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        PEACH_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.PEACH_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        PLUM.map().put(ModItems.PLUM.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        PLUM_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.PLUM_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        BANANA.map().put(ModItems.BANANA.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        BANANA_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BANANA_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        ALMOND.map().put(ModItems.ALMOND.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        ALMOND_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.APPLE_JUICE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        COCONUT.map().put(ModItems.COCONUT.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
-            if (p_175704_.getValue(ModCauldronBlock.LEVEL_CAULDRON) != 12) {
-                if (!p_175705_.isClientSide()) {
-                    p_175707_.awardStat(Stats.USE_CAULDRON);
-                    p_175707_.awardStat(Stats.ITEM_USED.get(p_175709_.getItem()));
-                    p_175709_.shrink(1);
-                    ModCauldronBlock.addFillLevelBottle(p_175704_, p_175705_, p_175706_);
-                    p_175705_.playSound((Player)null, p_175706_, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    p_175705_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175706_);
-                }
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
-            }
-        });
-
-        COCONUT_JUICE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.COCONUT_MILK.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        WHITE_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.BOTTLE_OF_WHITE_LIQUOR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        HABU_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.HABU_LIQUEUR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        COFFEE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.COFFEE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        MUSK_COFFEE.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.MUSK_COFFEE.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        APPLE_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.APPLE_LIQUEUR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        PEACH_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.PEACH_LIQUEUR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        PLUM_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.PLUM_LIQUEUR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
-            return InteractionResult.SUCCESS;
-        });
-
-        LEMON_LIQUEUR.map().put(Items.GLASS_BOTTLE, (p_175718_, p_175719_, p_175720_, p_175721_, p_175722_, p_175723_) -> {
-            if (!p_175719_.isClientSide()) {
-                Item item = p_175723_.getItem();
-                p_175721_.setItemInHand(p_175722_, ItemUtils.createFilledResult(p_175723_, p_175721_, new ItemStack(ModItems.LEMON_LIQUEUR.get())));
-                p_175721_.awardStat(Stats.USE_CAULDRON);
-                p_175721_.awardStat(Stats.ITEM_USED.get(item));
-                ModCauldronBlock.lowerFillLevelBottle(p_175718_, p_175719_, p_175720_);
-                p_175719_.playSound((Player)null, p_175720_, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                p_175719_.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, p_175720_);
-            }
-
             return InteractionResult.SUCCESS;
         });
     }
 
-    static void addDefaultInteractions(Map<Item, CauldronInteraction> p_175648_) {
-        p_175648_.put(ModItems.FILTERED_WATER_BUCKET.get(), FILL_CLEAN);
-        p_175648_.put(ModItems.WHISKEY_BUCKET.get(), FILL_WISKEY);
-        p_175648_.put(ModItems.MAPLE_BUCKET.get(), FILL_MAPLE);
-        p_175648_.put(ModItems.J_MALT_BUCKET.get(), FILL_J_MALT);
-        p_175648_.put(ModItems.RICE_BUCKET.get(), FILL_P_RICE);
-        p_175648_.put(ModItems.SAKE_BUCKET.get(), FILL_SAKE);
-        p_175648_.put(ModItems.WINE_BUCKET.get(), FILL_WINE);
-        p_175648_.put(ModItems.WHITE_WINE_BUCKET.get(), FILL_WHITE_WINE);
-        p_175648_.put(ModItems.MASH_BUCKET.get(), FILL_P_MASH);
-        p_175648_.put(ModItems.GRAPE.get(), FILL_GRAPE);
-        p_175648_.put(Items.APPLE, FILL_APPLE);
-        p_175648_.put(ModItems.LEMON.get(), FILL_LEMON);
-        p_175648_.put(ModItems.PEACH.get(), FILL_PEACH);
-        p_175648_.put(ModItems.PLUM.get(), FILL_PLUM);
-        p_175648_.put(ModItems.BANANA.get(), FILL_BANANA);
-        p_175648_.put(ModItems.ALMOND.get(), FILL_ALMOND);
-        p_175648_.put(ModItems.COCONUT.get(), FILL_COCONUT);
+    /** 空のバケツで、4段分をくむ */
+    private static void takeBucket(InteractionMap map, Item result) {
+        take(map, Items.BUCKET, result, ModCauldronBlock::lowerFillLevel);
     }
 
-    static InteractionResult addFruits(Level p_175619_, BlockPos p_175620_, Player p_175621_, InteractionHand p_175622_, ItemStack p_175623_, BlockState p_175624_, SoundEvent p_175625_) {
-        if (!p_175619_.isClientSide()) {
-            Item item = p_175623_.getItem();
-            p_175621_.awardStat(Stats.FILL_CAULDRON);
-            p_175621_.awardStat(Stats.ITEM_USED.get(item));
-            p_175619_.setBlockAndUpdate(p_175620_, p_175624_);
-            p_175619_.playSound((Player)null, p_175620_, p_175625_, SoundSource.BLOCKS, 1.0F, 1.0F);
-            p_175619_.gameEvent((Entity)null, GameEvent.FLUID_PLACE, p_175620_);
-        }
-
-        return InteractionResult.SUCCESS;
+    /** 瓶やボウルで、1段分をくむ */
+    private static void takePortion(InteractionMap map, Item container, Item result) {
+        take(map, container, result, ModCauldronBlock::lowerFillLevelBottle);
     }
 
+    private static void take(InteractionMap map, Item container, Item result, LevelChange change) {
+        map.map().put(container, (state, level, pos, player, hand, stack) -> {
+            if (!level.isClientSide()) {
+                Item item = stack.getItem();
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(result)));
+                player.awardStat(Stats.USE_CAULDRON);
+                player.awardStat(Stats.ITEM_USED.get(item));
+                change.apply(state, level, pos);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /**
+     * バケツで、4段分を足す
+     * @param returnBucket 空のバケツを返すか（false なら中身の入ったバケツのまま）
+     */
+    private static void addBucket(InteractionMap map, Item bucket, boolean returnBucket) {
+        pour(map, bucket, amount -> amount != ModCauldronBlock.MAX_LEVEL, (state, level, pos, player, hand, stack) -> {
+            if (returnBucket) {
+                Item item = stack.getItem();
+                emptyBucket(player, hand, stack);
+                player.awardStat(Stats.USE_CAULDRON);
+                player.awardStat(Stats.ITEM_USED.get(item));
+            }
+            ModCauldronBlock.addFillLevel(state, level, pos);
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /**
+     * 材料で、1段分を足す
+     * @param consume 材料を減らすか
+     */
+    private static void addPortion(InteractionMap map, Item item, boolean consume) {
+        pour(map, item, amount -> amount != ModCauldronBlock.MAX_LEVEL, (state, level, pos, player, hand, stack) -> {
+            if (consume) {
+                player.awardStat(Stats.USE_CAULDRON);
+                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                stack.shrink(1);
+            }
+            ModCauldronBlock.addFillLevelBottle(state, level, pos);
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /** 量が条件を満たすとき、材料を足して別の中身に変える */
+    private static void convert(InteractionMap map, Item item, IntPredicate amount, Supplier<Block> result, int resultAmount, boolean returnBucket) {
+        pour(map, item, amount, (state, level, pos, player, hand, stack) -> {
+            if (returnBucket) {
+                emptyBucket(player, hand, stack);
+            }
+            level.setBlock(pos, withLevel(result, resultAmount), 11);
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    private static void pour(InteractionMap map, Item item, IntPredicate amount, CauldronInteraction action) {
+        map.map().put(item, (state, level, pos, player, hand, stack) -> {
+            if (!amount.test(state.getValue(ModCauldronBlock.LEVEL_CAULDRON))) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+            if (!level.isClientSide()) {
+                action.interact(state, level, pos, player, hand, stack);
+                level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    private static void emptyBucket(Player player, InteractionHand hand, ItemStack stack) {
+        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+    }
+
+    private static BlockState withLevel(Supplier<Block> cauldron, int amount) {
+        return cauldron.get().defaultBlockState().setValue(ModCauldronBlock.LEVEL_CAULDRON, amount);
+    }
+
+    /** 大釜の中身の量を変える処理 */
+    @FunctionalInterface
+    interface LevelChange {
+        void apply(BlockState state, Level level, BlockPos pos);
+    }
 }
