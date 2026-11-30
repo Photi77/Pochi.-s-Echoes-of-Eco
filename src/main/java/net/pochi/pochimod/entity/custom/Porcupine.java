@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 public class Porcupine extends Animal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Mongoose.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Porcupine.class, EntityDataSerializers.BOOLEAN);
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
     private int idleAnimationTimeout = 0;

@@ -70,7 +70,7 @@ public final class ModEntityAttributes {
         event.put(PORCUPINE.get(), Wolf.createAttributes().build());
         event.put(TAPIR.get(), Wolf.createAttributes().build());
 
-        event.put(BETTA.get(), Betta.createLivingAttributes().build());
+        event.put(BETTA.get(), Betta.createMobAttributes().build());
         //event.put(ALBATROSS.get(), HarpyEagle.setAttributes());
         event.put(IBERIAN_PIG.get(), IberianPig.createAttributes().build());
         event.put(EMU.get(), Emu.createAttributes().build());
