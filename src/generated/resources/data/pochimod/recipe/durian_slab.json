@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "pochimod:durian_planks"
+    "B": "pochimod:durian_planks"
   },
   "pattern": [
-    "EEE"
+    "BBB"
   ],
   "result": {
     "count": 6,

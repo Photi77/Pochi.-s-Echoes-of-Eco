@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "pochimod:lemon_planks"
+    "B": "pochimod:lemon_planks"
   },
   "pattern": [
-    "E  ",
-    "EE ",
-    "EEE"
+    "B  ",
+    "BB ",
+    "BBB"
   ],
   "result": {
     "count": 4,

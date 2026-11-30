@@ -132,18 +132,18 @@ public class ModItems {
     //        () -> new HammerHeadPickaxe(3, -2.4F,
     //                new Item.Properties()));
 
-    public static final ToolSet CHROMITE_TOOLS = ToolSet.register("chromite", ToolMaterial.IRON);
-    public static final ToolSet FLUORITE_TOOLS = ToolSet.register("fluorite", ModTiers.FLUORITE);
-    public static final ToolSet ALUNITE_TOOLS = ToolSet.register("alunite", ToolMaterial.IRON);
-    public static final ToolSet STAINLESS_TOOLS = ToolSet.register("stainless", ModTiers.STAINLESS);
-    public static final ToolSet ALUMINIUM_TOOLS = ToolSet.register("aluminium", ToolMaterial.IRON);
-    public static final ToolSet TITANIUM_TOOLS = ToolSet.register("titanium", ToolMaterial.IRON);
-    public static final ToolSet MAGUNESIUM_TOOLS = ToolSet.register("magunesium", ToolMaterial.IRON);
-    public static final ToolSet VANADIUM_TOOLS = ToolSet.register("vanadium", ToolMaterial.IRON);
-    public static final ToolSet DURALUMIN_TOOLS = ToolSet.register("duralumin", ToolMaterial.IRON);
-    public static final ToolSet TITAN_ALLOY_TOOLS = ToolSet.register("titan_alloy", ToolMaterial.IRON);
-    public static final ToolSet ELECTRON_TOOLS = ToolSet.register("electron", ToolMaterial.IRON);
-    public static final ToolSet VANADIUM_ALLOY_TOOLS = ToolSet.register("vanadium_alloy", ToolMaterial.IRON);
+    public static final ToolSet CHROMITE_TOOLS = ToolSet.register("chromite", ToolMaterial.IRON, () -> ModItems.CHROMITE_INGOT.get());
+    public static final ToolSet FLUORITE_TOOLS = ToolSet.register("fluorite", ModTiers.FLUORITE, () -> ModItems.ROW_FLUORITE.get());
+    public static final ToolSet ALUNITE_TOOLS = ToolSet.register("alunite", ToolMaterial.IRON, () -> ModItems.ROW_ALUNITE.get());
+    public static final ToolSet STAINLESS_TOOLS = ToolSet.register("stainless", ModTiers.STAINLESS, () -> ModItems.STAINLESS.get());
+    public static final ToolSet ALUMINIUM_TOOLS = ToolSet.register("aluminium", ToolMaterial.IRON, () -> ModItems.ALUMINIUM_INGOT.get());
+    public static final ToolSet TITANIUM_TOOLS = ToolSet.register("titanium", ToolMaterial.IRON, () -> ModItems.TITANIUM_INGOT.get());
+    public static final ToolSet MAGUNESIUM_TOOLS = ToolSet.register("magunesium", ToolMaterial.IRON, () -> ModItems.MAGUNESIUM_INGOT.get());
+    public static final ToolSet VANADIUM_TOOLS = ToolSet.register("vanadium", ToolMaterial.IRON, () -> ModItems.VANADIUM_INGOT.get());
+    public static final ToolSet DURALUMIN_TOOLS = ToolSet.register("duralumin", ToolMaterial.IRON, () -> ModItems.DURALUMIN.get());
+    public static final ToolSet TITAN_ALLOY_TOOLS = ToolSet.register("titan_alloy", ToolMaterial.IRON, () -> ModItems.TITAN_ALLOY.get());
+    public static final ToolSet ELECTRON_TOOLS = ToolSet.register("electron", ToolMaterial.IRON, () -> ModItems.ELECTRON.get());
+    public static final ToolSet VANADIUM_ALLOY_TOOLS = ToolSet.register("vanadium_alloy", ToolMaterial.IRON, () -> ModItems.VANADIUM_ALLOY.get());
 
     //呪文系
    public static final DeferredHolder<Item, Item> CROCODILE_JAW_CHAIN = ITEMS.registerItem("crocodile_jaw_chain",
@@ -208,17 +208,17 @@ public class ModItems {
             new Item.Properties().durability(30));
 
     //防具
-    public static final ArmorSet CHROMITE_ARMOR = ArmorSet.register("chromite", ModArmorMaterials.CHROMITE);
-    public static final ArmorSet FLUORITE_ARMOR = ArmorSet.register("fluorite", ModArmorMaterials.FLUORITE);
-    public static final ArmorSet STAINLESS_ARMOR = ArmorSet.register("stainless", ModArmorMaterials.STAINLESS);
-    public static final ArmorSet ALUMINIUM_ARMOR = ArmorSet.register("aluminium", ModArmorMaterials.ALUMINIUM);
-    public static final ArmorSet TITANIUM_ARMOR = ArmorSet.register("titanium", ModArmorMaterials.TITANIUM);
-    public static final ArmorSet MAGUNESIUM_ARMOR = ArmorSet.register("magunesium", ModArmorMaterials.MAGUNESIUM);
-    public static final ArmorSet VANADIUM_ARMOR = ArmorSet.register("vanadium", ModArmorMaterials.VANADIUM);
-    public static final ArmorSet DURALUMIN_ARMOR = ArmorSet.register("duralumin", ModArmorMaterials.DURALUMIN, DuraluminArmorItem::new);
-    public static final ArmorSet TITAN_ALLOY_ARMOR = ArmorSet.register("titan_alloy", ModArmorMaterials.TITAN_ALLOY);
-    public static final ArmorSet ELECTRON_ARMOR = ArmorSet.register("electron", ModArmorMaterials.ELECTRON, ElectronArmorItem::new);
-    public static final ArmorSet VANADIUM_ALLOY_ARMOR = ArmorSet.register("vanadium_alloy", ModArmorMaterials.VANADIUM_ALLOY);
+    public static final ArmorSet CHROMITE_ARMOR = ArmorSet.register("chromite", ModArmorMaterials.CHROMITE, () -> ModItems.CHROMITE_INGOT.get());
+    public static final ArmorSet FLUORITE_ARMOR = ArmorSet.register("fluorite", ModArmorMaterials.FLUORITE, () -> ModItems.ROW_FLUORITE.get());
+    public static final ArmorSet STAINLESS_ARMOR = ArmorSet.register("stainless", ModArmorMaterials.STAINLESS, () -> ModItems.STAINLESS.get());
+    public static final ArmorSet ALUMINIUM_ARMOR = ArmorSet.register("aluminium", ModArmorMaterials.ALUMINIUM, () -> ModItems.ALUMINIUM_INGOT.get());
+    public static final ArmorSet TITANIUM_ARMOR = ArmorSet.register("titanium", ModArmorMaterials.TITANIUM, () -> ModItems.TITANIUM_INGOT.get());
+    public static final ArmorSet MAGUNESIUM_ARMOR = ArmorSet.register("magunesium", ModArmorMaterials.MAGUNESIUM, () -> ModItems.MAGUNESIUM_INGOT.get());
+    public static final ArmorSet VANADIUM_ARMOR = ArmorSet.register("vanadium", ModArmorMaterials.VANADIUM, () -> ModItems.VANADIUM_INGOT.get());
+    public static final ArmorSet DURALUMIN_ARMOR = ArmorSet.register("duralumin", ModArmorMaterials.DURALUMIN, () -> ModItems.DURALUMIN.get(), DuraluminArmorItem::new);
+    public static final ArmorSet TITAN_ALLOY_ARMOR = ArmorSet.register("titan_alloy", ModArmorMaterials.TITAN_ALLOY, () -> ModItems.TITAN_ALLOY.get());
+    public static final ArmorSet ELECTRON_ARMOR = ArmorSet.register("electron", ModArmorMaterials.ELECTRON, () -> ModItems.ELECTRON.get(), ElectronArmorItem::new);
+    public static final ArmorSet VANADIUM_ALLOY_ARMOR = ArmorSet.register("vanadium_alloy", ModArmorMaterials.VANADIUM_ALLOY, () -> ModItems.VANADIUM_ALLOY.get());
 
     public static final DeferredHolder<Item, Item> PERISO_HELMET = ArmorSet.piece("periso_helmet", ModArmorMaterials.PERISO, ArmorType.HELMET, PerissoArmor::new);
 

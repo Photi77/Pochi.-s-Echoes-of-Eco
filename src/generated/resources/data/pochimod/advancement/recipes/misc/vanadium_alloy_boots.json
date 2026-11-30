@@ -7,7 +7,7 @@
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "has_vanadium_ingot": {
+    "has_vanadium_alloy": {
       "conditions": {
         "items": [
           {
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_vanadium_ingot"
+      "has_vanadium_alloy"
     ]
   ],
   "rewards": {

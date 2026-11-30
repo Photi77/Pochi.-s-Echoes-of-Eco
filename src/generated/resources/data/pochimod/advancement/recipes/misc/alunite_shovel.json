@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_alunite_ingot": {
+    "has_row_alunite": {
       "conditions": {
         "items": [
           {
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_alunite_ingot"
+      "has_row_alunite"
     ]
   ],
   "rewards": {

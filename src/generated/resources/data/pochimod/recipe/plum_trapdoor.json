@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "pochimod:plum_planks"
+    "B": "pochimod:plum_planks"
   },
   "pattern": [
-    "EEE",
-    "EEE"
+    "BBB",
+    "BBB"
   ],
   "result": {
     "count": 2,

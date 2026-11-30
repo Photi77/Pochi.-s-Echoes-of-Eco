@@ -5,11 +5,13 @@ import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * 1種類の金属の道具5種。採掘の速さ、耐久、修理素材は {@link ToolMaterial}（{@link ModTiers}）で決まる。
@@ -24,7 +26,10 @@ public final class ToolSet {
     private final DeferredHolder<Item, Item> axe;
     private final DeferredHolder<Item, Item> hoe;
 
-    private ToolSet(String name, ToolMaterial material) {
+    private final Supplier<? extends ItemLike> ingredient;
+
+    private ToolSet(String name, ToolMaterial material, Supplier<? extends ItemLike> ingredient) {
+        this.ingredient = ingredient;
         this.sword = ModItems.ITEMS.registerItem(name + "_sword", props -> new Item(props.sword(material, 3.0F, -2.4F)));
         this.pickaxe = ModItems.ITEMS.registerItem(name + "_pickaxe", props -> new Item(props.pickaxe(material, 1.0F, -2.8F)));
         this.shovel = ModItems.ITEMS.registerItem(name + "_shovel", props -> new ShovelItem(material, 1.5F, -3.0F, props));
@@ -34,8 +39,8 @@ public final class ToolSet {
     }
 
     /** 5種の道具を {@code <名前>_sword} のような名前で登録する */
-    public static ToolSet register(String name, ToolMaterial material) {
-        return new ToolSet(name, material);
+    public static ToolSet register(String name, ToolMaterial material, Supplier<? extends ItemLike> ingredient) {
+        return new ToolSet(name, material, ingredient);
     }
 
     /** 登録したすべての道具（登録した順） */
@@ -56,4 +61,7 @@ public final class ToolSet {
     public List<DeferredHolder<Item, Item>> items() {
         return List.of(axe, hoe, pickaxe, shovel, sword);
     }
+
+    /** レシピの材料 */
+    public ItemLike ingredient() { return ingredient.get(); }
 }

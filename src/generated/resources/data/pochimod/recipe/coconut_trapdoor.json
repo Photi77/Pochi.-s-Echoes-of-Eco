@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "pochimod:coconut_planks"
+    "B": "pochimod:coconut_planks"
   },
   "pattern": [
-    "EEE",
-    "EEE"
+    "BBB",
+    "BBB"
   ],
   "result": {
     "count": 2,

@@ -1,5 +1,9 @@
 package net.pochi.pochimod.block;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -17,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.custom.FlammablePlanksBlock;
 import net.pochi.pochimod.block.custom.ModFlammableRotatedPillarBlock;
 import net.pochi.pochimod.block.custom.modleaves.FlammableLeavesBlock;
@@ -118,6 +123,11 @@ public final class WoodSet {
     }
 
     public String name() { return name; }
+
+    /** 原木4種をまとめたアイテムタグ（{@code <木>_logs}） */
+    public TagKey<Item> logsTag() {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name + "_logs"));
+    }
 
     public DeferredHolder<Block, Block> log() { return log; }
 

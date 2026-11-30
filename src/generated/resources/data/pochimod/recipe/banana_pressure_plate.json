@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "pochimod:banana_planks"
+    "B": "pochimod:banana_planks"
   },
   "pattern": [
-    "EE"
+    "BB"
   ],
   "result": {
     "count": 1,
