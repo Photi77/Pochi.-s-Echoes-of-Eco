@@ -33,7 +33,7 @@ final class CauldronRecipes {
             new Change(ModBlocks.COCONUT_CAULDRON, ModBlocks.COCONUT_JUICE_CAULDRON)
     );
 
-    /** 材料を投げ入れる（材料はなくなる） */
+    /** 材料を投げ入れる（材料を1つ使う） */
     private static final List<ItemChange> THROW_IN = List.of(
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, ModItems.RICE, ModBlocks.MASH_RICE_CAULDRON_PROCESSED),
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, () -> Items.WHEAT, ModBlocks.ROW_WHISKEY_CAULDRON),
@@ -49,7 +49,9 @@ final class CauldronRecipes {
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, () -> Items.WHEAT, ModBlocks.MASH_CAULDRON_PROCESSED),
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, ModItems.COFFEE_BEANS, ModBlocks.COFFEE_CAULDRON),
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, ModItems.MUSK_COFFEE_BEANS, ModBlocks.MUSK_COFFEE_CAULDRON),
-            new ItemChange(ModBlocks.WHITE_LIQUEUR_CAULDRON, ModItems.HABU, ModBlocks.HABU_LIQUEUR_CAULDRON)
+            new ItemChange(ModBlocks.WHITE_LIQUEUR_CAULDRON, ModItems.HABU, ModBlocks.HABU_LIQUEUR_CAULDRON),
+            // ミョウバンで皮と色を除くと、白ブドウの搾り汁になる
+            new ItemChange(ModBlocks.GRAPE_JUICE_CAULDRON, ModItems.BAKED_ALUM, ModBlocks.WHITE_GRAPE_JUICE_CAULDRON)
     );
 
     /** 焚き火で加熱する */

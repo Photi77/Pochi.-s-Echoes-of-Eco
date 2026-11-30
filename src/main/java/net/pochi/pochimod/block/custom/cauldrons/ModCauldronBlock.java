@@ -75,8 +75,19 @@ public class ModCauldronBlock extends AbstractCauldronBlock {
         if (entity instanceof ItemEntity item) {
             CauldronRecipes.thrownIn(state, item.getItem()).ifPresent(result -> {
                 convert(state, level, pos, result);
-                item.discard();
+                useOne(item);
             });
+        }
+    }
+
+    /** 投げ入れたアイテムを1つ減らす */
+    private static void useOne(ItemEntity item) {
+        ItemStack rest = item.getItem().copy();
+        rest.shrink(1);
+        if (rest.isEmpty()) {
+            item.discard();
+        } else {
+            item.setItem(rest);
         }
     }
 
