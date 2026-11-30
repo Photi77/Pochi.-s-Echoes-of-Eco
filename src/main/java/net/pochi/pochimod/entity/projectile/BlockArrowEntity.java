@@ -103,6 +103,7 @@ public class BlockArrowEntity extends AbstractArrow {
     }
 
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_START_POS, BlockPos.ZERO);
     }
 
@@ -231,7 +232,9 @@ public class BlockArrowEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return this.getBlockState().getBlock().asItem().getDefaultInstance();
+        // 親のコンストラクタから、フィールドの初期化より前に呼ばれる
+        BlockState state = this.getBlockState();
+        return state == null ? ItemStack.EMPTY : state.getBlock().asItem().getDefaultInstance();
     }
 
     @Override

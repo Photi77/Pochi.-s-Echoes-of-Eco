@@ -70,7 +70,8 @@ public class HookArrow extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return shootStack;
+        // 親のコンストラクタから、フィールドの初期化より前に呼ばれる
+        return shootStack == null ? ItemStack.EMPTY : shootStack;
     }
 
 

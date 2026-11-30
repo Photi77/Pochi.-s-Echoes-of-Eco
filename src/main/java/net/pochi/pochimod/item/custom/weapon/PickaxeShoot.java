@@ -36,8 +36,7 @@ public class PickaxeShoot extends Item {
     @Override
     public void inventoryTick(ItemStack p_41404_, net.minecraft.server.level.ServerLevel p_41405_, Entity p_41406_, net.minecraft.world.entity.EquipmentSlot p_41407_) {
         super.inventoryTick(p_41404_, p_41405_, p_41406_, p_41407_);
-        Player player = (Player) p_41406_;
-        if(!player.getCooldowns().isOnCooldown(p_41404_)){
+        if(p_41406_ instanceof Player player && !player.getCooldowns().isOnCooldown(p_41404_)){
             use = false;
         }
     }

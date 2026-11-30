@@ -105,6 +105,7 @@ public class DeltaMovementBlockEntity extends FallingBlockEntity {
     }
 
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_START_POS, BlockPos.ZERO);
     }
 
