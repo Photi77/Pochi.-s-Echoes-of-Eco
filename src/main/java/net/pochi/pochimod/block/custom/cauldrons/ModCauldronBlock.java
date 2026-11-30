@@ -24,12 +24,16 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.Optional;
+
 /**
  * 中身が12段階の大釜。中身が別の大釜に変わる条件は {@link CauldronRecipes} にまとめる。
  * バケツや瓶での出し入れは {@link net.pochi.pochimod.util.ModCauldronInteraction}。
  */
 public class ModCauldronBlock extends AbstractCauldronBlock {
     public static final int MAX_LEVEL = 12;
+    /** バケツ1杯の段数 */
+    public static final int BUCKET_LEVELS = 4;
     public static final IntegerProperty LEVEL_CAULDRON = IntegerProperty.create("level", 1, MAX_LEVEL);
 
     public ModCauldronBlock(Properties properties, CauldronInteraction.InteractionMap interactions) {
@@ -84,7 +88,14 @@ public class ModCauldronBlock extends AbstractCauldronBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        CauldronRecipes.usedOn(state, stack).ifPresent(result -> convert(state, level, pos, result));
+        Optional<Block> result = CauldronRecipes.usedOn(state, stack);
+        if (result.isPresent()) {
+            if (!level.isClientSide()) {
+                convert(state, level, pos, result.get());
+                stack.consume(1, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
@@ -108,32 +119,12 @@ public class ModCauldronBlock extends AbstractCauldronBlock {
         level.setBlockAndUpdate(pos, result.defaultBlockState().setValue(LEVEL_CAULDRON, state.getValue(LEVEL_CAULDRON)));
     }
 
-    public static void lowerFillLevel(BlockState p_153560_, Level p_153561_, BlockPos p_153562_) {
-        int i = p_153560_.getValue(LEVEL_CAULDRON) - 4;
-        BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : p_153560_.setValue(LEVEL_CAULDRON, Integer.valueOf(i));
-        p_153561_.setBlockAndUpdate(p_153562_, blockstate);
-        p_153561_.gameEvent(GameEvent.BLOCK_CHANGE, p_153562_, GameEvent.Context.of(blockstate));
-    }
-
-    public static void addFillLevel(BlockState p_153560_, Level p_153561_, BlockPos p_153562_) {
-        int i = p_153560_.getValue(LEVEL_CAULDRON) + 4;
-        BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : p_153560_.setValue(LEVEL_CAULDRON, Integer.valueOf(i));
-        p_153561_.setBlockAndUpdate(p_153562_, blockstate);
-        p_153561_.gameEvent(GameEvent.BLOCK_CHANGE, p_153562_, GameEvent.Context.of(blockstate));
-    }
-
-    public static void lowerFillLevelBottle(BlockState p_153560_, Level p_153561_, BlockPos p_153562_) {
-        int i = p_153560_.getValue(LEVEL_CAULDRON) - 1;
-        BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : p_153560_.setValue(LEVEL_CAULDRON, Integer.valueOf(i));
-        p_153561_.setBlockAndUpdate(p_153562_, blockstate);
-        p_153561_.gameEvent(GameEvent.BLOCK_CHANGE, p_153562_, GameEvent.Context.of(blockstate));
-    }
-
-    public static void addFillLevelBottle(BlockState p_153560_, Level p_153561_, BlockPos p_153562_) {
-        int i = p_153560_.getValue(LEVEL_CAULDRON) + 1;
-        BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : p_153560_.setValue(LEVEL_CAULDRON, Integer.valueOf(i));
-        p_153561_.setBlockAndUpdate(p_153562_, blockstate);
-        p_153561_.gameEvent(GameEvent.BLOCK_CHANGE, p_153562_, GameEvent.Context.of(blockstate));
+    /** 量を増減する。0 になったら空の大釜に戻す */
+    public static void changeLevel(BlockState state, Level level, BlockPos pos, int amount) {
+        int newLevel = Math.clamp(state.getValue(LEVEL_CAULDRON) + amount, 0, MAX_LEVEL);
+        BlockState changed = newLevel == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL_CAULDRON, newLevel);
+        level.setBlockAndUpdate(pos, changed);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(changed));
     }
 
     @Override

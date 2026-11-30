@@ -44,7 +44,7 @@ final class CauldronRecipes {
             new ItemChange(ModBlocks.WHITE_LIQUEUR_CAULDRON, () -> Items.APPLE, ModBlocks.APPLE_LIQUEUR_CAULDRON)
     );
 
-    /** 材料を持って右クリックする（材料は減らない） */
+    /** 材料を持って右クリックする（材料を1つ使う） */
     private static final List<ItemChange> USE = List.of(
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, () -> Items.WHEAT, ModBlocks.MASH_CAULDRON_PROCESSED),
             new ItemChange(ModBlocks.CLEAN_WATER_CAULDRON, ModItems.COFFEE_BEANS, ModBlocks.COFFEE_CAULDRON),
@@ -65,7 +65,7 @@ final class CauldronRecipes {
             new Change(ModBlocks.MASH_CAULDRON_ROW, ModBlocks.MASH_CAULDRON_PROCESSED),
             new Change(ModBlocks.MASH_CAULDRON_PROCESSED, ModBlocks.SAKE_CAULDRON),
             new Change(ModBlocks.GRAPE_JUICE_CAULDRON, ModBlocks.WINE_CAULDRON),
-            new Change(ModBlocks.WHITE_GRAPE_JUICE_CAULDRON, ModBlocks.WINE_CAULDRON)
+            new Change(ModBlocks.WHITE_GRAPE_JUICE_CAULDRON, ModBlocks.WHITE_WINE_CAULDRON)
     );
 
     static Optional<Block> pressed(BlockState state) {
