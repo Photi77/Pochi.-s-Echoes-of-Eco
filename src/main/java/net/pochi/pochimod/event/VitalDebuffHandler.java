@@ -74,7 +74,9 @@ public class VitalDebuffHandler {
     private static void addEffects(Player player, List<VitalDeficiencyEffects.EffectEntry> effects) {
         for (VitalDeficiencyEffects.EffectEntry entry : effects) {
             MobEffectInstance existing = player.getEffect(entry.effect());
-            if (existing == null || existing.getAmplifier() < entry.amplifier()) {
+            // 同じ強さなら、切れる前に延ばす
+            if (existing == null || existing.getAmplifier() < entry.amplifier()
+                    || existing.getAmplifier() == entry.amplifier() && existing.endsWithin(VitalConfig.EFFECT_DURATION.get())) {
                 player.addEffect(new MobEffectInstance(entry.effect(), VitalConfig.EFFECT_DURATION.get(),
                         entry.amplifier(), false, true, true));
             }
