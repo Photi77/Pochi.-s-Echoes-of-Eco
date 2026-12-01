@@ -12,5 +12,5 @@ public final class Landforms {
     public static final List<ShapeModule> SHAPES = List.of();
 
     /** After rivers (stage C). Each is off unless the world's GeoConfig lists it. */
-    public static final List<LandformModule> MODULES = List.of();
+    public static final List<LandformModule> MODULES = List.of(new Wulingyuan());
 }

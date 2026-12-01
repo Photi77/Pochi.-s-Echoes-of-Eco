@@ -70,6 +70,7 @@ public final class GeoWorld {
     public long seed() { return seed; }
     public GeoSettings settings() { return gs; }
     public RiverNetwork network() { return net; }
+    public LandformLayer landforms() { return landforms; }
 
     // ------------------------------------------------------------------ columns
 

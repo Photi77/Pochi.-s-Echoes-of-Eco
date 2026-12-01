@@ -114,8 +114,9 @@ final class FoundationChecks {
         @Override public int maxRadius() { return 400; }
 
         @Override
-        public double siteRadius(HeightSource ground, double x, double z, long seed) {
-            return ground.sample(x, z).y() > 70 ? 150 + 250 * Noise.hash01(seed, 1, 0) : 0;
+        public Site site(HeightSource ground, double x, double z, long seed) {
+            double y = ground.sample(x, z).y();
+            return y > 70 ? new Site(x, z, 150 + 250 * Noise.hash01(seed, 1, 0), seed, y) : null;
         }
 
         @Override

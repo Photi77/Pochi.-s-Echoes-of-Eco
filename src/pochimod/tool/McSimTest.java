@@ -17,6 +17,7 @@ import java.util.Locale;
  *   4. biome values   - continentalness / erosion / weirdness ranges on land, sea and rivers
  *   5. channel depth  - rivers are as deep as their width says
  *   6-8. see FoundationChecks
+ *   9. see WulingyuanChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -125,6 +126,7 @@ public final class McSimTest {
         if (badDepth > 0) fails++;
 
         fails += FoundationChecks.run(seed);
+        fails += WulingyuanChecks.run(seed);
 
         System.out.println(fails == 0 ? "ALL CHECKS PASSED" : ("FAILED CHECKS: " + fails));
         if (fails > 0) System.exit(1);

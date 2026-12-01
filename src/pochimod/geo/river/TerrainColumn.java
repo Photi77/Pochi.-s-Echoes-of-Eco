@@ -10,8 +10,12 @@ package pochimod.geo.river;
  * @param kind      what covers the column
  * @param width     river width (blocks) if kind == RIVER
  * @param gradient  river water-surface gradient if kind == RIVER
+ * @param bank      about how far the next river or lake is (blocks), at most MAX_BANK; 0 in water.
+ *                  The sea does not count.
  */
 public record TerrainColumn(double baseY, double terrainY, double waterY, Kind kind,
-                            double width, double gradient) {
+                            double width, double gradient, double bank) {
+    public static final double MAX_BANK = 64;
+
     public enum Kind { LAND, RIVER, LAKE, OCEAN }
 }

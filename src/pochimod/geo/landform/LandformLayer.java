@@ -65,6 +65,22 @@ public final class LandformLayer {
         return null;
     }
 
+    /** Sites of one module whose centre lies in the area. */
+    public List<Site> sites(String id, double minX, double minZ, double maxX, double maxZ) {
+        List<Site> found = new ArrayList<>();
+        for (int e = 0; e < entries.size(); e++) {
+            LandformModule m = entries.get(e).module;
+            if (!m.id().equals(id)) continue;
+            for (long cz = square(m, minZ); cz <= square(m, maxZ); cz++)
+                for (long cx = square(m, minX); cx <= square(m, maxX); cx++) {
+                    Candidate c = standing(new Cell(e, cx, cz));
+                    if (c != null && c.site.x() >= minX && c.site.x() < maxX && c.site.z() >= minZ && c.site.z() < maxZ)
+                        found.add(c.site);
+                }
+        }
+        return found;
+    }
+
     private static LandformColumn clamp(LandformColumn c, TerrainColumn t) {
         if (c == null) return null;
         double exact = Math.max(c.exact(), t.terrainY());
@@ -113,8 +129,10 @@ public final class LandformLayer {
         double x = (k.cx + Noise.hash01(e.salt + 1, k.cx, k.cz)) * e.module.spacing();
         double z = (k.cz + Noise.hash01(e.salt + 2, k.cx, k.cz)) * e.module.spacing();
         long seed = Noise.hash(e.salt + 3, k.cx, k.cz);
-        double r = Math.min(e.module.siteRadius(ground, x, z, seed), e.module.maxRadius());
-        return r > 0 ? new Candidate(k, new Site(x, z, r, seed), e.module.priority()) : null;
+        Site s = e.module.site(ground, x, z, seed);
+        if (s == null) return null;
+        if (s.radius() > e.module.maxRadius()) throw new IllegalStateException(e.module.id() + ": radius > maxRadius");
+        return new Candidate(k, s, e.module.priority());
     }
 
     /** Everything cached is a pure function, so dropping it only costs time. */
