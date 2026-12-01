@@ -14,13 +14,15 @@ public class VitalCheckScreen extends Screen {
 
     // 画面サイズ
     private static final int WINDOW_WIDTH = 256;
-    private static final int WINDOW_HEIGHT = 200;
 
     // カラーバーの設定
     private static final int BAR_WIDTH = 200;
-    private static final int BAR_HEIGHT = 16;
+    private static final int BAR_HEIGHT = 10;
     private static final int BAR_SPACING = 24;
-    private static final int BAR_START_Y = 50;
+    private static final int BAR_START_Y = 40;
+
+    // 水分と全栄養素のバーの下に、閉じるボタンが入る高さ
+    private static final int WINDOW_HEIGHT = BAR_START_Y + BAR_SPACING * (NutritionType.getTypeCount() + 1) + 20;
 
     // 色定義
     private static final int BACKGROUND_COLOR = 0xC0101010; // 半透明黒
@@ -170,7 +172,7 @@ public class VitalCheckScreen extends Screen {
         // バー（栄養値に応じた長さ）
         int nutritionValue = vitalData.getNutrition(type);
         int filledWidth = (int) ((nutritionValue / (float) NutritionType.MAX_VALUE) * BAR_WIDTH);
-        int barColor = type.getColor();
+        int barColor = 0xFF000000 | type.getColor();   // 色は RGB なので、不透明にする
         guiGraphics.fill(x, y, x + Math.min(filledWidth, BAR_WIDTH), y + BAR_HEIGHT, barColor);
 
         // 数値表示
