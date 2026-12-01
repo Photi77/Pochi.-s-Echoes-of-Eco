@@ -32,6 +32,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -161,7 +162,6 @@ public class Ant extends Animal implements InventoryCarrier {
         ItemStack itemStack = itemEntity.getItem();
 
         // インベントリにアイテムを追加
-        boolean added = false;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack slotStack = inventory.getItem(i);
 
@@ -169,14 +169,7 @@ public class Ant extends Animal implements InventoryCarrier {
             if (slotStack.isEmpty() || (slotStack.is(itemStack.getItem()) && slotStack.getCount() < slotStack.getMaxStackSize())) {
                 inventory.addItem(itemStack);
                 itemEntity.discard(); // アイテムエンティティを消去
-                added = true;
             }
-        }
-
-        if (!added) {
-            System.out.println("No room in inventory for item: " + itemStack);
-        } else {
-            System.out.println("Picked up item: " + itemStack);
         }
     }
 
@@ -222,29 +215,35 @@ public class Ant extends Animal implements InventoryCarrier {
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
         }
+        if (this.level().isClientSide()) return;
         this.pickupNearbyItems();
-        // チェストが近くにあるかどうかチェック
-        BlockPos entityPos = this.blockPosition();
-        BlockPos chestPos = findNearestChest(entityPos);
-        if (chestPos != null && this.distanceToSqr(chestPos.getX(), chestPos.getY(), chestPos.getZ()) < 4.0D) {
-            // チェストにアイテムを移動する処理
-            BlockEntity blockEntity = level().getBlockEntity(chestPos);
-            if (blockEntity != null) {
-                moveItemsToChest(blockEntity);
+        // 運んでいるときだけ、すぐ近くのチェストに入れる
+        if (!this.inventory.isEmpty()) {
+            BlockPos chestPos = findNearestChest(this.blockPosition(), 2);
+            if (chestPos != null && this.distanceToSqr(chestPos.getX(), chestPos.getY(), chestPos.getZ()) < 4.0D) {
+                moveItemsToChest(level().getBlockEntity(chestPos));
             }
         }
     }
 
-    // チェストを探すメソッド
-    public BlockPos findNearestChest(BlockPos entityPos) {
-        int searchRadius = 30; // 探索範囲
-        for (BlockPos pos : BlockPos.betweenClosed(entityPos.offset(-searchRadius, -searchRadius, -searchRadius), entityPos.offset(searchRadius, searchRadius, searchRadius))) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getBlock() instanceof ChestBlock) {
-                return pos;
+    /** 上下左右 radius ブロックまでで、いちばん近いチェスト。ブロックではなく、読み込み済みチャンクのブロックエンティティから探す */
+    @Nullable
+    private BlockPos findNearestChest(BlockPos center, int radius) {
+        BlockPos nearest = null;
+        for (int x = center.getX() - radius >> 4; x <= center.getX() + radius >> 4; x++) {
+            for (int z = center.getZ() - radius >> 4; z <= center.getZ() + radius >> 4; z++) {
+                LevelChunk chunk = this.level().getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    BlockPos pos = blockEntity.getBlockPos();
+                    if (blockEntity.getBlockState().getBlock() instanceof ChestBlock && pos.distChessboard(center) <= radius
+                            && (nearest == null || pos.distSqr(center) < nearest.distSqr(center))) {
+                        nearest = pos;
+                    }
+                }
             }
         }
-        return null;
+        return nearest;
     }
 
     public void pickupNearbyItems() {
@@ -264,14 +263,13 @@ public class Ant extends Animal implements InventoryCarrier {
     @Override
     public InteractionResult mobInteract(Player p_27584_, InteractionHand p_27585_) {
         if(p_27584_.getMainHandItem().is(Items.STICK)) {
-            BlockPos pos = findNearestChest(this.getOnPos());
+            if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+            BlockPos pos = findNearestChest(this.getOnPos(), 30);
             if(pos != null){
                 setChestPos(pos);
                 return InteractionResult.SUCCESS;
             } else {
-                if(!this.level().isClientSide()) {
-                    p_27584_.displayClientMessage(Component.literal("近くにチェストがない！"), false);
-                }
+                p_27584_.displayClientMessage(Component.literal("近くにチェストがない！"), false);
             }
         }
         return super.mobInteract(p_27584_, p_27585_);
