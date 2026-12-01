@@ -10,12 +10,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import net.pochi.pochimod.geo.mc.GeoConfigStore;
 import net.pochi.pochimod.geo.mc.GeoFieldFunction;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.world.GeoWorld;
 
 /**
- * Attaches the world seed to pochimod:geo_field while RandomState wires the noise router
+ * Attaches the world seed and terrain settings to pochimod:geo_field while RandomState wires the noise router
  * (same technique as ReTerraForged's MixinRandomState). Also remembers the GeoWorld so the
  * chunk generator can place river water.
  *
@@ -40,7 +41,7 @@ public abstract class RandomStateMixin implements GeoRandomStateAccess {
             @Override
             public DensityFunction apply(DensityFunction function) {
                 if (function instanceof GeoFieldFunction.Marker marker) {
-                    GeoWorld world = GeoWorld.forSeed(seed);
+                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current());
                     RandomStateMixin.this.pochimod$geoWorld = world;
                     return new GeoFieldFunction.Bound(world, marker.field());
                 }

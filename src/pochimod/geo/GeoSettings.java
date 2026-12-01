@@ -41,6 +41,11 @@ public record GeoSettings(
         );
     }
 
+    public GeoSettings withSeed(long seed) {
+        return new GeoSettings(seed, seaLevel, landBase, maxY, oceanFloorY, plateSize, continentalFraction, shelfWidth,
+                coastNoise, warpStrength, beltWidth, ridgeScale, mountainHeight, lowlandRise, hillAmount);
+    }
+
     public double landRelief() { return maxY - landBase; }
     public double oceanDepth() { return landBase - oceanFloorY; }
 }

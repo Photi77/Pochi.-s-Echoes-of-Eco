@@ -1,5 +1,6 @@
 package pochimod.tool;
 
+import pochimod.geo.config.GeoConfig;
 import pochimod.geo.river.RiverField;
 import pochimod.geo.river.TerrainColumn;
 import pochimod.geo.world.GeoColumn;
@@ -14,6 +15,8 @@ import java.util.Locale;
  *   2. chunk timing   - cold (first chunk of a new area) and warm cost of 256 columns + water plans
  *   3. water plans    - how many columns get water, cascade marks, worst fill depth
  *   4. biome values   - continentalness / erosion / weirdness ranges on land, sea and rivers
+ *   5. channel depth  - rivers are as deep as their width says
+ *   6-8. see FoundationChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -21,7 +24,7 @@ public final class McSimTest {
     private static final int WIDEST = 64;
     public static void main(String[] args) {
         long seed = args.length > 0 ? Long.parseLong(args[0]) : 19980907L;
-        GeoWorld w = GeoWorld.forSeed(seed);
+        GeoWorld w = GeoWorld.of(seed, GeoConfig.defaults());
         int fails = 0;
 
         // ---------------------------------------------------------------- 1. region seams
@@ -120,6 +123,8 @@ public final class McSimTest {
         }
         System.out.println("5. channel depth (max found / expected):" + sb + (badDepth > 0 ? "  -> " + badDepth + " widths too shallow" : ""));
         if (badDepth > 0) fails++;
+
+        fails += FoundationChecks.run(seed);
 
         System.out.println(fails == 0 ? "ALL CHECKS PASSED" : ("FAILED CHECKS: " + fails));
         if (fails > 0) System.exit(1);

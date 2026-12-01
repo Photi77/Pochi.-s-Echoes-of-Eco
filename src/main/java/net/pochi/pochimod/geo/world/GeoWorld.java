@@ -3,12 +3,19 @@ package net.pochi.pochimod.geo.world;
 import net.pochi.pochimod.geo.GeoMap;
 import net.pochi.pochimod.geo.GeoSample;
 import net.pochi.pochimod.geo.GeoSettings;
+import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
+import net.pochi.pochimod.geo.config.GeoConfig;
+import net.pochi.pochimod.geo.landform.LandformLayer;
+import net.pochi.pochimod.geo.landform.LandformModule;
+import net.pochi.pochimod.geo.landform.Landforms;
 import net.pochi.pochimod.geo.river.RiverField;
 import net.pochi.pochimod.geo.river.RiverNetwork;
-import net.pochi.pochimod.geo.river.RiverSettings;
 import net.pochi.pochimod.geo.river.TerrainColumn;
+import net.pochi.pochimod.geo.shape.ShapeModule;
+import net.pochi.pochimod.geo.shape.ShapedTerrain;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -28,33 +35,35 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public final class GeoWorld {
     public static final int REGION = 512;
     private static final int MAX_REGIONS = 1024;
-    private static final ConcurrentHashMap<Long, GeoWorld> WORLDS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Key, GeoWorld> WORLDS = new ConcurrentHashMap<>();
 
-    public static GeoWorld forSeed(long seed) { return WORLDS.computeIfAbsent(seed, GeoWorld::new); }
+    private record Key(long seed, GeoConfig config) {}
+
+    public static GeoWorld of(long seed, GeoConfig config) {
+        return WORLDS.computeIfAbsent(new Key(seed, config),
+                k -> new GeoWorld(seed, config, Landforms.SHAPES, Landforms.MODULES));
+    }
 
     /** Call when the server stops, so a new world with another seed does not keep old caches. */
     public static void clearAll() { WORLDS.clear(); }
 
     private final long seed;
     private final GeoSettings gs;
-    private final RiverSettings rs;
-    private final GeoMap geo;
+    private final HeightSource geo;
     private final RiverNetwork net;
+    private final LandformLayer landforms;
     private final long sVariant;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
 
-    private GeoWorld(long seed) {
-        this(seed, GeoSettings.defaults(seed), RiverSettings.defaults());
-    }
-
-    public GeoWorld(long seed, GeoSettings gs, RiverSettings rs) {
+    public GeoWorld(long seed, GeoConfig config, List<ShapeModule> shapes, List<LandformModule> modules) {
         this.seed = seed;
-        this.gs = gs;
-        this.rs = rs;
-        this.geo = new GeoMap(gs);
-        this.net = new RiverNetwork(geo, rs);
+        this.gs = config.geo().withSeed(seed);
+        GeoMap map = new GeoMap(gs);
+        this.geo = ShapedTerrain.of(map, shapes);
+        this.net = new RiverNetwork(geo, config.river());
+        this.landforms = new LandformLayer(map, modules, config);
         this.sVariant = Noise.hash(seed, 70, 1);
     }
 
@@ -79,7 +88,7 @@ public final class GeoWorld {
         double cx = x + 0.5, cz = z + 0.5;
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region(x, z).column(cx, cz, s.y());
-        return new GeoColumn(t, s, continents(t, s), erosion(t, s), ridges(t, s, cx, cz));
+        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s), erosion(t, s), ridges(t, s, cx, cz));
     }
 
     private RiverField region(int x, int z) {

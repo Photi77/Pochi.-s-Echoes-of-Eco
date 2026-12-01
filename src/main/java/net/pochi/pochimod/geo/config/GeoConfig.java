@@ -1,0 +1,138 @@
+package net.pochi.pochimod.geo.config;
+
+import net.pochi.pochimod.geo.GeoSettings;
+import net.pochi.pochimod.geo.river.RiverSettings;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.function.Function;
+
+/**
+ * All terrain numbers of one world. Fixed when the world is created: a change later would leave steps
+ * between old and new chunks.
+ *
+ * Numbers tied to JSON files (sea level, world height) or to the structure of the river grid are not
+ * parameters; they always have their built-in value.
+ *
+ * @param geo       its seed is ignored
+ * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
+ *                  by a later version do not appear in the middle of an existing world.
+ */
+public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, Frequency> landforms) {
+
+    public GeoConfig {
+        geo = geo.withSeed(0);
+        landforms = Collections.unmodifiableSortedMap(new TreeMap<>(landforms));
+    }
+
+    /** One adjustable number with its allowed range. */
+    public record Param(String name, double min, double max, Function<GeoConfig, Double> get) {}
+
+    private static Param geo(String name, double min, double max, Function<GeoSettings, Number> get) {
+        return new Param(name, min, max, c -> get.apply(c.geo).doubleValue());
+    }
+
+    private static Param river(String name, double min, double max, Function<RiverSettings, Number> get) {
+        return new Param(name, min, max, c -> get.apply(c.river).doubleValue());
+    }
+
+    public static final List<Param> PARAMS = List.of(
+            geo("oceanFloorY", -40, 30, GeoSettings::oceanFloorY),
+            geo("plateSize", 3000, 9600, GeoSettings::plateSize),
+            geo("continentalFraction", 0.1, 0.8, GeoSettings::continentalFraction),
+            geo("shelfWidth", 200, 1500, GeoSettings::shelfWidth),
+            geo("coastNoise", 0, 1.5, GeoSettings::coastNoise),
+            geo("warpStrength", 0, 2000, GeoSettings::warpStrength),
+            geo("beltWidth", 200, 1500, GeoSettings::beltWidth),
+            geo("ridgeScale", 100, 1000, GeoSettings::ridgeScale),
+            geo("mountainHeight", 0, 1, GeoSettings::mountainHeight),
+            geo("lowlandRise", 0, 0.2, GeoSettings::lowlandRise),
+            geo("hillAmount", 0, 0.15, GeoSettings::hillAmount),
+            river("marginCells", 120, 400, RiverSettings::marginCells),
+            river("riverStartKm2", 0.05, 2, RiverSettings::riverStartKm2),
+            river("springHeight", 0, 200, RiverSettings::springHeight),
+            river("lowlandStartKm2", 0.5, 20, RiverSettings::lowlandStartKm2),
+            river("minWidth", 2, 8, RiverSettings::minWidth),
+            river("maxWidth", 10, 64, RiverSettings::maxWidth),
+            river("widthExponent", 0.3, 1, RiverSettings::widthExponent),
+            river("widthGrowth", 0.2, 3, RiverSettings::widthGrowth),
+            river("gradientUp", 0.02, 0.125, RiverSettings::gradientUp),
+            river("gradientDown", 0.0005, 0.01, RiverSettings::gradientDown),
+            river("widthDepthRatio", 6, 20, RiverSettings::widthDepthRatio),
+            river("valleyReach", 128, 256, RiverSettings::valleyReach),
+            river("valleyStartKm2", 0.005, 0.05, RiverSettings::valleyStartKm2),
+            river("gradientMax", 0.125, 0.5, RiverSettings::gradientMax),
+            river("hillslope", 0.4, 1.2, RiverSettings::hillslope),
+            river("valleyIncision", 5, 80, RiverSettings::valleyIncision),
+            river("breach", 0, 40, RiverSettings::breach),
+            river("breachRise", 0, 0.6, RiverSettings::breachRise),
+            river("meander", 0, 1.2, RiverSettings::meander));
+
+    /** New worlds. */
+    public static GeoConfig defaults() {
+        return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), new TreeMap<>());
+    }
+
+    /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
+    public static GeoConfig legacy() {
+        return new GeoConfig(
+                new GeoSettings(0, 65, 63, 639, -10, 6400, 0.42, 650, 0.75, 1100, 700, 380, 0.92, 0.07, 0.035),
+                new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
+                        1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
+                new TreeMap<>());
+    }
+
+    public Map<String, Double> values() {
+        Map<String, Double> m = new TreeMap<>();
+        for (Param p : PARAMS) m.put(p.name, p.get.apply(this));
+        return m;
+    }
+
+    /** Values that are not given take their default, except marginCells, which follows plateSize. */
+    public static GeoConfig of(Map<String, Double> given, Map<String, Frequency> landforms) {
+        Map<String, Double> v = defaults().values();
+        v.putAll(given);
+        if (!given.containsKey("marginCells"))
+            v.put("marginCells", (double) RiverSettings.marginCells(v.get("plateSize")));
+        GeoSettings d = GeoSettings.defaults(0);
+        RiverSettings r = RiverSettings.defaults();
+        return new GeoConfig(
+                new GeoSettings(0, d.seaLevel(), d.landBase(), d.maxY(), v.get("oceanFloorY").intValue(),
+                        v.get("plateSize"), v.get("continentalFraction"), v.get("shelfWidth"), v.get("coastNoise"),
+                        v.get("warpStrength"), v.get("beltWidth"), v.get("ridgeScale"), v.get("mountainHeight"),
+                        v.get("lowlandRise"), v.get("hillAmount")),
+                new RiverSettings(r.cellSize(), r.tileCells(), v.get("marginCells").intValue(),
+                        v.get("riverStartKm2"), v.get("springHeight"), v.get("lowlandStartKm2"), v.get("minWidth"),
+                        v.get("maxWidth"), v.get("widthExponent"), v.get("widthGrowth"), v.get("gradientUp"),
+                        v.get("gradientDown"), v.get("widthDepthRatio"), v.get("valleyReach"), v.get("valleyStartKm2"),
+                        v.get("gradientMax"), v.get("hillslope"), v.get("valleyIncision"), v.get("breach"),
+                        v.get("breachRise"), v.get("meander"), r.cutLoops()),
+                new TreeMap<>(landforms));
+    }
+
+    /** What is wrong with a set of values; empty if it is usable. */
+    public static List<String> problems(Map<String, Double> given) {
+        List<String> bad = new ArrayList<>();
+        for (String name : given.keySet())
+            if (PARAMS.stream().noneMatch(p -> p.name.equals(name))) bad.add("unknown parameter: " + name);
+        for (Param p : PARAMS) {
+            Double v = given.get(p.name);
+            if (v != null && !(v >= p.min && v <= p.max))      // also catches NaN
+                bad.add(p.name + " = " + v + " is outside " + p.min + " .. " + p.max);
+        }
+        for (String name : List.of("oceanFloorY", "marginCells"))
+            if (given.containsKey(name) && given.get(name) != Math.rint(given.get(name)))
+                bad.add(name + " must be a whole number");
+        if (!bad.isEmpty()) return bad;
+        GeoConfig c = of(given, Map.of());
+        int margin = RiverSettings.marginCells(c.geo.plateSize());
+        if (c.river.marginCells() < margin) bad.add("marginCells must be at least " + margin + " for this plateSize");
+        if (c.river.riverStartKm2() > c.river.lowlandStartKm2())
+            bad.add("riverStartKm2 must not exceed lowlandStartKm2");
+        return bad;
+    }
+}

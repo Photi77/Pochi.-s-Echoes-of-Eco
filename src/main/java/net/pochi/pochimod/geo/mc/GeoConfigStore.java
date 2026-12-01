@@ -1,0 +1,129 @@
+package net.pochi.pochimod.geo.mc;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
+import net.pochi.pochimod.geo.config.Frequency;
+import net.pochi.pochimod.geo.config.GeoConfig;
+import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The terrain settings of the running world, kept in {@code <world>/pochimod/geo.json}.
+ *
+ * Loaded when the server is about to start, before any level (and its RandomState) exists.
+ *   - no file, new world:       the defaults are written and used
+ *   - no file, existing world:  the world is older than this file; GeoConfig.legacy(), nothing is written
+ *   - file, new world:          used (values that are missing get their default and are written back)
+ *   - file, existing world:     used; must be complete and valid. Anything else stops the start: falling
+ *                               back to other numbers would leave steps in the terrain for good.
+ */
+public final class GeoConfigStore {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int FORMAT = 1;
+    private static volatile GeoConfig current = GeoConfig.defaults();
+
+    private GeoConfigStore() {}
+
+    /** @param created checksum of the values the world was created with; 0 in a file written by hand */
+    private record Stored(int format, int created, Map<String, Double> parameters, Map<String, Frequency> landforms) {
+        private static final Codec<Frequency> FREQUENCY = Codec.STRING.comapFlatMap(s -> {
+            for (Frequency f : Frequency.values())
+                if (f.name().equalsIgnoreCase(s)) return DataResult.success(f);
+            return DataResult.error(() -> "unknown frequency: " + s);
+        }, f -> f.name().toLowerCase(Locale.ROOT));
+
+        static final Codec<Stored> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("formatVersion").forGetter(Stored::format),
+                Codec.INT.optionalFieldOf("createdWith", 0).forGetter(Stored::created),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("parameters").forGetter(Stored::parameters),
+                Codec.unboundedMap(Codec.STRING, FREQUENCY).fieldOf("landforms").forGetter(Stored::landforms)
+        ).apply(i, Stored::new));
+
+        static Stored of(GeoConfig c) { return new Stored(FORMAT, checksum(c), c.values(), c.landforms()); }
+
+        private static int checksum(GeoConfig c) {
+            StringBuilder s = new StringBuilder().append(new TreeMap<>(c.values()));
+            c.landforms().forEach((id, f) -> s.append(id).append(f.name()));
+            return s.toString().hashCode();
+        }
+    }
+
+    public static GeoConfig current() { return current; }
+
+    static void unload() { current = GeoConfig.defaults(); }
+
+    static void load(MinecraftServer server) {
+        Path file = server.getWorldPath(LevelResource.ROOT).resolve("pochimod").resolve("geo.json");
+        boolean existing = server.getWorldData().overworldData().isInitialized();
+        if (Files.exists(file)) {
+            current = read(file, existing);
+        } else if (existing) {
+            current = GeoConfig.legacy();
+            LOGGER.info("This world has no {}: it keeps the terrain from before settings were stored per world", file);
+        } else {
+            current = GeoConfig.defaults();
+            write(file, Stored.of(current));
+        }
+    }
+
+    private static GeoConfig read(Path file, boolean existing) {
+        Stored stored;
+        try {
+            JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+            stored = Stored.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+        } catch (IOException | JsonParseException e) {
+            throw refuse(file, List.of(String.valueOf(e.getMessage())), e);
+        }
+        List<String> bad = new ArrayList<>();
+        if (stored.format != FORMAT) bad.add("formatVersion " + stored.format + " is not supported (expected " + FORMAT + ")");
+        bad.addAll(GeoConfig.problems(stored.parameters));
+        if (existing)
+            for (GeoConfig.Param p : GeoConfig.PARAMS)
+                if (!stored.parameters.containsKey(p.name())) bad.add("missing parameter: " + p.name());
+        if (!bad.isEmpty()) throw refuse(file, bad, null);
+
+        GeoConfig config = GeoConfig.of(stored.parameters, stored.landforms);
+        if (!existing) write(file, Stored.of(config));
+        else if (stored.created != Stored.checksum(config))
+            LOGGER.warn("{} was changed after the world was created: new chunks will not fit the existing ones", file);
+        return config;
+    }
+
+    private static IllegalStateException refuse(Path file, List<String> problems, Throwable cause) {
+        String text = "Cannot use the terrain settings in " + file + ": " + String.join("; ", problems);
+        LOGGER.error(text);
+        return new IllegalStateException(text, cause);
+    }
+
+    private static void write(Path file, Stored stored) {
+        JsonElement json = Stored.CODEC.encodeStart(JsonOps.INSTANCE, stored).getOrThrow();
+        String text = new GsonBuilder().setPrettyPrinting().create().toJson(json);
+        Path part = file.resolveSibling("geo.json.part");
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(part, text, StandardCharsets.UTF_8);
+            Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw refuse(file, List.of("cannot write it: " + e.getMessage()), e);
+        }
+    }
+}
