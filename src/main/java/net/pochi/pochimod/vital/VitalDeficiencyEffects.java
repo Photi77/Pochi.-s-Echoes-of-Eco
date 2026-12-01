@@ -68,9 +68,15 @@ public final class VitalDeficiencyEffects {
 
     private static final Map<NutritionType, Effects> DEFICIENCY = new EnumMap<>(Map.of(
             NutritionType.CARBOHYDRATE, deficiency(MobEffects.MINING_FATIGUE, MobEffects.SLOWNESS, MobEffects.WEAKNESS),
-            NutritionType.PROTEIN, deficiency(MobEffects.WEAKNESS, MobEffects.MINING_FATIGUE, MobEffects.WITHER),
+            NutritionType.PROTEIN, new Effects(
+                    List.of(entry(MobEffects.WEAKNESS, 0)),
+                    List.of(entry(MobEffects.MINING_FATIGUE, 0)),
+                    List.of(entry(MobEffects.WEAKNESS, 1), entry(MobEffects.MINING_FATIGUE, 1))),
             NutritionType.LIPID, deficiency(MobEffects.HUNGER, MobEffects.SLOWNESS, MobEffects.WEAKNESS),
-            NutritionType.VITAMIN, deficiency(MobEffects.HUNGER, MobEffects.NAUSEA, MobEffects.POISON),
+            NutritionType.VITAMIN, new Effects(
+                    List.of(entry(MobEffects.HUNGER, 0)),
+                    List.of(entry(MobEffects.NAUSEA, 0)),
+                    List.of(entry(MobEffects.POISON, 0))),
             NutritionType.MINERAL, deficiency(MobEffects.MINING_FATIGUE, MobEffects.WEAKNESS, MobEffects.SLOWNESS)));
 
     private static final Map<NutritionType, Effects> EXCESS = new EnumMap<>(Map.of(
@@ -84,16 +90,16 @@ public final class VitalDeficiencyEffects {
                     List.of(entry(MobEffects.HUNGER, 0)),
                     List.of(entry(MobEffects.HUNGER, 1)),
                     List.of(entry(MobEffects.HUNGER, 1), entry(MobEffects.NAUSEA, 0))),
-            // 腎臓への負担：吐き気
+            // 腎臓への負担：空腹感、重くなると吐き気
             NutritionType.PROTEIN, new Effects(
-                    List.of(entry(MobEffects.NAUSEA, 0)),
+                    List.of(entry(MobEffects.HUNGER, 0)),
                     List.of(entry(MobEffects.NAUSEA, 0)),
                     List.of(entry(MobEffects.POISON, 0))),
             // 過剰症（ビタミンA・D中毒）
             NutritionType.VITAMIN, new Effects(
-                    List.of(entry(MobEffects.POISON, 0)),
-                    List.of(entry(MobEffects.POISON, 0)),
-                    List.of(entry(MobEffects.POISON, 1))),
+                    List.of(),
+                    List.of(entry(MobEffects.NAUSEA, 0)),
+                    List.of(entry(MobEffects.POISON, 0))),
             // 重金属のような症状：脱力
             NutritionType.MINERAL, new Effects(
                     List.of(entry(MobEffects.WEAKNESS, 0)),

@@ -77,7 +77,7 @@ public enum NutritionType {
         return values().length;
     }
 
-    public static final int DEFAULT_VALUE = 100;  // 健全ゾーン中央
+    public static final int DEFAULT_VALUE = 80;   // 健全ゾーン中央
     public static final int MIN_VALUE = 0;
     public static final int MAX_VALUE = 150;      // 過剰ゾーン含む上限
 }

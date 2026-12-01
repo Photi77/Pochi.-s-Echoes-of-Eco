@@ -56,6 +56,7 @@ public class VitalConfig {
     public static final ModConfigSpec.IntValue EXCESS_MILD;
     public static final ModConfigSpec.IntValue EXCESS_MODERATE;
     public static final ModConfigSpec.IntValue EXCESS_SEVERE;
+    public static final ModConfigSpec.IntValue RESPAWN_MINIMUM;
 
     // ========== 加工 ==========
     public static final ModConfigSpec.DoubleValue SMELTING_MULTIPLIER;
@@ -220,6 +221,9 @@ public class VitalConfig {
                 .defineInRange("excessMild", 120, 0, 150);
         EXCESS_MODERATE = BUILDER.defineInRange("excessModerate", 135, 0, 150);
         EXCESS_SEVERE = BUILDER.defineInRange("excessSevere", 145, 0, 150);
+        RESPAWN_MINIMUM = BUILDER
+                .comment("After death, nutrition and hydration below this are raised to this (0 = keep them as they were)")
+                .defineInRange("respawnMinimum", 40, 0, 100);
 
         // ===== 加工 =====
         BUILDER.comment(" ");

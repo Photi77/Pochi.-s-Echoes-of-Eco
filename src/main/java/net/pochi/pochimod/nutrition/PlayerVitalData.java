@@ -179,6 +179,12 @@ public class PlayerVitalData implements ValueIOSerializable {
         }
     }
 
+    /** minimum より低い値を、minimum まで上げる */
+    public void raiseTo(int minimum) {
+        setHydration(Math.max(hydration, minimum));
+        for (NutritionType type : NutritionType.getAllTypes()) setNutrition(type, Math.max(getNutrition(type), minimum));
+    }
+
     /**
      * データをコピー
      * プレイヤー復活時などに使用
