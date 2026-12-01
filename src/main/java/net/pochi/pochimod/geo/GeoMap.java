@@ -200,7 +200,7 @@ public final class GeoMap {
         if (e > 0.85) e = 0.85 + 0.15 * Math.tanh((e - 0.85) / 0.15);
         if (e < -1) e = -1;
 
-        double y = e >= 0 ? s.seaLevel() + e * s.landRelief() : s.seaLevel() + e * s.oceanDepth();
+        double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
         return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge);
     }
 

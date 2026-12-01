@@ -428,7 +428,7 @@ public final class RiverViewer {
     static void writeStats(String out, TerrainColumn[] col, Drainage before, Drainage after, Trace main,
                            int W, int H, double sc, GeoSettings gs, RiverSettings rs,
                            double tNet, double tCols, int tiles, double[] slopeBase, double[] slopeTer) throws IOException {
-        int n = W * H, land = 0, river = 0, lake = 0, leak = 0, closedBefore = 0, closedAfter = 0;
+        int n = W * H, land = 0, river = 0, lake = 0, closedBefore = 0, closedAfter = 0;
         int[] sb = new int[3], st = new int[3];   // >30, >45, >60 deg
         double[] lenByClass = new double[6];
         for (int k = 0; k < n; k++) {
@@ -442,7 +442,6 @@ public final class RiverViewer {
                 lenByClass[cls] += 1;
             }
             if (c.kind() == TerrainColumn.Kind.LAKE) lake++;
-            if (c.leak()) leak++;
             if (c.kind() == TerrainColumn.Kind.LAND) {
                 for (int q = 0; q < 3; q++) {
                     double lim = 30 + 15 * q;
@@ -462,7 +461,6 @@ public final class RiverViewer {
             pw.printf(Locale.ROOT, "lake surface                  %5.2f %% of land%n", 100.0 * lake / Math.max(1, land));
             pw.printf(Locale.ROOT, "dry closed basins  step1 -> step2   %5.1f %% -> %5.1f %% of land%n",
                     100.0 * closedBefore / Math.max(1, land), 100.0 * closedAfter / Math.max(1, land));
-            pw.printf(Locale.ROOT, "leaks (dry bank below the river level)  %d px%n", leak);
             pw.printf(Locale.ROOT, "dry land slope  >30 / >45 / >60 deg   before %4.1f / %4.1f / %4.1f %%  ->  after %4.1f / %4.1f / %4.1f %%%n",
                     100.0 * sb[0] / Math.max(1, land), 100.0 * sb[1] / Math.max(1, land), 100.0 * sb[2] / Math.max(1, land),
                     100.0 * st[0] / Math.max(1, land), 100.0 * st[1] / Math.max(1, land), 100.0 * st[2] / Math.max(1, land));

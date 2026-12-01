@@ -18,6 +18,7 @@ import java.util.Locale;
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
 public final class McSimTest {
+    private static final int WIDEST = 64;
     public static void main(String[] args) {
         long seed = args.length > 0 ? Long.parseLong(args[0]) : 19980907L;
         GeoWorld w = GeoWorld.forSeed(seed);
@@ -68,9 +69,10 @@ public final class McSimTest {
         for (int z = -4096; z < 4096; z += 2) for (int x = -4096; x < 4096; x += 2) {
             cols++;
             WaterPlan p = WaterPlan.of(w, x, z);
-            if (p == null) continue;
+            if (p == null || !p.hasWater()) continue;
             water++;
             TerrainColumn.Kind k = w.column(x, z).terrain().kind();
+            if (k == TerrainColumn.Kind.OCEAN) { water--; continue; }
             if (k == TerrainColumn.Kind.RIVER) river++; else lake++;
             if (p.flow()) flows++;
             deepest = Math.max(deepest, p.fillTo() - p.fillFrom() + 1);
@@ -99,8 +101,8 @@ public final class McSimTest {
         // ---------------------------------------------------------------- 5. channel depth
         // A river must actually be as deep as its width says (depth = width / widthDepthRatio).
         // Regression check for the meander fold bug: too strong a warp flattened channels to ~0.5 block.
-        double[] maxDepth = new double[41];
-        int[] seen = new int[41];
+        double[] maxDepth = new double[WIDEST + 1];
+        int[] seen = new int[WIDEST + 1];
         for (int z = -6144; z < 6144; z += 1) for (int x = -6144; x < 6144; x += 7) {
             TerrainColumn t = w.column(x, z).terrain();
             if (t.kind() != TerrainColumn.Kind.RIVER) continue;
@@ -110,7 +112,7 @@ public final class McSimTest {
         }
         int badDepth = 0;
         StringBuilder sb = new StringBuilder();
-        for (int wd = 5; wd <= 40; wd++) {
+        for (int wd = 5; wd <= WIDEST; wd++) {
             if (seen[wd] < 30) continue;
             double expect = Math.max(1, wd / 10.0);
             if (maxDepth[wd] < 0.8 * expect) badDepth++;

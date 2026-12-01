@@ -10,10 +10,8 @@ package pochimod.geo.river;
  * @param kind      what covers the column
  * @param width     river width (blocks) if kind == RIVER
  * @param gradient  river water-surface gradient if kind == RIVER
- * @param leak      dry ground on a channel's bank but below its water level
- *                  (in Minecraft the river would spill into it) — a quality metric, should be rare
  */
 public record TerrainColumn(double baseY, double terrainY, double waterY, Kind kind,
-                            double width, double gradient, boolean leak) {
+                            double width, double gradient) {
     public enum Kind { LAND, RIVER, LAKE, OCEAN }
 }

@@ -14,7 +14,7 @@ import java.util.List;
  *
  * Two kinds of segment:
  *
- *  RIVER (catchment >= riverStartKm2) - has water. Cross-section, d = distance from the centre line:
+ *  RIVER (network width > 0) - has water. Cross-section, d = distance from the centre line:
  *
  *        wall (slope by steepness)          wall
  *             \                              /
@@ -26,17 +26,30 @@ import java.util.List;
  *     - floodplain: one block above the water; wide for big gentle rivers, none in gorges
  *     - walls: gentle (0.15) for lowland rivers, ~45 deg for steep mountain streams -> V valleys
  *
- *  VALLEY (valleyStartKm2 <= catchment < riverStartKm2) - dry. A V-shaped valley whose floor
+ *  VALLEY (catchment >= valleyStartKm2, no river) - dry. A V-shaped valley whose floor
  *     follows the same drainage graph and climbs steeply into the mountains, with sides at the
  *     hillslope angle. This is the erosion step: the ridged mountain surface is cut by a branching
  *     network of valleys, leaving spurs and ridges between them instead of parallel stripes.
  *
- * The carved ground is a smooth min(original ground, all valleys), so erosion only ever cuts down.
+ * The carved ground is a smooth min(original ground, all valleys). Ground is only ever raised to hold
+ * water in, so that no column of water stands open to the side:
+ *   - LEVEE: beside a channel the ground is at least one block above the river.
+ *   - SHORE: a lake covers the low ground within a warped margin around its routing cells. Beyond that
+ *     margin the ground is raised to a shore above the lake level that falls away outward.
+ *     Rivers are lifted along the same profile, so a lake's outlet leaves at lake level and
+ *     descends the outer side of the shore as rapids.
  */
 public final class RiverField {
     private record Seg(boolean river, double px, double pz, double qx, double qz, double wp, double wq,
-                       double width, double gradient, double depth, double halfFloodplain, double wallSlope,
-                       double reach, double meanderAmp, double meanderLen, double cut) {}
+                       double width, double widthQ, double gradient, double halfFloodplain, double wallSlope,
+                       double reach, double meanderAmp, double meanderLen, double cut, boolean mouth) {}
+
+    /** One routing cell under a lake: centre and water level. */
+    private record LakeCell(double x, double z, double level) {}
+
+    private static final int LAKE_CELLS = 5;       // how many cells away a lake still matters
+    private static final double SHORE = 1.5;       // shore height above the lake
+    private static final double SHORE_SLOPE = 0.9; // outer slope of the shore
 
     private final RiverNetwork net;
     private final RiverSettings rs;
@@ -45,11 +58,8 @@ public final class RiverField {
     private final int cx0, cz0, cw, ch;       // cell window covering the area
     private final List<Seg> segs = new ArrayList<>();
     private final int[][] bins;               // per cell: indices into segs
-    private final double[] lake;              // per cell: lake level or NaN
-    private final double[] cellWater;         // per cell: water level of the routing node
-    private final double[] cellBase;          // per cell: routing ground height
-    private final double[] cellFilled;        // per cell: priority-flood fill height
-    private final long sWarpX, sWarpZ, sPlain, sWall, sMeanderX, sMeanderZ;
+    private final LakeCell[][] lakes;         // per cell: lake cells close enough to matter
+    private final long sPlain, sWall, sMeanderX, sMeanderZ, sShore;
     private int riverSegs;
 
     public RiverField(RiverNetwork net, double minX, double minZ, double maxX, double maxZ) {
@@ -62,24 +72,13 @@ public final class RiverField {
         cw = net.cellX(maxX) + 2 - cx0;
         ch = net.cellZ(maxZ) + 2 - cz0;
         long seed = net.geo().settings().seed();
-        sWarpX = Noise.hash(seed, 50, 1);
-        sWarpZ = Noise.hash(seed, 51, 1);
         sPlain = Noise.hash(seed, 52, 1);
         sWall = Noise.hash(seed, 53, 1);
         sMeanderX = Noise.hash(seed, 54, 1);
         sMeanderZ = Noise.hash(seed, 55, 1);
+        sShore = Noise.hash(seed, 56, 1);
 
-        lake = new double[cw * ch];
-        cellWater = new double[cw * ch];
-        cellBase = new double[cw * ch];
-        cellFilled = new double[cw * ch];
-        for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) {
-            boolean ocean = net.isOcean(cx0 + i, cz0 + j);
-            lake[j * cw + i] = ocean ? Double.NaN : net.lakeLevel(cx0 + i, cz0 + j);
-            cellWater[j * cw + i] = ocean ? sea : net.water(cx0 + i, cz0 + j);
-            cellBase[j * cw + i] = net.base(cx0 + i, cz0 + j);
-            cellFilled[j * cw + i] = ocean ? sea : net.filled(cx0 + i, cz0 + j);
-        }
+        lakes = lakeCells();
 
         int reachCells = (int) Math.ceil(rs.valleyReach() / C) + 2;
         @SuppressWarnings("unchecked")
@@ -93,13 +92,16 @@ public final class RiverField {
                 int r = net.receiverDir(gx, gz);
                 if (r < 0) continue;
                 int rx = gx + RiverNetwork.dx(r), rz = gz + RiverNetwork.dz(r);
-                boolean river = a >= rs.startCells();
+                double width = net.width(gx, gz);
+                boolean river = width > 0;
                 double g = rs.gradient(a);
                 double wp = net.water(gx, gz);
                 double wq = net.isOcean(rx, rz) ? sea : net.water(rx, rz);
+                double[] p = net.channelPoint(gx, gz), q = net.channelPoint(rx, rz);
                 Seg s;
                 if (river) {
-                    double width = rs.width(a);
+                    // the main stem widens evenly along the segment; a tributary keeps its own width
+                    double widthQ = net.isMainStem(gx, gz, rx, rz) ? net.width(rx, rz) : width;
                     double gN = rs.steepness(g);
                     double cut = Math.max(0, net.base(gx, gz) - wp);               // depth of the cut here
                     double fp = (2 + 0.5 * width + 110 * (1 - gN) * (1 - gN) * Math.min(1, width / 20))
@@ -109,13 +111,13 @@ public final class RiverField {
                     // amplitude is kept small relative to the wavelength (14 x width): a larger displacement
                     // folds the warped space and flattens the channel cross-section (found in step 4 tests)
                     double amp = Math.min(0.8 * fp, rs.meander() * 1.4 * width * (1 - gN) * (1 - gN));
-                    s = new Seg(true, net.nodeX(gx, gz), net.nodeZ(gx, gz), net.nodeX(rx, rz), net.nodeZ(rx, rz),
-                            wp, wq, width, g, rs.depth(width), fp, wall, rs.valleyReach(), amp, Math.max(60, 14 * width), cut);
+                    s = new Seg(true, p[0], p[1], q[0], q[1],
+                            wp, wq, width, widthQ, g, fp, wall, rs.valleyReach(), amp, Math.max(60, 14 * width), cut, net.isOcean(rx, rz));
                     riverSegs++;
                 } else {
                     double cut = Math.max(0, net.base(gx, gz) - wp);
-                    s = new Seg(false, net.nodeX(gx, gz), net.nodeZ(gx, gz), net.nodeX(rx, rz), net.nodeZ(rx, rz),
-                            wp, wq, 0, g, 0, 0, rs.hillslope(), Math.min(rs.valleyReach(), valleyReachDry), 0, 1, cut);
+                    s = new Seg(false, p[0], p[1], q[0], q[1],
+                            wp, wq, 0, 0, g, 0, rs.hillslope(), Math.min(rs.valleyReach(), valleyReachDry), 0, 1, cut, false);
                 }
                 int idx = segs.size();
                 segs.add(s);
@@ -137,6 +139,28 @@ public final class RiverField {
         }
     }
 
+    private LakeCell[][] lakeCells() {
+        int L = LAKE_CELLS, w = cw + 2 * L, h = ch + 2 * L;
+        LakeCell[] all = new LakeCell[w * h];
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
+            int gx = cx0 - L + i, gz = cz0 - L + j;
+            double level = net.isOcean(gx, gz) ? Double.NaN : net.lakeLevel(gx, gz);
+            if (!Double.isNaN(level)) all[j * w + i] = new LakeCell((gx + 0.5) * C, (gz + 0.5) * C, level);
+        }
+        LakeCell[][] near = new LakeCell[cw * ch][];
+        List<LakeCell> list = new ArrayList<>();
+        for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) {
+            list.clear();
+            for (int dz = 0; dz <= 2 * L; dz++)
+                for (int dx = 0; dx <= 2 * L; dx++) {
+                    LakeCell k = all[(j + dz) * w + i + dx];
+                    if (k != null) list.add(k);
+                }
+            near[j * cw + i] = list.toArray(new LakeCell[0]);
+        }
+        return near;
+    }
+
     public int segmentCount() { return segs.size(); }
     public int riverSegmentCount() { return riverSegs; }
 
@@ -147,15 +171,31 @@ public final class RiverField {
 
         // natural irregularity: wiggle the centre lines (no straight grid edges),
         // and vary floodplain width and wall steepness along the valley
-        double qx = x + 24 * Noise.fbm(sWarpX, x / 190.0, z / 190.0, 3);
-        double qz = z + 24 * Noise.fbm(sWarpZ, x / 190.0, z / 190.0, 3);
+        double qx = x + net.warpX(x, z);
+        double qz = z + net.warpZ(x, z);
         double plainVar = 0.3 + 1.4 * (0.5 + 0.5 * Noise.fbm(sPlain, x / 300.0, z / 300.0, 3));
         double wallVar = 0.65 + 0.7 * (0.5 + 0.5 * Noise.fbm(sWall, x / 140.0, z / 140.0, 3));
 
+        // lake here (NaN = none), and the shores of lakes nearby
+        double lake = Double.NaN, shore = Double.NEGATIVE_INFINITY;
+        if (lakes[b].length > 0) {
+            double margin = 14 + 12 * Noise.fbm(sShore, x / 60.0, z / 60.0, 2);
+            double lx = qx + 30 * Noise.fbm(sShore + 1, x / 110.0, z / 110.0, 2);
+            double lz = qz + 30 * Noise.fbm(sShore + 2, x / 110.0, z / 110.0, 2);
+            for (LakeCell k : lakes[b]) {
+                double dk = cellDistance(k, lx, lz);
+                if (dk < margin && !(lake >= k.level)) lake = k.level;
+            }
+            for (LakeCell k : lakes[b]) {
+                if (lake >= k.level) continue;
+                shore = Math.max(shore, k.level - SHORE_SLOPE * Math.max(0, cellDistance(k, lx, lz) - margin - 8));
+            }
+            if (lake > shore) shore = lake;       // the profile that holds water in and lifts rivers
+        }
+
         double valley = Double.POSITIVE_INFINITY, valleyFloor = Double.POSITIVE_INFINITY;
         double chanWater = Double.NaN, chanBed = Double.POSITIVE_INFINITY, chanWidth = 0, chanGrad = 0;
-        double bankWater = Double.POSITIVE_INFINITY;   // water level of channels whose bank is here
-        double plainWater = Double.POSITIVE_INFINITY;  // lowest river whose floodplain covers this point
+        double levee = Double.NEGATIVE_INFINITY;       // ground needed to hold the rivers nearby
 
         for (int si : bins[b]) {
             Seg s = segs.get(si);
@@ -165,7 +205,8 @@ public final class RiverField {
             t = Math.max(0, Math.min(1, t));
             double d = Math.hypot(qx - (s.px + t * ex), qz - (s.pz + t * ez));
             if (d > s.reach) continue;
-            double w = s.wp + t * (s.wq - s.wp);
+            double w = Math.max(s.wp + t * (s.wq - s.wp), shore);
+            if (s.mouth) w = Math.min(w, Math.max(sea, baseY));   // come down with the coast
             double v;
 
             if (!s.river) {
@@ -174,7 +215,7 @@ public final class RiverField {
                 double r0 = 6 + 50 * Math.max(0, 1 - s.cut / 12.0);
                 v = w + s.wallSlope * wallVar * (Math.sqrt(d * d + r0 * r0) - r0);
             } else {
-                double half = s.width * 0.5;
+                double width = s.width + t * (s.widthQ - s.width), half = width * 0.5;
                 // the channel meanders inside the floodplain; walls follow the unmeandered valley
                 double dc = d;
                 if (s.meanderAmp > 0.5) {
@@ -184,7 +225,6 @@ public final class RiverField {
                     dc = Math.hypot(mx - (s.px + tm * ex), mz - (s.pz + tm * ez));
                 }
                 double fp = s.halfFloodplain * plainVar;
-                if (d < half + fp || dc < half) plainWater = Math.min(plainWater, w);
                 if (d < half + fp || dc < half) {
                     v = w + 1;
                 } else {
@@ -193,16 +233,17 @@ public final class RiverField {
                     v = w + 1 + e * s.wallSlope * wallVar * (0.55 + 0.45 * Math.min(1, e / 40.0));
                 }
                 if (dc < half) {
-                    double bed = w - s.depth * (1 - (dc / half) * (dc / half));
+                    double bed = w - rs.depth(width) * (1 - (dc / half) * (dc / half));
                     v = bed;
                     chanBed = Math.min(chanBed, bed);
-                    if (s.width >= chanWidth) {
-                        chanWidth = s.width;
+                    if (width >= chanWidth) {
+                        chanWidth = width;
                         chanWater = w;
                         chanGrad = len2 > 0 ? (s.wp - s.wq) / Math.sqrt(len2) : 0;
                     }
-                } else if (dc < half + 3) {
-                    bankWater = Math.min(bankWater, w);
+                } else if (!(lake >= w - 1)) {
+                    double fall = len2 > 0 ? (s.wp - s.wq) / Math.sqrt(len2) : 0;      // narrow beside a waterfall
+                    levee = Math.max(levee, w + 1 - Math.max(0.6, 1.5 * fall) * Math.max(0, dc - half - 4));
                 }
             }
             v += 600 * smooth(s.reach * 0.78, s.reach, d);   // fade out at the edge of the search area
@@ -213,40 +254,29 @@ public final class RiverField {
         // the blend radius grows with height above the floor, so floors stay flat
         double k = valley < Double.POSITIVE_INFINITY ? Math.max(0, Math.min(16, 0.6 * (valley - valleyFloor))) : 0;
         double terrain = smin(baseY, valley, k);
-        if (!Double.isNaN(chanWater)) {
-            terrain = Math.min(terrain, chanBed);
-            return new TerrainColumn(baseY, terrain, Math.max(chanWater, terrain),
-                    TerrainColumn.Kind.RIVER, chanWidth, chanGrad, false);
+        if (Double.isNaN(lake)) {
+            if (shore > Double.NEGATIVE_INFINITY) terrain = Math.max(terrain, shore + SHORE);
+        } else if (shore > lake + 0.1) {
+            terrain = Math.max(terrain, shore + SHORE);       // shore of a higher lake
         }
+        if (baseY > sea) terrain = Math.max(terrain, levee);      // no banks out in the sea
 
-        // lakes: the shoreline follows the fine terrain, not the 32-block routing cells.
-        // A nearby lake's level applies if this cell drains into the same water body (its own water
-        // level reaches the lake); or if the routing's priority-flood fill raised this cell to the
-        // lake level (same basin). Radius ±3 matches the region margin so seams stay consistent.
-        double L = lake[b];
-        if (Double.isNaN(L)) {
-            for (int dz = -3; dz <= 3; dz++)
-                for (int dx = -3; dx <= 3; dx++) {
-                    int nbx = bx + dx, nbz = bz + dz;
-                    if (nbx < 0 || nbz < 0 || nbx >= cw || nbz >= ch) continue;
-                    double ln = lake[nbz * cw + nbx];
-                    if (Double.isNaN(ln) || (!Double.isNaN(L) && ln <= L)) continue;
-                    // include cells that drain into the lake (water level reaches it) OR are in the
-                    // same basin (priority-flood raised to the lake level); exclude cells across a
-                    // divide that happens to be at low elevation (their filled level is lower)
-                    if (cellWater[b] >= ln - 0.5 || cellFilled[b] >= ln - 0.5) L = ln;
-                }
+        if (!Double.isNaN(chanWater)) {
+            if (baseY <= sea) chanWater = Math.max(sea, shore);   // a river does not stand above the sea
+            terrain = Math.min(terrain, chanBed);
+            if (!(lake >= chanWater - 0.5))
+                return new TerrainColumn(baseY, terrain, Math.max(chanWater, terrain),
+                        TerrainColumn.Kind.RIVER, chanWidth, chanGrad);
         }
-        // ocean always wins over a nearby lake's spreading (terrain below sea stays ocean)
-        if (terrain <= sea) {
-            return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0, false);
-        }
-        // a lake never spreads over the floodplain of a river that runs below its level (its outlet)
-        if (!Double.isNaN(L) && terrain < L && !(plainWater < L - 0.5)) {
-            return new TerrainColumn(baseY, terrain, L, TerrainColumn.Kind.LAKE, 0, 0, false);
-        }
-        boolean leak = bankWater < Double.POSITIVE_INFINITY && terrain < bankWater - 0.5;
-        return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, leak);
+        if (terrain < lake) return new TerrainColumn(baseY, terrain, lake, TerrainColumn.Kind.LAKE, 0, 0);
+        if (terrain <= sea) return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0);
+        return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0);
+    }
+
+    /** Distance from a point to a lake cell's square. */
+    private double cellDistance(LakeCell k, double x, double z) {
+        double dx = Math.max(0, Math.abs(x - k.x) - C * 0.5), dz = Math.max(0, Math.abs(z - k.z) - C * 0.5);
+        return Math.sqrt(dx * dx + dz * dz);
     }
 
     /** Polynomial smooth minimum; k = blend width (0 = hard min). Never above min(a, b). */

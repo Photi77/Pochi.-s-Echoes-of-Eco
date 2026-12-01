@@ -3,8 +3,8 @@ package net.pochi.pochimod.geo.river;
 /**
  * River tunables. 1 block = 1 m.
  *
- * Width grows with the square root of catchment area (hydraulic geometry: width ~ discharge^0.5),
- * from minWidth where a river starts to maxWidth at 64x that area. The gradient falls from
+ * Width grows with a power of the catchment area (hydraulic geometry), from minWidth where a river
+ * starts to maxWidth downstream. The gradient falls from
  * gradientUp at the source to gradientDown where the width reaches its maximum, following a
  * power law of area (Flint's law), which gives the concave long profile of real rivers.
  */
@@ -13,9 +13,13 @@ public record RiverSettings(
         int tileCells,         // cells per tile side (tile = cellSize * tileCells blocks)
         int marginCells,       // extra cells computed around a tile so lakes near its edge resolve
                                // (needs ~0.8 x plateSize in blocks; 160 cells = 5120 for plateSize 6400)
-        double riverStartKm2,  // catchment area where a river begins
+        double riverStartKm2,  // catchment area where a spring in the hills or mountains begins a river
+        double springHeight,   // how far above the sea such a spring must lie
+        double lowlandStartKm2,// catchment area where a river may begin on low ground
         double minWidth,       // width at the river start (blocks)
         double maxWidth,       // maximum width (blocks)
+        double widthExponent,  // width ~ area ^ widthExponent
+        double widthGrowth,    // a river widens at most this much per routing cell (no sudden wide rivers)
         double gradientUp,     // water-surface gradient at the start (drop per block)
         double gradientDown,   // gradient where the width is at its maximum
         double widthDepthRatio,// channel width / depth
@@ -25,23 +29,27 @@ public record RiverSettings(
         double gradientMax,    // steepest valley floor (tiny catchments high in the mountains)
         double hillslope,      // slope of valley sides away from rivers (0.7 = 35 deg, angle of repose)
         double valleyIncision, // how deep a dry valley may cut below the original ground
+        double breach,         // lowland: a rim up to this high is cut through; behind a higher one a lake remains
+        double breachRise,     // how much more is cut per block of height (mountain streams cut gorges)
         double meander         // meander strength for gentle rivers (0 = off)
 ) {
     public static RiverSettings defaults() {
-        return new RiverSettings(32, 128, 160, 0.5, 5, 40, 1.0 / 30, 1.0 / 500, 10, 256,
-                0.02, 1.0 / 4, 0.7, 40, 1.0);
+        return new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
+                1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0);
     }
 
     public double valleyStartCells() { return valleyStartKm2 * 1e6 / ((double) cellSize * cellSize); }
 
+    public double lowlandStartCells() { return lowlandStartKm2 * 1e6 / ((double) cellSize * cellSize); }
+
     public double startCells() { return riverStartKm2 * 1e6 / ((double) cellSize * cellSize); }
 
     /** Area ratio (to the start area) at which width and gradient reach their downstream limits. */
-    public double fullRatio() { return (maxWidth / minWidth) * (maxWidth / minWidth); }
+    public double fullRatio() { return Math.pow(maxWidth / minWidth, 1 / widthExponent); }
 
     public double width(double areaCells) {
         double r = Math.max(1, areaCells / startCells());
-        return Math.min(maxWidth, minWidth * Math.sqrt(r));
+        return Math.min(maxWidth, minWidth * Math.pow(r, widthExponent));
     }
 
     /**
@@ -63,15 +71,9 @@ public record RiverSettings(
 
     public double depth(double width) { return Math.max(1, width / widthDepthRatio); }
 
-    /**
-     * How far below the original ground a river may cut before its surface is forced up.
-     * Big rivers cut deep gorges through ranges (like real antecedent rivers); small streams
-     * cannot, so they step down the mountainside as rapids, and basins they cannot drain become lakes.
-     */
-    public double maxIncision(double width) { return 6 + 3.0 * width; }
+    /** How high a rim the water cuts through, at a height above the sea. */
+    public double breach(double height) { return breach + breachRise * Math.max(0, height - 50); }
 
-    /** Incision limit for any catchment: dry valleys may cut valleyIncision, rivers at least that. */
-    public double incision(double areaCells) {
-        return Math.max(valleyIncision, maxIncision(width(areaCells)));
-    }
+    /** How far below the (already breached) ground a river runs at most. Larger rivers cut deeper. */
+    public double riverIncision(double width) { return 8 + 0.5 * width; }
 }

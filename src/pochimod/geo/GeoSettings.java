@@ -6,7 +6,8 @@ package pochimod.geo;
  */
 public record GeoSettings(
         long seed,
-        int seaLevel,           // Y of the sea surface
+        int seaLevel,           // Y of the top sea water block; noise_settings "sea_level" must be this + 1
+        int landBase,           // Y that land and sea floor are measured from (so the sea can rise without moving the land)
         int maxY,               // highest possible terrain Y (top of the build height)
         int oceanFloorY,        // Y of the deepest ocean floor
         double plateSize,       // average tectonic plate diameter
@@ -23,6 +24,7 @@ public record GeoSettings(
     public static GeoSettings defaults(long seed) {
         return new GeoSettings(
                 seed,
+                65,
                 63,
                 639,
                 -10,
@@ -39,6 +41,6 @@ public record GeoSettings(
         );
     }
 
-    public double landRelief() { return maxY - seaLevel; }
-    public double oceanDepth() { return seaLevel - oceanFloorY; }
+    public double landRelief() { return maxY - landBase; }
+    public double oceanDepth() { return landBase - oceanFloorY; }
 }

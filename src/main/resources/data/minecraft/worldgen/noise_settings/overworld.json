@@ -273,7 +273,7 @@
     }
   },
   "ore_veins_enabled": true,
-  "sea_level": 63,
+  "sea_level": 66,
   "spawn_target": [
     {
       "continentalness": [
@@ -479,7 +479,7 @@
                         "type": "minecraft:y_above",
                         "add_stone_depth": false,
                         "anchor": {
-                          "absolute": 62
+                          "absolute": 65
                         },
                         "surface_depth_multiplier": 0
                       },
@@ -491,7 +491,7 @@
                             "type": "minecraft:y_above",
                             "add_stone_depth": false,
                             "anchor": {
-                              "absolute": 63
+                              "absolute": 66
                             },
                             "surface_depth_multiplier": 0
                           }
@@ -531,7 +531,7 @@
                         "type": "minecraft:y_above",
                         "add_stone_depth": false,
                         "anchor": {
-                          "absolute": 60
+                          "absolute": 63
                         },
                         "surface_depth_multiplier": 0
                       },
@@ -543,7 +543,7 @@
                             "type": "minecraft:y_above",
                             "add_stone_depth": false,
                             "anchor": {
-                              "absolute": 63
+                              "absolute": 66
                             },
                             "surface_depth_multiplier": 0
                           }
@@ -780,7 +780,7 @@
                       "type": "minecraft:y_above",
                       "add_stone_depth": true,
                       "anchor": {
-                        "absolute": 63
+                        "absolute": 66
                       },
                       "surface_depth_multiplier": -1
                     },
@@ -793,7 +793,7 @@
                             "type": "minecraft:y_above",
                             "add_stone_depth": false,
                             "anchor": {
-                              "absolute": 63
+                              "absolute": 66
                             },
                             "surface_depth_multiplier": 0
                           },

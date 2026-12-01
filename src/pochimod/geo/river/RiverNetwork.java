@@ -13,39 +13,50 @@ import java.util.stream.IntStream;
 /**
  * Global river network on a coarse routing grid ("cells", cellSize blocks apart).
  *
- * Why tiles with a margin: flow directions need depressions filled (a pit has no downhill
- * neighbour), and filling is not local. Each tile (tileCells^2 cells) fills a larger window
- * (tile + marginCells on every side) and keeps only its core. Depressions smaller than the margin
+ * Routing: a search from the sea (and the window border) that always continues from the lowest cell
+ * reached so far; every cell drains to the cell it was reached from. On slopes this is the way
+ * downhill, and in a basin it follows the basin's own low ground and leaves over its lowest rim.
+ * (Filling basins and routing over the flat fill gives straight rivers that ignore the ground.)
+ *
+ * Why tiles with a margin: that search is not local. Each tile (tileCells^2 cells) searches a larger
+ * window (tile + marginCells on every side) and keeps only its core. Basins smaller than the margin
  * resolve exactly, so neighbouring tiles agree and rivers continue across tile edges.
  *
- * Catchment area and water level are then computed on demand across tiles and memoized:
- *   area(c)  = 1 + sum of area(donors)              (walks upstream)
- *   water(c) = water(receiver) + gradient * length  (walks downstream to the sea)
+ * Everything else is computed on demand across tiles and memoized:
+ *   upstream walk:   area, bed (breached ground), width (0 = dry)
+ *   downstream walk: water
  * Both depend only on the global flow graph, never on which tile or chunk asked first,
  * which is the property Minecraft chunk generation needs.
  *
- * Thread safety: tiles are shared safely; area() and water() are synchronized because they
+ * Thread safety: tiles are shared safely; the two walks are synchronized because they
  * memoize into shared arrays. In the mod, build a RiverField per region once and read that.
  *
- * Water level rules (water = river surface Y), applied from the sea upstream:
- *   - always >= the receiver's level                 -> rivers never flow uphill
+ * Where rivers run: a river begins at a spring, high enough above the sea (springHeight) and with
+ * enough catchment (riverStartKm2), and then continues to the sea. On low ground it takes a much
+ * larger catchment (lowlandStartKm2). It starts minWidth wide and widens downstream.
+ *
+ * bed(c): highest level at which water leaves c without flooding the channels upstream
+ *   = min(ground - 1, bed of the channels flowing in), but not below ground - breach
+ * water(c), applied from the sea upstream:
+ *   - never below the receiver's level               -> rivers never flow uphill
  *   - target: receiver + gradient(area) * length     -> concave long profile
- *   - >= ground - incision(area)                     -> where the ground rises faster than the river
- *                                                       can cut, the surface steps up (rapids, falls)
- *   - <= ground - 1, unless the receiver is higher   -> rivers sit in the land, not on it
- * A lake is simply where the water ends up above the ground: a basin whose rim is higher than
- * the outflow river can cut. Shallow basins are drained by the river, deep ones keep a lake.
+ *   - within incision(c) below bed(c)                -> no endless gorges through a plateau
+ *   - not above bed(c), unless the receiver is       -> rivers sit in the land, not on it
+ * A lake is where the water ends up above the ground: a basin behind a rim too high to breach.
  */
 public final class RiverNetwork {
     static final int[] DX = {1, 1, 0, -1, -1, -1, 0, 1};
     static final int[] DZ = {0, 1, 1, 1, 0, -1, -1, -1};
     static final double[] DL = {1, Math.sqrt(2), 1, Math.sqrt(2), 1, Math.sqrt(2), 1, Math.sqrt(2)};
 
+    private static final double LAKE_DEPTH = 2;    // shallower hollows are not lakes
+    private static final int SHALLOWS = 3;         // how many cells from such a depth the shallows reach
+
     private final GeoMap geo;
     private final RiverSettings rs;
     private final int C, T, M, N;
     private final double sea;
-    private final long jitterSeed;
+    private final long jitterSeed, sWarpX, sWarpZ;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
 
     public RiverNetwork(GeoMap geo, RiverSettings rs) {
@@ -57,6 +68,8 @@ public final class RiverNetwork {
         this.N = T + 2 * M;
         this.sea = geo.settings().seaLevel();
         this.jitterSeed = Noise.hash(geo.settings().seed(), 40, 1);
+        this.sWarpX = Noise.hash(geo.settings().seed(), 50, 1);
+        this.sWarpZ = Noise.hash(geo.settings().seed(), 51, 1);
     }
 
     public RiverSettings settings() { return rs; }
@@ -66,18 +79,22 @@ public final class RiverNetwork {
     // ------------------------------------------------------------------ tiles
 
     private static final class Tile {
-        final float[] base, filled;
+        final float[] base;
         final byte[] recv;           // direction 0..7, -1 = outlet (ocean) or sink
         final boolean[] ocean;
         final double[] area;         // 0 = unknown, -1 = in progress
+        final float[] bed, width;    // known together with area; width 0 = dry
+        final byte[] mainDonor;      // direction to the largest donor, -1 = none
         final double[] water;        // NaN = unknown
 
         Tile(int n) {
             base = new float[n];
-            filled = new float[n];
             recv = new byte[n];
             ocean = new boolean[n];
             area = new double[n];
+            bed = new float[n];
+            width = new float[n];
+            mainDonor = new byte[n];
             water = new double[n];
             java.util.Arrays.fill(water, Double.NaN);
         }
@@ -108,16 +125,19 @@ public final class RiverNetwork {
             }
         });
 
-        // priority-flood from the sea and the window border
-        float[] filled = new float[N * N];
+        // search from the sea and the window border, lowest ground first
+        byte[] recv = new byte[N * N];
         boolean[] done = new boolean[N * N];
-        PriorityQueue<long[]> pq = new PriorityQueue<>((a, b) -> Float.compare(Float.intBitsToFloat((int) a[0]), Float.intBitsToFloat((int) b[0])));
+        PriorityQueue<long[]> pq = new PriorityQueue<>((a, b) -> {
+            int byHeight = Float.compare(Float.intBitsToFloat((int) a[0]), Float.intBitsToFloat((int) b[0]));
+            return byHeight != 0 ? byHeight : Long.compare(a[1], b[1]);
+        });
         for (int k = 0; k < N * N; k++) {
             int i = k % N, j = k / N;
             if (i == 0 || j == 0 || i == N - 1 || j == N - 1 || base[k] <= sea) {
-                filled[k] = base[k];
+                recv[k] = -1;
                 done[k] = true;
-                pq.add(new long[]{Float.floatToIntBits(filled[k]), k});
+                pq.add(new long[]{Float.floatToIntBits(base[k]), k});
             }
         }
         while (!pq.isEmpty()) {
@@ -129,30 +149,20 @@ public final class RiverNetwork {
                 int k = j * N + i;
                 if (done[k]) continue;
                 done[k] = true;
-                filled[k] = Math.max(base[k], filled[c] + 0.001f);
-                pq.add(new long[]{Float.floatToIntBits(filled[k]), k});
+                recv[k] = (byte) ((d + 4) & 7);     // back to the cell it was reached from
+                pq.add(new long[]{Float.floatToIntBits(base[k]), k});
             }
         }
 
-        // keep the core; steepest descent on the filled surface
+        // keep the core
         Tile t = new Tile(T * T);
         for (int j = 0; j < T; j++) {
             for (int i = 0; i < T; i++) {
                 int k = (j + M) * N + (i + M);
                 int o = j * T + i;
                 t.base[o] = base[k];
-                t.filled[o] = filled[k];
                 t.ocean[o] = base[k] <= sea;
-                byte best = -1;
-                if (!t.ocean[o]) {
-                    double bestSlope = 0;
-                    for (int d = 0; d < 8; d++) {
-                        int kk = (j + M + DZ[d]) * N + (i + M + DX[d]);
-                        double s = (filled[k] - filled[kk]) / DL[d];
-                        if (s > bestSlope) { bestSlope = s; best = (byte) d; }
-                    }
-                }
-                t.recv[o] = best;
+                t.recv[o] = recv[k];
             }
         }
         return t;
@@ -162,19 +172,62 @@ public final class RiverNetwork {
 
     public boolean isOcean(int gx, int gz) { return tileOf(gx, gz).ocean[localIndex(gx, gz)]; }
     public double base(int gx, int gz) { return tileOf(gx, gz).base[localIndex(gx, gz)]; }
-    public double filled(int gx, int gz) { return tileOf(gx, gz).filled[localIndex(gx, gz)]; }
     public int receiverDir(int gx, int gz) { return tileOf(gx, gz).recv[localIndex(gx, gz)]; }
 
-    /** Lake surface Y if the water level here stands above the ground, else NaN. */
+    /**
+     * Lake surface Y, else NaN. The water must stand well above the ground here or, for the shallows,
+     * in a cell of the same lake nearby.
+     */
     public double lakeLevel(int gx, int gz) {
         if (isOcean(gx, gz)) return Double.NaN;
-        double w = water(gx, gz);
-        return w - base(gx, gz) > 0.3 ? w : Double.NaN;
+        double w = water(gx, gz), depth = w - base(gx, gz);
+        if (depth < -1) return Double.NaN;
+        double level = Math.floor(w) + 0.5;
+        for (int r = 0; r <= SHALLOWS && depth <= LAKE_DEPTH; r++)
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || isOcean(gx + dx, gz + dz)) continue;
+                    double wn = water(gx + dx, gz + dz);
+                    if (Math.floor(wn) + 0.5 == level) depth = Math.max(depth, wn - base(gx + dx, gz + dz));
+                }
+        return depth > LAKE_DEPTH ? level : Double.NaN;
     }
 
     /** Jittered node position of a cell, so rivers do not follow the grid. */
     public double nodeX(int gx, int gz) { return (gx + 0.5 + 0.6 * (Noise.hash01(jitterSeed, gx, gz) - 0.5)) * C; }
     public double nodeZ(int gx, int gz) { return (gz + 0.5 + 0.6 * (Noise.hash01(jitterSeed + 1, gx, gz) - 0.5)) * C; }
+
+    /**
+     * Where a cell's channel passes: the node, for rivers averaged with the nodes up and down the
+     * main stem, so that the eight routing directions do not show as kinks.
+     */
+    public synchronized double[] channelPoint(int gx, int gz) {
+        double[] p = {6 * nodeX(gx, gz), 6 * nodeZ(gx, gz)};
+        if (!isRiver(gx, gz)) return new double[]{p[0] / 6, p[1] / 6};
+        int ux = gx, uz = gz, dx = gx, dz = gz;
+        for (int step = 1; step <= 2; step++) {
+            int weight = step == 1 ? 4 : 1;
+            area(ux, uz);
+            int up = tileOf(ux, uz).mainDonor[localIndex(ux, uz)];
+            if (up >= 0 && isRiver(ux + DX[up], uz + DZ[up])) { ux += DX[up]; uz += DZ[up]; }
+            int down = isOcean(dx, dz) ? -1 : receiverDir(dx, dz);
+            if (down >= 0) { dx += DX[down]; dz += DZ[down]; }
+            p[0] += weight * (nodeX(ux, uz) + nodeX(dx, dz));
+            p[1] += weight * (nodeZ(ux, uz) + nodeZ(dx, dz));
+        }
+        return new double[]{p[0] / 16, p[1] / 16};
+    }
+
+    /** Offset that bends the straight channel segments: block (x, z) belongs to the network at (x, z) + warp. */
+    public double warpX(double x, double z) { return 24 * Noise.fbm(sWarpX, x / 190.0, z / 190.0, 3); }
+    public double warpZ(double x, double z) { return 24 * Noise.fbm(sWarpZ, x / 190.0, z / 190.0, 3); }
+
+    /** Ground height where a cell's channel really passes. */
+    private double channelGround(int gx, int gz) {
+        double[] p = channelPoint(gx, gz);
+        double x = p[0] - warpX(p[0], p[1]), z = p[1] - warpZ(p[0], p[1]);
+        return geo.sample(p[0] - warpX(x, z), p[1] - warpZ(x, z)).y();
+    }
 
     private boolean flowsInto(int nx, int nz, int gx, int gz) {
         int r = receiverDir(nx, nz);
@@ -204,21 +257,49 @@ public final class RiverNetwork {
                 }
             } else {
                 stack.pop();
-                double sum = 1;
+                double sum = 1, mainArea = 0;
+                float bed = Float.MAX_VALUE, width = 0;
+                byte main = -1;
                 for (int d = 0; d < 8; d++) {
                     int nx = top[0] + DX[d], nz = top[1] + DZ[d];
                     if (!flowsInto(nx, nz, top[0], top[1])) continue;
-                    double a = tileOf(nx, nz).area[localIndex(nx, nz)];
-                    if (a > 0) sum += a;
+                    Tile tn = tileOf(nx, nz);
+                    int on = localIndex(nx, nz);
+                    double a = tn.area[on];
+                    if (a <= 0) continue;
+                    sum += a;
+                    if (a >= rs.valleyStartCells()) bed = Math.min(bed, tn.bed[on]);
+                    width = Math.max(width, tn.width[on]);
+                    if (a > mainArea) { mainArea = a; main = (byte) d; }
                 }
+                boolean spring = sum >= rs.startCells() && t.base[o] - sea >= rs.springHeight()
+                        || sum >= rs.lowlandStartCells();
+                if (width > 0) width = (float) Math.max(width, Math.min(rs.width(sum), width + rs.widthGrowth()));
+                else if (spring) width = (float) rs.minWidth();
+                t.width[o] = width;
+                t.mainDonor[o] = main;
                 t.area[o] = sum;
+                double ground = t.base[o];
+                if (width > 0 && !t.ocean[o]) ground = Math.min(ground, channelGround(top[0], top[1]));
+                t.bed[o] = (float) Math.max(Math.min(bed, ground - 1), ground - rs.breach(ground - sea));
             }
         }
         return t0.area[o0];
     }
 
-    public boolean isRiver(int gx, int gz) {
-        return !isOcean(gx, gz) && area(gx, gz) >= rs.startCells();
+    /** River width, 0 where the channel is dry. */
+    public synchronized double width(int gx, int gz) {
+        area(gx, gz);
+        return tileOf(gx, gz).width[localIndex(gx, gz)];
+    }
+
+    public boolean isRiver(int gx, int gz) { return !isOcean(gx, gz) && width(gx, gz) > 0; }
+
+    /** Whether (nx, nz) is the main stem flowing into (gx, gz), not a tributary. */
+    public synchronized boolean isMainStem(int nx, int nz, int gx, int gz) {
+        area(gx, gz);
+        int d = tileOf(gx, gz).mainDonor[localIndex(gx, gz)];
+        return d >= 0 && gx + DX[d] == nx && gz + DZ[d] == nz;
     }
 
     /** River water-surface Y at the cell's node (defined for any land cell, meaningful for rivers). */
@@ -236,7 +317,7 @@ public final class RiverNetwork {
             if (!Double.isNaN(t.water[o])) { downstream = t.water[o]; break; }
             if (t.ocean[o]) { t.water[o] = sea; downstream = sea; break; }
             int r = t.recv[o];
-            if (r < 0 || chain.size() > 200_000) { t.water[o] = t.filled[o]; downstream = t.filled[o]; break; }
+            if (r < 0 || chain.size() > 200_000) { t.water[o] = t.base[o]; downstream = t.base[o]; break; }
             chain.add(new int[]{cx, cz, r});
             cx += DX[r];
             cz += DZ[r];
@@ -248,10 +329,11 @@ public final class RiverNetwork {
             double a = area(c[0], c[1]);
             double len = Math.hypot(nodeX(c[0], c[1]) - nodeX(c[0] + DX[c[2]], c[1] + DZ[c[2]]),
                                     nodeZ(c[0], c[1]) - nodeZ(c[0] + DX[c[2]], c[1] + DZ[c[2]]));
+            double incision = t.width[o] > 0 ? rs.riverIncision(t.width[o]) : rs.valleyIncision();
             double w = downstream + rs.gradient(a) * len;                      // the target gradient
-            w = Math.max(w, t.base[o] - rs.incision(a));                       // too steep -> rapids
-            w = Math.min(w, Math.max(downstream, t.base[o] - 1.0));            // sit in the land
-            // (if downstream is above this cell's ground, w = downstream: the cell is under a lake)
+            w = Math.max(w, t.bed[o] - incision);                              // too steep -> rapids
+            w = Math.max(downstream, Math.min(w, t.bed[o]));                   // sit in the land
+            // (if downstream is above this cell's ground, the cell is under a lake)
             t.water[o] = w;
             downstream = w;
         }

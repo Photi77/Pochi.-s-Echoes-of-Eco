@@ -4,7 +4,7 @@ package net.pochi.pochimod.geo;
  * Everything GeoMap knows about one (x, z) column.
  *
  * @param y          terrain surface height (Minecraft Y, not rounded)
- * @param elevation  normalized elevation: 0 = sea level, 1 = maxY, -1 = deepest ocean floor
+ * @param elevation  normalized elevation: 0 = coast, 1 = maxY, -1 = deepest ocean floor
  * @param crust      continental-ness after coastline noise; > 0 is land
  * @param plateId    id of the plate this column belongs to
  * @param continental whether that plate carries continental crust
