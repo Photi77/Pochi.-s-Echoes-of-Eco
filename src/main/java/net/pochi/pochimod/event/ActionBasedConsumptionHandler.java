@@ -6,7 +6,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -66,7 +66,7 @@ public class ActionBasedConsumptionHandler {
     }
 
     @SubscribeEvent
-    public static void onLivingAttack(LivingIncomingDamageEvent event) {
+    public static void onLivingDamage(LivingDamageEvent.Post event) {     // 無敵時間で防いだものは数えない
         if (event.getSource().getEntity() instanceof Player attacker) actAndSync(attacker, VitalConfig.ATTACK);
         if (event.getEntity() instanceof Player victim) actAndSync(victim, VitalConfig.DAMAGE);
     }
