@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
-import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.nutrition.SyncVitalDataPacket;
 
@@ -34,7 +33,7 @@ public class WaterFlow extends MobEffect {
 
                 // クライアントに同期
                 if (player instanceof ServerPlayer serverPlayer) {
-                    ModMessages.sendToPlayer(new SyncVitalDataPacket(vitalData), serverPlayer);
+                    SyncVitalDataPacket.send(serverPlayer);
                 }
             }
         }

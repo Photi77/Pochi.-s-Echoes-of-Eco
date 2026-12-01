@@ -129,11 +129,11 @@ public class VitalCheckScreen extends Screen {
 
         // バー（水分値に応じた長さ）
         int hydration = vitalData.getHydration();
-        int filledWidth = (int) ((hydration / 100.0) * BAR_WIDTH);
+        int filledWidth = (int) ((hydration / (double) PlayerVitalData.MAX_HYDRATION) * BAR_WIDTH);
         guiGraphics.fill(barX, barY, barX + filledWidth, barY + BAR_HEIGHT, HYDRATION_COLOR);
 
         // 数値表示
-        String valueText = hydration + " / 100";
+        String valueText = hydration + " / " + PlayerVitalData.MAX_HYDRATION;
         int textWidth = this.font.width(valueText);
         int textX = barX + (BAR_WIDTH - textWidth) / 2;
         int textY = barY + (BAR_HEIGHT - 8) / 2;

@@ -16,11 +16,8 @@ import net.pochi.pochimod.item.food.FoodQualityHelper;
 import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
 import net.pochi.pochimod.nutrition.FoodNutritionRegistry;
-import net.pochi.pochimod.nutrition.NutritionType;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 public class QualityShapelessRecipe extends ShapelessRecipe {
 
@@ -42,12 +39,7 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
         float totalQuality = 0f;
         int foodCount = 0;
 
-        // 栄養素の合計
-        Map<NutritionType, Integer> totalNutrition = new EnumMap<>(NutritionType.class);
-        for (NutritionType type : NutritionType.values()) {
-            totalNutrition.put(type, 0);
-        }
-        int totalHydration = 0;
+        FoodNutritionData.Builder total = FoodNutritionData.builder();     // 栄養素は合計
 
         for (int i = 0; i < container.size(); i++) {
             ItemStack ingredient = container.getItem(i);
@@ -73,12 +65,7 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
                                     .orElse(null)
                     );
 
-            if (data != null) {
-                for (NutritionType type : NutritionType.values()) {
-                    totalNutrition.merge(type, data.getNutrition(type), Integer::sum);
-                }
-                totalHydration += data.getHydration();
-            }
+            if (data != null) total.plus(data);
         }
 
         if (foodCount > 0) {
@@ -86,13 +73,7 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
             float avgQuality = totalQuality / foodCount;
             FoodQualityHelper.setQuality(result, avgQuality);
 
-            // 栄養素：合計（加工で増えるイメージ）or 平均（お好みで）
-            FoodNutritionData.Builder builder = FoodNutritionData.builder();
-            for (NutritionType type : NutritionType.values()) {
-                builder.nutrition(type, totalNutrition.get(type));
-            }
-            builder.hydration(totalHydration);
-            FoodNutritionHelper.setNutrition(result, builder.build());
+            FoodNutritionHelper.setNutrition(result, total.build());
         }
 
         return result;

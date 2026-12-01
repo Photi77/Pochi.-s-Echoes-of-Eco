@@ -12,37 +12,23 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.animation.state.AnimationTest;
-import software.bernie.geckolib.animation.object.PlayState;
+import net.pochi.pochimod.config.VitalConfig;
 
 import net.minecraft.world.item.component.TooltipDisplay;
-import java.util.List;
 import java.util.function.Consumer;
 
 public class LeopardGeckoArmor extends Item {
-
-    //private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
     // NBTタグ
     public static final String NUTRITION_TAG = "TailNutrition";
     public static final String REGENERATING_TAG = "IsRegenerating";
     public static final String REGEN_TICKS_TAG = "RegenTicks";
 
-    // 定数
-    public static final float MAX_NUTRITION = 20.0F;
-    public static final int REGENERATION_DURATION = 1200; // 60秒
-    public static final int AUTOTOMY_DURABILITY_COST = 50;
-    /** ベルトの耐久値。自切 5 回分（5 回目で壊れる）。仮の値なので、調整はフェーズDで決める */
+    /** ベルトの耐久値。登録のときに決まるので設定には出せない。自切 5 回分（5 回目で壊れる）。仮の値なので、調整はフェーズDで決める */
     public static final int DURABILITY = 250;
-    public static final float AUTOTOMY_HP_THRESHOLD = 0.3F; // 30%
 
-    // 移動速度ボーナス
-    public static final float SPEED_BONUS_TIER1 = 0.05F;
-    public static final float SPEED_BONUS_TIER2 = 0.10F;
-    public static final float SPEED_BONUS_TIER3 = 0.20F;
-
-    // 再生中のデバフ
-    public static final float REGEN_SPEED_PENALTY = -0.20F;
+    /** 蓄えられる栄養の上限 */
+    public static float maxNutrition() { return VitalConfig.TAIL_MAX_NUTRITION.get().floatValue(); }
 
     public LeopardGeckoArmor(Holder<ArmorMaterial> material, ArmorType type, Properties properties) {
         super(withArmorComponents(properties, material.value(), type));
@@ -53,7 +39,7 @@ public class LeopardGeckoArmor extends Item {
      * Item.Properties#humanoidArmor と同じ内容を付ける。
      *
      * 耐久値は素材（ArmorMaterial）からではなく {@link #DURABILITY} で決める。
-     * 自切は耐久を {@link #AUTOTOMY_DURABILITY_COST} 使うので、耐久値がないと発動できない（N-17）。
+     * 自切は耐久を使うので、耐久値がないと発動できない（N-17）。
      * 修理の素材は 1.21.1 の素材定義（ModArmorMaterials.LEOPA）と同じ羽根。
      */
     private static Properties withArmorComponents(Properties properties, ArmorMaterial material, ArmorType type) {
@@ -68,20 +54,6 @@ public class LeopardGeckoArmor extends Item {
                                 .setAsset(material.assetId())
                                 .build());
     }
-    private PlayState predicate(AnimationTest animationState) {
-        return PlayState.STOP;
-    }
-
-    //@Override
-    //public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-    //    controllerRegistrar.add(new AnimationController("controller", 0, this::predicate));
-    //}
-//
-    //@Override
-    //public AnimatableInstanceCache getAnimatableInstanceCache() {
-    //    return cache;
-    //}
-
     public void onArmorTick(ItemStack stack, Level level, Player player) {
         if (level.isClientSide()) {
             return;
@@ -123,7 +95,7 @@ public class LeopardGeckoArmor extends Item {
      * 栄養値を設定
      */
     public static void setNutrition(ItemStack stack, float nutrition) {
-        nutrition = Math.max(0.0F, Math.min(MAX_NUTRITION, nutrition));
+        nutrition = Math.max(0.0F, Math.min(maxNutrition(), nutrition));
         CompoundTag tag = getOrCreateCustomTag(stack);
         tag.putFloat(NUTRITION_TAG, nutrition);
         saveCustomTag(stack, tag);
@@ -162,7 +134,7 @@ public class LeopardGeckoArmor extends Item {
     public static void startRegeneration(ItemStack stack) {
         CompoundTag tag = getOrCreateCustomTag(stack);
         tag.putBoolean(REGENERATING_TAG, true);
-        tag.putInt(REGEN_TICKS_TAG, REGENERATION_DURATION);
+        tag.putInt(REGEN_TICKS_TAG, VitalConfig.TAIL_REGENERATION_TICKS.get());
         tag.putFloat(NUTRITION_TAG, 0.0F);
         saveCustomTag(stack, tag);
     }
@@ -184,19 +156,14 @@ public class LeopardGeckoArmor extends Item {
      */
     public static float getSpeedBonus(ItemStack stack) {
         if (isRegenerating(stack)) {
-            return REGEN_SPEED_PENALTY;
+            return VitalConfig.TAIL_REGENERATION_SPEED.get().floatValue();
         }
 
         float nutrition = getNutrition(stack);
 
-        if (nutrition >= 15.0F) {
-            return SPEED_BONUS_TIER3;
-        } else if (nutrition >= 10.0F) {
-            return SPEED_BONUS_TIER2;
-        } else if (nutrition >= 5.0F) {
-            return SPEED_BONUS_TIER1;
+        for (VitalConfig.TailSpeed tier : VitalConfig.TAIL_SPEEDS) {
+            if (nutrition >= tier.nutrition().get().floatValue()) return tier.bonus().get().floatValue();
         }
-
         return 0.0F;
     }
 
@@ -205,17 +172,17 @@ public class LeopardGeckoArmor extends Item {
         super.appendHoverText(stack, context, display, tooltip, flag);
 
         float nutrition = getNutrition(stack);
-        float percentage = (nutrition / MAX_NUTRITION) * 100;
+        float percentage = (nutrition / maxNutrition()) * 100;
 
         if (isRegenerating(stack)) {
             int seconds = getRemainingRegenSeconds(stack);
             tooltip.accept(Component.literal("状態: 再生中 (" + seconds + "秒)")
                     .withStyle(ChatFormatting.RED));
             tooltip.accept(Component.literal("栄養摂取: 不可").withStyle(ChatFormatting.GRAY));
-            tooltip.accept(Component.literal("移動速度: -20%").withStyle(ChatFormatting.RED));
+            tooltip.accept(Component.literal(String.format("移動速度: %+.0f%%", getSpeedBonus(stack) * 100)).withStyle(ChatFormatting.RED));
         } else {
             tooltip.accept(Component.literal(String.format("尻尾栄養: %.1f/%.1f (%.0f%%)",
-                            nutrition, MAX_NUTRITION, percentage))
+                            nutrition, maxNutrition(), percentage))
                     .withStyle(ChatFormatting.YELLOW));
 
             float speedBonus = getSpeedBonus(stack);
@@ -226,7 +193,7 @@ public class LeopardGeckoArmor extends Item {
         }
 
         tooltip.accept(Component.literal(""));
-        tooltip.accept(Component.literal("特性: HP30%以下で自動発動")
+        tooltip.accept(Component.literal(String.format("特性: HP%.0f%%以下で自動発動", VitalConfig.TAIL_AUTOTOMY_HEALTH.get() * 100))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.accept(Component.literal("またはShift長押しで手動発動")
                 .withStyle(ChatFormatting.GOLD));
@@ -234,29 +201,10 @@ public class LeopardGeckoArmor extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return getNutrition(stack) >= MAX_NUTRITION;
+        return getNutrition(stack) >= maxNutrition();
     }
-
 
     public Rarity getRarity(ItemStack stack) {
         return Rarity.RARE;
     }
-
-
-    //@Override
-    //public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-    //    consumer.accept(new IClientItemExtensions() {
-    //        private PerissoArmorRenderer renderer;
-//
-    //        @Override
-    //        public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack,
-    //                                                               EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-    //            if (this.renderer == null)
-    //                this.renderer = new PerissoArmorRenderer();
-//
-    //            this.renderer.prepForRender(livingEntity, itemStack, equipmentSlot, original);
-    //            return this.renderer;
-    //        }
-    //    });
-    //}
 }

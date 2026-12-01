@@ -10,7 +10,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.item.food.FoodQualityHelper;
-import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.nutrition.*;
 
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
@@ -45,7 +44,7 @@ public class FoodEatEventHandler {
         if (hydration > 0) vitalData.addHydration(hydration);
 
         if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            ModMessages.sendToPlayer(new SyncVitalDataPacket(vitalData), serverPlayer);
+            SyncVitalDataPacket.send(serverPlayer);
         }
     }
 }

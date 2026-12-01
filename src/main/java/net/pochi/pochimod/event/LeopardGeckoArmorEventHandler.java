@@ -20,6 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.entity.projectile.DecoyTailEntity;
 import net.pochi.pochimod.item.custom.armor.LeopardGeckoArmor;
 
@@ -34,7 +35,6 @@ public class LeopardGeckoArmorEventHandler {
 
     // 謇句虚逋ｺ蜍慕畑・售hift髟ｷ謚ｼ縺玲凾髢薙ｒ險倬鹸
     private static final Map<UUID, Integer> SHIFT_HOLD_TICKS = new HashMap<>();
-    private static final int MANUAL_ACTIVATION_TICKS = 40; // 2遘・
 
     /**
      * 鬟滉ｺ句ｮ御ｺ・凾縺ｮ蜃ｦ逅・
@@ -74,7 +74,7 @@ public class LeopardGeckoArmorEventHandler {
                             String.format("蟆ｻ蟆ｾ縺ｫ譬・､願塘遨・ +%.1f (蜷郁ｨ・ %.1f/%.1f)",
                                     foodValue,
                                     LeopardGeckoArmor.getNutrition(leggings),
-                                    LeopardGeckoArmor.MAX_NUTRITION)
+                                    LeopardGeckoArmor.maxNutrition())
                     ).withStyle(net.minecraft.ChatFormatting.YELLOW),
                     true
             );
@@ -101,7 +101,7 @@ public class LeopardGeckoArmorEventHandler {
 
         // HP30%莉･荳九°繝√ぉ繝・け
         float healthPercentage = player.getHealth() / player.getMaxHealth();
-        if (healthPercentage > LeopardGeckoArmor.AUTOTOMY_HP_THRESHOLD) {
+        if (healthPercentage > VitalConfig.TAIL_AUTOTOMY_HEALTH.get().floatValue()) {
             return;
         }
 
@@ -140,7 +140,7 @@ public class LeopardGeckoArmorEventHandler {
         if (foodData.getFoodLevel() < 20) {
             float nutrition = LeopardGeckoArmor.getNutrition(leggings);
             if (nutrition > 0) {
-                float toRestore = Math.min(0.05F, nutrition);
+                float toRestore = Math.min(VitalConfig.TAIL_RESTORE_PER_TICK.get().floatValue(), nutrition);
                 float consumed = LeopardGeckoArmor.consumeNutrition(leggings, toRestore);
 
                 if (consumed > 0) {
@@ -171,17 +171,17 @@ public class LeopardGeckoArmorEventHandler {
             SHIFT_HOLD_TICKS.put(playerUUID, ticks);
 
             // 騾ｲ謐苓｡ｨ遉ｺ・・.5遘偵＃縺ｨ・・
-            if (ticks % 10 == 0 && ticks < MANUAL_ACTIVATION_TICKS) {
+            if (ticks % 10 == 0 && ticks < VitalConfig.TAIL_MANUAL_TICKS.get()) {
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.literal(
-                                String.format("閾ｪ蛻・ｺ門ｙ荳ｭ... %.1f遘・", (MANUAL_ACTIVATION_TICKS - ticks) / 20.0)
+                                String.format("閾ｪ蛻・ｺ門ｙ荳ｭ... %.1f遘・", (VitalConfig.TAIL_MANUAL_TICKS.get() - ticks) / 20.0)
                         ).withStyle(net.minecraft.ChatFormatting.GOLD),
                         true
                 );
             }
 
             // 2遘堤ｵ碁℃縺ｧ逋ｺ蜍・
-            if (ticks >= MANUAL_ACTIVATION_TICKS) {
+            if (ticks >= VitalConfig.TAIL_MANUAL_TICKS.get()) {
                 performAutotomy(player, belt, true);
                 SHIFT_HOLD_TICKS.remove(playerUUID);
             }
@@ -208,7 +208,7 @@ public class LeopardGeckoArmorEventHandler {
         }
 
         // 閠蝉ｹ・､繝√ぉ繝・け
-        if (belt.getDamageValue() + LeopardGeckoArmor.AUTOTOMY_DURABILITY_COST > belt.getMaxDamage()) {
+        if (belt.getDamageValue() + VitalConfig.TAIL_AUTOTOMY_DURABILITY.get() > belt.getMaxDamage()) {
             if (isManual) {
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.literal("閠蝉ｹ・､縺御ｸ崎ｶｳ縺励※縺・∪縺・")
@@ -236,7 +236,7 @@ public class LeopardGeckoArmorEventHandler {
         // 2. 辟｡謨ｵ蜉ｹ譫懶ｼ・遘抵ｼ・
         player.addEffect(new MobEffectInstance(
                 MobEffects.RESISTANCE,
-                60, // 3遘・
+                VitalConfig.TAIL_INVULNERABLE_TICKS.get(),
                 255, // 繝ｬ繝吶Ν255縺ｧ螳溯ｳｪ辟｡謨ｵ
                 false,
                 false,
@@ -246,8 +246,8 @@ public class LeopardGeckoArmorEventHandler {
         // 3. 遘ｻ蜍暮溷ｺｦ繝悶・繧ｹ繝茨ｼ・遘偵・50%・・
         player.addEffect(new MobEffectInstance(
                 MobEffects.SPEED,
-                100, // 5遘・
-                2, // 繝ｬ繝吶Ν3 = +60%・郁ｿ台ｼｼ・・
+                VitalConfig.TAIL_SPEED_TICKS.get(),
+                VitalConfig.TAIL_SPEED_AMPLIFIER.get(),
                 false,
                 true,
                 true
@@ -258,7 +258,7 @@ public class LeopardGeckoArmorEventHandler {
 
         // 5. 閠蝉ｹ・､豸郁ｲｻ
         belt.hurtAndBreak(
-                LeopardGeckoArmor.AUTOTOMY_DURABILITY_COST,
+                VitalConfig.TAIL_AUTOTOMY_DURABILITY.get(),
                 player,
                 EquipmentSlot.LEGS
         );

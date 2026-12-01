@@ -5,11 +5,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-// import net.neoforged.fml.loading.FMLEnvironment; // removed in NeoForge 21.11
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.event.ClientPacketHandler;
+import net.pochi.pochimod.networking.ModMessages;
 
 /**
  * サーバーからクライアントへバイタルデータを同期するパケット
@@ -40,6 +41,11 @@ public record SyncVitalDataPacket(int hydration, int[] nutritionValues) implemen
 
     public SyncVitalDataPacket(PlayerVitalData vitalData) {
         this(vitalData.getHydration(), buildNutritionValues(vitalData));
+    }
+
+    /** プレイヤー本人に、今の値を送る */
+    public static void send(ServerPlayer player) {
+        ModMessages.sendToPlayer(new SyncVitalDataPacket(player.getData(ModAttachments.PLAYER_VITAL)), player);
     }
 
     private static int[] buildNutritionValues(PlayerVitalData vitalData) {

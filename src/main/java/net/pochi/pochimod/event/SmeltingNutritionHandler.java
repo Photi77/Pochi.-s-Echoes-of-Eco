@@ -9,13 +9,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
 import net.pochi.pochimod.nutrition.NutritionResolver;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * かまど・スモーカー・溶鉱炉の完成時に投入素材の栄養値 × 1.5 を結果 NBT に書き込む。
+ * かまど・スモーカー・溶鉱炉の完成時に投入素材の栄養値 × 倍率（VitalConfig、既定 1.5）を結果 NBT に書き込む。
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public class SmeltingNutritionHandler {
@@ -42,7 +43,7 @@ public class SmeltingNutritionHandler {
         FoodNutritionData base = NutritionResolver.resolve(repItem);
         if (base == null) return;
 
-        FoodNutritionHelper.setNutrition(result, base.scaled(1.5f));
+        FoodNutritionHelper.setNutrition(result, base.scaled(VitalConfig.SMELTING_MULTIPLIER.get().floatValue()));
     }
 
     /**

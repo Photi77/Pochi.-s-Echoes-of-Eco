@@ -1,7 +1,6 @@
 package net.pochi.pochimod.event;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -10,7 +9,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
-import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.nutrition.NutritionType;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.nutrition.SyncVitalDataPacket;
@@ -69,7 +67,7 @@ public class VitalDepletionHandler {
 
         // クライアントに同期
         if (player instanceof ServerPlayer serverPlayer) {
-            ModMessages.sendToPlayer(new SyncVitalDataPacket(vitalData), serverPlayer);
+            SyncVitalDataPacket.send(serverPlayer);
         }
     }
 
@@ -78,13 +76,7 @@ public class VitalDepletionHandler {
             return 1.0f;
         }
 
-        Difficulty difficulty = player.level().getDifficulty();
-        return switch (difficulty) {
-            case PEACEFUL -> 0.5f;
-            case EASY -> 1.0f;
-            case NORMAL -> 1.5f;
-            case HARD -> 2.0f;
-        };
+        return VitalConfig.DIFFICULTY_MULTIPLIERS.get(player.level().getDifficulty()).get().floatValue();
     }
 
     @SubscribeEvent

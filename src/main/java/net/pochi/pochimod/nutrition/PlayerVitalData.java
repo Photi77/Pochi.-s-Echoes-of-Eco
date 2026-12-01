@@ -1,9 +1,10 @@
 package net.pochi.pochimod.nutrition;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.pochi.pochimod.config.VitalConfig;
+
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -15,7 +16,7 @@ public class PlayerVitalData implements ValueIOSerializable {
 
     // 水分値（既存システム）
     private int hydration;
-    private static final int MAX_HYDRATION = 100;
+    public static final int MAX_HYDRATION = 100;
     private static final int MIN_HYDRATION = 0;
 
     // 栄養値（新規システム）- EnumMapで効率的に管理
@@ -30,7 +31,7 @@ public class PlayerVitalData implements ValueIOSerializable {
      * 初期値で初期化
      */
     public PlayerVitalData() {
-        this.hydration = MAX_HYDRATION ; // 初期値50
+        this.hydration = MAX_HYDRATION;
         this.nutritionValues = new EnumMap<>(NutritionType.class);
 
         // 全栄養素をデフォルト値で初期化
@@ -139,11 +140,11 @@ public class PlayerVitalData implements ValueIOSerializable {
 
     /**
      * 栄養バランスをチェック
-     * @return true: バランスが良い（全栄養素が30以上）
+     * @return true: バランスが良い（どの栄養素も不足していない）
      */
     public boolean isNutritionBalanced() {
         for (int value : nutritionValues.values()) {
-            if (value < 30) {
+            if (value < VitalConfig.DEFICIENCY_MILD.get()) {
                 return false;
             }
         }
@@ -166,47 +167,6 @@ public class PlayerVitalData implements ValueIOSerializable {
         }
 
         return mostDeficient;
-    }
-
-    // ========== NBT保存・読み込み ==========
-
-    /**
-     * データをNBTに保存
-     */
-    public CompoundTag saveToNBT() {
-        CompoundTag tag = new CompoundTag();
-
-        // 水分を保存
-        tag.putInt(NBT_HYDRATION, hydration);
-
-        // 各栄養素を保存
-        for (Map.Entry<NutritionType, Integer> entry : nutritionValues.entrySet()) {
-            String key = NBT_NUTRITION_PREFIX + entry.getKey().getName();
-            tag.putInt(key, entry.getValue());
-        }
-
-        return tag;
-    }
-
-    /**
-     * NBTからデータを読み込み
-     */
-    public void loadFromNBT(CompoundTag tag) {
-        // 水分を読み込み
-        if (tag.contains(NBT_HYDRATION)) {
-            this.hydration = tag.getIntOr(NBT_HYDRATION, MAX_HYDRATION);
-        }
-
-        // 各栄養素を読み込み
-        for (NutritionType type : NutritionType.getAllTypes()) {
-            String key = NBT_NUTRITION_PREFIX + type.getName();
-            if (tag.contains(key)) {
-                nutritionValues.put(type, tag.getIntOr(key, NutritionType.DEFAULT_VALUE));
-            } else {
-                // データが存在しない場合はデフォルト値を設定
-                nutritionValues.put(type, NutritionType.DEFAULT_VALUE);
-            }
-        }
     }
 
     /**

@@ -10,9 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.pochi.pochimod.PochiMod;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * アイテムタグに基づいて栄養値を自動付与するレジストリ
@@ -96,32 +94,17 @@ public class TagNutritionRegistry {
      * どのタグにも一致しない場合は null を返す。
      */
     public static FoodNutritionData getNutritionForItem(ItemStack stack) {
-        Map<NutritionType, Integer> accumulated = new EnumMap<>(NutritionType.class);
-        int accHydration = 0;
+        FoodNutritionData.Builder total = FoodNutritionData.builder();
         boolean found = false;
 
         for (TagNutritionEntry entry : MAPPINGS) {
             if (stack.is(entry.tag())) {
-                for (NutritionType type : NutritionType.values()) {
-                    int val = entry.data().getNutrition(type);
-                    if (val > 0) {
-                        accumulated.merge(type, val, Integer::sum);
-                    }
-                }
-                int h = entry.data().getHydration();
-                if (h > 0) accHydration += h;
+                total.plus(entry.data());
                 found = true;
             }
         }
 
-        if (!found) return null;
-
-        FoodNutritionData.Builder builder = FoodNutritionData.builder();
-        for (Map.Entry<NutritionType, Integer> e : accumulated.entrySet()) {
-            builder.nutrition(e.getKey(), e.getValue());
-        }
-        builder.hydration(accHydration);
-        return builder.build();
+        return found ? total.build() : null;
     }
 
     /**

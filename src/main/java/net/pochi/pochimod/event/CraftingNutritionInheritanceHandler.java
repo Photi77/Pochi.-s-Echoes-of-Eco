@@ -11,10 +11,6 @@ import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
 import net.pochi.pochimod.nutrition.FoodNutritionRegistry;
 import net.pochi.pochimod.nutrition.NutritionResolver;
-import net.pochi.pochimod.nutrition.NutritionType;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * クラフト時に材料の栄養値を合算して結果アイテムへ書き込むハンドラ。
@@ -36,8 +32,7 @@ public class CraftingNutritionInheritanceHandler {
         if (result.isEmpty() || !result.has(DataComponents.FOOD)) return;
 
         Container inv = event.getInventory();
-        Map<NutritionType, Integer> totals = new EnumMap<>(NutritionType.class);
-        int totalHydration = 0;
+        FoodNutritionData.Builder total = FoodNutritionData.builder();
         boolean anyFood = false;
 
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -53,19 +48,9 @@ public class CraftingNutritionInheritanceHandler {
             if (data == null) continue;
             anyFood = true;
 
-            for (NutritionType t : NutritionType.values()) {
-                int v = data.getNutrition(t);
-                if (v > 0) totals.merge(t, v, Integer::sum);
-            }
-            totalHydration += data.getHydration();
+            total.plus(data);
         }
 
-        if (!anyFood) return;
-
-        FoodNutritionData.Builder builder = FoodNutritionData.builder();
-        totals.forEach(builder::nutrition);
-        builder.hydration(totalHydration);
-
-        FoodNutritionHelper.setNutrition(result, builder.build());
+        if (anyFood) FoodNutritionHelper.setNutrition(result, total.build());
     }
 }

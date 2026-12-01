@@ -38,7 +38,7 @@ public class FoodNutritionData {
         return new EnumMap<>(nutritionValues);
     }
 
-    // FoodNutritionData.java に追加
+    /** 全部を factor 倍した値（端数切り捨て） */
     public FoodNutritionData scaled(float factor) {
         Builder builder = FoodNutritionData.builder();
         for (Map.Entry<NutritionType, Integer> entry : nutritionValues.entrySet()) {
@@ -83,6 +83,14 @@ public class FoodNutritionData {
         public Builder hydration(int value) {
             this.hydrationValue = Math.max(0, Math.min(100, value));
             return this;
+        }
+
+        /** ほかの食べ物の栄養と水分を足す */
+        public Builder plus(FoodNutritionData other) {
+            for (NutritionType type : NutritionType.values()) {
+                nutrition(type, nutritionValues.getOrDefault(type, 0) + other.getNutrition(type));
+            }
+            return hydration(hydrationValue + other.getHydration());
         }
 
         public FoodNutritionData build() {

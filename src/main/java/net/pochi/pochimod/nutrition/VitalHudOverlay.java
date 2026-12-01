@@ -6,7 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.world.entity.player.Player;
 import net.pochi.pochimod.attachment.ModAttachments;
-import net.pochi.pochimod.vital.VitalDeficiencyEffects;
+import net.pochi.pochimod.config.VitalConfig;
+import net.pochi.pochimod.vital.VitalDeficiencyEffects.Level;
 
 /**
  * HUDにバイタル情報を表示するオーバーレイ (LayeredDraw.Layer)
@@ -28,13 +29,6 @@ public class VitalHudOverlay implements GuiLayer {
     private static final int BAR_HEIGHT  = 8;
     private static final int BAR_SPACING = 2;
     private static final int MARGIN      = 5;
-
-    // ゾーン閾値
-    private static final int DEFICIENCY_THRESHOLD = 30;   // 欠乏ラインの位置
-    private static final int EXCESS_THRESHOLD     = 120;  // 過剰ラインの位置
-
-    // 水分は過剰なし (MAX=100)
-    private static final int HYDRATION_MAX = 100;
 
     // バーの塗り色
     private static final int COLOR_SEVERE     = 0xFFCC2200;  // 深刻 (欠乏/過剰ともに)
@@ -66,18 +60,18 @@ public class VitalHudOverlay implements GuiLayer {
 
         PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
         int startX = MARGIN;
-        int startY = screenHeight - (BAR_HEIGHT + BAR_SPACING) * 6 - MARGIN;
+        int startY = screenHeight - (BAR_HEIGHT + BAR_SPACING) * (NutritionType.getTypeCount() + 1) - MARGIN;
 
         // 水分バー (MAX=100, 過剰なし)
         renderBar(guiGraphics, "H", startX, startY,
-                vitalData.getHydration(), HYDRATION_MAX, false);
+                vitalData.getHydration(), PlayerVitalData.MAX_HYDRATION, false);
 
         // 栄養素バー (MAX=150, 過剰あり)
         NutritionType[] types = NutritionType.getAllTypes();
         for (int i = 0; i < types.length; i++) {
             NutritionType type = types[i];
             int y = startY + (BAR_HEIGHT + BAR_SPACING) * (i + 1);
-            renderBar(guiGraphics, getShortLabel(type), startX, y,
+            renderBar(guiGraphics, type.getShortLabel(), startX, y,
                     vitalData.getNutrition(type), NutritionType.MAX_VALUE, true);
         }
     }
@@ -108,12 +102,12 @@ public class VitalHudOverlay implements GuiLayer {
         }
 
         // 欠乏ラインマーカー (黄色縦線): 欠乏境界位置
-        int defX = barX + (int) ((DEFICIENCY_THRESHOLD / (float) maxValue) * BAR_WIDTH);
+        int defX = barX + (int) ((VitalConfig.DEFICIENCY_MILD.get() / (float) maxValue) * BAR_WIDTH);
         g.fill(defX, y, defX + 1, y + BAR_HEIGHT, MARKER_DEFICIENCY);
 
         // 過剰ラインマーカー (橙色縦線): 過剰境界位置 (栄養素のみ)
         if (hasExcess) {
-            int excessX = barX + (int) ((EXCESS_THRESHOLD / (float) maxValue) * BAR_WIDTH);
+            int excessX = barX + (int) ((VitalConfig.EXCESS_MILD.get() / (float) maxValue) * BAR_WIDTH);
             g.fill(excessX, y, excessX + 1, y + BAR_HEIGHT, MARKER_EXCESS);
         }
 
@@ -128,33 +122,14 @@ public class VitalHudOverlay implements GuiLayer {
      * 値とゾーンに応じたバー塗り色を返す
      */
     private int getZoneColor(int value, boolean hasExcess) {
-        // 欠乏チェック
-        VitalDeficiencyEffects.DeficiencyLevel defLevel =
-                VitalDeficiencyEffects.DeficiencyLevel.fromValue(value);
-        if (defLevel == VitalDeficiencyEffects.DeficiencyLevel.SEVERE)   return COLOR_SEVERE;
-        if (defLevel == VitalDeficiencyEffects.DeficiencyLevel.MODERATE) return COLOR_MODERATE;
-        if (defLevel == VitalDeficiencyEffects.DeficiencyLevel.MILD)     return COLOR_MILD;
-
-        // 過剰チェック (栄養素のみ)
-        if (hasExcess) {
-            VitalDeficiencyEffects.ExcessLevel exLevel =
-                    VitalDeficiencyEffects.ExcessLevel.fromValue(value);
-            if (exLevel == VitalDeficiencyEffects.ExcessLevel.SEVERE)   return COLOR_SEVERE;
-            if (exLevel == VitalDeficiencyEffects.ExcessLevel.MODERATE) return COLOR_MODERATE;
-            if (exLevel == VitalDeficiencyEffects.ExcessLevel.MILD)     return COLOR_MILD;
-        }
-
-        // 健全ゾーン: 水分は青、栄養素は緑
-        return hasExcess ? COLOR_HEALTHY : COLOR_HYDRATION;
-    }
-
-    private String getShortLabel(NutritionType type) {
-        return switch (type) {
-            case CARBOHYDRATE -> "C";
-            case PROTEIN      -> "P";
-            case LIPID        -> "L";
-            case VITAMIN      -> "V";
-            case MINERAL      -> "M";
+        Level level = Level.deficiency(value);
+        if (level == Level.NONE && hasExcess) level = Level.excess(value);
+        return switch (level) {
+            case SEVERE   -> COLOR_SEVERE;
+            case MODERATE -> COLOR_MODERATE;
+            case MILD     -> COLOR_MILD;
+            // 健全ゾーン: 水分は青、栄養素は緑
+            case NONE     -> hasExcess ? COLOR_HEALTHY : COLOR_HYDRATION;
         };
     }
 }

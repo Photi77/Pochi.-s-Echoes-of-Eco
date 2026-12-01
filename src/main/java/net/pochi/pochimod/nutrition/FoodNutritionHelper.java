@@ -4,7 +4,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.pochi.pochimod.PochiMod;
 
 import java.util.Optional;
 
@@ -23,14 +22,7 @@ public class FoodNutritionHelper {
         tag.putInt(NBT_HYDRATION, data.getHydration());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
-        // デバッグ
-        PochiMod.LOGGER.info("[NutritionNBT] written to {} : C={} P={} L={} V={} M={}",
-                stack.getItem().getName(stack),
-                data.getNutrition(NutritionType.CARBOHYDRATE),
-                data.getNutrition(NutritionType.PROTEIN),
-                data.getNutrition(NutritionType.LIPID),
-                data.getNutrition(NutritionType.VITAMIN),
-                data.getNutrition(NutritionType.MINERAL));
+        NutritionDebug.log("[FOOD] {} に書き込み: {} 水分={}", stack.getItem().getName(stack), data.getAllNutrition(), data.getHydration());
     }
 
     // NBTから栄養値を読み込む
