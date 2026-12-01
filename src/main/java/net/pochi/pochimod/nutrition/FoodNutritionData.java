@@ -39,6 +39,13 @@ public class FoodNutritionData {
         return new EnumMap<>(nutritionValues);
     }
 
+    /** 栄養と水分を、別々の倍率で変えた値（四捨五入） */
+    public FoodNutritionData scaled(float nutritionFactor, float hydrationFactor) {
+        Builder builder = FoodNutritionData.builder();
+        nutritionValues.forEach((type, value) -> builder.nutrition(type, Math.round(value * nutritionFactor)));
+        return builder.hydration(Math.round(hydrationValue * hydrationFactor)).build();
+    }
+
     /** 全部を factor 倍した値（端数切り捨て） */
     public FoodNutritionData scaled(float factor) {
         Builder builder = FoodNutritionData.builder();

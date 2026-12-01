@@ -2,7 +2,6 @@ package net.pochi.pochimod.event;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,14 +19,11 @@ public class FoodEatEventHandler {
         if (!(event.getEntity() instanceof Player player)) return;
 
         ItemStack stack = event.getItem();
-        Item item = stack.getItem();
-
-        if (!stack.has(net.minecraft.core.component.DataComponents.FOOD)) return;
 
         // NBT栄養値を優先、なければRegistry品質係数にフォールバック
         FoodNutritionData finalData = FoodNutritionHelper.getNutrition(stack)
                 .orElseGet(() ->
-                        FoodNutritionRegistry.getNutritionData(item)
+                        FoodNutritionRegistry.getNutritionData(stack)
                                 .map(base -> base.scaled(FoodQualityHelper.getQuality(stack)))
                                 .orElse(null)
                 );

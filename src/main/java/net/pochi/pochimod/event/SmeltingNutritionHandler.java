@@ -13,11 +13,12 @@ import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
+import net.pochi.pochimod.nutrition.FoodNutritionRegistry;
 import net.pochi.pochimod.nutrition.NutritionResolver;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * かまど・スモーカー・溶鉱炉の完成時に投入素材の栄養値 × 倍率（VitalConfig、既定 1.5）を結果 NBT に書き込む。
+ * かまど・スモーカー・溶鉱炉の完成時に投入素材の栄養値 × 倍率（VitalConfig、既定 1.5）を結果 NBT に書き込む（FoodNutritionRegistry に登録のないもの）。
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public class SmeltingNutritionHandler {
@@ -31,6 +32,8 @@ public class SmeltingNutritionHandler {
     /** 精錬品に栄養を書き込む。書き込んだら true */
     public static boolean inherit(ServerLevel level, ItemStack result) {
         if (result.isEmpty() || !result.has(DataComponents.FOOD)) return false;
+        // 登録のある食べ物は、その値を使う
+        if (FoodNutritionRegistry.hasNutritionData(result.getItem())) return false;
         // 既に NBT が付いている場合はスキップ（多重付与防止）
         if (FoodNutritionHelper.hasNutrition(result)) return false;
 

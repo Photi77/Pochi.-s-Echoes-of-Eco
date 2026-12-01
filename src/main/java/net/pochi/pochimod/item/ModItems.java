@@ -666,15 +666,22 @@ public class ModItems {
                 new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build())), data));
     }
 
+    /** 書いた値に掛ける倍率。実際の栄養はこれを掛けた値になる */
+    private static final float FOOD_NUTRITION = 0.5f, FOOD_HYDRATION = 1.0f, DRINK_NUTRITION = 0.5f, DRINK_HYDRATION = 0.5f;
+
     private static Item withNutrition(Item item, UnaryOperator<FoodNutritionData.Builder> data) {
-        FoodNutritionRegistry.register(item, data.apply(FoodNutritionData.builder()).build());
+        return withNutrition(item, data, FOOD_NUTRITION, FOOD_HYDRATION);
+    }
+
+    private static Item withNutrition(Item item, UnaryOperator<FoodNutritionData.Builder> data, float nutrition, float hydration) {
+        FoodNutritionRegistry.register(item, data.apply(FoodNutritionData.builder()).build().scaled(nutrition, hydration));
         return item;
     }
 
     /** 栄養を持つ飲み物。満腹でも飲める */
     private static DeferredHolder<Item, Item> drink(String name, UnaryOperator<FoodNutritionData.Builder> data) {
         return ITEMS.registerItem(name, props -> withNutrition(new PotionItem(props.food(
-                new FoodProperties.Builder().alwaysEdible().build())), data));
+                new FoodProperties.Builder().alwaysEdible().build())), data, DRINK_NUTRITION, DRINK_HYDRATION));
     }
 
     public static void register(IEventBus eventBus) {
