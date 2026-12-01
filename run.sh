@@ -3,6 +3,6 @@
 #   ./run.sh --seed 777 --scale 16 --out out/s777
 set -e
 cd "$(dirname "$0")"
-mkdir -p build
-javac -d build $(find src -name "*.java")
-java -cp build pochimod.tool.Viewer "$@"
+mkdir -p out/classes
+javac -encoding UTF-8 -sourcepath src -d out/classes src/pochimod/tool/*.java
+java -cp out/classes pochimod.tool.Viewer "$@"
