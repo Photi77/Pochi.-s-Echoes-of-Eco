@@ -40,7 +40,7 @@
 ## 加工
 | 項目 | 値 | 場所 |
 |---|---|---|
-| クラフト | 材料の合計を、完成品の個数で割る（1つの栄養素は 100 まで） | `CraftingNutritionInheritanceHandler` |
+| クラフト | この MOD の料理は登録値。ほかは、材料の合計を完成品の個数で割る（1つの栄養素は 100 まで） | `CraftingNutritionInheritanceHandler` |
 | 精錬の倍率（登録のない食べ物だけ） | 1.5 | `smeltingMultiplier` |
 | 品質の範囲 | 0.5〜1.5 | `FoodQualityHelper` |
 

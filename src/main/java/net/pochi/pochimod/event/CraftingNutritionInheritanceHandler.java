@@ -1,6 +1,7 @@
 package net.pochi.pochimod.event;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,6 +17,7 @@ import net.pochi.pochimod.nutrition.NutritionResolver;
  * クラフト時に材料の栄養値を合算して結果アイテムへ書き込むハンドラ。
  *
  * 動作:
+ *   0. この MOD の料理（値を登録してあるもの）は、登録した値のままにする。
  *   1. クラフトグリッドの全スロットを走査し、食品として認識できる材料を収集する。
  *      （FOOD コンポーネント OR FoodNutritionRegistry 登録）
  *   2. 各材料の栄養値を NutritionResolver の完全フォールバックチェーンで解決する。
@@ -34,6 +36,9 @@ public class CraftingNutritionInheritanceHandler {
     /** 材料の栄養の合計を、完成品の個数で分けて書き込む */
     public static void inherit(Container ingredients, ItemStack result) {
         if (result.isEmpty() || !result.has(DataComponents.FOOD)) return;
+        // この MOD の料理は、登録した値（ModItems）を使う。品質付きレシピは QualityShapelessRecipe が書き込む
+        if (FoodNutritionRegistry.hasNutritionData(result.getItem())
+                && BuiltInRegistries.ITEM.getKey(result.getItem()).getNamespace().equals(PochiMod.MOD_ID)) return;
 
         FoodNutritionData.Builder total = FoodNutritionData.builder();
         boolean anyFood = false;
