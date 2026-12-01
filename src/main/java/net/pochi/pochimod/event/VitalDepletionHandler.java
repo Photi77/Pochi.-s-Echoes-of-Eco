@@ -24,6 +24,12 @@ import java.util.UUID;
 public class VitalDepletionHandler {
 
     private static final Map<UUID, Integer> PLAYER_TICK_COUNTERS = new HashMap<>();
+    /** 1 に満たず、次に持ち越す量（難易度の倍率で出る端数） */
+    private static final Map<UUID, Remainder> REMAINDERS = new HashMap<>();
+
+    private static final class Remainder {
+        private double hydration, nutrition;
+    }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -56,11 +62,16 @@ public class VitalDepletionHandler {
         float difficultyMultiplier = getDifficultyMultiplier(player);
 
         // 水分減少
-        int hydrationDepletion = (int) (VitalConfig.HYDRATION_DEPLETION_RATE.get() * difficultyMultiplier);
+        Remainder remainder = REMAINDERS.computeIfAbsent(player.getUUID(), id -> new Remainder());
+        remainder.hydration += VitalConfig.HYDRATION_DEPLETION_RATE.get() * difficultyMultiplier;
+        int hydrationDepletion = (int) remainder.hydration;
+        remainder.hydration -= hydrationDepletion;
         vitalData.consumeHydration(hydrationDepletion);
 
         // 全栄養素を均等に減少
-        int nutritionDepletion = (int) (VitalConfig.NUTRITION_DEPLETION_RATE.get() * difficultyMultiplier);
+        remainder.nutrition += VitalConfig.NUTRITION_DEPLETION_RATE.get() * difficultyMultiplier;
+        int nutritionDepletion = (int) remainder.nutrition;
+        remainder.nutrition -= nutritionDepletion;
         for (NutritionType type : NutritionType.getAllTypes()) {
             vitalData.consumeNutrition(type, nutritionDepletion);
         }
@@ -82,5 +93,6 @@ public class VitalDepletionHandler {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PLAYER_TICK_COUNTERS.remove(event.getEntity().getUUID());
+        REMAINDERS.remove(event.getEntity().getUUID());
     }
 }

@@ -11,7 +11,7 @@ import java.util.Map;
 import static net.pochi.pochimod.nutrition.NutritionType.*;
 
 /**
- * バイタルシステムの設定（バニラ準拠デフォルト値）。一覧は docs/nutrition_numbers.md
+ * バイタルシステムの設定。一覧は docs/nutrition_numbers.md
  */
 public class VitalConfig {
 
@@ -92,7 +92,6 @@ public class VitalConfig {
 
         // ===== 時間経過での自然減少 =====
         BUILDER.comment("Natural Depletion Over Time");
-        BUILDER.comment("Based on vanilla Minecraft food system (107 minutes to deplete fully when idle)");
 
         HYDRATION_DEPLETION_RATE = BUILDER
                 .comment("How much hydration depletes per interval (default: 1)")
@@ -105,8 +104,8 @@ public class VitalConfig {
 
         DEPLETION_INTERVAL = BUILDER
                 .comment("Interval between depletions in ticks (20 ticks = 1 second)")
-                .comment("Default: 2140 ticks = 107 seconds (vanilla equivalent)")
-                .defineInRange("depletionInterval", 2140, 20, 24000);
+                .comment("Default: 1200 ticks = 60 seconds (20 times a day)")
+                .defineInRange("depletionInterval", 1200, 20, 24000);
 
         // ===== アクション消費 =====
         BUILDER.comment(" ");
@@ -120,7 +119,7 @@ public class VitalConfig {
         BUILDER.comment(" ");
         BUILDER.comment("Sprint Settings (continuous running)");
         BUILDER.comment("Vanilla: Can sprint for ~13 minutes continuously");
-        SPRINT = ActionCost.define(BUILDER, "sprint", Every.ticks(100), Map.of(CARBOHYDRATE, 2, LIPID, 1));
+        SPRINT = ActionCost.define(BUILDER, "sprint", Every.ticks(400), Map.of(CARBOHYDRATE, 1, LIPID, 1));
         SPRINT_HYDRATION_INTERVAL = BUILDER
                 .comment("How often to consume hydration while sprinting (ticks)")
                 .comment("Default: 160 = 8 seconds (vanilla equivalent)")
@@ -133,7 +132,7 @@ public class VitalConfig {
         BUILDER.comment(" ");
         BUILDER.comment("Swim Settings");
         BUILDER.comment("Vanilla: Very slow consumption while swimming");
-        SWIM = ActionCost.define(BUILDER, "swim", Every.ticks(40), Map.of(LIPID, 2, MINERAL, 1));
+        SWIM = ActionCost.define(BUILDER, "swim", Every.ticks(200), Map.of(LIPID, 1, MINERAL, 1));
         SWIM_HYDRATION_INTERVAL = BUILDER
                 .comment("How often to consume hydration while swimming (ticks)")
                 .comment("Default: 800 = 40 seconds (vanilla equivalent)")
@@ -146,31 +145,31 @@ public class VitalConfig {
         BUILDER.comment(" ");
         BUILDER.comment("Jump Settings");
         BUILDER.comment("Vanilla: ~800 jumps to deplete food bar");
-        JUMP = ActionCost.define(BUILDER, "jump", Every.times(5, 100), Map.of(CARBOHYDRATE, 1, PROTEIN, 1));
+        JUMP = ActionCost.define(BUILDER, "jump", Every.times(40, 100), Map.of(CARBOHYDRATE, 1));
 
         // ===== ブロック破壊 =====
         BUILDER.comment(" ");
         BUILDER.comment("Block Break Settings");
         BUILDER.comment("Vanilla: ~8000 block (without tools) to deplete food bar");
-        BLOCK_BREAK = ActionCost.define(BUILDER, "blockBreak", Every.times(10, 1000),
-                Map.of(PROTEIN, 2, CARBOHYDRATE, 1, MINERAL, 2));
+        BLOCK_BREAK = ActionCost.define(BUILDER, "blockBreak", Every.times(60, 1000),
+                Map.of(CARBOHYDRATE, 1, MINERAL, 1));
 
         // ===== 攻撃 =====
         BUILDER.comment(" ");
         BUILDER.comment("Attack Settings");
         BUILDER.comment("Vanilla: ~400 attacks to deplete food bar");
-        ATTACK = ActionCost.define(BUILDER, "attack", Every.times(3, 100),
-                Map.of(PROTEIN, 2, CARBOHYDRATE, 2, VITAMIN, 1));
+        ATTACK = ActionCost.define(BUILDER, "attack", Every.times(10, 100),
+                Map.of(CARBOHYDRATE, 1, PROTEIN, 1));
 
         // ===== ダメージ =====
         BUILDER.comment(" ");
         BUILDER.comment("Damage Received Settings");
-        DAMAGE = ActionCost.define(BUILDER, "damage", null, Map.of(PROTEIN, 3, VITAMIN, 3, MINERAL, 2));
+        DAMAGE = ActionCost.define(BUILDER, "damage", null, Map.of(PROTEIN, 1, VITAMIN, 1));
 
         // ===== クライミング =====
         BUILDER.comment(" ");
         BUILDER.comment("Climbing Settings (ladders, vines)");
-        CLIMB = ActionCost.define(BUILDER, "climb", Every.ticks(60), Map.of(PROTEIN, 2, CARBOHYDRATE, 1));
+        CLIMB = ActionCost.define(BUILDER, "climb", Every.ticks(100), Map.of(PROTEIN, 1));
 
         // ===== 難易度スケーリング =====
         BUILDER.comment(" ");
@@ -178,7 +177,7 @@ public class VitalConfig {
 
         SCALE_WITH_DIFFICULTY = BUILDER
                 .comment("Scale depletion rates with game difficulty")
-                .comment("Peaceful=0.5x, Easy=1x, Normal=1.5x, Hard=2x")
+                .comment("Peaceful=0.5x, Easy=1x, Normal=1.5x, Hard=2x. Fractions are carried over")
                 .define("scaleWithDifficulty", true);
         difficulty(Difficulty.PEACEFUL, 0.5);
         difficulty(Difficulty.EASY, 1.0);
