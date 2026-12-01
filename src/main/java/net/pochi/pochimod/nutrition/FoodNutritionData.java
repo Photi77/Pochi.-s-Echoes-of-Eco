@@ -14,7 +14,8 @@ public class FoodNutritionData {
 
     private FoodNutritionData(Builder builder) {
         this.nutritionValues = new EnumMap<>(builder.nutritionValues);
-        this.hydrationValue = builder.hydrationValue;
+        this.nutritionValues.replaceAll((type, value) -> Math.min(100, value));
+        this.hydrationValue = Math.min(100, builder.hydrationValue);
     }
 
     /**
@@ -55,7 +56,7 @@ public class FoodNutritionData {
         private int hydrationValue = 0;
 
         public Builder nutrition(NutritionType type, int value) {
-            this.nutritionValues.put(type, Math.max(0, Math.min(100, value)));
+            this.nutritionValues.put(type, Math.max(0, value));      // 上限は build で付ける
             return this;
         }
 
@@ -81,7 +82,7 @@ public class FoodNutritionData {
         }
 
         public Builder hydration(int value) {
-            this.hydrationValue = Math.max(0, Math.min(100, value));
+            this.hydrationValue = Math.max(0, value);
             return this;
         }
 
@@ -91,6 +92,15 @@ public class FoodNutritionData {
                 nutrition(type, nutritionValues.getOrDefault(type, 0) + other.getNutrition(type));
             }
             return hydration(hydrationValue + other.getHydration());
+        }
+
+        /** 合計を count 個で分けた、1個分（四捨五入） */
+        public Builder dividedBy(int count) {
+            if (count > 1) {
+                nutritionValues.replaceAll((type, value) -> Math.round((float) value / count));
+                hydrationValue = Math.round((float) hydrationValue / count);
+            }
+            return this;
         }
 
         public FoodNutritionData build() {

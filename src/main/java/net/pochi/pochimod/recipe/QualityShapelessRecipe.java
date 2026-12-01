@@ -73,7 +73,7 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
             float avgQuality = totalQuality / foodCount;
             FoodQualityHelper.setQuality(result, avgQuality);
 
-            FoodNutritionHelper.setNutrition(result, total.build());
+            FoodNutritionHelper.setNutrition(result, total.dividedBy(result.getCount()).build());
         }
 
         return result;

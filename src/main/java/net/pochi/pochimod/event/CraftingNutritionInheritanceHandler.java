@@ -19,7 +19,7 @@ import net.pochi.pochimod.nutrition.NutritionResolver;
  *   1. クラフトグリッドの全スロットを走査し、食品として認識できる材料を収集する。
  *      （FOOD コンポーネント OR FoodNutritionRegistry 登録）
  *   2. 各材料の栄養値を NutritionResolver の完全フォールバックチェーンで解決する。
- *   3. 各栄養素を合算し、結果アイテムに NBT として書き込む。
+ *   3. 各栄養素を合算し、完成品の個数で割って、結果アイテムに NBT として書き込む。
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public class CraftingNutritionInheritanceHandler {
@@ -31,7 +31,7 @@ public class CraftingNutritionInheritanceHandler {
         if (!FoodNutritionHelper.hasNutrition(event.getCrafting())) inherit(event.getInventory(), event.getCrafting());
     }
 
-    /** 材料の栄養の合計を、完成品に書き込む */
+    /** 材料の栄養の合計を、完成品の個数で分けて書き込む */
     public static void inherit(Container ingredients, ItemStack result) {
         if (result.isEmpty() || !result.has(DataComponents.FOOD)) return;
 
@@ -54,6 +54,6 @@ public class CraftingNutritionInheritanceHandler {
             total.plus(data);
         }
 
-        if (anyFood) FoodNutritionHelper.setNutrition(result, total.build());
+        if (anyFood) FoodNutritionHelper.setNutrition(result, total.dividedBy(result.getCount()).build());
     }
 }
