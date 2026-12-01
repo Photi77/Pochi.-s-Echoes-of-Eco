@@ -108,7 +108,10 @@ public final class GeoWorld {
             double depth = clamp((gs.seaLevel() - t.terrainY()) / gs.oceanDepth(), 0, 1);
             return -0.2 - 0.85 * Math.sqrt(depth);                 // -0.2 (shallow) .. -1.05 (deep)
         }
-        return -0.16 + 1.16 * Noise.smoothstep(0, 0.6, s.crust()); // -0.16 (beach band) .. 1.0
+        double inland = -0.16 + 1.16 * Noise.smoothstep(0, 0.6, s.crust());   // -0.16 (beach band) .. 1.0
+        // only low ground is coast (below -0.11): no beaches up a steep shore, crossing about 10 blocks up
+        double high = -0.16 + 0.1 * Noise.smoothstep(6, 14, t.terrainY() - gs.seaLevel());
+        return Math.max(inland, high);
     }
 
     /** Mountains (tectonic uplift or high ground) -> low erosion; plains -> high erosion. */
