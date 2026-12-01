@@ -245,12 +245,9 @@ public class FoodNutritionRegistry {
                 .build());
 
         registerVanillaFood(Items.WHEAT, FoodNutritionData.builder()
-                .carbohydrate(10)
-                .protein(18)
-                .lipid(8)
-                .vitamin(10)
-                .mineral(8)
-                .hydration(12)
+                .carbohydrate(7)
+                .protein(2)
+                .mineral(1)
                 .build());
     }
 
