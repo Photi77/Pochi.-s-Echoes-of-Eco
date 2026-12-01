@@ -1,10 +1,13 @@
 package net.pochi.pochimod.event;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -68,7 +71,12 @@ public class ActionBasedConsumptionHandler {
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Post event) {     // 無敵時間で防いだものは数えない
         if (event.getSource().getEntity() instanceof Player attacker) actAndSync(attacker, VitalConfig.ATTACK);
-        if (event.getEntity() instanceof Player victim) actAndSync(victim, VitalConfig.DAMAGE);
+        if (event.getEntity() instanceof Player victim && !fromEffect(event.getSource())) actAndSync(victim, VitalConfig.DAMAGE);
+    }
+
+    /** 毒とウィザーのダメージ。栄養の不足で付くことがあるので、これで栄養を減らすと止まらなくなる */
+    private static boolean fromEffect(DamageSource source) {
+        return source.is(NeoForgeMod.POISON_DAMAGE) || source.is(DamageTypes.WITHER);
     }
 
     @SubscribeEvent
