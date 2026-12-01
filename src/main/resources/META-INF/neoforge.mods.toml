@@ -5,6 +5,9 @@ license="All rights reserved"
 [[mixins]]
 config="pochimod_geo.mixins.json"
 
+[[mixins]]
+config="pochimod_nutrition.mixins.json"
+
 [[mods]]
 modId="pochimod"
 version="0.0.5-1.21.11"

@@ -27,16 +27,19 @@ public class CraftingNutritionInheritanceHandler {
     @SubscribeEvent
     public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity().level().isClientSide()) return;
+        // 作業台とインベントリでは、取り出す前に書き込んである（CraftingMenuMixin）。ここはほかの作業台のため
+        if (!FoodNutritionHelper.hasNutrition(event.getCrafting())) inherit(event.getInventory(), event.getCrafting());
+    }
 
-        ItemStack result = event.getCrafting();
+    /** 材料の栄養の合計を、完成品に書き込む */
+    public static void inherit(Container ingredients, ItemStack result) {
         if (result.isEmpty() || !result.has(DataComponents.FOOD)) return;
 
-        Container inv = event.getInventory();
         FoodNutritionData.Builder total = FoodNutritionData.builder();
         boolean anyFood = false;
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack ing = inv.getItem(i);
+        for (int i = 0; i < ingredients.getContainerSize(); i++) {
+            ItemStack ing = ingredients.getItem(i);
             if (ing.isEmpty()) continue;
 
             // 食品かどうか判定（FOOD component OR レジストリ登録）

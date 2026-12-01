@@ -43,6 +43,16 @@ public class FoodNutritionHelper {
         return Optional.of(builder.build());
     }
 
+    /** 書き込んだ栄養値を消す（ほかのデータは残す） */
+    public static void clearNutrition(ItemStack stack) {
+        if (!stack.has(DataComponents.CUSTOM_DATA)) return;
+        CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA).copyTag();
+        for (NutritionType type : NutritionType.values()) tag.remove(NBT_PREFIX + type.getName());
+        tag.remove(NBT_HYDRATION);
+        if (tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
+        else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
     public static boolean hasNutrition(ItemStack stack) {
         if (!stack.has(DataComponents.CUSTOM_DATA)) return false;
         CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA).copyTag();

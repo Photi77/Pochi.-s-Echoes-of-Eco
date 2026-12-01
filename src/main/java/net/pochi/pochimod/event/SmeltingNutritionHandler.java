@@ -2,6 +2,7 @@ package net.pochi.pochimod.event;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -24,26 +25,29 @@ public class SmeltingNutritionHandler {
     @SubscribeEvent
     public static void onItemSmelted(PlayerEvent.ItemSmeltedEvent event) {
         if (event.getEntity().level().isClientSide()) return;
-        ItemStack result = event.getSmelting();
-        if (result.isEmpty() || !result.has(DataComponents.FOOD)) return;
-        // 既に NBT が付いている場合はスキップ（多重付与防止）
-        if (FoodNutritionHelper.hasNutrition(result)) return;
+        inherit((ServerLevel) event.getEntity().level(), event.getSmelting());
+    }
 
-        HolderLookup.Provider registries = event.getEntity().level().registryAccess();
-        RecipeManager rm = (RecipeManager) event.getEntity().level().recipeAccess();
-        Ingredient ingredient = findCookingIngredient(rm, result.getItem(), registries);
-        if (ingredient == null) return;
+    /** 精錬品に栄養を書き込む。書き込んだら true */
+    public static boolean inherit(ServerLevel level, ItemStack result) {
+        if (result.isEmpty() || !result.has(DataComponents.FOOD)) return false;
+        // 既に NBT が付いている場合はスキップ（多重付与防止）
+        if (FoodNutritionHelper.hasNutrition(result)) return false;
+
+        Ingredient ingredient = findCookingIngredient(level.recipeAccess(), result.getItem(), level.registryAccess());
+        if (ingredient == null) return false;
 
         ItemStack repItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
                 .map(item -> new ItemStack(item))
                 .filter(ingredient::test)
                 .findFirst()
                 .orElse(ItemStack.EMPTY);
-        if (repItem.isEmpty()) return;
+        if (repItem.isEmpty()) return false;
         FoodNutritionData base = NutritionResolver.resolve(repItem);
-        if (base == null) return;
+        if (base == null) return false;
 
         FoodNutritionHelper.setNutrition(result, base.scaled(VitalConfig.SMELTING_MULTIPLIER.get().floatValue()));
+        return true;
     }
 
     /**
