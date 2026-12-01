@@ -33,11 +33,11 @@ public class LeopardGeckoArmorEventHandler {
 
     private static final net.minecraft.resources.Identifier SPEED_MODIFIER_ID = net.minecraft.resources.Identifier.fromNamespaceAndPath("pochimod", "leopard_gecko_speed");
 
-    // 謇句虚逋ｺ蜍慕畑・售hift髟ｷ謚ｼ縺玲凾髢薙ｒ險倬鹸
+    // 手動の自切：スニークを押している tick 数
     private static final Map<UUID, Integer> SHIFT_HOLD_TICKS = new HashMap<>();
 
     /**
-     * 鬟滉ｺ句ｮ御ｺ・凾縺ｮ蜃ｦ逅・
+     * 満腹のときに食べると、尻尾に栄養を蓄える
      */
     @SubscribeEvent
     public static void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
@@ -71,7 +71,7 @@ public class LeopardGeckoArmorEventHandler {
 
             player.displayClientMessage(
                     net.minecraft.network.chat.Component.literal(
-                            String.format("蟆ｻ蟆ｾ縺ｫ譬・､願塘遨・ +%.1f (蜷郁ｨ・ %.1f/%.1f)",
+                            String.format("尻尾に栄養蓄積: +%.1f (合計: %.1f/%.1f)",
                                     foodValue,
                                     LeopardGeckoArmor.getNutrition(leggings),
                                     LeopardGeckoArmor.maxNutrition())
@@ -82,7 +82,7 @@ public class LeopardGeckoArmorEventHandler {
     }
 
     /**
-     * 繝繝｡繝ｼ繧ｸ繧貞女縺代◆譎ゅ・閾ｪ蜍慕匱蜍輔メ繧ｧ繝・け
+     * 体力が少ないときにダメージを受けると、自動で自切する
      */
     @SubscribeEvent
     public static void onPlayerAttacked(LivingIncomingDamageEvent event) {
@@ -99,21 +99,21 @@ public class LeopardGeckoArmorEventHandler {
             return;
         }
 
-        // HP30%莉･荳九°繝√ぉ繝・け
+        // 体力の割合を調べる
         float healthPercentage = player.getHealth() / player.getMaxHealth();
         if (healthPercentage > VitalConfig.TAIL_AUTOTOMY_HEALTH.get().floatValue()) {
             return;
         }
 
-        // 閾ｪ蛻・匱蜍・
+        // 自切する
         if (performAutotomy(player, leggings, false)) {
-            // 繝繝｡繝ｼ繧ｸ繧偵く繝｣繝ｳ繧ｻ繝ｫ・育┌謨ｵ蜉ｹ譫懊〒・・
+            // ダメージを打ち消す（無敵の代わり）
             event.setCanceled(true);
         }
     }
 
     /**
-     * 繝励Ξ繧､繝､繝ｼ繝・ぅ繝・け譎ゅ・蜃ｦ逅・
+     * 再生、空腹の補い、速度、手動の自切
      */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -135,7 +135,7 @@ public class LeopardGeckoArmorEventHandler {
         // 装備している間だけ進める。
         ((LeopardGeckoArmor) leggings.getItem()).onArmorTick(leggings, player.level(), player);
 
-        // 貅閻ｹ蠎ｦ閾ｪ蜍戊｣懷・
+        // 空腹を、蓄えた栄養で補う
         FoodData foodData = player.getFoodData();
         if (foodData.getFoodLevel() < 20) {
             float nutrition = LeopardGeckoArmor.getNutrition(leggings);
@@ -149,57 +149,57 @@ public class LeopardGeckoArmorEventHandler {
             }
         }
 
-        // 遘ｻ蜍暮溷ｺｦ菫ｮ豁｣繧呈峩譁ｰ
+        // 移動速度の補正
         updateSpeedModifier(player, leggings);
 
-        // 謇句虚逋ｺ蜍輔メ繧ｧ繝・け・・hift髟ｷ謚ｼ縺暦ｼ・
+        // 手動の自切
         if (!LeopardGeckoArmor.isRegenerating(leggings)) {
             checkManualActivation(player, leggings);
         }
     }
 
     /**
-     * 謇句虚逋ｺ蜍輔メ繧ｧ繝・け・・hift髟ｷ謚ｼ縺暦ｼ・
+     * 手動の自切（スニークの長押し）
      */
     private static void checkManualActivation(Player player, ItemStack belt) {
         UUID playerUUID = player.getUUID();
 
         if (player.isShiftKeyDown()) {
-            // Shift謚ｼ縺励※縺・ｋ譎る俣繧偵き繧ｦ繝ｳ繝・
+            // 押している時間を数える
             int ticks = SHIFT_HOLD_TICKS.getOrDefault(playerUUID, 0);
             ticks++;
             SHIFT_HOLD_TICKS.put(playerUUID, ticks);
 
-            // 騾ｲ謐苓｡ｨ遉ｺ・・.5遘偵＃縺ｨ・・
+            // 0.5秒ごとに残り時間を出す
             if (ticks % 10 == 0 && ticks < VitalConfig.TAIL_MANUAL_TICKS.get()) {
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.literal(
-                                String.format("閾ｪ蛻・ｺ門ｙ荳ｭ... %.1f遘・", (VitalConfig.TAIL_MANUAL_TICKS.get() - ticks) / 20.0)
+                                String.format("自切準備中... %.1f秒", (VitalConfig.TAIL_MANUAL_TICKS.get() - ticks) / 20.0)
                         ).withStyle(net.minecraft.ChatFormatting.GOLD),
                         true
                 );
             }
 
-            // 2遘堤ｵ碁℃縺ｧ逋ｺ蜍・
+            // 長押しが終わったら自切する
             if (ticks >= VitalConfig.TAIL_MANUAL_TICKS.get()) {
                 performAutotomy(player, belt, true);
                 SHIFT_HOLD_TICKS.remove(playerUUID);
             }
         } else {
-            // Shift繧帝屬縺励◆繧峨Μ繧ｻ繝・ヨ
+            // 離したら数え直す
             SHIFT_HOLD_TICKS.remove(playerUUID);
         }
     }
 
     /**
-     * 蟆ｻ蟆ｾ閾ｪ蛻・ｒ螳溯｡・
+     * 尻尾を自切する
      */
     private static boolean performAutotomy(Player player, ItemStack belt, boolean isManual) {
-        // 蜀咲函荳ｭ縺ｯ逋ｺ蜍穂ｸ榊庄
+        // 再生中は使えない
         if (LeopardGeckoArmor.isRegenerating(belt)) {
             if (isManual) {
                 player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("蟆ｻ蟆ｾ蜀咲函荳ｭ縺ｯ菴ｿ逕ｨ縺ｧ縺阪∪縺帙ｓ")
+                        net.minecraft.network.chat.Component.literal("尻尾の再生中は使用できません")
                                 .withStyle(net.minecraft.ChatFormatting.RED),
                         true
                 );
@@ -207,11 +207,11 @@ public class LeopardGeckoArmorEventHandler {
             return false;
         }
 
-        // 閠蝉ｹ・､繝√ぉ繝・け
+        // 耐久値が足りるか
         if (belt.getDamageValue() + VitalConfig.TAIL_AUTOTOMY_DURABILITY.get() > belt.getMaxDamage()) {
             if (isManual) {
                 player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("閠蝉ｹ・､縺御ｸ崎ｶｳ縺励※縺・∪縺・")
+                        net.minecraft.network.chat.Component.literal("耐久値が不足しています")
                                 .withStyle(net.minecraft.ChatFormatting.RED),
                         true
                 );
@@ -221,29 +221,29 @@ public class LeopardGeckoArmorEventHandler {
 
         ServerLevel level = (ServerLevel) player.level();
 
-        // 蝗ｮ縺ｮ蟆ｻ蟆ｾ繧堤函謌・
+        // おとりの尻尾を出す
         Vec3 tailPos = player.position();
         DecoyTailEntity decoyTail = new DecoyTailEntity(level, player, tailPos);
         level.addFreshEntity(decoyTail);
 
-        // 闢・ｩ肴・､企㍼繧貞叙蠕暦ｼ医Γ繝・そ繝ｼ繧ｸ逕ｨ・・
+        // 蓄えた栄養（メッセージ用）
         float nutrition = LeopardGeckoArmor.getNutrition(belt);
 
-        // 蜉ｹ譫憺←逕ｨ
-        // 1. 菴灘鴨蜈ｨ蝗槫ｾｩ
+        // 効果を付ける
+        // 1. 体力を全回復
         player.setHealth(player.getMaxHealth());
 
-        // 2. 辟｡謨ｵ蜉ｹ譫懶ｼ・遘抵ｼ・
+        // 2. 短い間だけ無敵
         player.addEffect(new MobEffectInstance(
                 MobEffects.RESISTANCE,
                 VitalConfig.TAIL_INVULNERABLE_TICKS.get(),
-                255, // 繝ｬ繝吶Ν255縺ｧ螳溯ｳｪ辟｡謨ｵ
+                255, // 実質的に無敵
                 false,
                 false,
                 true
         ));
 
-        // 3. 遘ｻ蜍暮溷ｺｦ繝悶・繧ｹ繝茨ｼ・遘偵・50%・・
+        // 3. 短い間だけ速くなる
         player.addEffect(new MobEffectInstance(
                 MobEffects.SPEED,
                 VitalConfig.TAIL_SPEED_TICKS.get(),
@@ -253,23 +253,23 @@ public class LeopardGeckoArmorEventHandler {
                 true
         ));
 
-        // 4. 蜀咲函髢句ｧ・
+        // 4. 再生を始める
         LeopardGeckoArmor.startRegeneration(belt);
 
-        // 5. 閠蝉ｹ・､豸郁ｲｻ
+        // 5. 耐久値を使う
         belt.hurtAndBreak(
                 VitalConfig.TAIL_AUTOTOMY_DURABILITY.get(),
                 player,
                 EquipmentSlot.LEGS
         );
 
-        // 繧ｨ繝輔ぉ繧ｯ繝・
+        // 演出
         spawnAutotomyEffects(level, player);
 
-        // 繝｡繝・そ繝ｼ繧ｸ
+        // メッセージ
         player.displayClientMessage(
                 net.minecraft.network.chat.Component.literal(
-                        String.format("蟆ｻ蟆ｾ閾ｪ蛻・匱蜍包ｼ・譬・､・.1f繧呈ｶ郁ｲｻ縺励※菴灘鴨蜈ｨ蝗槫ｾｩ", nutrition)
+                        String.format("尻尾自切発動！ 栄養%.1fを消費して体力全回復", nutrition)
                 ).withStyle(net.minecraft.ChatFormatting.GREEN),
                 true
         );
@@ -278,10 +278,10 @@ public class LeopardGeckoArmorEventHandler {
     }
 
     /**
-     * 閾ｪ蛻・凾縺ｮ繧ｨ繝輔ぉ繧ｯ繝・
+     * 自切したときの演出
      */
     private static void spawnAutotomyEffects(ServerLevel level, Player player) {
-        // 蟆ｻ蟆ｾ縺悟・繧後ｋ繝代・繝・ぅ繧ｯ繝ｫ
+        // 尻尾が切れる煙
         level.sendParticles(
                 ParticleTypes.CLOUD,
                 player.getX(), player.getY() + 0.5, player.getZ(),
@@ -290,7 +290,7 @@ public class LeopardGeckoArmorEventHandler {
                 0.1
         );
 
-        // 蝗槫ｾｩ繝代・繝・ぅ繧ｯ繝ｫ
+        // 回復
         level.sendParticles(
                 ParticleTypes.HAPPY_VILLAGER,
                 player.getX(), player.getY() + 1.0, player.getZ(),
@@ -299,7 +299,7 @@ public class LeopardGeckoArmorEventHandler {
                 0.1
         );
 
-        // 辟｡謨ｵ繧ｨ繝輔ぉ繧ｯ繝・
+        // 無敵
         level.sendParticles(
                 ParticleTypes.TOTEM_OF_UNDYING,
                 player.getX(), player.getY() + 1.0, player.getZ(),
@@ -308,7 +308,7 @@ public class LeopardGeckoArmorEventHandler {
                 0.2
         );
 
-        // 髻ｳ
+        // 音
         level.playSound(
                 null,
                 player.getX(), player.getY(), player.getZ(),
@@ -329,7 +329,7 @@ public class LeopardGeckoArmorEventHandler {
     }
 
     /**
-     * 遘ｻ蜍暮溷ｺｦ菫ｮ豁｣繧呈峩譁ｰ
+     * 移動速度の補正を付け直す
      */
     private static void updateSpeedModifier(Player player, ItemStack belt) {
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -354,7 +354,7 @@ public class LeopardGeckoArmorEventHandler {
     }
 
     /**
-     * 遘ｻ蜍暮溷ｺｦ菫ｮ豁｣繧貞炎髯､
+     * 移動速度の補正を外す
      */
     private static void removeSpeedModifier(Player player) {
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);

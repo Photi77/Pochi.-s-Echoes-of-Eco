@@ -19,8 +19,8 @@
 | N-09 | 栄養 | 栄養→満腹度の同期を設定で ON にしても動かない | `vital.toml` で `enableNutritionHungerSync=true` | `NutritionHungerSyncHandler` がイベントバスに登録されていない。※1.21.1 にはなかった機能 | P1 | 未着手 |
 | N-10 | 栄養 | 食べ物を**どのレシピで**作っても、結果に材料の栄養の合計が書き込まれる（バニラのパンなども対象）。`quality_shapeless` では、レシピが書いた値をハンドラが上書きする | 小麦3つでパンを作り、ツールチップを見る | `CraftingNutritionInheritanceHandler`（1.21.11 で追加・未コミット）。1.21.1 の挙動ではない。**意図した変更かどうか、ユーザーに確認が必要** | P2 | 仕様（ユーザーが確認、2026-11-30） |
 | N-11 | 栄養 | 食べたときと、クラフトや精錬で、栄養の決め方が違う（食べたときは Resolver を使わない） | Registry にない独自の食べ物を食べる → 0、クラフトの材料にする → 推定値 | `FoodEatEventHandler` は NBT → Registry だけを見る。食べたときの処理は 1.21.1 と同じなので、移行のバグではない。設計の確認事項 | P2 | 確認待ち |
-| N-12 | 栄養 | 走っている間、ログが INFO で何度も出る | ダッシュし続ける | `ActionBasedConsumptionHandler` の 88、98 行目の `LOGGER.info`（1.21.1 と同じ） | P3 | 未着手 |
-| N-13 | 栄養 | 尻尾ベルトのメッセージと、一部のコメントが文字化けしている | ベルトを付けて満腹のときに食べる | Shift_JIS と UTF-8 の取り違えで、ソースの中の文字列が壊れている（`LeopardGeckoArmorEventHandler`、`ActionBasedConsumptionHandler`）。1.21.1 も同じ | P3 | 未着手 |
+| N-12 | 栄養 | 走っている間、ログが INFO で何度も出る | ダッシュし続ける | `ActionBasedConsumptionHandler` の 88、98 行目の `LOGGER.info`（1.21.1 と同じ） | P3 | 修正済み（未確認、2026-12-01） |
+| N-13 | 栄養 | 尻尾ベルトのメッセージと、一部のコメントが文字化けしている | ベルトを付けて満腹のときに食べる | Shift_JIS と UTF-8 の取り違えで、ソースの中の文字列が壊れている（`LeopardGeckoArmorEventHandler`、`ActionBasedConsumptionHandler`）。1.21.1 も同じ | P3 | 修正済み（未確認、2026-12-01） |
 | N-14 | アイテム | Vital Check のテクスチャが紫と黒になる | インベントリで見る | 起動ログ：`Missing textures in model pochimod:item/vital_check`。`textures/item/vital_check.png` がない | P3 | 未着手 |
 | N-15 | 栄養 | 設計にある「壊血病、痛風、糖尿病」などの病名が出ない | — | 1.21.1 にも 1.21.11 にも実装がない。レベルに応じてバニラの効果を付けるだけ。移行のバグではない | — | 記録のみ |
 | N-17 | 栄養 | 尻尾を切る（自切）が、手動でも自動でも発動しない。発動したとしても、再生中のまま戻らない | ベルトを付けて HP30%以下になる、または Shift を長押しする | ①ベルトに耐久値がない（最大耐久 0）ので、`耐久値 + 50 > 最大耐久` の判定で必ず止まる。②再生の残り時間を減らす `LeopardGeckoArmor.onArmorTick` を、どこからも呼んでいない（`@Override` でもない）。**どちらも 1.21.1 と同じ**で、移行のバグではない。直すには、耐久値を付けるかどうかを決める必要がある | P1 | 修正済み（未確認）。ユーザーの指示で直した（2026-11-30）。耐久値 250（自切5回分、仮の値）、修理は羽根、装備中に毎 tick onArmorTick を呼んで再生時間を進める |
