@@ -17,7 +17,7 @@ package pochimod.geo;
  * It is a pure function of (settings, x, z): no caches, no state, thread-safe.
  * Step 2 (rivers) will add a region cache on top of this.
  */
-public final class GeoMap {
+public final class GeoMap implements HeightSource {
     private final GeoSettings s;
     private final long sWarpX, sWarpZ, sCoast, sHills, sSite, sCont, sVel, sRidge, sBeltVar, sCluster;
 
@@ -36,6 +36,7 @@ public final class GeoMap {
         sCluster = Noise.hash(seed, 10, 0);
     }
 
+    @Override
     public GeoSettings settings() { return s; }
 
     // ------------------------------------------------------------------ plates
@@ -58,6 +59,7 @@ public final class GeoMap {
 
     // ------------------------------------------------------------------ sampling
 
+    @Override
     public GeoSample sample(double x, double z) {
         // 1. domain warp
         double ws = s.warpStrength();

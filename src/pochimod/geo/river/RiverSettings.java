@@ -12,7 +12,7 @@ public record RiverSettings(
         int cellSize,          // routing grid spacing in blocks
         int tileCells,         // cells per tile side (tile = cellSize * tileCells blocks)
         int marginCells,       // extra cells computed around a tile so lakes near its edge resolve
-                               // (needs ~0.8 x plateSize in blocks; 160 cells = 5120 for plateSize 6400)
+                               // (see marginCells(); 256 cells = 8192 blocks for plateSize 6400)
         double riverStartKm2,  // catchment area where a spring in the hills or mountains begins a river
         double springHeight,   // how far above the sea such a spring must lie
         double lowlandStartKm2,// catchment area where a river may begin on low ground
@@ -31,12 +31,16 @@ public record RiverSettings(
         double valleyIncision, // how deep a dry valley may cut below the original ground
         double breach,         // lowland: a rim up to this high is cut through; behind a higher one a lake remains
         double breachRise,     // how much more is cut per block of height (mountain streams cut gorges)
-        double meander         // meander strength for gentle rivers (0 = off)
+        double meander,        // meander strength for gentle rivers (0 = off)
+        boolean cutLoops       // end a drainage loop at its lowest cell (false only for worlds made before this existed)
 ) {
     public static RiverSettings defaults() {
-        return new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
-                1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0);
+        return new RiverSettings(32, 128, marginCells(6400), 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
+                1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, true);
     }
+
+    /** Margin that tiles need so that neighbouring tiles agree on the drainage (1.28 x plateSize). */
+    public static int marginCells(double plateSize) { return (int) Math.ceil(plateSize * 1.28 / 32); }
 
     public double valleyStartCells() { return valleyStartKm2 * 1e6 / ((double) cellSize * cellSize); }
 

@@ -1,11 +1,13 @@
 package net.pochi.pochimod.geo.river;
 
-import net.pochi.pochimod.geo.GeoMap;
+import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
@@ -52,14 +54,15 @@ public final class RiverNetwork {
     private static final double LAKE_DEPTH = 2;    // shallower hollows are not lakes
     private static final int SHALLOWS = 3;         // how many cells from such a depth the shallows reach
 
-    private final GeoMap geo;
+    private final HeightSource geo;
     private final RiverSettings rs;
     private final int C, T, M, N;
     private final double sea;
     private final long jitterSeed, sWarpX, sWarpZ;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, float[]> ground = new ConcurrentHashMap<>();   // tile -> sampled heights
 
-    public RiverNetwork(GeoMap geo, RiverSettings rs) {
+    public RiverNetwork(HeightSource geo, RiverSettings rs) {
         this.geo = geo;
         this.rs = rs;
         this.C = rs.cellSize();
@@ -73,7 +76,7 @@ public final class RiverNetwork {
     }
 
     public RiverSettings settings() { return rs; }
-    public GeoMap geo() { return geo; }
+    public HeightSource geo() { return geo; }
     public int tilesLoaded() { return tiles.size(); }
 
     // ------------------------------------------------------------------ tiles
@@ -83,6 +86,7 @@ public final class RiverNetwork {
         final byte[] recv;           // direction 0..7, -1 = outlet (ocean) or sink
         final boolean[] ocean;
         final double[] area;         // 0 = unknown, -1 = in progress
+        final boolean[] resolved;    // the path from here is known to contain no loop
         final float[] bed, width;    // known together with area; width 0 = dry
         final byte[] mainDonor;      // direction to the largest donor, -1 = none
         final double[] water;        // NaN = unknown
@@ -92,6 +96,7 @@ public final class RiverNetwork {
             recv = new byte[n];
             ocean = new boolean[n];
             area = new double[n];
+            resolved = new boolean[n];
             bed = new float[n];
             width = new float[n];
             mainDonor = new byte[n];
@@ -116,14 +121,40 @@ public final class RiverNetwork {
         return Math.floorMod(gz, T) * T + Math.floorMod(gx, T);
     }
 
+    /**
+     * Ground heights of the N x N cells from (gx0, gz0). Windows of neighbouring tiles overlap many
+     * times over, so the heights are sampled once per tile and shared.
+     */
+    private float[] window(int gx0, int gz0) {
+        int tx0 = Math.floorDiv(gx0, T), tz0 = Math.floorDiv(gz0, T);
+        int w = Math.floorDiv(gx0 + N - 1, T) - tx0 + 1, h = Math.floorDiv(gz0 + N - 1, T) - tz0 + 1;
+        float[][] parts = new float[w * h][];
+        IntStream.range(0, w * h).parallel().forEach(k -> parts[k] = groundOf(tx0 + k % w, tz0 + k / w));
+        float[] base = new float[N * N];
+        for (int j = 0; j < N; j++) {
+            int gz = gz0 + j, row = (Math.floorDiv(gz, T) - tz0) * w, lz = Math.floorMod(gz, T) * T;
+            for (int i = 0; i < N; i++) {
+                int gx = gx0 + i;
+                base[j * N + i] = parts[row + Math.floorDiv(gx, T) - tx0][lz + Math.floorMod(gx, T)];
+            }
+        }
+        return base;
+    }
+
+    private float[] groundOf(int tx, int tz) {
+        long key = ((long) tx << 32) ^ (tz & 0xFFFFFFFFL);
+        float[] known = ground.get(key);
+        if (known != null) return known;
+        float[] g = new float[T * T];
+        for (int j = 0; j < T; j++) for (int i = 0; i < T; i++)
+            g[j * T + i] = (float) geo.sample((tx * T + i + 0.5) * C, (tz * T + j + 0.5) * C).y();
+        float[] prev = ground.putIfAbsent(key, g);
+        return prev != null ? prev : g;
+    }
+
     private Tile computeTile(int tx, int tz) {
         int gx0 = tx * T - M, gz0 = tz * T - M;
-        float[] base = new float[N * N];
-        IntStream.range(0, N).parallel().forEach(j -> {
-            for (int i = 0; i < N; i++) {
-                base[j * N + i] = (float) geo.sample((gx0 + i + 0.5) * C, (gz0 + j + 0.5) * C).y();
-            }
-        });
+        float[] base = window(gx0, gz0);
 
         // search from the sea and the window border, lowest ground first
         byte[] recv = new byte[N * N];
@@ -234,11 +265,49 @@ public final class RiverNetwork {
         return r >= 0 && nx + DX[r] == gx && nz + DZ[r] == gz;
     }
 
+    /**
+     * Walks downstream and ends a drainage loop. Tiles can disagree where a basin is larger than their
+     * margin, and water would then circle between two of them. The lowest cell of such a loop becomes a
+     * sink, so the result does not depend on where the walk began. Every walk below calls this first;
+     * the upstream tree of a cell contains a loop only if the cell is on it.
+     */
+    private void cutLoop(int gx, int gz) {
+        if (!rs.cutLoops()) return;
+        List<int[]> path = new ArrayList<>();
+        Map<Long, Integer> seen = new HashMap<>();
+        int x = gx, z = gz;
+        while (true) {
+            Tile t = tileOf(x, z);
+            int o = localIndex(x, z);
+            if (t.resolved[o] || t.ocean[o] || t.recv[o] < 0) break;
+            Integer first = seen.put(((long) x << 32) ^ (z & 0xFFFFFFFFL), path.size());
+            if (first != null) {
+                int[] low = null;
+                for (int[] c : path.subList(first, path.size()))
+                    if (low == null || lower(c, low)) low = c;
+                tileOf(low[0], low[1]).recv[localIndex(low[0], low[1])] = -1;
+                break;
+            }
+            path.add(new int[]{x, z});
+            int d = t.recv[o];
+            x += DX[d];
+            z += DZ[d];
+        }
+        for (int[] c : path) tileOf(c[0], c[1]).resolved[localIndex(c[0], c[1])] = true;
+    }
+
+    private boolean lower(int[] a, int[] b) {
+        int byHeight = Double.compare(base(a[0], a[1]), base(b[0], b[1]));
+        if (byHeight != 0) return byHeight < 0;
+        return a[0] != b[0] ? a[0] < b[0] : a[1] < b[1];
+    }
+
     /** Upstream area in cells (including the cell itself). */
     public synchronized double area(int gx, int gz) {
         Tile t0 = tileOf(gx, gz);
         int o0 = localIndex(gx, gz);
         if (t0.area[o0] > 0) return t0.area[o0];
+        cutLoop(gx, gz);
 
         ArrayDeque<int[]> stack = new ArrayDeque<>();
         stack.push(new int[]{gx, gz, 0});
@@ -307,6 +376,7 @@ public final class RiverNetwork {
         Tile t0 = tileOf(gx, gz);
         int o0 = localIndex(gx, gz);
         if (!Double.isNaN(t0.water[o0])) return t0.water[o0];
+        cutLoop(gx, gz);
 
         List<int[]> chain = new ArrayList<>();
         int cx = gx, cz = gz;
