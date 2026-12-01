@@ -16,11 +16,11 @@ public class ModAttachments {
 
     /**
      * プレイヤーのバイタルデータ（栄養・水分）
-     * copyOnDeath: 死亡時にも保持
+     * 死んだときは引き継がず、初期値に戻る（エンドから戻るときは引き継ぐ）
      */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlayerVitalData>> PLAYER_VITAL =
             ATTACHMENT_TYPES.register("vital_data",
-                    () -> AttachmentType.serializable(PlayerVitalData::new).copyOnDeath().build());
+                    () -> AttachmentType.serializable(PlayerVitalData::new).build());
 
     /**
      * チャンクの土壌データ（農業システム）

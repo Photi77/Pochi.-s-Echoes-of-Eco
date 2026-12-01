@@ -34,7 +34,7 @@
 | 重い | 5（`deficiencySevere`） | 145（`excessSevere`） |
 
 水分は不足だけで、同じ値を使う。確認は 100 tick ごと（`effectCheckInterval`）、効果は 120 tick（`effectDuration`）。
-死んだとき、40（`respawnMinimum`）より低い値を 40 まで戻す。
+死んだときは、栄養も水分も初期値に戻る。
 付く効果の種類は `vital/VitalDeficiencyEffects` にある。
 
 ## 加工
