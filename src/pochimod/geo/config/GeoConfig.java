@@ -3,6 +3,7 @@ package pochimod.geo.config;
 import pochimod.geo.GeoSettings;
 import pochimod.geo.landform.WulingyuanSettings;
 import pochimod.geo.river.RiverSettings;
+import pochimod.geo.shape.StratovolcanoSettings;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,11 +22,12 @@ import java.util.function.Function;
  *
  * @param geo       its seed is ignored
  * @param wulingyuan shape of that landform
+ * @param stratovolcano size of those volcanoes
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
 public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
-                        SortedMap<String, Frequency> landforms) {
+                        StratovolcanoSettings stratovolcano, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -50,6 +52,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param wulingyuan(String name, double min, double max, Function<WulingyuanSettings, Number> get) {
         return new Param("wulingyuan." + name, min, max, c -> get.apply(c.wulingyuan).doubleValue());
+    }
+
+    private static Param volcano(String name, double min, double max, Function<StratovolcanoSettings, Number> get) {
+        return new Param("stratovolcano." + name, min, max, c -> get.apply(c.stratovolcano).doubleValue());
     }
 
     public static final List<Param> PARAMS = List.of(
@@ -87,12 +93,18 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             wulingyuan("riseMax", 40, 220, WulingyuanSettings::riseMax),
             wulingyuan("radiusMin", 200, 600, WulingyuanSettings::radiusMin),
             wulingyuan("radiusMax", 200, 600, WulingyuanSettings::radiusMax),
-            wulingyuan("jointSpacing", 16, 80, WulingyuanSettings::jointSpacing));
+            wulingyuan("jointSpacing", 16, 80, WulingyuanSettings::jointSpacing),
+            volcano("heightMin", 80, 450, StratovolcanoSettings::heightMin),
+            volcano("heightMax", 80, 450, StratovolcanoSettings::heightMax),
+            volcano("radiusMin", 300, 1300, StratovolcanoSettings::radiusMin),
+            volcano("radiusMax", 300, 1300, StratovolcanoSettings::radiusMax),
+            volcano("craterMin", 20, 200, StratovolcanoSettings::craterMin),
+            volcano("craterMax", 20, 200, StratovolcanoSettings::craterMax));
 
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
-                new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL)));
+                StratovolcanoSettings.defaults(), new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -101,7 +113,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new GeoSettings(0, 65, 63, 639, -10, 6400, 0.42, 650, 0.75, 1100, 700, 380, 0.92, 0.07, 0.035),
                 new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
-                WulingyuanSettings.defaults(), new TreeMap<>());
+                WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -131,6 +143,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("breachRise"), v.get("meander"), r.cutLoops()),
                 new WulingyuanSettings(v.get("wulingyuan.riseMin"), v.get("wulingyuan.riseMax"),
                         v.get("wulingyuan.radiusMin"), v.get("wulingyuan.radiusMax"), v.get("wulingyuan.jointSpacing")),
+                new StratovolcanoSettings(v.get("stratovolcano.heightMin"), v.get("stratovolcano.heightMax"),
+                        v.get("stratovolcano.radiusMin"), v.get("stratovolcano.radiusMax"),
+                        v.get("stratovolcano.craterMin"), v.get("stratovolcano.craterMax")),
                 new TreeMap<>(landforms));
     }
 
@@ -155,6 +170,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             bad.add("riverStartKm2 must not exceed lowlandStartKm2");
         if (c.wulingyuan.riseMin() > c.wulingyuan.riseMax()) bad.add("wulingyuan.riseMin must not exceed riseMax");
         if (c.wulingyuan.radiusMin() > c.wulingyuan.radiusMax()) bad.add("wulingyuan.radiusMin must not exceed radiusMax");
+        if (c.stratovolcano.heightMin() > c.stratovolcano.heightMax()) bad.add("stratovolcano.heightMin must not exceed heightMax");
+        if (c.stratovolcano.radiusMin() > c.stratovolcano.radiusMax()) bad.add("stratovolcano.radiusMin must not exceed radiusMax");
+        if (c.stratovolcano.craterMin() > c.stratovolcano.craterMax()) bad.add("stratovolcano.craterMin must not exceed craterMax");
         return bad;
     }
 }

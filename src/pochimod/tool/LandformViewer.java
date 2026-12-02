@@ -6,6 +6,7 @@ import pochimod.geo.config.GeoConfig;
 import pochimod.geo.landform.LandformColumn;
 import pochimod.geo.landform.Site;
 import pochimod.geo.river.TerrainColumn;
+import pochimod.geo.shape.Stratovolcano;
 import pochimod.geo.world.GeoColumn;
 import pochimod.geo.world.GeoWorld;
 
@@ -34,6 +35,9 @@ import java.util.stream.IntStream;
  *   near1..2.png  views from eye height in the gaps
  *   above.png     from just above the tops, towards the middle
  *   stats.txt     frequency, sizes, cost
+ *
+ * With --id stratovolcano (stage A): map, top, oblique, foot.png (from the foot towards the summit),
+ * profile.png (four cross sections) and stats.txt.
  */
 public final class LandformViewer {
     private static final int SKY = Viewer.rgb(176, 203, 232);
@@ -43,6 +47,7 @@ public final class LandformViewer {
     private final int[] h;              // top block of each column (water surface in water)
     private final byte[] kind;          // 0 land, 1 water, 2 rock of the landform, 3 its flat tops
     private final double[] ground;
+    private boolean volcano;            // colours of a volcano instead of sandstone
 
     private LandformViewer(GeoWorld w, int x0, int z0, int n) {
         this.w = w;
@@ -90,6 +95,7 @@ public final class LandformViewer {
             }
         }
         new File(out).mkdirs();
+        if (id.equals(Stratovolcano.ID)) { VolcanoView.run(seed, pick, range, out); return; }
         GeoWorld w = new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(id, Frequency.NORMAL)), List.of(),
                 pochimod.geo.landform.Landforms.modules(GeoConfig.defaults()));
         try (PrintStream log = new PrintStream(new File(out, "stats.txt"), "UTF-8")) {
@@ -212,7 +218,7 @@ public final class LandformViewer {
 
     // ------------------------------------------------------------------ maps
 
-    private static void map(GeoWorld w, List<Site> sites, int range, String out) throws IOException {
+    static void map(GeoWorld w, List<Site> sites, int range, String out) throws IOException {
         int size = 1000;
         double sc = 2.0 * range / size;
         var gs = w.settings();
@@ -236,7 +242,16 @@ public final class LandformViewer {
         ImageIO.write(img, "png", new File(out, "map.png"));
     }
 
-    private void top(String out) throws IOException {
+    LandformViewer(GeoWorld w, int x0, int z0, int n, boolean volcano) {
+        this(w, x0, z0, n);
+        this.volcano = volcano;
+    }
+
+    int top(int i, int j) { return h[j * n + i]; }
+
+    boolean water(int i, int j) { return kind[j * n + i] == 1; }
+
+    void top(String out) throws IOException {
         double[] y = new double[n * n];
         for (int k = 0; k < n * n; k++) y[k] = h[k];
         double[] shade = Viewer.hillshade(y, n, n, 1, 0.5);
@@ -258,6 +273,7 @@ public final class LandformViewer {
     /** Colour of block y in column k. */
     private int colour(int k, int y, boolean topFace) {
         if (kind[k] == 1) return y >= h[k] ? Viewer.rgb(58, 120, 190) : Viewer.rgb(120, 110, 90);
+        if (volcano) return volcanoColour(k, y, topFace);
         if (topFace && kind[k] != 2) {
             double p = Noise.hash01(5, k % n, k / n);
             return kind[k] == 3 ? (p < 0.6 ? Viewer.rgb(70, 112, 52) : Viewer.rgb(92, 132, 66))
@@ -268,6 +284,22 @@ public final class LandformViewer {
         int bed = Math.floorDiv(y, 1);
         int i = (int) (Noise.hash01(77, Math.floorDiv(bed, 3) + (Noise.hash01(78, bed, 0) < 0.25 ? 1 : 0), 1) * BEDS.length);
         return Viewer.shadeRgb(BEDS[i], 0.94 + 0.1 * Noise.hash01(6, k, y));
+    }
+
+    /** Grass low down, bare grey rock where steep or high, snow at the top. */
+    private int volcanoColour(int k, int y, boolean topFace) {
+        int i = k % n, j = k / n;
+        double steep = 0;
+        if (i > 0 && j > 0 && i < n - 1 && j < n - 1)
+            steep = Math.max(Math.abs(h[k + 1] - h[k - 1]), Math.abs(h[k + n] - h[k - n])) / 2.0;
+        double p = Noise.hash01(5, i, j);
+        if (y > 455 + 25 * p && (topFace || y > h[k] - 2)) return Viewer.rgb(236, 238, 242);
+        boolean bare = y > 360 + 40 * p || steep > 1.4 + p;
+        if (topFace && !bare) return p < 0.5 ? Viewer.rgb(88, 130, 62) : Viewer.rgb(98, 142, 70);
+        if (y > h[k] - 4 && !bare) return Viewer.rgb(118, 92, 66);
+        int band = (int) (Noise.hash01(79, Math.floorDiv(y, 4), 0) * 3);
+        int[] rock = {Viewer.rgb(122, 118, 114), Viewer.rgb(104, 98, 96), Viewer.rgb(136, 126, 116)};
+        return Viewer.shadeRgb(rock[band], 0.94 + 0.1 * Noise.hash01(6, k, y));
     }
 
     // ------------------------------------------------------------------ perspective views
@@ -313,7 +345,7 @@ public final class LandformViewer {
     }
 
     /** Ray casting through the block columns. Coordinates are relative to the picture's area. */
-    private void view(String out, String name, int W, int H, double ex, double ey, double ez,
+    void view(String out, String name, int W, int H, double ex, double ey, double ez,
                       double tx, double ty, double tz, double fov) throws IOException {
         double fx = tx - ex, fy = ty - ey, fz = tz - ez, fl = Math.sqrt(fx * fx + fy * fy + fz * fz);
         double ax = fx / fl, ay = fy / fl, az = fz / fl;

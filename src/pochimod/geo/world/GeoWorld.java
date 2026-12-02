@@ -41,7 +41,7 @@ public final class GeoWorld {
 
     public static GeoWorld of(long seed, GeoConfig config) {
         return WORLDS.computeIfAbsent(new Key(seed, config),
-                k -> new GeoWorld(seed, config, Landforms.SHAPES, Landforms.modules(config)));
+                k -> new GeoWorld(seed, config, Landforms.shapes(config, config.geo().withSeed(seed)), Landforms.modules(config)));
     }
 
     /** Call when the server stops, so a new world with another seed does not keep old caches. */
@@ -63,7 +63,7 @@ public final class GeoWorld {
         GeoMap map = new GeoMap(gs);
         this.geo = ShapedTerrain.of(map, shapes);
         this.net = new RiverNetwork(geo, config.river());
-        this.landforms = new LandformLayer(map, modules, config);
+        this.landforms = new LandformLayer(geo, modules, config);   // stage A shapes count: no pillars on a volcano
         this.sVariant = Noise.hash(seed, 70, 1);
     }
 
