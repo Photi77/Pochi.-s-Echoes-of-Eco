@@ -25,6 +25,6 @@ public final class Landforms {
 
     /** After rivers (stage C), shaped by the world's settings. Each is off unless the settings list it. */
     public static List<LandformModule> modules(GeoConfig config) {
-        return List.of(new Wulingyuan(config.wulingyuan()));
+        return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst()));
     }
 }

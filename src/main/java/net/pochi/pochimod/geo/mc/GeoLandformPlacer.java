@@ -32,6 +32,7 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
+    public static final String TOWER_KARST = "tower_karst";
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
@@ -43,6 +44,12 @@ public final class GeoLandformPlacer {
             Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
             Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
             Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+
+    /** Beds of grey limestone with a few white ones. */
+    private static final BlockState[] LIMESTONE = {
+            Blocks.STONE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.STONE.defaultBlockState(),
+            Blocks.DIORITE.defaultBlockState(), Blocks.STONE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
+            Blocks.ANDESITE.defaultBlockState()};
 
     /** Lava flows and ash beds of a stratovolcano. */
     private static final BlockState[] VOLCANIC = {
@@ -91,20 +98,27 @@ public final class GeoLandformPlacer {
      * Inside a site, dry columns get the landform's biome from a little below the ground upwards. Done
      * after the noise step and before the surface rules, which already look at it.
      */
-    public static void biomes(ChunkAccess chunk, GeoWorld world, Holder<Biome> biome) {
+    public static void biomes(ChunkAccess chunk, GeoWorld world, java.util.Map<String, Holder<Biome>> byModule) {
         ChunkPos cp = chunk.getPos();
         int qx0 = QuartPos.fromBlock(cp.getMinBlockX()), qz0 = QuartPos.fromBlock(cp.getMinBlockZ());
         int[] from = new int[16];
+        @SuppressWarnings("unchecked")
+        Holder<Biome>[] which = new Holder[16];
         boolean any = false;
         for (int i = 0; i < 16; i++) {
             int x = QuartPos.toBlock(qx0 + (i & 3)) + 2, z = QuartPos.toBlock(qz0 + (i >> 2)) + 2;
             GeoColumn c = world.column(x, z);
-            boolean inside = c.terrain().kind() == TerrainColumn.Kind.LAND && WULINGYUAN.equals(world.landforms().siteAt(x + 0.5, z + 0.5));
+            String id = c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
+            which[i] = id == null ? null : byModule.get(id);
+            boolean inside = which[i] != null;
             from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;
             any |= inside;
         }
         if (!any) return;
-        BiomeResolver keep = (qx, qy, qz, sampler) -> qy >= from[(qx - qx0) + 4 * (qz - qz0)] ? biome : chunk.getNoiseBiome(qx, qy, qz);
+        BiomeResolver keep = (qx, qy, qz, sampler) -> {
+            int i = (qx - qx0) + 4 * (qz - qz0);
+            return qy >= from[i] ? which[i] : chunk.getNoiseBiome(qx, qy, qz);
+        };
         chunk.fillBiomesFromNoise(keep, null);
     }
 
@@ -124,7 +138,7 @@ public final class GeoLandformPlacer {
                 for (int y = from; y <= to; y++) {
                     BlockState s = get(chunk, lx, y, lz);
                     if (s == null || !s.is(BlockTags.BASE_STONE_OVERWORLD)) continue;
-                    set(chunk, lx, y, lz, bed(seed, x, y, z));
+                    set(chunk, lx, y, lz, bed(TOWER_KARST.equals(f.module()) ? LIMESTONE : BEDS, seed, x, y, z));
                 }
             }
     }
@@ -144,11 +158,11 @@ public final class GeoLandformPlacer {
     }
 
     /** Beds about 3 blocks thick, the same everywhere at one height, with a few blocks of the next bed mixed in. */
-    private static BlockState bed(long seed, int x, int y, int z) {
+    private static BlockState bed(BlockState[] beds, long seed, int x, int y, int z) {
         long b = Math.floorDiv(y, 3);
         if (Noise.hash01(seed + 61, y, 0) < 0.25) b++;
         if (Noise.hash01(seed + 62, x * 31L + z, y) < 0.08) b++;
-        return BEDS[(int) (Noise.hash01(seed + 63, b, 1) * BEDS.length)];
+        return beds[(int) (Noise.hash01(seed + 63, b, 1) * beds.length)];
     }
 
     private static BlockState get(ChunkAccess chunk, int lx, int y, int lz) {

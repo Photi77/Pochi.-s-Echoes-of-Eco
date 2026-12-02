@@ -22,12 +22,22 @@ import java.util.Objects;
  * envelope covers the rock, and a chunk stays within the time budget.
  */
 final class WulingyuanChecks {
-    private static final String ID = "wulingyuan";
+    private static String ID = "wulingyuan";
     private static final double BUDGET_MS = 10;
 
     private WulingyuanChecks() {}
 
     static int run(long seed) {
+        int fails = 0;
+        for (String id : List.of("wulingyuan", "tower_karst")) {
+            ID = id;
+            fails += runOne(seed);
+        }
+        ID = "wulingyuan";
+        return fails;
+    }
+
+    private static int runOne(long seed) {
         GeoWorld a = world(seed, Frequency.NORMAL), b = world(seed, Frequency.NORMAL), plain = world(seed, Frequency.NONE);
         List<Site> sites = a.landforms().sites(ID, -24000, -24000, 24000, 24000);
         sites.sort(Comparator.comparingDouble(s -> Math.hypot(s.x(), s.z())));
@@ -73,7 +83,7 @@ final class WulingyuanChecks {
             worst = Math.max(worst, miss);
         }
         double ms = slowest(a.seed(), s);
-        System.out.printf(Locale.ROOT, "9. wulingyuan (%.0f, %.0f): %d columns, order %d differ, broken %d, water plans changed %d, "
+        System.out.printf(Locale.ROOT, "9. " + ID + " (%.0f, %.0f): %d columns, order %d differ, broken %d, water plans changed %d, "
                         + "rock within 4 blocks of water %d, not covered by the envelope %d (worst %.1f), slowest 8x8 chunks %.2f ms/chunk%n",
                 s.x(), s.z(), hit, order, broken, plans, near, bare, worst, ms);
         // a few columns at the foot of a wall may lack up to 4 blocks

@@ -37,8 +37,11 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
         if (world == null) return;
         GeoLandformPlacer.trim(chunk, world);
-        region.registryAccess().lookupOrThrow(Registries.BIOME).get(ModBiomes.WULINGYUAN)
-                .ifPresent(biome -> GeoLandformPlacer.biomes(chunk, world, biome));
+        var registry = region.registryAccess().lookupOrThrow(Registries.BIOME);
+        java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> byModule = new java.util.HashMap<>();
+        registry.get(ModBiomes.WULINGYUAN).ifPresent(b -> byModule.put(GeoLandformPlacer.WULINGYUAN, b));
+        registry.get(ModBiomes.TOWER_KARST).ifPresent(b -> byModule.put(GeoLandformPlacer.TOWER_KARST, b));
+        if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
         GeoWaterPlacer.place(chunk, world);
     }
 

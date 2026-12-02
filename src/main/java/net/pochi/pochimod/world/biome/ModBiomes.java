@@ -42,6 +42,9 @@ public class ModBiomes {
      */
     public static final ResourceKey<Biome> WULINGYUAN = register("wulingyuan");
 
+    /** Limestone towers (geo/landform/TowerKarst). Written by hand like WULINGYUAN: warm and wet, never chosen by climate. */
+    public static final ResourceKey<Biome> TOWER_KARST = register("tower_karst");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

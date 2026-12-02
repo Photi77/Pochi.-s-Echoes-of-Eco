@@ -41,7 +41,7 @@ public final class McSimTest {
                 for (int x = bx - 3; x <= bx + 2; x++) {
                     GeoColumn c = w.column(x, z);
                     TerrainColumn ref = big.column(x + 0.5, z + 0.5, c.terrain().baseY());
-                    double d = Math.abs(ref.terrainY() - c.terrainY());
+                    double d = Math.abs(ref.terrainY() - c.terrain().terrainY());   // the river step only: landforms come later
                     boolean same = d < 1e-9 && ref.kind() == c.terrain().kind()
                             && (Double.isNaN(ref.waterY()) == Double.isNaN(c.terrain().waterY()))
                             && (Double.isNaN(ref.waterY()) || Math.abs(ref.waterY() - c.terrain().waterY()) < 1e-9);

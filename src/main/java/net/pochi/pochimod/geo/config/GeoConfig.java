@@ -1,8 +1,10 @@
 package net.pochi.pochimod.geo.config;
 
 import net.pochi.pochimod.geo.GeoSettings;
+import net.pochi.pochimod.geo.landform.TowerKarstSettings;
 import net.pochi.pochimod.geo.landform.WulingyuanSettings;
 import net.pochi.pochimod.geo.river.RiverSettings;
+import net.pochi.pochimod.geo.shape.CalderaSettings;
 import net.pochi.pochimod.geo.shape.StratovolcanoSettings;
 
 import java.util.ArrayList;
@@ -23,11 +25,14 @@ import java.util.function.Function;
  * @param geo       its seed is ignored
  * @param wulingyuan shape of that landform
  * @param stratovolcano size of those volcanoes
+ * @param caldera   size of calderas, a share of the stratovolcanoes
+ * @param towerKarst size of tower karst
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
 public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
-                        StratovolcanoSettings stratovolcano, SortedMap<String, Frequency> landforms) {
+                        StratovolcanoSettings stratovolcano, CalderaSettings caldera,
+                        TowerKarstSettings towerKarst, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -56,6 +61,14 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param volcano(String name, double min, double max, Function<StratovolcanoSettings, Number> get) {
         return new Param("stratovolcano." + name, min, max, c -> get.apply(c.stratovolcano).doubleValue());
+    }
+
+    private static Param caldera(String name, double min, double max, Function<CalderaSettings, Number> get) {
+        return new Param("caldera." + name, min, max, c -> get.apply(c.caldera).doubleValue());
+    }
+
+    private static Param karst(String name, double min, double max, Function<TowerKarstSettings, Number> get) {
+        return new Param("tower_karst." + name, min, max, c -> get.apply(c.towerKarst).doubleValue());
     }
 
     public static final List<Param> PARAMS = List.of(
@@ -99,12 +112,23 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             volcano("radiusMin", 300, 1300, StratovolcanoSettings::radiusMin),
             volcano("radiusMax", 300, 1300, StratovolcanoSettings::radiusMax),
             volcano("craterMin", 20, 200, StratovolcanoSettings::craterMin),
-            volcano("craterMax", 20, 200, StratovolcanoSettings::craterMax));
+            volcano("craterMax", 20, 200, StratovolcanoSettings::craterMax),
+            caldera("diameterMin", 200, 1300, CalderaSettings::diameterMin),
+            caldera("diameterMax", 200, 1300, CalderaSettings::diameterMax),
+            caldera("depthMin", 30, 250, CalderaSettings::depthMin),
+            caldera("depthMax", 30, 250, CalderaSettings::depthMax),
+            karst("heightMin", 15, 150, TowerKarstSettings::heightMin),
+            karst("heightMax", 15, 150, TowerKarstSettings::heightMax),
+            karst("radiusMin", 200, 800, TowerKarstSettings::radiusMin),
+            karst("radiusMax", 200, 800, TowerKarstSettings::radiusMax),
+            karst("spacing", 40, 160, TowerKarstSettings::spacing));
 
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
-                StratovolcanoSettings.defaults(), new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL)));
+                StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
+                new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL, "caldera", Frequency.NORMAL,
+                        "tower_karst", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -113,7 +137,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new GeoSettings(0, 65, 63, 639, -10, 6400, 0.42, 650, 0.75, 1100, 700, 380, 0.92, 0.07, 0.035),
                 new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
-                WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), new TreeMap<>());
+                WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), CalderaSettings.defaults(),
+                TowerKarstSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -146,6 +171,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new StratovolcanoSettings(v.get("stratovolcano.heightMin"), v.get("stratovolcano.heightMax"),
                         v.get("stratovolcano.radiusMin"), v.get("stratovolcano.radiusMax"),
                         v.get("stratovolcano.craterMin"), v.get("stratovolcano.craterMax")),
+                new CalderaSettings(v.get("caldera.diameterMin"), v.get("caldera.diameterMax"),
+                        v.get("caldera.depthMin"), v.get("caldera.depthMax")),
+                new TowerKarstSettings(v.get("tower_karst.heightMin"), v.get("tower_karst.heightMax"),
+                        v.get("tower_karst.radiusMin"), v.get("tower_karst.radiusMax"), v.get("tower_karst.spacing")),
                 new TreeMap<>(landforms));
     }
 
@@ -173,6 +202,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.stratovolcano.heightMin() > c.stratovolcano.heightMax()) bad.add("stratovolcano.heightMin must not exceed heightMax");
         if (c.stratovolcano.radiusMin() > c.stratovolcano.radiusMax()) bad.add("stratovolcano.radiusMin must not exceed radiusMax");
         if (c.stratovolcano.craterMin() > c.stratovolcano.craterMax()) bad.add("stratovolcano.craterMin must not exceed craterMax");
+        if (c.caldera.diameterMin() > c.caldera.diameterMax()) bad.add("caldera.diameterMin must not exceed diameterMax");
+        if (c.caldera.depthMin() > c.caldera.depthMax()) bad.add("caldera.depthMin must not exceed depthMax");
+        if (c.towerKarst.heightMin() > c.towerKarst.heightMax()) bad.add("tower_karst.heightMin must not exceed heightMax");
+        if (c.towerKarst.radiusMin() > c.towerKarst.radiusMax()) bad.add("tower_karst.radiusMin must not exceed radiusMax");
         return bad;
     }
 }

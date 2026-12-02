@@ -33,5 +33,7 @@ public class ModOverworldRareRegion extends Region {
        // counts it as possible and decorates it where GeoLandformPlacer puts it.
        Climate.Parameter far = Climate.Parameter.point(10f);
        mapper.accept(Pair.of(Climate.parameters(far, far, far, far, far, far, 0f), ModBiomes.WULINGYUAN));
+       Climate.Parameter farther = Climate.Parameter.point(11f);
+       mapper.accept(Pair.of(Climate.parameters(farther, farther, farther, farther, farther, farther, 0f), ModBiomes.TOWER_KARST));
     }
 }

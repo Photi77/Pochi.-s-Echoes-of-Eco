@@ -17,11 +17,14 @@ public final class Landforms {
     public static List<ShapeModule> shapes(GeoConfig config, GeoSettings seeded) {
         Frequency f = config.landforms().getOrDefault(Stratovolcano.ID, Frequency.NONE);
         if (f == Frequency.NONE) return List.of();
-        return List.of(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance));
+        // calderas are a share of the volcanoes: about 6 / 15 / 25 % for rare / normal / common
+        double calderas = 0.25 * config.landforms().getOrDefault(Stratovolcano.CALDERA, Frequency.NONE).chance;
+        return List.of(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
+                config.river()::breach));
     }
 
     /** After rivers (stage C), shaped by the world's settings. Each is off unless the settings list it. */
     public static List<LandformModule> modules(GeoConfig config) {
-        return List.of(new Wulingyuan(config.wulingyuan()));
+        return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst()));
     }
 }
