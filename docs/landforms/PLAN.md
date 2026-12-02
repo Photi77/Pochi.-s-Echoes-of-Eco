@@ -325,3 +325,13 @@ interface LandformModule {                      // 段C
 - 形の数値は `geo.json` の `wulingyuan.*` に入れた。ワールドごとに固定されるので、あとで既定値を変えても既存ワールドは変わらない
 - 3.4 のマイクラ側（切り取り、バイオーム、岩）を作った。バイオームは `getNoiseBiome` の mixin ではなく、チャンクの生成中に書き換える形にした（TerraBlender と同じ場所に入らずに済む）
 - `depth` と `preliminary_surface_level` の密度関数を、ランドフォームの無い列では同じ値のまま変えた
+- 新しいワールドの既定を `normal` にした（`GeoConfig.defaults()`）。`geo.json` の `landforms` に無い既存ワールドには出ない
+
+## 11. TerraBlender の扱い（2026-12-02 決定）
+
+Biomes O' Plenty は依存に入っていない。入っているのは TerraBlender で、次の2つをしている。
+
+- 自作バイオーム8つを、地域ごとにバニラのバイオームと入れ替えて置く（`ModOverworldCommonRegion` / `ModOverworldRareRegion`）
+- 自作の表面ルールを差し込む（`SurfaceRuleManager`、`ModSurfaceRules`）
+
+決定：自作バイオームをすべてランドフォームとして作り直してから、TerraBlender を外す。それまでは残す。外すときは、`possibleBiomes` への登録（今は武陵源を地域に登録して済ませている）と表面ルールを自前で持つ必要がある。既存ワールドでは、まだ生成していない場所のバイオームの並びが変わる見込み

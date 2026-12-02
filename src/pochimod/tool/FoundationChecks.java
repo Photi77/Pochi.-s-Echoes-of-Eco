@@ -160,7 +160,7 @@ final class FoundationChecks {
     private static int settings(long seed) {
         int fails = 0;
         GeoConfig def = GeoConfig.defaults();
-        if (!GeoConfig.of(def.values(), Map.of()).equals(def) || !GeoConfig.of(Map.of(), Map.of()).equals(def)) fails++;
+        if (!GeoConfig.of(def.values(), def.landforms()).equals(def) || !GeoConfig.of(Map.of(), def.landforms()).equals(def)) fails++;
         if (!GeoConfig.problems(def.values()).isEmpty()) fails++;
         List<Map<String, Double>> refused = List.of(Map.of("plateSize", 1.0), Map.of("plateSize", Double.NaN),
                 Map.of("typo", 1.0), Map.of("marginCells", 200.0), Map.of("marginCells", 300.5),

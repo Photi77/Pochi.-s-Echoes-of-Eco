@@ -47,11 +47,11 @@
 
 ## 設定（`geo.json`）
 
-ワールドを作るときに決まり、あとから変えない。`landforms` に `"wulingyuan"` が無いワールドには出ない。
+ワールドを作るときに決まり、あとから変えない。新しいワールドの既定は `normal`。`landforms` に `"wulingyuan"` が無いワールド（武陵源より前に作ったもの）には出ない。
 
 | 名前 | 既定 | 範囲 | 意味 |
 |---|---|---|---|
-| `landforms.wulingyuan` | なし | none / rare / common / normal | 出る頻度（候補が採用される確率 0.25 / 0.6 / 1） |
+| `landforms.wulingyuan` | normal | none / rare / normal / common | 出る頻度（候補が採用される確率 0 / 0.25 / 0.6 / 1） |
 | `wulingyuan.riseMin` / `riseMax` | 90 / 150 | 40〜220 | 台地がサイトの平均の地面より何ブロック高いか |
 | `wulingyuan.radiusMin` / `radiusMax` | 400 / 600 | 200〜600 | サイトの半径 |
 | `wulingyuan.jointSpacing` | 34 | 16〜80 | 主な割れ目の平均の間隔（直交する割れ目はその0.88倍）。小さいほど柱が細く多い |
