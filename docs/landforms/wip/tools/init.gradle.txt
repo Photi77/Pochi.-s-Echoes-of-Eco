@@ -1,0 +1,1 @@
+gradle.allprojects { afterEvaluate { p -> if (p.extensions.findByName('neoForge')) { p.neoForge.runs.named('server') { gameDirectory = new File('C:/Users/20171/AppData/Local/Temp/claude/3da55f28cd4dcaa5/91af2b7e-7521-47d4-bb52-8880deab7adc/scratchpad/game') } } } }

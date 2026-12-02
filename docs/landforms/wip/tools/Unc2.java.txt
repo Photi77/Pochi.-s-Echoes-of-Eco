@@ -1,0 +1,8 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import java.util.*;
+public class Unc2{public static void main(String[] a){long seed=Long.parseLong(a[0]);GeoConfig c=GeoConfig.of(Map.of(),Map.of(a[3],Frequency.NORMAL));GeoWorld w=new GeoWorld(seed,c,List.of(),Landforms.modules(GeoConfig.defaults()));
+ var s=w.landforms().sites(a[3],-40000,-40000,40000,40000);s.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));Site t=s.stream().min(Comparator.comparingDouble(q->Math.hypot(q.x()-Double.parseDouble(a[1]),q.z()-Double.parseDouble(a[2])))).get();int R=(int)t.radius(),n=0;
+ for(int z=(int)t.z()-R;z<t.z()+R;z++)for(int x=(int)t.x()-R;x<t.x()+R;x++){var g=w.column(x,z);var f=g.landform();if(f==null||f.exact()<=g.terrain().terrainY()+1)continue;
+  int ax=Math.floorDiv(x,4)*4,az=Math.floorDiv(z,4)*4;double fx=(x-ax)/4.0,fz=(z-az)/4.0;double[] e=new double[4];for(int k=0;k<4;k++)e[k]=w.column(ax+4*(k&1),az+4*(k>>1)).terrainY();
+  double in=(e[0]*(1-fx)+e[1]*fx)*(1-fz)+(e[2]*(1-fx)+e[3]*fx)*fz;if(in<f.exact()-1&&n++<10){StringBuilder sb=new StringBuilder();for(int k=0;k<4;k++){var q=w.column(ax+4*(k&1),az+4*(k>>1));sb.append(String.format(" [%.0f %s bank %.0f kind %s]",q.terrainY(),q.landform()==null?"null":String.format("%.0f",q.landform().exact()),q.terrain().bank(),q.terrain().kind()));}
+   System.out.printf("%d,%d exact %.1f ground %.1f bank %.0f in %.1f |%s%n",x,z,f.exact(),g.terrain().terrainY(),g.terrain().bank(),in,sb);}}
+ System.out.println("uncovered "+n);}}
