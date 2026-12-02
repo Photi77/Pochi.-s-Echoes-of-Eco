@@ -1,5 +1,6 @@
 package pochimod.geo.landform;
 
+import pochimod.geo.config.GeoConfig;
 import pochimod.geo.shape.ShapeModule;
 
 import java.util.List;
@@ -11,6 +12,8 @@ public final class Landforms {
     /** Before rivers (stage A). */
     public static final List<ShapeModule> SHAPES = List.of();
 
-    /** After rivers (stage C). Each is off unless the world's GeoConfig lists it. */
-    public static final List<LandformModule> MODULES = List.of(new Wulingyuan());
+    /** After rivers (stage C), shaped by the world's settings. Each is off unless the settings list it. */
+    public static List<LandformModule> modules(GeoConfig config) {
+        return List.of(new Wulingyuan(config.wulingyuan()));
+    }
 }

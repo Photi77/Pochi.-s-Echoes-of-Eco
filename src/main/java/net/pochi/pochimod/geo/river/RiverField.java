@@ -177,6 +177,7 @@ public final class RiverField {
         double wallVar = 0.65 + 0.7 * (0.5 + 0.5 * Noise.fbm(sWall, x / 140.0, z / 140.0, 3));
 
         // lake here (NaN = none), and the shores of lakes nearby
+        double bank = TerrainColumn.MAX_BANK;
         double lake = Double.NaN, shore = Double.NEGATIVE_INFINITY;
         if (lakes[b].length > 0) {
             double margin = 14 + 12 * Noise.fbm(sShore, x / 60.0, z / 60.0, 2);
@@ -184,6 +185,7 @@ public final class RiverField {
             double lz = qz + 30 * Noise.fbm(sShore + 2, x / 110.0, z / 110.0, 2);
             for (LakeCell k : lakes[b]) {
                 double dk = cellDistance(k, lx, lz);
+                bank = Math.min(bank, Math.max(0, dk - margin));
                 if (dk < margin && !(lake >= k.level)) lake = k.level;
             }
             for (LakeCell k : lakes[b]) {
@@ -224,6 +226,7 @@ public final class RiverField {
                     double tm = len2 > 0 ? Math.max(0, Math.min(1, ((mx - s.px) * ex + (mz - s.pz) * ez) / len2)) : 0;
                     dc = Math.hypot(mx - (s.px + tm * ex), mz - (s.pz + tm * ez));
                 }
+                bank = Math.min(bank, Math.max(0, dc - half));
                 double fp = s.halfFloodplain * plainVar;
                 if (d < half + fp || dc < half) {
                     v = w + 1;
@@ -266,11 +269,11 @@ public final class RiverField {
             terrain = Math.min(terrain, chanBed);
             if (!(lake >= chanWater - 0.5))
                 return new TerrainColumn(baseY, terrain, Math.max(chanWater, terrain),
-                        TerrainColumn.Kind.RIVER, chanWidth, chanGrad);
+                        TerrainColumn.Kind.RIVER, chanWidth, chanGrad, 0);
         }
-        if (terrain < lake) return new TerrainColumn(baseY, terrain, lake, TerrainColumn.Kind.LAKE, 0, 0);
-        if (terrain <= sea) return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0);
-        return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0);
+        if (terrain < lake) return new TerrainColumn(baseY, terrain, lake, TerrainColumn.Kind.LAKE, 0, 0, 0);
+        if (terrain <= sea) return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0, 0);
+        return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, bank);
     }
 
     /** Distance from a point to a lake cell's square. */

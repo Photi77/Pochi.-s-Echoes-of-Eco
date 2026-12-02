@@ -36,6 +36,12 @@ public class ModBiomes {
 
     public static final ResourceKey<Biome> NATRON_LAKE_BIOME = register("natron_lake_biome");
 
+    /**
+     * Sandstone pillars (geo/landform/Wulingyuan). Written by hand in src/main/resources, not by datagen:
+     * a copy of vanilla taiga, warmer. It is never chosen by climate; GeoLandformPlacer sets it inside the sites.
+     */
+    public static final ResourceKey<Biome> WULINGYUAN = register("wulingyuan");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

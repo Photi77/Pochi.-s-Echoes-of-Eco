@@ -17,7 +17,14 @@ import pochimod.geo.river.TerrainColumn;
  * pillar is kept, lowered or removed as a whole.
  */
 public final class Wulingyuan implements LandformModule {
-    private static final double SPACING_U = 34, SPACING_V = 30;     // mean distance between joints
+    private final WulingyuanSettings set;
+    private final double spacingU, spacingV;                        // mean distance between joints
+
+    public Wulingyuan(WulingyuanSettings settings) {
+        this.set = settings;
+        this.spacingU = settings.jointSpacing();
+        this.spacingV = settings.jointSpacing() * 30 / 34;
+    }
     private static final double OPENING = 26;                       // half width gained per unit of erosion
     private static final double MAX_HALF = 13;                      // widest half gap
     private static final double RIM = 64;                           // no block has its centre closer to the site edge
@@ -33,7 +40,7 @@ public final class Wulingyuan implements LandformModule {
 
     @Override public int spacing() { return 1600; }
 
-    @Override public int maxRadius() { return 600; }
+    @Override public int maxRadius() { return (int) Math.ceil(set.radiusMax()); }
 
     // ------------------------------------------------------------------ where
 
@@ -44,7 +51,7 @@ public final class Wulingyuan implements LandformModule {
         // stands in for the sandstone province until there is a geology field
         long sRock = Noise.hash(ground.settings().seed(), 95, 1);
         if (Noise.fbm(sRock, x / 4200.0, z / 4200.0, 2) < -0.08) return null;
-        double r = 400 + 200 * Noise.hash01(seed, 1, 0);
+        double r = set.radiusMin() + (set.radiusMax() - set.radiusMin()) * Noise.hash01(seed, 1, 0);
         double sum = c.y(), lo = c.y(), hi = c.y();
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4;
@@ -128,7 +135,7 @@ public final class Wulingyuan implements LandformModule {
     private LandformColumn shape(Site s, double x, double z, TerrainColumn t) {
         long seed = s.seed();
         double ground = t.terrainY();
-        double rise = 90 + 60 * Noise.hash01(seed, 2, 0);          // plateau above the mean ground
+        double rise = set.riseMin() + (set.riseMax() - set.riseMin()) * Noise.hash01(seed, 2, 0);          // plateau above the mean ground
         double level = s.level() + rise;
         if (ground >= level + 6 || t.bank() < CLEARANCE / 3 || ground < SHORE + CLEARANCE / 3) return null;
 
@@ -147,9 +154,9 @@ public final class Wulingyuan implements LandformModule {
 
         // cross joints end at the main joints: every strip between two main joints has its own
         long su = seed + 31;
-        Joints ju = new Joints(su, u, SPACING_U);
+        Joints ju = new Joints(su, u, spacingU);
         long sv = Noise.hash(seed + 32, ju.cell, 0);
-        Joints jv = new Joints(sv, v, SPACING_V);
+        Joints jv = new Joints(sv, v, spacingV);
         double[] d = {u - ju.lo, ju.hi - u, v - jv.lo, jv.hi - v};
         double[] w = {half(su, ju.cell, v, e, 0.10, 0.42), half(su, ju.cell + 1, v, e, 0.10, 0.42),
                 half(sv, jv.cell, u, e, 0.34, 0.42), half(sv, jv.cell + 1, u, e, 0.34, 0.42)};

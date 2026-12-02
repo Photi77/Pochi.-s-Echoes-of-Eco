@@ -1,5 +1,6 @@
 package net.pochi.pochimod.geo.mc.mixin;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -10,12 +11,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
 import net.pochi.pochimod.geo.world.GeoWorld;
+import net.pochi.pochimod.world.biome.ModBiomes;
 
 /**
- * Places water right before the surface rules of each chunk, and repairs beds and banks after the carvers.
+ * Right before the surface rules of each chunk: cuts landforms to their exact shape, then places water.
+ * After the surface rules: colours the rock of landforms. After the carvers: repairs beds and banks.
  *
  * VERIFY on 1.21.11: the 4-argument public buildSurface(WorldGenRegion, StructureManager, RandomState, ChunkAccess)
  * still exists (there is also a 7-argument overload; the descriptor below picks the 4-argument one).
@@ -31,7 +35,22 @@ public abstract class NoiseBasedChunkGeneratorMixin {
     private void pochimod$placeRiverWater(WorldGenRegion region, StructureManager structures, RandomState random,
                                           ChunkAccess chunk, CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world != null) GeoWaterPlacer.place(chunk, world);
+        if (world == null) return;
+        GeoLandformPlacer.trim(chunk, world);
+        region.registryAccess().lookupOrThrow(Registries.BIOME).get(ModBiomes.WULINGYUAN)
+                .ifPresent(biome -> GeoLandformPlacer.biomes(chunk, world, biome));
+        GeoWaterPlacer.place(chunk, world);
+    }
+
+    @Inject(
+            method = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+            at = @At("RETURN"),
+            require = 1
+    )
+    private void pochimod$paintLandforms(WorldGenRegion region, StructureManager structures, RandomState random,
+                                         ChunkAccess chunk, CallbackInfo ci) {
+        GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
+        if (world != null) GeoLandformPlacer.paint(chunk, world);
     }
 
     @Inject(

@@ -172,7 +172,7 @@ final class FoundationChecks {
         for (int k = 0; k < 6; k++) {
             Map<String, Double> v = new TreeMap<>();
             for (GeoConfig.Param p : GeoConfig.PARAMS) {
-                if (p.name().equals("marginCells")) continue;
+                if (p.name().equals("marginCells") || !p.required()) continue;
                 double x = k == 0 ? p.min() : k == 1 ? p.max() : p.min() + (p.max() - p.min()) * r.nextDouble();
                 v.put(p.name(), p.name().equals("oceanFloorY") ? Math.rint(x) : x);
             }

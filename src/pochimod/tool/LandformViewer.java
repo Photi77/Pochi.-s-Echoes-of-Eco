@@ -91,7 +91,7 @@ public final class LandformViewer {
         }
         new File(out).mkdirs();
         GeoWorld w = new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(id, Frequency.NORMAL)), List.of(),
-                pochimod.geo.landform.Landforms.MODULES);
+                pochimod.geo.landform.Landforms.modules(GeoConfig.defaults()));
         try (PrintStream log = new PrintStream(new File(out, "stats.txt"), "UTF-8")) {
             List<Site> sites = new ArrayList<>(w.landforms().sites(id, -range, -range, range, range));
             sites.sort((a, b) -> Double.compare(Math.hypot(a.x(), a.z()), Math.hypot(b.x(), b.z())));
@@ -188,7 +188,7 @@ public final class LandformViewer {
 
         // cost, on fresh worlds so that caches are equal
         for (Frequency fr : new Frequency[]{Frequency.NONE, Frequency.NORMAL}) {
-            GeoWorld t = new GeoWorld(w.seed(), GeoConfig.of(Map.of(), Map.of("wulingyuan", fr)), List.of(), pochimod.geo.landform.Landforms.MODULES);
+            GeoWorld t = new GeoWorld(w.seed(), GeoConfig.of(Map.of(), Map.of("wulingyuan", fr)), List.of(), pochimod.geo.landform.Landforms.modules(GeoConfig.defaults()));
             int a = (int) s.x() - 256, b = (int) s.z() - 256;
             for (int z = 0; z < 512; z += 16) for (int x = 0; x < 512; x += 16) t.column(a + x, b + z);
             for (int pass = 0; pass < 3; pass++) {

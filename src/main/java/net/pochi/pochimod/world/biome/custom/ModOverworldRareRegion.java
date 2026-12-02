@@ -29,5 +29,9 @@ public class ModOverworldRareRegion extends Region {
            modifiedVanillaOverworldBuilder.replaceBiome(Biomes.LUSH_CAVES, ModBiomes.CRYSTAL_CAVE);
            modifiedVanillaOverworldBuilder.replaceBiome(Biomes.SAVANNA_PLATEAU, ModBiomes.GUYANA_BIOME);
        });
+       // Far outside every climate value, so it is never chosen; listed only so that the biome source
+       // counts it as possible and decorates it where GeoLandformPlacer puts it.
+       Climate.Parameter far = Climate.Parameter.point(10f);
+       mapper.accept(Pair.of(Climate.parameters(far, far, far, far, far, far, 0f), ModBiomes.WULINGYUAN));
     }
 }

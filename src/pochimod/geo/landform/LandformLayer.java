@@ -65,6 +65,19 @@ public final class LandformLayer {
         return null;
     }
 
+    /** Id of the module whose site contains (x, z), or null. Unlike column(), this includes water. */
+    public String siteAt(double x, double z) {
+        for (int e = 0; e < entries.size(); e++) {
+            LandformModule m = entries.get(e).module;
+            long cx = square(m, x), cz = square(m, z);
+            for (long dz = -1; dz <= 1; dz++) for (long dx = -1; dx <= 1; dx++) {
+                Candidate c = standing(new Cell(e, cx + dx, cz + dz));
+                if (c != null && c.site.distance(x, z) < c.site.radius()) return m.id();
+            }
+        }
+        return null;
+    }
+
     /** Sites of one module whose centre lies in the area. */
     public List<Site> sites(String id, double minX, double minZ, double maxX, double maxZ) {
         List<Site> found = new ArrayList<>();

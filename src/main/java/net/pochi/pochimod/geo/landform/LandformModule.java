@@ -21,10 +21,10 @@ public interface LandformModule {
     int maxRadius();
 
     /**
-     * Radius of a site at (x, z), or 0 if none may stand here. Uses the ground before rivers only:
+     * Site at (x, z), or null if none may stand here; its radius is at most maxRadius. Uses the ground before rivers only:
      * asking for rivers here would compute drainage tiles far away from the player.
      */
-    double siteRadius(HeightSource ground, double x, double z, long seed);
+    Site site(HeightSource ground, double x, double z, long seed);
 
     /** Height at a dry column inside the site, or null to leave it alone. */
     LandformColumn column(Site site, double x, double z, TerrainColumn t);

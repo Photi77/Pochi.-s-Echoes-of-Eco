@@ -18,4 +18,7 @@ public record GeoColumn(TerrainColumn terrain, GeoSample sample, LandformColumn 
                         double continents, double erosion, double ridges) {
     /** Height the noise step builds up to. */
     public double terrainY() { return landform == null ? terrain.terrainY() : landform.envelope(); }
+
+    /** Height of the real surface, landform included: where biomes count as on the surface. */
+    public double surfaceY() { return landform == null ? terrain.terrainY() : landform.exact(); }
 }

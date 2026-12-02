@@ -10,7 +10,10 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  * Density function type {@code pochimod:geo_field}: exposes one GeoWorld value per column.
  *
  * JSON: {"type": "pochimod:geo_field", "field": "terrain_y"}
- *   terrain_y   carved ground height (Y)            -> surface, sloped_cheese, depth
+ *   terrain_y   height the noise step builds to      -> sloped_cheese (landforms: their smooth envelope)
+ *   surface_y   real surface, landforms included     -> depth (biomes on pillar tops and in gaps are surface biomes)
+ *   ground_y    ground without landforms             -> preliminary surface level (surface rules, aquifers)
+ *   Without a landform all three are the same.
  *   continents  biome continentalness
  *   erosion     biome erosion
  *   ridges      biome weirdness (0 on rivers)
@@ -25,6 +28,8 @@ public final class GeoFieldFunction {
 
     public enum Field {
         TERRAIN_Y("terrain_y", -64, 640),
+        SURFACE_Y("surface_y", -64, 640),
+        GROUND_Y("ground_y", -64, 640),
         CONTINENTS("continents", -1.2, 1.0),
         EROSION("erosion", -1.0, 1.0),
         RIDGES("ridges", -1.0, 1.0);
@@ -48,6 +53,8 @@ public final class GeoFieldFunction {
         var c = w.column(x, z);
         return switch (f) {
             case TERRAIN_Y -> c.terrainY();
+            case SURFACE_Y -> c.surfaceY();
+            case GROUND_Y -> c.terrain().terrainY();
             case CONTINENTS -> c.continents();
             case EROSION -> c.erosion();
             case RIDGES -> c.ridges();

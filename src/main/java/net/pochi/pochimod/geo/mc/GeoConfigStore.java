@@ -33,8 +33,10 @@ import java.util.TreeMap;
  *   - no file, new world:       the defaults are written and used
  *   - no file, existing world:  the world is older than this file; GeoConfig.legacy(), nothing is written
  *   - file, new world:          used (values that are missing get their default and are written back)
- *   - file, existing world:     used; must be complete and valid. Anything else stops the start: falling
- *                               back to other numbers would leave steps in the terrain for good.
+ *   - file, existing world:     used; must be valid and hold every terrain parameter. Anything else stops
+ *                               the start: falling back to other numbers would leave steps in the terrain
+ *                               for good. Only landform parameters may be missing (the file is older than
+ *                               they are); they take their default and the file is left as it is.
  */
 public final class GeoConfigStore {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,11 +60,12 @@ public final class GeoConfigStore {
                 Codec.unboundedMap(Codec.STRING, FREQUENCY).fieldOf("landforms").forGetter(Stored::landforms)
         ).apply(i, Stored::new));
 
-        static Stored of(GeoConfig c) { return new Stored(FORMAT, checksum(c), c.values(), c.landforms()); }
+        static Stored of(GeoConfig c) { return new Stored(FORMAT, checksum(c.values(), c.landforms()), c.values(), c.landforms()); }
 
-        private static int checksum(GeoConfig c) {
-            StringBuilder s = new StringBuilder().append(new TreeMap<>(c.values()));
-            c.landforms().forEach((id, f) -> s.append(id).append(f.name()));
+        /** Of the file's own entries, so that parameters added by a later version do not count as a change. */
+        private static int checksum(Map<String, Double> parameters, Map<String, Frequency> landforms) {
+            StringBuilder s = new StringBuilder().append(new TreeMap<>(parameters));
+            new TreeMap<>(landforms).forEach((id, f) -> s.append(id).append(f.name()));
             return s.toString().hashCode();
         }
     }
@@ -98,12 +101,12 @@ public final class GeoConfigStore {
         bad.addAll(GeoConfig.problems(stored.parameters));
         if (existing)
             for (GeoConfig.Param p : GeoConfig.PARAMS)
-                if (!stored.parameters.containsKey(p.name())) bad.add("missing parameter: " + p.name());
+                if (p.required() && !stored.parameters.containsKey(p.name())) bad.add("missing parameter: " + p.name());
         if (!bad.isEmpty()) throw refuse(file, bad, null);
 
         GeoConfig config = GeoConfig.of(stored.parameters, stored.landforms);
         if (!existing) write(file, Stored.of(config));
-        else if (stored.created != Stored.checksum(config))
+        else if (stored.created != Stored.checksum(stored.parameters, stored.landforms))
             LOGGER.warn("{} was changed after the world was created: new chunks will not fit the existing ones", file);
         return config;
     }

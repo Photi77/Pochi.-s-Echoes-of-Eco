@@ -1,6 +1,7 @@
 package net.pochi.pochimod.geo.config;
 
 import net.pochi.pochimod.geo.GeoSettings;
+import net.pochi.pochimod.geo.landform.WulingyuanSettings;
 import net.pochi.pochimod.geo.river.RiverSettings;
 
 import java.util.ArrayList;
@@ -19,18 +20,25 @@ import java.util.function.Function;
  * parameters; they always have their built-in value.
  *
  * @param geo       its seed is ignored
+ * @param wulingyuan shape of that landform
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
-public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, Frequency> landforms) {
+public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
+                        SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
         landforms = Collections.unmodifiableSortedMap(new TreeMap<>(landforms));
     }
 
-    /** One adjustable number with its allowed range. */
-    public record Param(String name, double min, double max, Function<GeoConfig, Double> get) {}
+    /**
+     * One adjustable number with its allowed range. Names with a dot belong to a landform: a world
+     * whose file lacks them was made before they existed, and takes the default.
+     */
+    public record Param(String name, double min, double max, Function<GeoConfig, Double> get) {
+        public boolean required() { return name.indexOf('.') < 0; }
+    }
 
     private static Param geo(String name, double min, double max, Function<GeoSettings, Number> get) {
         return new Param(name, min, max, c -> get.apply(c.geo).doubleValue());
@@ -38,6 +46,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, 
 
     private static Param river(String name, double min, double max, Function<RiverSettings, Number> get) {
         return new Param(name, min, max, c -> get.apply(c.river).doubleValue());
+    }
+
+    private static Param wulingyuan(String name, double min, double max, Function<WulingyuanSettings, Number> get) {
+        return new Param("wulingyuan." + name, min, max, c -> get.apply(c.wulingyuan).doubleValue());
     }
 
     public static final List<Param> PARAMS = List.of(
@@ -70,11 +82,16 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, 
             river("valleyIncision", 5, 80, RiverSettings::valleyIncision),
             river("breach", 0, 40, RiverSettings::breach),
             river("breachRise", 0, 0.6, RiverSettings::breachRise),
-            river("meander", 0, 1.2, RiverSettings::meander));
+            river("meander", 0, 1.2, RiverSettings::meander),
+            wulingyuan("riseMin", 40, 220, WulingyuanSettings::riseMin),
+            wulingyuan("riseMax", 40, 220, WulingyuanSettings::riseMax),
+            wulingyuan("radiusMin", 200, 600, WulingyuanSettings::radiusMin),
+            wulingyuan("radiusMax", 200, 600, WulingyuanSettings::radiusMax),
+            wulingyuan("jointSpacing", 16, 80, WulingyuanSettings::jointSpacing));
 
     /** New worlds. */
     public static GeoConfig defaults() {
-        return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), new TreeMap<>());
+        return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(), new TreeMap<>());
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -83,7 +100,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, 
                 new GeoSettings(0, 65, 63, 639, -10, 6400, 0.42, 650, 0.75, 1100, 700, 380, 0.92, 0.07, 0.035),
                 new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
-                new TreeMap<>());
+                WulingyuanSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -111,6 +128,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, 
                         v.get("gradientDown"), v.get("widthDepthRatio"), v.get("valleyReach"), v.get("valleyStartKm2"),
                         v.get("gradientMax"), v.get("hillslope"), v.get("valleyIncision"), v.get("breach"),
                         v.get("breachRise"), v.get("meander"), r.cutLoops()),
+                new WulingyuanSettings(v.get("wulingyuan.riseMin"), v.get("wulingyuan.riseMax"),
+                        v.get("wulingyuan.radiusMin"), v.get("wulingyuan.radiusMax"), v.get("wulingyuan.jointSpacing")),
                 new TreeMap<>(landforms));
     }
 
@@ -133,6 +152,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, SortedMap<String, 
         if (c.river.marginCells() < margin) bad.add("marginCells must be at least " + margin + " for this plateSize");
         if (c.river.riverStartKm2() > c.river.lowlandStartKm2())
             bad.add("riverStartKm2 must not exceed lowlandStartKm2");
+        if (c.wulingyuan.riseMin() > c.wulingyuan.riseMax()) bad.add("wulingyuan.riseMin must not exceed riseMax");
+        if (c.wulingyuan.radiusMin() > c.wulingyuan.radiusMax()) bad.add("wulingyuan.radiusMin must not exceed radiusMax");
         return bad;
     }
 }

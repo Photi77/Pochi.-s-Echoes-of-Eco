@@ -41,7 +41,7 @@ public final class GeoWorld {
 
     public static GeoWorld of(long seed, GeoConfig config) {
         return WORLDS.computeIfAbsent(new Key(seed, config),
-                k -> new GeoWorld(seed, config, Landforms.SHAPES, Landforms.MODULES));
+                k -> new GeoWorld(seed, config, Landforms.SHAPES, Landforms.modules(config)));
     }
 
     /** Call when the server stops, so a new world with another seed does not keep old caches. */

@@ -1,0 +1,148 @@
+package net.pochi.pochimod.geo.mc;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.pochi.pochimod.geo.Noise;
+import net.pochi.pochimod.geo.landform.LandformColumn;
+import net.pochi.pochimod.geo.river.TerrainColumn;
+import net.pochi.pochimod.geo.world.GeoColumn;
+import net.pochi.pochimod.geo.world.GeoWorld;
+
+/**
+ * Turns the smooth envelope of a landform into its exact shape, and gives its rock its colours.
+ *
+ *   trim  - right after the noise step, before water and surface rules: every block above the exact
+ *           height becomes air. The noise step interpolates the envelope between columns 4 blocks apart,
+ *           so columns next to a landform (water included) are trimmed too, down to the ground they
+ *           would have had without it. The noise step took the rock for underground and may have put
+ *           aquifer water or lava into it; that becomes stone, or it would pour down the walls.
+ *   paint - after the surface rules: base stone of the rock above the ground becomes bands of sandstone,
+ *           so that the tops keep the grass and dirt the surface rules gave them.
+ */
+public final class GeoLandformPlacer {
+    public static final String WULINGYUAN = "wulingyuan";
+
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private static final BlockState STONE = Blocks.STONE.defaultBlockState();
+    private static final int SLACK = 9;                // the noise step interpolates 8 blocks vertically
+
+    /** Beds of the quartz sandstone, light to dark. */
+    private static final BlockState[] BEDS = {
+            Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
+            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
+            Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+
+    private GeoLandformPlacer() {}
+
+    public static void trim(ChunkAccess chunk, GeoWorld world) {
+        ChunkPos cp = chunk.getPos();
+        int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
+        for (int lz = 0; lz < 16; lz++)
+            for (int lx = 0; lx < 16; lx++) {
+                int x = x0 + lx, z = z0 + lz;
+                GeoColumn c = world.column(x, z);
+                double envelope = 0, plain = 0, top = Double.NEGATIVE_INFINITY;
+                int ax = Math.floorDiv(x, 4) * 4, az = Math.floorDiv(z, 4) * 4;
+                double fx = (x - ax) / 4.0, fz = (z - az) / 4.0;
+                for (int k = 0; k < 4; k++) {
+                    GeoColumn q = world.column(ax + 4 * (k & 1), az + 4 * (k >> 1));
+                    double w = ((k & 1) == 0 ? 1 - fx : fx) * ((k >> 1) == 0 ? 1 - fz : fz);
+                    envelope += w * q.terrainY();
+                    plain += w * q.terrain().terrainY();
+                    top = Math.max(top, q.terrainY());
+                }
+                LandformColumn f = c.landform();
+                if (f == null && envelope <= plain + 0.01) continue;       // nothing of a landform reaches here
+
+                TerrainColumn t = c.terrain();
+                double keep = f != null && f.exact() > t.terrainY() ? f.exact() : Math.max(t.terrainY(), plain);
+                if (t.kind() != TerrainColumn.Kind.LAND) keep = Math.max(keep, t.waterY());
+                int from = (int) Math.floor(keep) + 1, to = (int) Math.ceil(top) + SLACK;
+                if (f != null && f.exact() > t.terrainY())
+                    for (int y = (int) Math.floor(t.terrainY()) + 1; y < from; y++) {
+                        BlockState s = get(chunk, lx, y, lz);
+                        if (s != null && !s.getFluidState().isEmpty()) set(chunk, lx, y, lz, STONE);
+                    }
+                for (int y = from; y <= to; y++) {
+                    BlockState s = get(chunk, lx, y, lz);
+                    if (s != null && !s.isAir()) set(chunk, lx, y, lz, AIR);
+                }
+            }
+    }
+
+    /**
+     * Inside a site, dry columns get the landform's biome from a little below the ground upwards. Done
+     * after the noise step and before the surface rules, which already look at it.
+     */
+    public static void biomes(ChunkAccess chunk, GeoWorld world, Holder<Biome> biome) {
+        ChunkPos cp = chunk.getPos();
+        int qx0 = QuartPos.fromBlock(cp.getMinBlockX()), qz0 = QuartPos.fromBlock(cp.getMinBlockZ());
+        int[] from = new int[16];
+        boolean any = false;
+        for (int i = 0; i < 16; i++) {
+            int x = QuartPos.toBlock(qx0 + (i & 3)) + 2, z = QuartPos.toBlock(qz0 + (i >> 2)) + 2;
+            GeoColumn c = world.column(x, z);
+            boolean inside = c.terrain().kind() == TerrainColumn.Kind.LAND && WULINGYUAN.equals(world.landforms().siteAt(x + 0.5, z + 0.5));
+            from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;
+            any |= inside;
+        }
+        if (!any) return;
+        BiomeResolver keep = (qx, qy, qz, sampler) -> qy >= from[(qx - qx0) + 4 * (qz - qz0)] ? biome : chunk.getNoiseBiome(qx, qy, qz);
+        chunk.fillBiomesFromNoise(keep, null);
+    }
+
+    public static void paint(ChunkAccess chunk, GeoWorld world) {
+        ChunkPos cp = chunk.getPos();
+        int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
+        long seed = world.seed();
+        for (int lz = 0; lz < 16; lz++)
+            for (int lx = 0; lx < 16; lx++) {
+                int x = x0 + lx, z = z0 + lz;
+                GeoColumn c = world.column(x, z);
+                LandformColumn f = c.landform();
+                if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
+                int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
+                for (int y = from; y <= to; y++) {
+                    BlockState s = get(chunk, lx, y, lz);
+                    if (s == null || !s.is(BlockTags.BASE_STONE_OVERWORLD)) continue;
+                    set(chunk, lx, y, lz, bed(seed, x, y, z));
+                }
+            }
+    }
+
+    /** Beds about 3 blocks thick, the same everywhere at one height, with a few blocks of the next bed mixed in. */
+    private static BlockState bed(long seed, int x, int y, int z) {
+        long b = Math.floorDiv(y, 3);
+        if (Noise.hash01(seed + 61, y, 0) < 0.25) b++;
+        if (Noise.hash01(seed + 62, x * 31L + z, y) < 0.08) b++;
+        return BEDS[(int) (Noise.hash01(seed + 63, b, 1) * BEDS.length)];
+    }
+
+    private static BlockState get(ChunkAccess chunk, int lx, int y, int lz) {
+        LevelChunkSection s = section(chunk, y);
+        return s == null ? null : s.getBlockState(lx, y & 15, lz);
+    }
+
+    private static void set(ChunkAccess chunk, int lx, int y, int lz, BlockState state) {
+        LevelChunkSection s = section(chunk, y);
+        if (s == null) return;
+        s.setBlockState(lx, y & 15, lz, state, false);
+        chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG).update(lx, y, lz, state);
+        chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG).update(lx, y, lz, state);
+    }
+
+    private static LevelChunkSection section(ChunkAccess chunk, int y) {
+        int i = chunk.getSectionIndex(y);
+        return i < 0 || i >= chunk.getSectionsCount() ? null : chunk.getSection(i);
+    }
+}

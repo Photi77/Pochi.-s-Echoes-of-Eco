@@ -1,5 +1,15 @@
 {
   "type": "minecraft:mul",
   "argument1": 0.0078125,
-  "argument2": "pochimod:blocks_below_surface"
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": "pochimod:surface_y",
+    "argument2": {
+      "type": "minecraft:y_clamped_gradient",
+      "from_y": -2048,
+      "to_y": 2048,
+      "from_value": 2048.0,
+      "to_value": -2048.0
+    }
+  }
 }

@@ -2,6 +2,6 @@
   "type": "minecraft:cache_2d",
   "argument": {
     "type": "pochimod:geo_field",
-    "field": "terrain_y"
+    "field": "ground_y"
   }
 }

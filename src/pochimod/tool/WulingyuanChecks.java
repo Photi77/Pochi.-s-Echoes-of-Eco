@@ -38,7 +38,7 @@ final class WulingyuanChecks {
     }
 
     private static GeoWorld world(long seed, Frequency f) {
-        return new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(ID, f)), List.of(), Landforms.MODULES);
+        return new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(ID, f)), List.of(), Landforms.modules(GeoConfig.defaults()));
     }
 
     private static int site(GeoWorld a, GeoWorld b, GeoWorld plain, Site s) {
