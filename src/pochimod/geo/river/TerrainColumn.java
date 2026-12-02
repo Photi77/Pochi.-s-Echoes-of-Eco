@@ -12,10 +12,16 @@ package pochimod.geo.river;
  * @param gradient  river water-surface gradient if kind == RIVER
  * @param bank      about how far the next river or lake is (blocks), at most MAX_BANK; 0 in water.
  *                  The sea does not count.
+ * @param salt      a salt flat: the floor of a lake in a dry climate, left without water and filled
+ *                  flat at the lake's level (kind LAND, bank 0)
  */
 public record TerrainColumn(double baseY, double terrainY, double waterY, Kind kind,
-                            double width, double gradient, double bank) {
+                            double width, double gradient, double bank, boolean salt) {
     public static final double MAX_BANK = 64;
+
+    public TerrainColumn(double baseY, double terrainY, double waterY, Kind kind, double width, double gradient, double bank) {
+        this(baseY, terrainY, waterY, kind, width, gradient, bank, false);
+    }
 
     public enum Kind { LAND, RIVER, LAKE, OCEAN }
 }

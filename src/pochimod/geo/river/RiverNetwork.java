@@ -224,6 +224,24 @@ public final class RiverNetwork {
         return depth > LAKE_DEPTH ? level : Double.NaN;
     }
 
+    /**
+     * The last cell of a lake on the way out: walk downstream while the water stays at the lake's level.
+     * Every cell of one lake drains over the same lowest rim, so this is the same for the whole lake.
+     * Returned as {gx, gz}; the cell itself if it is not under a lake.
+     */
+    public int[] lakeOutlet(int gx, int gz) {
+        double level = lakeLevel(gx, gz);
+        if (Double.isNaN(level)) return new int[]{gx, gz};
+        for (int k = 0; k < 4000; k++) {
+            int d = receiverDir(gx, gz);
+            if (d < 0) break;
+            int nx = gx + DX[d], nz = gz + DZ[d];
+            if (isOcean(nx, nz) || lakeLevel(nx, nz) != level) break;
+            gx = nx; gz = nz;
+        }
+        return new int[]{gx, gz};
+    }
+
     /** Jittered node position of a cell, so rivers do not follow the grid. */
     public double nodeX(int gx, int gz) { return (gx + 0.5 + 0.6 * (Noise.hash01(jitterSeed, gx, gz) - 0.5)) * C; }
     public double nodeZ(int gx, int gz) { return (gz + 0.5 + 0.6 * (Noise.hash01(jitterSeed + 1, gx, gz) - 0.5)) * C; }

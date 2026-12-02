@@ -13,6 +13,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.geo.Noise;
+import net.pochi.pochimod.geo.climate.SaltPattern;
 import net.pochi.pochimod.geo.landform.LandformColumn;
 import net.pochi.pochimod.geo.river.TerrainColumn;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
@@ -33,7 +34,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *   paint - after the surface rules: base stone of the rock above the ground becomes bands of sandstone,
  *           so that the tops keep the grass and dirt the surface rules gave them. On a volcano, the stone
  *           under the surface becomes layers of lava and ash that follow the slope. Travertine terraces
- *           become white all over, their tops and pool floors included.
+ *           become white all over, their tops and pool floors included. Salt flats get a crust of salt
+ *           with a honeycomb of slightly darker ridges.
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
@@ -42,6 +44,8 @@ public final class GeoLandformPlacer {
     public static final String CAPPADOCIA = "cappadocia";
     public static final String BASALT_COAST = "basalt_coast";
     public static final String PAMUKKALE = "pamukkale";
+    public static final String SALT_FLAT = "salt_flat";
+    private static final int CRUST = 3;                // blocks of salt under the surface of a salt flat
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
@@ -106,6 +110,7 @@ public final class GeoLandformPlacer {
                     top = Math.max(top, q.terrainY());
                 }
                 LandformColumn f = c.landform();
+                if (c.terrain().salt()) { flat(chunk, lx, lz, c.terrain(), top); continue; }
                 if (f == null && envelope <= plain + 0.01) continue;       // nothing of a landform reaches here
 
                 TerrainColumn t = c.terrain();
@@ -145,7 +150,8 @@ public final class GeoLandformPlacer {
         for (int i = 0; i < 16; i++) {
             int x = QuartPos.toBlock(qx0 + (i & 3)) + 2, z = QuartPos.toBlock(qz0 + (i >> 2)) + 2;
             GeoColumn c = world.column(x, z);
-            String id = c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
+            String id = c.terrain().salt() ? SALT_FLAT
+                    : c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
             which[i] = id == null ? null : byModule.get(id);
             boolean inside = which[i] != null;
             from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;
@@ -169,6 +175,7 @@ public final class GeoLandformPlacer {
                 GeoColumn c = world.column(x, z);
                 Stratovolcano.Cone v = world.volcano(x + 0.5, z + 0.5);
                 if (v != null) volcano(chunk, lx, lz, x, z, c, v);
+                if (c.terrain().salt()) { salt(chunk, lx, lz, x, z, c, seed); continue; }
                 LandformColumn f = c.landform();
                 if (f != null && PAMUKKALE.equals(f.module())) { travertine(chunk, lx, lz, x, z, c, f, seed); continue; }
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
@@ -187,6 +194,33 @@ public final class GeoLandformPlacer {
     }
 
     /**
+     * A salt flat is exactly level: the noise step may leave its edge a block short or let the shore spill
+     * a block over it. Stone up to the flat, air above.
+     */
+    private static void flat(ChunkAccess chunk, int lx, int lz, TerrainColumn t, double top) {
+        int y0 = (int) Math.floor(t.terrainY());
+        for (int y = y0 - CRUST - 1; y <= y0; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) set(chunk, lx, y, lz, STONE);
+        }
+        for (int y = y0 + 1; y <= Math.max(y0 + 2, (int) Math.ceil(top)) + SLACK; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s != null && !s.isAir()) set(chunk, lx, y, lz, AIR);
+        }
+    }
+
+    /** The crust of a salt flat: salt a few blocks deep, and on top a honeycomb of calcite ridges. */
+    private static void salt(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, long seed) {
+        BlockState salt = ModBlocks.SALT_BLOCK.get().defaultBlockState(), ridge = Blocks.CALCITE.defaultBlockState();
+        int top = (int) Math.floor(c.terrain().terrainY());
+        for (int y = top - CRUST; y <= top; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || s.isAir() || !s.getFluidState().isEmpty()) continue;
+            set(chunk, lx, y, lz, y == top && SaltPattern.ridge(seed, x, z) ? ridge : salt);
+        }
+    }
+
+    /**
      * After the carvers: they may cut into water (it is in overworld_carver_replaceables) even from a
      * neighbouring chunk. The floors and walls of the pools are of travertine, which the carvers leave
      * alone, so putting the water back is enough.
@@ -194,6 +228,22 @@ public final class GeoLandformPlacer {
     public static void refillPools(ChunkAccess chunk, GeoWorld world) {
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
+        // salt flats: a cave from a neighbouring chunk may open the crust; close it again, as salt
+        if (world.climate() != null) {
+            BlockState salt = ModBlocks.SALT_BLOCK.get().defaultBlockState(), ridge = Blocks.CALCITE.defaultBlockState();
+            for (int lz = 0; lz < 16; lz++)
+                for (int lx = 0; lx < 16; lx++) {
+                    int x = x0 + lx, z = z0 + lz;
+                    TerrainColumn t = world.column(x, z).terrain();
+                    if (!t.salt()) continue;
+                    int top = (int) Math.floor(t.terrainY());
+                    for (int y = top - CRUST; y <= top; y++) {
+                        BlockState s = get(chunk, lx, y, lz);
+                        if (s != null && s.isAir())
+                            set(chunk, lx, y, lz, y == top && SaltPattern.ridge(world.seed(), x, z) ? ridge : salt);
+                    }
+                }
+        }
         if (world.landforms().siteAt(x0 + 8.5, z0 + 8.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 0.5) == null
                 && world.landforms().siteAt(x0 + 15.5, z0 + 15.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 15.5) == null
                 && world.landforms().siteAt(x0 + 15.5, z0 + 0.5) == null) return;

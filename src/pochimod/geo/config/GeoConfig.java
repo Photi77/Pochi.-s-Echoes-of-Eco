@@ -1,6 +1,7 @@
 package pochimod.geo.config;
 
 import pochimod.geo.GeoSettings;
+import pochimod.geo.climate.ClimateSettings;
 import pochimod.geo.landform.BasaltCoastSettings;
 import pochimod.geo.landform.CappadociaSettings;
 import pochimod.geo.landform.PamukkaleSettings;
@@ -35,6 +36,7 @@ import java.util.function.Function;
  * @param cappadocia size of the fairy chimney landscape
  * @param basaltCoast size of the Giant's Causeway coasts
  * @param pamukkale size of travertine terraces and their pools
+ * @param climate   numbers of the climate field, and how dry a lake must be to become a salt flat
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
@@ -42,7 +44,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         StratovolcanoSettings stratovolcano, CalderaSettings caldera,
                         TowerKarstSettings towerKarst, TepuiSettings tepui,
                         CappadociaSettings cappadocia, BasaltCoastSettings basaltCoast,
-                        PamukkaleSettings pamukkale, SortedMap<String, Frequency> landforms) {
+                        PamukkaleSettings pamukkale, ClimateSettings climate, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -91,6 +93,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param basalt(String name, double min, double max, Function<BasaltCoastSettings, Number> get) {
         return new Param("basalt_coast." + name, min, max, c -> get.apply(c.basaltCoast).doubleValue());
+    }
+
+    private static Param climate(String name, double min, double max, Function<ClimateSettings, Number> get) {
+        return new Param("climate." + name, min, max, c -> get.apply(c.climate).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -170,17 +176,21 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             pamukkale("laneMin", 5, 30, PamukkaleSettings::laneMin),
             pamukkale("laneMax", 5, 30, PamukkaleSettings::laneMax),
             pamukkale("poolMin", 3, 20, PamukkaleSettings::poolMin),
-            pamukkale("poolMax", 3, 20, PamukkaleSettings::poolMax));
+            pamukkale("poolMax", 3, 20, PamukkaleSettings::poolMax),
+            climate("reach", 4000, 40000, ClimateSettings::reach),
+            climate("shadow", 100, 1000, ClimateSettings::shadow),
+            climate("belt", 0, 1.2, ClimateSettings::belt),
+            climate("saltAridity", 0.5, 0.95, ClimateSettings::saltAridity));
 
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
                 StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
                 TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
-                PamukkaleSettings.defaults(),
+                PamukkaleSettings.defaults(), ClimateSettings.defaults(),
                 new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL, "caldera", Frequency.NORMAL,
                         "tower_karst", Frequency.NORMAL, "tepui", Frequency.NORMAL, "cappadocia", Frequency.NORMAL,
-                        "basalt_coast", Frequency.NORMAL, "pamukkale", Frequency.NORMAL)));
+                        "basalt_coast", Frequency.NORMAL, "pamukkale", Frequency.NORMAL, "salt_flat", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -191,7 +201,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
                 WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), CalderaSettings.defaults(),
                 TowerKarstSettings.defaults(), TepuiSettings.defaults(), CappadociaSettings.defaults(),
-                BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), new TreeMap<>());
+                BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), ClimateSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -237,6 +247,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new PamukkaleSettings(v.get("pamukkale.lengthMin"), v.get("pamukkale.lengthMax"), v.get("pamukkale.widthMax"),
                         v.get("pamukkale.step"), v.get("pamukkale.laneMin"), v.get("pamukkale.laneMax"),
                         v.get("pamukkale.poolMin"), v.get("pamukkale.poolMax")),
+                new ClimateSettings(v.get("climate.reach"), v.get("climate.shadow"), v.get("climate.belt"),
+                        v.get("climate.saltAridity")),
                 new TreeMap<>(landforms));
     }
 

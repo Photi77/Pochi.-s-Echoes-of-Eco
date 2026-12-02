@@ -53,7 +53,7 @@ public final class LandformLayer {
 
     /** The landform at a column, or null. Water is never touched, and ground is never lowered. */
     public LandformColumn column(double x, double z, TerrainColumn t) {
-        if (entries.isEmpty() || t.kind() != TerrainColumn.Kind.LAND) return null;
+        if (entries.isEmpty() || t.kind() != TerrainColumn.Kind.LAND || t.salt()) return null;
         for (int e = 0; e < entries.size(); e++) {
             LandformModule m = entries.get(e).module;
             long cx = square(m, x), cz = square(m, z);

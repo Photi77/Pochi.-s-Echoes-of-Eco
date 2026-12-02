@@ -5,6 +5,8 @@ import net.pochi.pochimod.geo.GeoSample;
 import net.pochi.pochimod.geo.GeoSettings;
 import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
+import net.pochi.pochimod.geo.climate.ClimateField;
+import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
 import net.pochi.pochimod.geo.landform.LandformLayer;
 import net.pochi.pochimod.geo.landform.LandformModule;
@@ -55,6 +57,8 @@ public final class GeoWorld {
     private final LandformLayer landforms;
     private final List<ShapeModule> shapes;
     private final long sVariant;
+    private final ClimateField climate;               // null unless salt flats are on
+    private final RiverField.SaltRule salt;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -68,7 +72,20 @@ public final class GeoWorld {
         this.net = new RiverNetwork(geo, config.river());
         this.landforms = new LandformLayer(geo, modules, config);   // stage A shapes count: no pillars on a volcano
         this.sVariant = Noise.hash(seed, 70, 1);
+        // salt flats: lakes in a dry climate. More often means a lower bar for "dry"
+        Frequency f = config.landforms().getOrDefault(SALT_FLAT, Frequency.NONE);
+        if (f == Frequency.NONE) { this.climate = null; this.salt = null; }
+        else {
+            this.climate = new ClimateField(map, config.climate());
+            double bar = config.climate().saltAridity() + (f == Frequency.RARE ? 0.07 : f == Frequency.COMMON ? -0.07 : 0);
+            this.salt = (x, z) -> climate.aridity(x, z) > bar;
+        }
     }
+
+    public static final String SALT_FLAT = "salt_flat";
+
+    /** The climate field, or null when nothing in this world uses it. */
+    public ClimateField climate() { return climate; }
 
     public long seed() { return seed; }
     public GeoSettings settings() { return gs; }
@@ -113,7 +130,7 @@ public final class GeoWorld {
         f = regions.computeIfAbsent(key, k -> {
             regionOrder.add(k);
             return new RiverField(net, (double) rx * REGION, (double) rz * REGION,
-                    (double) rx * REGION + REGION, (double) rz * REGION + REGION);
+                    (double) rx * REGION + REGION, (double) rz * REGION + REGION, salt);
         });
         while (regions.size() > MAX_REGIONS) {
             Long old = regionOrder.poll();

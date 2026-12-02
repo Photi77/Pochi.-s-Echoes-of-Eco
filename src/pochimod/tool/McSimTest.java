@@ -19,6 +19,7 @@ import java.util.Locale;
  *   6-8. see FoundationChecks
  *   9. see WulingyuanChecks
  *  10. see VolcanoChecks
+ *  11. see SaltChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -129,6 +130,7 @@ public final class McSimTest {
         fails += FoundationChecks.run(seed);
         fails += WulingyuanChecks.run(seed);
         fails += VolcanoChecks.run(seed);
+        fails += SaltChecks.run(seed);
 
         System.out.println(fails == 0 ? "ALL CHECKS PASSED" : ("FAILED CHECKS: " + fails));
         if (fails > 0) System.exit(1);

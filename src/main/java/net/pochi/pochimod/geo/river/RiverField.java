@@ -38,20 +38,28 @@ import java.util.List;
  *     margin the ground is raised to a shore above the lake level that falls away outward.
  *     Rivers are lifted along the same profile, so a lake's outlet leaves at lake level and
  *     descends the outer side of the shore as rapids.
+ *   - SALT FLAT: a lake in a dry climate (SaltRule, judged where its water leaves) holds no water. Its
+ *     low ground is filled flat at the lake's level (top block where the water's top block would be),
+ *     and its shore meets the flat at that height
+ *     instead of rising above it.
  */
 public final class RiverField {
     private record Seg(boolean river, double px, double pz, double qx, double qz, double wp, double wq,
                        double width, double widthQ, double gradient, double halfFloodplain, double wallSlope,
                        double reach, double meanderAmp, double meanderLen, double cut, boolean mouth) {}
 
-    /** One routing cell under a lake: centre and water level. */
-    private record LakeCell(double x, double z, double level) {}
+    /** One routing cell under a lake: centre, water level, and whether the lake dries to a salt flat. */
+    private record LakeCell(double x, double z, double level, boolean salt) {}
+
+    /** Whether a lake whose water leaves at (x, z) dries to a salt flat. */
+    public interface SaltRule { boolean dry(double x, double z); }
 
     private static final int LAKE_CELLS = 5;       // how many cells away a lake still matters
     private static final double SHORE = 1.5;       // shore height above the lake
     private static final double SHORE_SLOPE = 0.9; // outer slope of the shore
 
     private final RiverNetwork net;
+    private final SaltRule saltRule;              // null: no salt flats
     private final RiverSettings rs;
     private final double sea;
     private final int C;
@@ -63,7 +71,12 @@ public final class RiverField {
     private int riverSegs;
 
     public RiverField(RiverNetwork net, double minX, double minZ, double maxX, double maxZ) {
+        this(net, minX, minZ, maxX, maxZ, null);
+    }
+
+    public RiverField(RiverNetwork net, double minX, double minZ, double maxX, double maxZ, SaltRule salt) {
         this.net = net;
+        this.saltRule = salt;
         this.rs = net.settings();
         this.sea = net.geo().settings().seaLevel();
         this.C = rs.cellSize();
@@ -142,10 +155,18 @@ public final class RiverField {
     private LakeCell[][] lakeCells() {
         int L = LAKE_CELLS, w = cw + 2 * L, h = ch + 2 * L;
         LakeCell[] all = new LakeCell[w * h];
+        java.util.Map<Long, Boolean> dryOutlets = new java.util.HashMap<>();
         for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
             int gx = cx0 - L + i, gz = cz0 - L + j;
             double level = net.isOcean(gx, gz) ? Double.NaN : net.lakeLevel(gx, gz);
-            if (!Double.isNaN(level)) all[j * w + i] = new LakeCell((gx + 0.5) * C, (gz + 0.5) * C, level);
+            if (Double.isNaN(level)) continue;
+            boolean salt = false;
+            if (saltRule != null) {
+                int[] o = net.lakeOutlet(gx, gz);
+                salt = dryOutlets.computeIfAbsent(((long) o[0] << 32) ^ (o[1] & 0xffffffffL),
+                        k -> saltRule.dry((o[0] + 0.5) * C, (o[1] + 0.5) * C));
+            }
+            all[j * w + i] = new LakeCell((gx + 0.5) * C, (gz + 0.5) * C, level, salt);
         }
         LakeCell[][] near = new LakeCell[cw * ch][];
         List<LakeCell> list = new ArrayList<>();
@@ -179,6 +200,7 @@ public final class RiverField {
         // lake here (NaN = none), and the shores of lakes nearby
         double bank = TerrainColumn.MAX_BANK;
         double lake = Double.NaN, shore = Double.NEGATIVE_INFINITY;
+        boolean salt = false;
         if (lakes[b].length > 0) {
             double margin = 14 + 12 * Noise.fbm(sShore, x / 60.0, z / 60.0, 2);
             double lx = qx + 30 * Noise.fbm(sShore + 1, x / 110.0, z / 110.0, 2);
@@ -186,11 +208,14 @@ public final class RiverField {
             for (LakeCell k : lakes[b]) {
                 double dk = cellDistance(k, lx, lz);
                 bank = Math.min(bank, Math.max(0, dk - margin));
-                if (dk < margin && !(lake >= k.level)) lake = k.level;
+                if (dk < margin && !(lake >= k.level)) { lake = k.level; salt = k.salt; }
             }
             for (LakeCell k : lakes[b]) {
                 if (lake >= k.level) continue;
-                shore = Math.max(shore, k.level - SHORE_SLOPE * Math.max(0, cellDistance(k, lx, lz) - margin - 8));
+                double d = cellDistance(k, lx, lz);
+                // a salt flat holds no water: its shore only meets the flat, a lake's stands above its water
+                shore = Math.max(shore, k.salt ? Math.floor(k.level) + 0.5 - SHORE - SHORE_SLOPE * Math.max(0, d - margin)
+                        : k.level - SHORE_SLOPE * Math.max(0, d - margin - 8));
             }
             if (lake > shore) shore = lake;       // the profile that holds water in and lifts rivers
         }
@@ -271,6 +296,7 @@ public final class RiverField {
                 return new TerrainColumn(baseY, terrain, Math.max(chanWater, terrain),
                         TerrainColumn.Kind.RIVER, chanWidth, chanGrad, 0);
         }
+        if (terrain < lake && salt) return new TerrainColumn(baseY, Math.floor(lake) + 0.5, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, 0, true);
         if (terrain < lake) return new TerrainColumn(baseY, terrain, lake, TerrainColumn.Kind.LAKE, 0, 0, 0);
         if (terrain <= sea) return new TerrainColumn(baseY, terrain, sea, TerrainColumn.Kind.OCEAN, 0, 0, 0);
         return new TerrainColumn(baseY, terrain, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, bank);

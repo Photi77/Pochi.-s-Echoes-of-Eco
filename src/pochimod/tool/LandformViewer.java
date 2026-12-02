@@ -69,6 +69,7 @@ public final class LandformViewer {
                 h[k] = (int) Math.floor(pool ? f.water() : top);
                 if (t.kind() != TerrainColumn.Kind.LAND || pool) kind[k] = 1;
                 else if (f != null && f.exact() > t.terrainY() + 1) kind[k] = 2;
+                else if (t.salt()) kind[k] = 4;
             }
         });
         byte[] copy = kind.clone();
@@ -278,6 +279,8 @@ public final class LandformViewer {
     /** Colour of block y in column k. */
     private int colour(int k, int y, boolean topFace) {
         if (kind[k] == 1) return y >= h[k] ? Viewer.rgb(58, 120, 190) : Viewer.rgb(120, 110, 90);
+        if (kind[k] == 4) return pochimod.geo.climate.SaltPattern.ridge(w.seed(), x0 + k % n, z0 + k / n)
+                ? Viewer.rgb(214, 210, 200) : Viewer.rgb(242, 240, 234);
         if (volcano) return volcanoColour(k, y, topFace);
         if (topFace && kind[k] != 2) {
             double p = Noise.hash01(5, k % n, k / n);
