@@ -112,7 +112,7 @@ public final class TowerKarst implements LandformModule {
         h *= near;
         double exact = ground + h;
         if (h <= 0.5 && cover == Double.NEGATIVE_INFINITY) return null;     // beside a tower the envelope must still reach up
-        double envelope = cover > Double.NEGATIVE_INFINITY ? Math.max(exact, ground + cover * near * 1.15 + 5) : exact + 2;
+        double envelope = cover > Double.NEGATIVE_INFINITY ? Math.max(exact, ground + cover * near * 1.15 + 5) : exact + 6;    // the noise step falls a few blocks short of a low envelope on a slope
         return new LandformColumn(envelope, exact, ID);
     }
 }

@@ -25,7 +25,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *           height becomes air. The noise step interpolates the envelope between columns 4 blocks apart,
  *           so columns next to a landform (water included) are trimmed too, down to the ground they
  *           would have had without it. The noise step took the rock for underground and may have put
- *           aquifer water or lava into it; that becomes stone, or it would pour down the walls.
+ *           aquifer water or lava into it; that becomes stone, or it would pour down the walls. Air in the
+ *           rock becomes stone too: on a slope the noise step falls short of a low envelope.
  *   paint - after the surface rules: base stone of the rock above the ground becomes bands of sandstone,
  *           so that the tops keep the grass and dirt the surface rules gave them. On a volcano, the stone
  *           under the surface becomes layers of lava and ash that follow the slope.
@@ -85,7 +86,8 @@ public final class GeoLandformPlacer {
                 if (f != null && f.exact() > t.terrainY())
                     for (int y = (int) Math.floor(t.terrainY()) + 1; y < from; y++) {
                         BlockState s = get(chunk, lx, y, lz);
-                        if (s != null && !s.getFluidState().isEmpty()) set(chunk, lx, y, lz, STONE);
+                        // the noise step can fall short of a low envelope, and may leave water or caves in the rock
+                        if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) set(chunk, lx, y, lz, STONE);
                     }
                 for (int y = from; y <= to; y++) {
                     BlockState s = get(chunk, lx, y, lz);
