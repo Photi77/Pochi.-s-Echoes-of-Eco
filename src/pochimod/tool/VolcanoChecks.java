@@ -27,8 +27,19 @@ final class VolcanoChecks {
     }
 
     static int run(long seed) {
+        VolcanoView.calderas = false;
+        int fails = run(seed, "volcano");
+        VolcanoView.calderas = true;
+        fails += run(seed, "caldera");
+        VolcanoView.calderas = false;
+        return fails;
+    }
+
+    private static int run(long seed, String what) {
         GeoWorld a = world(seed, Frequency.NORMAL), b = world(seed, Frequency.NORMAL), plain = world(seed, Frequency.NONE);
-        List<Stratovolcano.Cone> cones = new ArrayList<>(VolcanoView.module(seed).cones(-24000, -24000, 24000, 24000));
+        int range = VolcanoView.calderas ? 60000 : 24000;                  // calderas are few
+        List<Stratovolcano.Cone> cones = new ArrayList<>(VolcanoView.module(seed).cones(-range, -range, range, range));
+        if (VolcanoView.calderas) cones.removeIf(c -> c.caldera() == null);
         cones.sort(Comparator.comparingDouble(c -> Math.hypot(c.x(), c.z())));
         if (cones.size() > 3) cones = cones.subList(0, 3);
         int fails = cones.isEmpty() ? 1 : 0;
@@ -58,9 +69,25 @@ final class VolcanoChecks {
                 far++;
                 if (a.network().geo().sample(x, z).y() != plain.network().geo().sample(x, z).y()) changed++;
             }
-            System.out.printf(Locale.ROOT, "10. volcano (%.0f, %.0f): %d columns, order %d differ, out of the world %d, bad water plans %d; far from volcanoes %d changed of %d%n",
-                    c.x(), c.z(), n, diff, out, plans, changed, far);
-            if (diff > 0 || out > 0 || plans > 0 || changed > 0) fails++;
+            // a closed caldera whose floor is above the sea holds a lake
+            String lake = "";
+            boolean dry = false;
+            Stratovolcano.Caldera k = c.caldera();
+            if (k != null) {
+                int wet = 0, all = 0;
+                for (int z = -(int) k.radius(); z <= k.radius(); z += 4)
+                    for (int x = -(int) k.radius(); x <= k.radius(); x += 4) {
+                        if (Math.hypot(x, z) > k.radius() * 0.5 || Math.hypot(c.x() + x - k.cx(), c.z() + z - k.cz()) < k.cRadius()) continue;
+                        all++;
+                        if (a.column((int) c.x() + x, (int) c.z() + z).terrain().kind() != pochimod.geo.river.TerrainColumn.Kind.LAND) wet++;
+                    }
+                boolean closed = Double.isNaN(k.notch());
+                lake = String.format(Locale.ROOT, "; %s rim, water on %.0f %% of the floor", closed ? "closed" : "open", 100.0 * wet / Math.max(1, all));
+                dry = closed && wet < all / 2;
+            }
+            System.out.printf(Locale.ROOT, "10. %s (%.0f, %.0f): %d columns, order %d differ, out of the world %d, bad water plans %d; far from volcanoes %d changed of %d%s%n",
+                    what, c.x(), c.z(), n, diff, out, plans, changed, far, lake);
+            if (diff > 0 || out > 0 || plans > 0 || changed > 0 || dry) fails++;
         }
         return fails;
     }

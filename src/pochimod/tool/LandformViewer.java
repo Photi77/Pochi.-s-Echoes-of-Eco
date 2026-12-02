@@ -95,7 +95,11 @@ public final class LandformViewer {
             }
         }
         new File(out).mkdirs();
-        if (id.equals(Stratovolcano.ID)) { VolcanoView.run(seed, pick, range, out); return; }
+        if (id.equals(Stratovolcano.ID) || id.equals(Stratovolcano.CALDERA)) {
+            VolcanoView.calderas = id.equals(Stratovolcano.CALDERA);
+            VolcanoView.run(seed, pick, range, out);
+            return;
+        }
         GeoWorld w = new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(id, Frequency.NORMAL)), List.of(),
                 pochimod.geo.landform.Landforms.modules(GeoConfig.defaults()));
         try (PrintStream log = new PrintStream(new File(out, "stats.txt"), "UTF-8")) {

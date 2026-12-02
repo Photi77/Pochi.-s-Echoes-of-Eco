@@ -26,13 +26,18 @@ import java.util.Map;
 final class VolcanoView {
     private VolcanoView() {}
 
-    static GeoConfig config(Frequency f) { return GeoConfig.of(Map.of(), Map.of(Stratovolcano.ID, f)); }
+    /** Whether the views are about calderas: then they are switched on too, and only calderas are drawn. */
+    static boolean calderas;
+
+    static GeoConfig config(Frequency f) {
+        return GeoConfig.of(Map.of(), calderas ? Map.of(Stratovolcano.ID, f, Stratovolcano.CALDERA, f) : Map.of(Stratovolcano.ID, f));
+    }
 
     static GeoWorld world(long seed, Frequency f) { return GeoWorld.of(seed, config(f)); }
 
     static Stratovolcano module(long seed) {
         GeoConfig c = config(Frequency.NORMAL);
-        return new Stratovolcano(new GeoMap(c.geo().withSeed(seed)), c.stratovolcano(), Frequency.NORMAL.chance);
+        return (Stratovolcano) pochimod.geo.landform.Landforms.shapes(c, c.geo().withSeed(seed)).get(0);
     }
 
     static void run(long seed, int pick, int range, String out) throws IOException {
@@ -44,6 +49,10 @@ final class VolcanoView {
             say(log, "seed %d: %d volcanoes in %d x %d blocks (%d on islands)", seed, cones.size(), 2 * range, 2 * range,
                     cones.stream().filter(Stratovolcano.Cone::island).count());
             say(log, "nearest neighbour: %s", neighbours(cones));
+            if (calderas) {
+                say(log, "calderas: %d of %d volcanoes", cones.stream().filter(c -> c.caldera() != null).count(), cones.size());
+                cones.removeIf(c -> c.caldera() == null);
+            }
             List<Site> sites = cones.stream().map(c -> new Site(c.x(), c.z(), c.radius(), c.seed(), c.level())).toList();
             LandformViewer.map(w, sites, range, out);
             for (int i = 0; i < Math.min(10, cones.size()); i++) {
@@ -51,12 +60,16 @@ final class VolcanoView {
                 say(log, "  %d: %.0f %.0f  radius %.0f  height %.0f on Y %.0f -> summit %.0f  crater %.0f  gullies %d%s%s", i, c.x(), c.z(),
                         c.radius(), c.height(), c.level(), c.summit(), c.crater(), 2 * c.gullies(), c.island() ? "  island" : "",
                         c.pRadius() > 0 ? "  parasitic cone" : "");
+                if (c.caldera() != null)
+                    say(log, "     caldera: diameter %.0f, depth %.0f%s%s", 2 * c.caldera().radius(), c.caldera().depth(),
+                            Double.isNaN(c.caldera().notch()) ? "" : ", gap in the rim", c.caldera().cRadius() > 0 ? ", young cone" : "");
             }
             if (cones.isEmpty()) return;
             Stratovolcano.Cone c = cones.get(Math.min(pick, cones.size() - 1));
             int half = (int) (c.radius() * 1.12) + 40;
             LandformViewer lv = new LandformViewer(w, (int) c.x() - half, (int) c.z() - half, 2 * half, true);
             stats(log, w, c, lv, half);
+            if (c.caldera() != null) caldera(log, w, c);
             lv.top(out);
             new File(out, "before").mkdirs();
             new LandformViewer(world(seed, Frequency.NONE), (int) c.x() - half, (int) c.z() - half, 2 * half, true).top(out + "/before");
@@ -68,6 +81,34 @@ final class VolcanoView {
             profile(out, w, c);
             cost(log, seed, c);
         }
+    }
+
+    /** Rim, floor, and the water the river step left in the basin. */
+    private static void caldera(PrintStream log, GeoWorld w, Stratovolcano.Cone c) {
+        Stratovolcano.Caldera k = c.caldera();
+        double rim = 0, low = Double.MAX_VALUE, lowRim = Double.MAX_VALUE;
+        for (int a = 0; a < 180; a++) {
+            double th = a * Math.PI / 90, best = 0;
+            for (double q = 0.8; q < 1.25; q += 0.02)
+                best = Math.max(best, w.column((int) (c.x() + q * k.radius() * Math.cos(th)), (int) (c.z() + q * k.radius() * Math.sin(th))).terrain().terrainY());
+            rim += best / 180;
+            lowRim = Math.min(lowRim, best);
+        }
+        int lake = 0, river = 0, dry = 0;
+        double water = 0;
+        for (int z = -(int) k.radius(); z <= k.radius(); z += 3)
+            for (int x = -(int) k.radius(); x <= k.radius(); x += 3) {
+                if (Math.hypot(x, z) > k.radius() * 0.6) continue;
+                var t = w.column((int) c.x() + x, (int) c.z() + z).terrain();
+                low = Math.min(low, t.terrainY());
+                if (t.kind() != pochimod.geo.river.TerrainColumn.Kind.LAND && t.kind() != pochimod.geo.river.TerrainColumn.Kind.RIVER) { lake++; water = Math.max(water, t.waterY()); }
+                else if (t.kind() == pochimod.geo.river.TerrainColumn.Kind.RIVER) river++;
+                else dry++;
+            }
+        int all = lake + river + dry;
+        say(log, "caldera: rim Y %.0f on average, lowest point of the rim Y %.0f, floor Y %.0f; inner 60%%: lake or sea %.0f %%, river %.0f %%, dry %.0f %%%s",
+                rim, lowRim, low, 100.0 * lake / all, 100.0 * river / all, 100.0 * dry / all,
+                lake > 0 ? String.format(Locale.ROOT, "; lake surface Y %.0f (%.0f below the lowest rim)", water, lowRim - water) : "");
     }
 
     private static String neighbours(List<Stratovolcano.Cone> cones) {
