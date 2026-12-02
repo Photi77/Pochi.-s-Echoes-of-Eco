@@ -46,6 +46,7 @@ public final class LandformLayer {
             Frequency f = config.landforms().getOrDefault(m.id(), Frequency.NONE);
             if (f == Frequency.NONE) continue;
             if (m.maxRadius() > m.spacing()) throw new IllegalArgumentException(m.id() + ": maxRadius > spacing");
+            m.bind(ground);
             entries.add(new Entry(m, f.chance, Noise.hash(ground.settings().seed(), m.id().hashCode(), 90)));
         }
     }

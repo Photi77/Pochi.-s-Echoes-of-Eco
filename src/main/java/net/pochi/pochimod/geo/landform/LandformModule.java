@@ -28,4 +28,7 @@ public interface LandformModule {
 
     /** Height at a dry column inside the site, or null to leave it alone. */
     LandformColumn column(Site site, double x, double z, TerrainColumn t);
+
+    /** Called once with the ground that sites are chosen from, for modules that look around a site. */
+    default void bind(HeightSource ground) {}
 }

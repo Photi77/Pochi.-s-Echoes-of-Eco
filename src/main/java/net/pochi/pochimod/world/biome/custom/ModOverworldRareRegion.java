@@ -35,5 +35,11 @@ public class ModOverworldRareRegion extends Region {
        mapper.accept(Pair.of(Climate.parameters(far, far, far, far, far, far, 0f), ModBiomes.WULINGYUAN));
        Climate.Parameter farther = Climate.Parameter.point(11f);
        mapper.accept(Pair.of(Climate.parameters(farther, farther, farther, farther, farther, farther, 0f), ModBiomes.TOWER_KARST));
+       Climate.Parameter farthest = Climate.Parameter.point(12f);
+       mapper.accept(Pair.of(Climate.parameters(farthest, farthest, farthest, farthest, farthest, farthest, 0f), ModBiomes.TEPUI));
+       Climate.Parameter beyond = Climate.Parameter.point(13f);
+       mapper.accept(Pair.of(Climate.parameters(beyond, beyond, beyond, beyond, beyond, beyond, 0f), ModBiomes.CAPPADOCIA));
+       Climate.Parameter outer = Climate.Parameter.point(14f);
+       mapper.accept(Pair.of(Climate.parameters(outer, outer, outer, outer, outer, outer, 0f), ModBiomes.BASALT_COAST));
     }
 }

@@ -34,6 +34,9 @@ import net.pochi.pochimod.geo.world.GeoWorld;
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
     public static final String TOWER_KARST = "tower_karst";
+    public static final String TEPUI = "tepui";
+    public static final String CAPPADOCIA = "cappadocia";
+    public static final String BASALT_COAST = "basalt_coast";
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
@@ -45,6 +48,26 @@ public final class GeoLandformPlacer {
             Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
             Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
             Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+
+    /** Beds of the tepui quartz sandstone: pink, orange and brown, with dark bands. */
+    private static final BlockState[] TEPUI_BEDS = {
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
+            Blocks.BROWN_TERRACOTTA.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.GRAY_TERRACOTTA.defaultBlockState(),
+            Blocks.ORANGE_TERRACOTTA.defaultBlockState()};
+
+    /** Beds of pale volcanic tuff. */
+    private static final BlockState[] TUFF_BEDS = {
+            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.CALCITE.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState()};
+
+    /** The harder rock that caps the fairy chimneys and the tuff sheet. */
+    private static final BlockState[] CAP = {
+            Blocks.ANDESITE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState()};
+
+    /** Basalt of the Giant's Causeway: upright columns with a few beds of other dark rock. */
+    private static final BlockState[] BASALT_BEDS = {
+            Blocks.BASALT.defaultBlockState(), Blocks.BASALT.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(),
+            Blocks.BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState()};
 
     /** Beds of grey limestone with a few white ones. */
     private static final BlockState[] LIMESTONE = {
@@ -139,8 +162,13 @@ public final class GeoLandformPlacer {
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
                 for (int y = from; y <= to; y++) {
                     BlockState s = get(chunk, lx, y, lz);
-                    if (s == null || !s.is(BlockTags.BASE_STONE_OVERWORLD)) continue;
-                    set(chunk, lx, y, lz, bed(TOWER_KARST.equals(f.module()) ? LIMESTONE : BEDS, seed, x, y, z));
+                    boolean bare = BASALT_COAST.equals(f.module()) && to - from < 16;   // low columns: no grass on top
+                    if (s == null || !(s.is(BlockTags.BASE_STONE_OVERWORLD) || bare && s.is(BlockTags.DIRT))) continue;
+                    boolean cap = CAPPADOCIA.equals(f.module()) && to - from > 10 && y > to - 3;
+                    set(chunk, lx, y, lz, cap ? CAP[(int) (Noise.hash01(seed + 64, x * 31L + z, y) * CAP.length)]
+                            : bed(TOWER_KARST.equals(f.module()) ? LIMESTONE : TEPUI.equals(f.module()) ? TEPUI_BEDS
+                            : CAPPADOCIA.equals(f.module()) ? TUFF_BEDS : BASALT_COAST.equals(f.module()) ? BASALT_BEDS : BEDS,
+                            seed, x, y, z));
                 }
             }
     }

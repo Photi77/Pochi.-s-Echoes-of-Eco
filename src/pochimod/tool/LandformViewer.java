@@ -119,7 +119,7 @@ public final class LandformViewer {
             double c = half, g = s.level();
             double far = s.radius() * 1.35;
             v.view(out, "oblique.png", 1400, 900, c - far * 0.55, g + s.radius() * 1.05, c + far * 1.0, c, g + 20, c, 48);
-            v.near(out, s);
+            try { v.near(out, s); } catch (RuntimeException e) { say(log, "no near views: %s", e); }   // made for pillars
             v.view(out, "above.png", 1400, 900, c + s.radius() * 0.80, g + 175, c + s.radius() * 0.35, c - s.radius() * 0.2, g + 45, c - s.radius() * 0.1, 65);
         }
     }

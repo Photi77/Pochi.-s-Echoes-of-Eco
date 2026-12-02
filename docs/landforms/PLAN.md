@@ -357,3 +357,12 @@ Biomes O' Plenty は依存に入っていない。入っているのは TerraBle
 
 - `GeoLandformPlacer` のバイオームと岩を、モジュールごとに選べるようにした
 - 塔の高さは列の地面から測る（サイトの平均から測ると、平地に円形の段差ができた）
+
+## 15. 自作バイオームの置き換え（2026-12-02）
+
+`custom_biomes.md` の順に、自作バイオームを地形として作り直している。新しいワールドでは既定で有効。
+
+- テプイ（`tepui.md`、`guyana_biome` の置き換え）
+- カッパドキア（`cappadocia.md`）
+- ジャイアンツ・コーズウェイ（`basalt_coast.md`、`blackrock_biome` の置き換え）。サイトごとに海までの距離の地図を作るため `LandformModule.bind` を足した
+- 外形が届かない所は `GeoLandformPlacer.trim` が石で埋める（タワーカルストのとき）ので、ゲームでは正確な高さになる

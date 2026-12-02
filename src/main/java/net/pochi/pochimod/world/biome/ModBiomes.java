@@ -45,6 +45,15 @@ public class ModBiomes {
     /** Limestone towers (geo/landform/TowerKarst). Written by hand like WULINGYUAN: warm and wet, never chosen by climate. */
     public static final ResourceKey<Biome> TOWER_KARST = register("tower_karst");
 
+    /** Tepuis (geo/landform/Tepui). Written by hand like WULINGYUAN: wet and mild, never chosen by climate. */
+    public static final ResourceKey<Biome> TEPUI = register("tepui");
+
+    /** Fairy chimneys (geo/landform/Cappadocia). Written by hand like WULINGYUAN: dry, never chosen by climate. */
+    public static final ResourceKey<Biome> CAPPADOCIA = register("cappadocia");
+
+    /** The Giant's Causeway (geo/landform/BasaltCoast). Written by hand like WULINGYUAN: cool and wet, never chosen by climate. */
+    public static final ResourceKey<Biome> BASALT_COAST = register("basalt_coast");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

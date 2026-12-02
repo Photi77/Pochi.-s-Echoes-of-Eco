@@ -1,6 +1,9 @@
 package pochimod.geo.config;
 
 import pochimod.geo.GeoSettings;
+import pochimod.geo.landform.BasaltCoastSettings;
+import pochimod.geo.landform.CappadociaSettings;
+import pochimod.geo.landform.TepuiSettings;
 import pochimod.geo.landform.TowerKarstSettings;
 import pochimod.geo.landform.WulingyuanSettings;
 import pochimod.geo.river.RiverSettings;
@@ -27,12 +30,17 @@ import java.util.function.Function;
  * @param stratovolcano size of those volcanoes
  * @param caldera   size of calderas, a share of the stratovolcanoes
  * @param towerKarst size of tower karst
+ * @param tepui     size of tepuis (table mountains)
+ * @param cappadocia size of the fairy chimney landscape
+ * @param basaltCoast size of the Giant's Causeway coasts
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
 public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
                         StratovolcanoSettings stratovolcano, CalderaSettings caldera,
-                        TowerKarstSettings towerKarst, SortedMap<String, Frequency> landforms) {
+                        TowerKarstSettings towerKarst, TepuiSettings tepui,
+                        CappadociaSettings cappadocia, BasaltCoastSettings basaltCoast,
+                        SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -69,6 +77,18 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param karst(String name, double min, double max, Function<TowerKarstSettings, Number> get) {
         return new Param("tower_karst." + name, min, max, c -> get.apply(c.towerKarst).doubleValue());
+    }
+
+    private static Param tepui(String name, double min, double max, Function<TepuiSettings, Number> get) {
+        return new Param("tepui." + name, min, max, c -> get.apply(c.tepui).doubleValue());
+    }
+
+    private static Param cappadocia(String name, double min, double max, Function<CappadociaSettings, Number> get) {
+        return new Param("cappadocia." + name, min, max, c -> get.apply(c.cappadocia).doubleValue());
+    }
+
+    private static Param basalt(String name, double min, double max, Function<BasaltCoastSettings, Number> get) {
+        return new Param("basalt_coast." + name, min, max, c -> get.apply(c.basaltCoast).doubleValue());
     }
 
     public static final List<Param> PARAMS = List.of(
@@ -121,14 +141,31 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             karst("heightMax", 15, 150, TowerKarstSettings::heightMax),
             karst("radiusMin", 200, 800, TowerKarstSettings::radiusMin),
             karst("radiusMax", 200, 800, TowerKarstSettings::radiusMax),
-            karst("spacing", 40, 160, TowerKarstSettings::spacing));
+            karst("spacing", 40, 160, TowerKarstSettings::spacing),
+            tepui("riseMin", 60, 300, TepuiSettings::riseMin),
+            tepui("riseMax", 60, 300, TepuiSettings::riseMax),
+            tepui("radiusMin", 150, 550, TepuiSettings::radiusMin),
+            tepui("radiusMax", 150, 550, TepuiSettings::radiusMax),
+            tepui("apron", 30, 150, TepuiSettings::apron),
+            cappadocia("riseMin", 10, 80, CappadociaSettings::riseMin),
+            cappadocia("riseMax", 10, 80, CappadociaSettings::riseMax),
+            cappadocia("radiusMin", 200, 800, CappadociaSettings::radiusMin),
+            cappadocia("radiusMax", 200, 800, CappadociaSettings::radiusMax),
+            cappadocia("spacing", 12, 60, CappadociaSettings::spacing),
+            basalt("cliffMin", 6, 80, BasaltCoastSettings::cliffMin),
+            basalt("cliffMax", 6, 80, BasaltCoastSettings::cliffMax),
+            basalt("radiusMin", 150, 800, BasaltCoastSettings::radiusMin),
+            basalt("radiusMax", 150, 800, BasaltCoastSettings::radiusMax),
+            basalt("column", 2, 8, BasaltCoastSettings::column));
 
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
                 StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
+                TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
                 new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL, "caldera", Frequency.NORMAL,
-                        "tower_karst", Frequency.NORMAL)));
+                        "tower_karst", Frequency.NORMAL, "tepui", Frequency.NORMAL, "cappadocia", Frequency.NORMAL,
+                        "basalt_coast", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -138,7 +175,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new RiverSettings(32, 128, 160, 0.15, 70, 3.0, 3, 64, 0.6, 1.0,
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
                 WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), CalderaSettings.defaults(),
-                TowerKarstSettings.defaults(), new TreeMap<>());
+                TowerKarstSettings.defaults(), TepuiSettings.defaults(), CappadociaSettings.defaults(),
+                BasaltCoastSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -175,6 +213,12 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("caldera.depthMin"), v.get("caldera.depthMax")),
                 new TowerKarstSettings(v.get("tower_karst.heightMin"), v.get("tower_karst.heightMax"),
                         v.get("tower_karst.radiusMin"), v.get("tower_karst.radiusMax"), v.get("tower_karst.spacing")),
+                new TepuiSettings(v.get("tepui.riseMin"), v.get("tepui.riseMax"), v.get("tepui.radiusMin"),
+                        v.get("tepui.radiusMax"), v.get("tepui.apron")),
+                new CappadociaSettings(v.get("cappadocia.riseMin"), v.get("cappadocia.riseMax"), v.get("cappadocia.radiusMin"),
+                        v.get("cappadocia.radiusMax"), v.get("cappadocia.spacing")),
+                new BasaltCoastSettings(v.get("basalt_coast.cliffMin"), v.get("basalt_coast.cliffMax"),
+                        v.get("basalt_coast.radiusMin"), v.get("basalt_coast.radiusMax"), v.get("basalt_coast.column")),
                 new TreeMap<>(landforms));
     }
 
@@ -206,6 +250,12 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.caldera.depthMin() > c.caldera.depthMax()) bad.add("caldera.depthMin must not exceed depthMax");
         if (c.towerKarst.heightMin() > c.towerKarst.heightMax()) bad.add("tower_karst.heightMin must not exceed heightMax");
         if (c.towerKarst.radiusMin() > c.towerKarst.radiusMax()) bad.add("tower_karst.radiusMin must not exceed radiusMax");
+        if (c.tepui.riseMin() > c.tepui.riseMax()) bad.add("tepui.riseMin must not exceed riseMax");
+        if (c.tepui.radiusMin() > c.tepui.radiusMax()) bad.add("tepui.radiusMin must not exceed radiusMax");
+        if (c.cappadocia.riseMin() > c.cappadocia.riseMax()) bad.add("cappadocia.riseMin must not exceed riseMax");
+        if (c.cappadocia.radiusMin() > c.cappadocia.radiusMax()) bad.add("cappadocia.radiusMin must not exceed radiusMax");
+        if (c.basaltCoast.cliffMin() > c.basaltCoast.cliffMax()) bad.add("basalt_coast.cliffMin must not exceed cliffMax");
+        if (c.basaltCoast.radiusMin() > c.basaltCoast.radiusMax()) bad.add("basalt_coast.radiusMin must not exceed radiusMax");
         return bad;
     }
 }

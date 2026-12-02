@@ -29,7 +29,7 @@ final class WulingyuanChecks {
 
     static int run(long seed) {
         int fails = 0;
-        for (String id : List.of("wulingyuan", "tower_karst")) {
+        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast")) {
             ID = id;
             fails += runOne(seed);
         }
@@ -76,8 +76,12 @@ final class WulingyuanChecks {
             int k = j * n + i;
             if (!rock[k]) continue;
             for (int d = 1; d <= 4; d++)
-                for (int o : new int[]{-d, d, -d * n, d * n})
-                    if (c[k + o].terrain().kind() != TerrainColumn.Kind.LAND) { near++; d = 5; break; }
+                for (int o : new int[]{-d, d, -d * n, d * n}) {
+                    TerrainColumn.Kind kk = c[k + o].terrain().kind();
+                    // a basalt coast stands at the sea on purpose; rivers and lakes must still be left alone
+                    boolean counts = ID.equals("basalt_coast") ? kk == TerrainColumn.Kind.RIVER || kk == TerrainColumn.Kind.LAKE : kk != TerrainColumn.Kind.LAND;
+                    if (counts) { near++; d = 5; break; }
+                }
             double miss = c[k].landform().exact() - interpolated(a, x0 + i, z0 + j);
             if (miss > 1) bare++;
             worst = Math.max(worst, miss);
