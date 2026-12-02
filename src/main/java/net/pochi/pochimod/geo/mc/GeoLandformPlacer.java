@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.pochi.pochimod.geo.Noise;
 import net.pochi.pochimod.geo.landform.LandformColumn;
 import net.pochi.pochimod.geo.river.TerrainColumn;
+import net.pochi.pochimod.geo.shape.Stratovolcano;
 import net.pochi.pochimod.geo.world.GeoColumn;
 import net.pochi.pochimod.geo.world.GeoWorld;
 
@@ -26,7 +27,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *           would have had without it. The noise step took the rock for underground and may have put
  *           aquifer water or lava into it; that becomes stone, or it would pour down the walls.
  *   paint - after the surface rules: base stone of the rock above the ground becomes bands of sandstone,
- *           so that the tops keep the grass and dirt the surface rules gave them.
+ *           so that the tops keep the grass and dirt the surface rules gave them. On a volcano, the stone
+ *           under the surface becomes layers of lava and ash that follow the slope.
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
@@ -41,6 +43,11 @@ public final class GeoLandformPlacer {
             Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
             Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
             Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+
+    /** Lava flows and ash beds of a stratovolcano. */
+    private static final BlockState[] VOLCANIC = {
+            Blocks.ANDESITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(),
+            Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.STONE.defaultBlockState(), Blocks.TUFF.defaultBlockState()};
 
     private GeoLandformPlacer() {}
 
@@ -109,6 +116,8 @@ public final class GeoLandformPlacer {
             for (int lx = 0; lx < 16; lx++) {
                 int x = x0 + lx, z = z0 + lz;
                 GeoColumn c = world.column(x, z);
+                Stratovolcano.Cone v = world.volcano(x + 0.5, z + 0.5);
+                if (v != null) volcano(chunk, lx, lz, x, z, c, v);
                 LandformColumn f = c.landform();
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
@@ -118,6 +127,20 @@ public final class GeoLandformPlacer {
                     set(chunk, lx, y, lz, bed(seed, x, y, z));
                 }
             }
+    }
+
+    /** Stone down to a depth that grows towards the summit; beds parallel to the surface, 2 to 5 blocks thick. */
+    private static void volcano(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, Stratovolcano.Cone v) {
+        double u = Math.hypot(x + 0.5 - v.x(), z + 0.5 - v.z()) / v.radius();
+        if (u > 0.92) return;
+        int top = (int) Math.floor(c.terrain().terrainY()), depth = (int) (8 + 40 * (1 - u));
+        double wobble = 3 * Noise.fbm(v.seed() + 7, x / 40.0, z / 40.0, 2);
+        for (int y = top - depth; y <= top; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || !s.is(BlockTags.BASE_STONE_OVERWORLD)) continue;
+            long bed = Math.floorDiv((long) Math.floor(top - y + wobble), 3);
+            set(chunk, lx, y, lz, VOLCANIC[(int) (Noise.hash01(v.seed() + 8, bed, 0) * VOLCANIC.length)]);
+        }
     }
 
     /** Beds about 3 blocks thick, the same everywhere at one height, with a few blocks of the next bed mixed in. */

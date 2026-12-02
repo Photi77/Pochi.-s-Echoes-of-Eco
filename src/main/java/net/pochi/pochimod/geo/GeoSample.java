@@ -12,6 +12,7 @@ package net.pochi.pochimod.geo;
  * @param uplift     0..~1 tectonic uplift from convergent boundaries
  * @param rift       0..~1 subsidence from divergent boundaries
  * @param ridge      0..~1 ridge-noise contribution of mountain belts
+ * @param arc        0..1 volcanic arc: a strip inland of subduction zones and beside island arcs; not part of y
  */
 public record GeoSample(
         double y,
@@ -22,7 +23,8 @@ public record GeoSample(
         double edgeDist,
         double uplift,
         double rift,
-        double ridge
+        double ridge,
+        double arc
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }

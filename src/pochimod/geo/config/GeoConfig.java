@@ -104,7 +104,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
-                StratovolcanoSettings.defaults(), new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL)));
+                StratovolcanoSettings.defaults(), new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

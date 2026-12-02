@@ -14,6 +14,7 @@ import pochimod.geo.river.RiverNetwork;
 import pochimod.geo.river.TerrainColumn;
 import pochimod.geo.shape.ShapeModule;
 import pochimod.geo.shape.ShapedTerrain;
+import pochimod.geo.shape.Stratovolcano;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +53,7 @@ public final class GeoWorld {
     private final HeightSource geo;
     private final RiverNetwork net;
     private final LandformLayer landforms;
+    private final List<ShapeModule> shapes;
     private final long sVariant;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
@@ -61,6 +63,7 @@ public final class GeoWorld {
         this.seed = seed;
         this.gs = config.geo().withSeed(seed);
         GeoMap map = new GeoMap(gs);
+        this.shapes = List.copyOf(shapes);
         this.geo = ShapedTerrain.of(map, shapes);
         this.net = new RiverNetwork(geo, config.river());
         this.landforms = new LandformLayer(geo, modules, config);   // stage A shapes count: no pillars on a volcano
@@ -71,6 +74,16 @@ public final class GeoWorld {
     public GeoSettings settings() { return gs; }
     public RiverNetwork network() { return net; }
     public LandformLayer landforms() { return landforms; }
+
+    /** The volcano whose foot contains (x, z), or null (also when volcanoes are off). */
+    public Stratovolcano.Cone volcano(double x, double z) {
+        for (ShapeModule m : shapes)
+            if (m instanceof Stratovolcano v) {
+                Stratovolcano.Cone c = v.coneAt(x, z);
+                if (c != null) return c;
+            }
+        return null;
+    }
 
     // ------------------------------------------------------------------ columns
 

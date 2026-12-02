@@ -147,6 +147,13 @@ public final class Stratovolcano implements ShapeModule {
 
     // ------------------------------------------------------------------ sites
 
+    /** A standing cone whose foot contains (x, z), or null. */
+    public Cone coneAt(double x, double z) {
+        for (Cone c : near.get().around(this, square(x), square(z)))
+            if (c != null && Math.hypot(x - c.x, z - c.z) < c.radius) return c;
+        return null;
+    }
+
     /** Standing cones whose centre lies in the area. */
     public List<Cone> cones(double minX, double minZ, double maxX, double maxZ) {
         List<Cone> found = new ArrayList<>();

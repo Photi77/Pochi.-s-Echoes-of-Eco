@@ -92,6 +92,7 @@ public final class GeoMap implements HeightSource {
         double minEdge = Double.MAX_VALUE;
         double upliftKeep = 1.0;   // soft union: 1 - prod(1 - v)
         double riftKeep = 1.0;
+        double arcKeep = 1.0;      // volcanic arcs, same soft union
         double ridgeWeighted = 0, ridgeWeight = 0;
         double bw = s.beltWidth();
         double reach = Math.max(bw * 3.0, s.shelfWidth() * 1.2);
@@ -155,6 +156,14 @@ public final class GeoMap implements HeightSource {
                     double v = Math.min(1.0, c01 * strength * strengthVar * prof * mask);
                     upliftKeep *= (1.0 - v);
 
+                    // volcanic arc: on the plate that is not subducted, a strip parallel to the boundary
+                    if (pi.continental != pj.continental) {
+                        arcKeep *= 1.0 - Math.min(1.0, c01 * strengthVar * mask * Math.exp(-sq((t - bw * 0.9) / (bw * 0.35))));
+                    } else if (!pi.continental) {
+                        double over = (pi.id < pj.id) == (sd < 0) ? ad : -ad;   // + on the lower id's side
+                        arcKeep *= 1.0 - Math.min(1.0, c01 * strengthVar * mask * Math.exp(-sq((over - bw * 0.3) / (bw * 0.25))));
+                    }
+
                     // ridges in the boundary's own frame, stretched along it
                     double fnx = pi.id < pj.id ? nx : -nx, fnz = pi.id < pj.id ? nz : -nz;
                     double along = wx * -fnz + wz * fnx;
@@ -176,6 +185,7 @@ public final class GeoMap implements HeightSource {
 
         double uplift = 1.0 - upliftKeep;
         double rift = 1.0 - riftKeep;
+        double arc = 1.0 - arcKeep;
         double ridge = ridgeWeight > 1e-6 ? ridgeWeighted / ridgeWeight : 0.0;
 
         // coastline: crust plus noise, > 0 is continental surface
@@ -203,7 +213,7 @@ public final class GeoMap implements HeightSource {
         if (e < -1) e = -1;
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
-        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge);
+        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc);
     }
 
     private static double sq(double v) { return v * v; }
