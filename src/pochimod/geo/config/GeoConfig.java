@@ -3,6 +3,7 @@ package pochimod.geo.config;
 import pochimod.geo.GeoSettings;
 import pochimod.geo.landform.BasaltCoastSettings;
 import pochimod.geo.landform.CappadociaSettings;
+import pochimod.geo.landform.PamukkaleSettings;
 import pochimod.geo.landform.TepuiSettings;
 import pochimod.geo.landform.TowerKarstSettings;
 import pochimod.geo.landform.WulingyuanSettings;
@@ -33,6 +34,7 @@ import java.util.function.Function;
  * @param tepui     size of tepuis (table mountains)
  * @param cappadocia size of the fairy chimney landscape
  * @param basaltCoast size of the Giant's Causeway coasts
+ * @param pamukkale size of travertine terraces and their pools
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world.
  */
@@ -40,7 +42,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         StratovolcanoSettings stratovolcano, CalderaSettings caldera,
                         TowerKarstSettings towerKarst, TepuiSettings tepui,
                         CappadociaSettings cappadocia, BasaltCoastSettings basaltCoast,
-                        SortedMap<String, Frequency> landforms) {
+                        PamukkaleSettings pamukkale, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -89,6 +91,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param basalt(String name, double min, double max, Function<BasaltCoastSettings, Number> get) {
         return new Param("basalt_coast." + name, min, max, c -> get.apply(c.basaltCoast).doubleValue());
+    }
+
+    private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
+        return new Param("pamukkale." + name, min, max, c -> get.apply(c.pamukkale).doubleValue());
     }
 
     public static final List<Param> PARAMS = List.of(
@@ -156,16 +162,25 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             basalt("cliffMax", 6, 80, BasaltCoastSettings::cliffMax),
             basalt("radiusMin", 150, 800, BasaltCoastSettings::radiusMin),
             basalt("radiusMax", 150, 800, BasaltCoastSettings::radiusMax),
-            basalt("column", 2, 8, BasaltCoastSettings::column));
+            basalt("column", 2, 8, BasaltCoastSettings::column),
+            pamukkale("lengthMin", 120, 600, PamukkaleSettings::lengthMin),
+            pamukkale("lengthMax", 120, 600, PamukkaleSettings::lengthMax),
+            pamukkale("widthMax", 40, 200, PamukkaleSettings::widthMax),
+            pamukkale("step", 2, 8, PamukkaleSettings::step),
+            pamukkale("laneMin", 5, 30, PamukkaleSettings::laneMin),
+            pamukkale("laneMax", 5, 30, PamukkaleSettings::laneMax),
+            pamukkale("poolMin", 3, 20, PamukkaleSettings::poolMin),
+            pamukkale("poolMax", 3, 20, PamukkaleSettings::poolMax));
 
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
                 StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
                 TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
+                PamukkaleSettings.defaults(),
                 new TreeMap<>(Map.of("wulingyuan", Frequency.NORMAL, "stratovolcano", Frequency.NORMAL, "caldera", Frequency.NORMAL,
                         "tower_karst", Frequency.NORMAL, "tepui", Frequency.NORMAL, "cappadocia", Frequency.NORMAL,
-                        "basalt_coast", Frequency.NORMAL)));
+                        "basalt_coast", Frequency.NORMAL, "pamukkale", Frequency.NORMAL)));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -176,7 +191,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         1.0 / 20, 1.0 / 500, 10, 256, 0.02, 1.0 / 4, 0.7, 40, 10, 0.25, 1.0, false),
                 WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), CalderaSettings.defaults(),
                 TowerKarstSettings.defaults(), TepuiSettings.defaults(), CappadociaSettings.defaults(),
-                BasaltCoastSettings.defaults(), new TreeMap<>());
+                BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -219,6 +234,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("cappadocia.radiusMax"), v.get("cappadocia.spacing")),
                 new BasaltCoastSettings(v.get("basalt_coast.cliffMin"), v.get("basalt_coast.cliffMax"),
                         v.get("basalt_coast.radiusMin"), v.get("basalt_coast.radiusMax"), v.get("basalt_coast.column")),
+                new PamukkaleSettings(v.get("pamukkale.lengthMin"), v.get("pamukkale.lengthMax"), v.get("pamukkale.widthMax"),
+                        v.get("pamukkale.step"), v.get("pamukkale.laneMin"), v.get("pamukkale.laneMax"),
+                        v.get("pamukkale.poolMin"), v.get("pamukkale.poolMax")),
                 new TreeMap<>(landforms));
     }
 
@@ -256,6 +274,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.cappadocia.radiusMin() > c.cappadocia.radiusMax()) bad.add("cappadocia.radiusMin must not exceed radiusMax");
         if (c.basaltCoast.cliffMin() > c.basaltCoast.cliffMax()) bad.add("basalt_coast.cliffMin must not exceed cliffMax");
         if (c.basaltCoast.radiusMin() > c.basaltCoast.radiusMax()) bad.add("basalt_coast.radiusMin must not exceed radiusMax");
+        if (c.pamukkale.lengthMin() > c.pamukkale.lengthMax()) bad.add("pamukkale.lengthMin must not exceed lengthMax");
+        if (c.pamukkale.laneMin() > c.pamukkale.laneMax()) bad.add("pamukkale.laneMin must not exceed laneMax");
+        if (c.pamukkale.poolMin() > c.pamukkale.poolMax()) bad.add("pamukkale.poolMin must not exceed poolMax");
         return bad;
     }
 }

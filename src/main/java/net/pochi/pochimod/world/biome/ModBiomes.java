@@ -54,6 +54,9 @@ public class ModBiomes {
     /** The Giant's Causeway (geo/landform/BasaltCoast). Written by hand like WULINGYUAN: cool and wet, never chosen by climate. */
     public static final ResourceKey<Biome> BASALT_COAST = register("basalt_coast");
 
+    /** Travertine terraces (geo/landform/Pamukkale). Written by hand like WULINGYUAN: mild, never chosen by climate. */
+    public static final ResourceKey<Biome> PAMUKKALE = register("pamukkale");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

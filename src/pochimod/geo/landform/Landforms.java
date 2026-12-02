@@ -27,6 +27,6 @@ public final class Landforms {
     public static List<LandformModule> modules(GeoConfig config) {
         return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst()),
                 new Tepui(config.tepui()), new Cappadocia(config.cappadocia()),
-                new BasaltCoast(config.basaltCoast()));
+                new BasaltCoast(config.basaltCoast()), new Pamukkale(config.pamukkale()));
     }
 }

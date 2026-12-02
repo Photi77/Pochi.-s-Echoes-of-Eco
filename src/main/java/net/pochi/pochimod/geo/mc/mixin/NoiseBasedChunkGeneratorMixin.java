@@ -44,6 +44,7 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.TEPUI).ifPresent(b -> byModule.put(GeoLandformPlacer.TEPUI, b));
         registry.get(ModBiomes.CAPPADOCIA).ifPresent(b -> byModule.put(GeoLandformPlacer.CAPPADOCIA, b));
         registry.get(ModBiomes.BASALT_COAST).ifPresent(b -> byModule.put(GeoLandformPlacer.BASALT_COAST, b));
+        registry.get(ModBiomes.PAMUKKALE).ifPresent(b -> byModule.put(GeoLandformPlacer.PAMUKKALE, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
         GeoWaterPlacer.place(chunk, world);
     }
@@ -67,6 +68,8 @@ public abstract class NoiseBasedChunkGeneratorMixin {
     private void pochimod$repairWater(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
                                       StructureManager structures, ChunkAccess chunk, CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world != null) GeoWaterPlacer.repair(chunk, world);
+        if (world == null) return;
+        GeoWaterPlacer.repair(chunk, world);
+        GeoLandformPlacer.refillPools(chunk, world);
     }
 }

@@ -366,3 +366,4 @@ Biomes O' Plenty は依存に入っていない。入っているのは TerraBle
 - カッパドキア（`cappadocia.md`）
 - ジャイアンツ・コーズウェイ（`basalt_coast.md`、`blackrock_biome` の置き換え）。サイトごとに海までの距離の地図を作るため `LandformModule.bind` を足した
 - 外形が届かない所は `GeoLandformPlacer.trim` が石で埋める（タワーカルストのとき）ので、ゲームでは正確な高さになる
+- パムッカレ（`pamukkale.md`、`pamukkale_biome` の置き換え）。3.2 の土台7「ランドフォームの水」を `LandformColumn.water` として入れた最初の地形。池の水は `trim` で置き、洞窟（carver）の後に戻す。石灰華は洞窟に削られない `pammukale_block` だけにした

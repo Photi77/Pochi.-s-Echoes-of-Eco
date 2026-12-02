@@ -65,8 +65,9 @@ public final class LandformViewer {
                 int k = j * n + i;
                 ground[k] = t.terrainY();
                 double top = f != null ? f.exact() : t.kind() == TerrainColumn.Kind.LAND ? t.terrainY() : t.waterY();
-                h[k] = (int) Math.floor(top);
-                if (t.kind() != TerrainColumn.Kind.LAND) kind[k] = 1;
+                boolean pool = f != null && !Double.isNaN(f.water());
+                h[k] = (int) Math.floor(pool ? f.water() : top);
+                if (t.kind() != TerrainColumn.Kind.LAND || pool) kind[k] = 1;
                 else if (f != null && f.exact() > t.terrainY() + 1) kind[k] = 2;
             }
         });

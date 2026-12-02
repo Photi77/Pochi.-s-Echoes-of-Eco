@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.geo.Noise;
 import net.pochi.pochimod.geo.landform.LandformColumn;
 import net.pochi.pochimod.geo.river.TerrainColumn;
@@ -26,10 +27,13 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *           so columns next to a landform (water included) are trimmed too, down to the ground they
  *           would have had without it. The noise step took the rock for underground and may have put
  *           aquifer water or lava into it; that becomes stone, or it would pour down the walls. Air in the
- *           rock becomes stone too: on a slope the noise step falls short of a low envelope.
+ *           rock becomes stone too: on a slope the noise step falls short of a low envelope. The small
+ *           pools a landform holds (travertine terraces) are filled here, from its exact height up to
+ *           the water surface.
  *   paint - after the surface rules: base stone of the rock above the ground becomes bands of sandstone,
  *           so that the tops keep the grass and dirt the surface rules gave them. On a volcano, the stone
- *           under the surface becomes layers of lava and ash that follow the slope.
+ *           under the surface becomes layers of lava and ash that follow the slope. Travertine terraces
+ *           become white all over, their tops and pool floors included.
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
@@ -37,9 +41,11 @@ public final class GeoLandformPlacer {
     public static final String TEPUI = "tepui";
     public static final String CAPPADOCIA = "cappadocia";
     public static final String BASALT_COAST = "basalt_coast";
+    public static final String PAMUKKALE = "pamukkale";
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
+    private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final int SLACK = 9;                // the noise step interpolates 8 blocks vertically
 
     /** Beds of the quartz sandstone, light to dark. */
@@ -106,8 +112,11 @@ public final class GeoLandformPlacer {
                 double keep = f != null && f.exact() > t.terrainY() ? f.exact() : Math.max(t.terrainY(), plain);
                 if (t.kind() != TerrainColumn.Kind.LAND) keep = Math.max(keep, t.waterY());
                 int from = (int) Math.floor(keep) + 1, to = (int) Math.ceil(top) + SLACK;
-                if (f != null && f.exact() > t.terrainY())
-                    for (int y = (int) Math.floor(t.terrainY()) + 1; y < from; y++) {
+                // travertine terraces stand on steep slopes, where the noise step can fall a few blocks short
+                // even of the plain ground beside them: fill from a little lower
+                boolean travertine = f != null && PAMUKKALE.equals(f.module());
+                if (f != null && f.exact() > t.terrainY() || travertine)
+                    for (int y = (int) Math.floor(t.terrainY()) + (travertine ? -4 : 1); y < from; y++) {
                         BlockState s = get(chunk, lx, y, lz);
                         // the noise step can fall short of a low envelope, and may leave water or caves in the rock
                         if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) set(chunk, lx, y, lz, STONE);
@@ -116,6 +125,9 @@ public final class GeoLandformPlacer {
                     BlockState s = get(chunk, lx, y, lz);
                     if (s != null && !s.isAir()) set(chunk, lx, y, lz, AIR);
                 }
+                // a pool: its walls and the pools beside it are checked to be as high as the water (McSimTest 9)
+                if (f != null && !Double.isNaN(f.water()))
+                    for (int y = from; y <= (int) Math.floor(f.water()); y++) set(chunk, lx, y, lz, WATER);
             }
     }
 
@@ -158,6 +170,7 @@ public final class GeoLandformPlacer {
                 Stratovolcano.Cone v = world.volcano(x + 0.5, z + 0.5);
                 if (v != null) volcano(chunk, lx, lz, x, z, c, v);
                 LandformColumn f = c.landform();
+                if (f != null && PAMUKKALE.equals(f.module())) { travertine(chunk, lx, lz, x, z, c, f, seed); continue; }
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
                 for (int y = from; y <= to; y++) {
@@ -171,6 +184,45 @@ public final class GeoLandformPlacer {
                             seed, x, y, z));
                 }
             }
+    }
+
+    /**
+     * After the carvers: they may cut into water (it is in overworld_carver_replaceables) even from a
+     * neighbouring chunk. The floors and walls of the pools are of travertine, which the carvers leave
+     * alone, so putting the water back is enough.
+     */
+    public static void refillPools(ChunkAccess chunk, GeoWorld world) {
+        ChunkPos cp = chunk.getPos();
+        int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
+        if (world.landforms().siteAt(x0 + 8.5, z0 + 8.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 0.5) == null
+                && world.landforms().siteAt(x0 + 15.5, z0 + 15.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 15.5) == null
+                && world.landforms().siteAt(x0 + 15.5, z0 + 0.5) == null) return;
+        for (int lz = 0; lz < 16; lz++)
+            for (int lx = 0; lx < 16; lx++) {
+                LandformColumn f = world.column(x0 + lx, z0 + lz).landform();
+                if (f == null || Double.isNaN(f.water())) continue;
+                for (int y = (int) Math.floor(f.exact()) + 1; y <= (int) Math.floor(f.water()); y++) {
+                    BlockState s = get(chunk, lx, y, lz);
+                    if (s != null && s.isAir()) set(chunk, lx, y, lz, WATER);
+                }
+            }
+    }
+
+    /**
+     * Everything solid of the terrace, from a little below the ground to its top, becomes travertine: the
+     * grass and dirt of the surface rules too, and the floors of the pools. Only where the terrace stands
+     * above the ground: around it, the landform keeps the ground as it is. Only the mod's own travertine
+     * block: calcite would be cut by the carvers that run afterwards.
+     */
+    private static void travertine(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, long seed) {
+        if (f.exact() <= c.terrain().terrainY()) return;
+        BlockState white = ModBlocks.PAMMUKALE_BLOCK.get().defaultBlockState();
+        int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
+        for (int y = from; y <= to; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || s.isAir() || !s.getFluidState().isEmpty()) continue;
+            set(chunk, lx, y, lz, white);
+        }
     }
 
     /** Stone down to a depth that grows towards the summit; beds parallel to the surface, 2 to 5 blocks thick. */

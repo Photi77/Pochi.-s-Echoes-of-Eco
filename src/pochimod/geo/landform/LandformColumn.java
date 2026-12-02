@@ -8,5 +8,8 @@ package pochimod.geo.landform;
  * @param envelope smooth height, never below exact
  * @param exact    the real ground height, never below the ground without the landform
  * @param module   id of the landform module
+ * @param water    surface of a small pool that the landform holds here, or NaN
  */
-public record LandformColumn(double envelope, double exact, String module) {}
+public record LandformColumn(double envelope, double exact, String module, double water) {
+    public LandformColumn(double envelope, double exact, String module) { this(envelope, exact, module, Double.NaN); }
+}

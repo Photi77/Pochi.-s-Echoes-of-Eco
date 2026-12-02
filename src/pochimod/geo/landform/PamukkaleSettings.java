@@ -7,8 +7,12 @@ package pochimod.geo.landform;
  * @param lengthMax greatest length
  * @param widthMax  greatest half width of the fan
  * @param step      mean height of one terrace
- * @param tread     mean length of one terrace along the slope
+ * @param laneMin   least width of a lane of pools down the slope (walls included)
+ * @param laneMax   greatest width of a lane
+ * @param poolMin   least length of a pool along the slope (its dam included)
+ * @param poolMax   greatest length of a pool
  */
-public record PamukkaleSettings(double lengthMin, double lengthMax, double widthMax, double step, double tread) {
-    public static PamukkaleSettings defaults() { return new PamukkaleSettings(200, 340, 110, 4, 10); }
+public record PamukkaleSettings(double lengthMin, double lengthMax, double widthMax, double step,
+                                double laneMin, double laneMax, double poolMin, double poolMax) {
+    public static PamukkaleSettings defaults() { return new PamukkaleSettings(200, 340, 110, 4, 8, 16, 6, 11); }
 }

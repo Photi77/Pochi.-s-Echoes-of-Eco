@@ -1,4 +1,4 @@
-# ランドフォーム拡張 引き継ぎ（2026-12-02）
+# ランドフォーム拡張 引き継ぎ（2026-12-02、パムッカレの組み込みまで）
 
 新しいチャットで続きをするための記録。まずこれと `PLAN.md`、`custom_biomes.md` を読む。
 
@@ -25,31 +25,20 @@
 | テプイ（ギアナ高地） | C | `tepui` | `tepui.md` | 20a8c13 |
 | カッパドキア | C | `cappadocia` | `cappadocia.md` | 20a8c13 |
 | ジャイアンツ・コーズウェイ | C | `basalt_coast` | `basalt_coast.md` | 20a8c13 |
+| パムッカレ | C（池の水つき） | `pamukkale` | `pamukkale.md` | （このコミット） |
 
 - 新しいワールドの既定（`GeoConfig.defaults()`）では、すべて `normal`。`geo.json` の `landforms` に無い既存ワールドには出ない
 - 設定の無い旧ワールド（`GeoConfig.legacy()`）の地形は変えていない（4シードで確認済み）
-- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、TerraBlender の地域に気候の届かない点で登録している（`ModOverworldRareRegion`、10f〜14f）
-- マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）
-
-## 保留中：パムッカレ（ユーザーが「形状をもう少し練りたい」と保留）
-
-- 試作：`src/pochimod/geo/landform/Pamukkale.java`、`PamukkaleSettings.java`、`docs/landforms/pamukkale.md`（未コミット）
-- まだ `Landforms.modules` に入れていない（入れると試作が既定で動く。設定・既定も未）
-- 池の水の仕組み（PLAN.md の土台7）は試作用の写しだけにある：`docs/landforms/wip/pamukkale/`
-  - `LandformColumn.java.txt`：`water`（池の水面、NaN なら無し）を足し、3引数の互換コンストラクタを残した
-  - `LandformLayer.java.txt`：`clamp` で `water` を引き継ぐ（1行）
-  - `LandformViewer.java.txt`：池を水として描く
-  - 試すには、この3つと `Landforms.modules` に `new Pamukkale(PamukkaleSettings.defaults())` を足したものを、別の `-sourcepath`（例：scratchpad の `ksrc`）に置いて `src` より先に読ませてコンパイルする
-- 今の状態：池が横に開いた列 0（3シード×5サイト）、外形が覆わない列 0。最後の直しで筋ごとにずらした池・1ブロックずつの小さな段・曲がった壁を入れた
-- ユーザーの意見の履歴：「池の形状が規則的すぎる」「段々に連なる形状が少ない」→ 直したが、さらに練りたいとのこと
-- MOD に組み込むときに要るもの：上の水の仕組みを本体へ、`GeoLandformPlacer` で水を置く（trim の後、`floor(exact)+1`〜`floor(water)`）、白い石灰華（`ModBlocks.PAMMUKALE_BLOCK` と方解石）、バイオーム、サーバーで池から水がこぼれないかの照合
+- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、TerraBlender の地域に気候の届かない点で登録している（`ModOverworldRareRegion`、10f〜15f）
+- マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める。池の水もここで置く）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）、`refillPools`（洞窟の後に池の水を戻す）
+- ランドフォームの水（PLAN.md の土台7）は `LandformColumn.water`（NaN なら無し）。池の4方が閉じているかは McSimTest 9番が数える
+- 洞窟（carver）は表面ルールの後に走り、水・方解石・石・土を削る（`overworld_carver_replaceables`）。水を持つ地形の壁には、このタグに無いブロックを使う
 
 ## 次の予定（`custom_biomes.md`）
 
-1. パムッカレの形を練る（ユーザーと相談）
-2. 塩原（気候の場＝土台8 が先に要る）
-3. 虹の木・水晶洞窟：TerraBlender の代わりに「気候の値からバイオームを選ぶ小さな仕組み」を自前で作る（ユーザー決定）
-4. 張家界の廃止、TerraBlender を外す（自作バイオームをすべて置き換えてから）
+1. 塩原（気候の場＝土台8 が先に要る）
+2. 虹の木・水晶洞窟：TerraBlender の代わりに「気候の値からバイオームを選ぶ小さな仕組み」を自前で作る（ユーザー決定）
+3. 張家界の廃止、TerraBlender を外す（自作バイオームをすべて置き換えてから）
 
 ## 確かめ方
 
@@ -62,7 +51,9 @@
   - サーバーは `server.properties` の `max-tick-time=-1`、rcon はポート 25998・パスワード `scratch`
   - forceload は 96 四方を1つずつにする（100 か所をまとめて読み込むと詰まった）
   - 照合用のデータパック（`probe_*` のブロックタグ）はワールドの `datapacks/probe` に置く。scratchpad のワールド w5〜w11 は消えてもよい一時のもの
-- 外形の確認：`Unc2`（覆わない列を出す）、池の確認：`Pools`（池の4方を調べる）、池の近景：`PView`
+- 外形の確認：`Unc2`（覆わない列を出す）、池の確認：`Pools`（池の4方を調べる）、池の近景：`PView`、サイトの数：`Count`、断面：`Sec`
+- パムッカレのサーバー照合：`PProbe`（池の水・底・横・バイオーム・段の頂上）、`Model`（計算の値と実際のブロックを並べる。`Scan` で読む）、`LProbe`（サイトから離れた急な斜面の地面。比べる元）
+- Java にパスを渡すときは `E:/mod/...` の形にする（Git Bash の `/e/...` や、`;` でつないだ相対パスは Java に通じない）
 
 ## 気づいたこと（今後のため）
 
@@ -70,3 +61,4 @@
 - 9番の「水の4ブロック以内の岩」は、コーズウェイだけ海を数えない（川・湖は数える）
 - 川の段の breach は高い所ほど深く削る（`breach + breachRise ×（海面からの高さ − 50）`）。閉じた盆地を残すには、それ＋約20より深くする
 - 元からある川の谷の「丸い崖」が地形全体にある（ランドフォームとは別の問題。未対応）
+- 急な斜面では、ノイズの段の地面が計算と1ずれる列が1割ほどある（ランドフォームとは別。サーバーの照合で「地面」の項目が少し合わないのはこのため）

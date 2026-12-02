@@ -98,7 +98,7 @@ public final class LandformLayer {
     private static LandformColumn clamp(LandformColumn c, TerrainColumn t) {
         if (c == null) return null;
         double exact = Math.max(c.exact(), t.terrainY());
-        return new LandformColumn(Math.max(c.envelope(), exact), exact, c.module());
+        return new LandformColumn(Math.max(c.envelope(), exact), exact, c.module(), c.water());
     }
 
     private static long square(LandformModule m, double v) { return (long) Math.floor(v / m.spacing()); }

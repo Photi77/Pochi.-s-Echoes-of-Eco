@@ -19,7 +19,8 @@ import java.util.Objects;
 /**
  * Check 9 of McSimTest, on the three Wulingyuan sites nearest to the origin: the order of requests does
  * not matter, water and the ground below are untouched, rock keeps away from water, the interpolated
- * envelope covers the rock, and a chunk stays within the time budget.
+ * envelope covers the rock, pools that a landform holds are closed on all four sides, and a chunk stays
+ * within the time budget.
  */
 final class WulingyuanChecks {
     private static String ID = "wulingyuan";
@@ -29,7 +30,7 @@ final class WulingyuanChecks {
 
     static int run(long seed) {
         int fails = 0;
-        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast")) {
+        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast", "pamukkale")) {
             ID = id;
             fails += runOne(seed);
         }
@@ -55,7 +56,7 @@ final class WulingyuanChecks {
         int r = (int) s.radius() + 20, x0 = (int) s.x() - r, z0 = (int) s.z() - r, n = 2 * r;
         boolean[] rock = new boolean[n * n];
         GeoColumn[] c = new GeoColumn[n * n];
-        int hit = 0, broken = 0, plans = 0, order = 0, near = 0, bare = 0;
+        int hit = 0, broken = 0, plans = 0, order = 0, near = 0, bare = 0, pools = 0, open = 0;
         double worst = 0;
         for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
             int k = j * n + i, x = x0 + i, z = z0 + j;
@@ -74,6 +75,17 @@ final class WulingyuanChecks {
 
         for (int j = 4; j < n - 4; j++) for (int i = 4; i < n - 4; i++) {
             int k = j * n + i;
+            LandformColumn f = c[k].landform();
+            if (f != null && !Double.isNaN(f.water())) {
+                // every side is as high as the water, or a pool with the same water
+                pools++;
+                int w = (int) Math.floor(f.water());
+                for (int o : new int[]{-1, 1, -n, n}) {
+                    LandformColumn g = c[k + o].landform();
+                    boolean shut = g != null && (Double.isNaN(g.water()) ? (int) Math.floor(g.exact()) >= w : (int) Math.floor(g.water()) == w);
+                    if (!shut) { open++; break; }
+                }
+            }
             if (!rock[k]) continue;
             for (int d = 1; d <= 4; d++)
                 for (int o : new int[]{-d, d, -d * n, d * n}) {
@@ -88,10 +100,10 @@ final class WulingyuanChecks {
         }
         double ms = slowest(a.seed(), s);
         System.out.printf(Locale.ROOT, "9. " + ID + " (%.0f, %.0f): %d columns, order %d differ, broken %d, water plans changed %d, "
-                        + "rock within 4 blocks of water %d, not covered by the envelope %d (worst %.1f), slowest 8x8 chunks %.2f ms/chunk%n",
-                s.x(), s.z(), hit, order, broken, plans, near, bare, worst, ms);
+                        + "rock within 4 blocks of water %d, not covered by the envelope %d (worst %.1f), pools %d open %d, slowest 8x8 chunks %.2f ms/chunk%n",
+                s.x(), s.z(), hit, order, broken, plans, near, bare, worst, pools, open, ms);
         // a few columns at the foot of a wall may lack up to 4 blocks
-        return hit == 0 || order > 0 || broken > 0 || plans > 0 || near > 0 || bare > 20 || worst > 4 || ms > BUDGET_MS ? 1 : 0;
+        return hit == 0 || order > 0 || broken > 0 || plans > 0 || near > 0 || bare > 20 || worst > 4 || open > 0 || ms > BUDGET_MS ? 1 : 0;
     }
 
     /** Ground that Minecraft builds from the envelope: sampled every 4 blocks, interpolated between. */

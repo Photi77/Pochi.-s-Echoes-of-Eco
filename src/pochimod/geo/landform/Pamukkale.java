@@ -21,6 +21,11 @@ public final class Pamukkale implements LandformModule {
     private static final double DRY = 3;                             // no pools this close to that, so that walls stay around them
     private static final double RIM = 2;                             // the dam along the lower edge of a terrace
     private static final double WALL = 2;                            // the wall along the sides of the fan
+    private static final double FLOAT = 12;                          // no travertine where the terrace would stand higher above the ground
+    private static final double POOL_FLOAT = 8;                      // no pools higher above the ground than this (dry steps between)
+    private static final double MIN_FALL = 0.15;                     // least mean fall over the first 150 blocks of the fan
+    private static final double CURTAIN = 0.6;                      // how far a curtain reaches out, per block of its height
+    private static final double SKIRT = 1.5;                        // fall of the slope beside the fan, per block outwards
     private static final int MAX_CACHED = 256;
     private static final double SEA = 65;
 
@@ -56,10 +61,12 @@ public final class Pamukkale implements LandformModule {
         int sea = ground.settings().seaLevel();
         if (c.uplift() > 0.45 || c.y() < sea + 40 || c.y() > sea + 260) return null;
         double[] d = downhill(ground, x, z);
-        if (d[2] < 0.1 || d[2] > 0.7) return null;                  // a hillside, neither flat nor a cliff
+        if (d[2] < 0.15 || d[2] > 0.9) return null;                 // a hillside, neither flat nor a cliff
+        // and steep for a good way down, so that the terraces fall in high steps (the real ones hang on a scarp)
+        if ((c.y() - ground.sample(x + d[0] * 150, z + d[1] * 150).y()) / 150 < MIN_FALL) return null;
         // where hot springs bring up lime (a stand-in until there is a geology field)
         long sRock = Noise.hash(ground.settings().seed(), 99, 1);
-        if (Noise.fbm(sRock, x / 5000.0, z / 5000.0, 2) < 0.22) return null;
+        if (Noise.fbm(sRock, x / 5000.0, z / 5000.0, 2) < 0.1) return null;
         double length = set.lengthMin() + (set.lengthMax() - set.lengthMin()) * Noise.hash01(seed, 1, 0);
         if (ground.sample(x + d[0] * length, z + d[1] * length).y() < sea + 5) return null;
         return new Site(x, z, length + set.widthMax() + 16, seed, c.y());
@@ -89,7 +96,7 @@ public final class Pamukkale implements LandformModule {
         int top = Integer.MAX_VALUE;
         for (int i = 0; u < length && i < 400; i++) {
             int j = Math.min(k - 1, (int) (u / 8));
-            double here = profile[j] + 4;
+            double here = profile[j] + 3;
             int step = Math.max(2, (int) Math.round(set.step() * (0.6 + 0.9 * Noise.hash01(seed, 11, i))));
             top = i == 0 ? (int) Math.floor(here) : (int) Math.min(top - step, Math.floor(here + 1));
             rows.add(new double[]{u, top});
@@ -120,46 +127,107 @@ public final class Pamukkale implements LandformModule {
         if (u < -6 || u >= f.length || Math.abs(v) > w) {
             // just outside the fan: no travertine, but the envelope must stand up beside its walls
             int near = f.rim[Math.max(0, Math.min(f.rim.length - 1, (int) (f.rim.length * Math.max(0, u) / f.length)))];
-            return new LandformColumn(Math.max(ground, f.rim[0] + 1 + (u < 0 ? 0 : near - f.rim[0])) + 8, ground, ID, Double.NaN);
+            double env = Math.max(ground, f.rim[0] + 1 + (u < 0 ? 0 : near - f.rim[0])) + 8;
+            // beside the fan the travertine runs down to the ground as a slope instead of a wall
+            if (t.bank() >= CLEARANCE && ground >= SEA + 3) {
+                int j = 0;
+                while (j + 1 < f.rim.length && f.start[j + 1] <= u) j++;
+                double base = u < 0 ? f.rim[0] + 1 : f.rim[j];                   // the mound around the spring stands one higher
+                double out = Math.hypot(Math.max(0, Math.abs(v) - w), Math.max(0, u - f.length) + Math.max(0, -6 - u));
+                double top = Math.floor(base - SKIRT * out);
+                if (top > ground && base - ground <= FLOAT) return new LandformColumn(Math.max(env, top + 6), top, ID, Double.NaN);
+            }
+            return new LandformColumn(env, ground, ID, Double.NaN);
         }
         if (u < 0) return wall(f.rim[0] + 1, ground);                  // a low mound around the spring
-        // the terrace edges wander across the slope instead of running straight
+        // the terrace edges wander across the slope instead of running straight; the end of the fan does not,
+        // so no pools near it (its last dam may lie beyond it)
+        boolean toe = u > f.length - 10;
         u -= 5 * Noise.fbm(s.seed() + 6, v / 45.0, u / 90.0, 2);
         if (u < 0) return wall(f.rim[0] + 1, ground);
         int i = 0;
         while (i + 1 < f.rim.length && f.start[i + 1] <= u) i++;
         int rim = f.rim[i];
         // no travertine beside rivers, nor bridging a valley across the fan: envelope only
-        if (t.bank() < CLEARANCE || rim - ground > 20 || ground < SEA + 3) return new LandformColumn(Math.max(rim, ground) + 8, ground, ID, Double.NaN);
+        if (t.bank() < CLEARANCE || ground < SEA + 3) return new LandformColumn(Math.max(rim, ground) + 8, ground, ID, Double.NaN);
+        if (rim - ground > FLOAT) {
+            // where the terrace would stand too high, it slopes down to the ground instead of ending in a cliff
+            // (level for the first two blocks, so that no pool nearby is left lower than its water)
+            double top = Math.floor(rim - 3 * Math.max(0, rim - ground - FLOAT - 2));
+            return new LandformColumn(Math.max(rim, ground) + 8, Math.max(ground, top), ID, Double.NaN);
+        }
         if (Math.abs(v) > w - WALL) return wall(rim, ground);
-        // lanes down the slope, 8 to 25 wide, with wandering walls; each lane is a column of pools
-        double vv = v + 3 * Noise.fbm(s.seed() + 9, u / 10.0, v / 25.0, 2);
+        // lanes down the slope, laneMin to laneMax wide, with wandering walls; each lane is a column of small pools
+        double vv = v + 1.5 * Noise.fbm(s.seed() + 9, u / 10.0, v / 25.0, 2);
         double lo = -f.width - 20 - 20 * Noise.hash01(s.seed() + 10, 0, 0), hi = lo;
         int lane = 0;
-        for (; lane < 400; lane++) {
-            hi = lo + 8 + 17 * Noise.hash01(s.seed() + 11, lane, 0);
+        for (; lane < 1000; lane++) {
+            hi = lo + set.laneMin() + (set.laneMax() - set.laneMin()) * Noise.hash01(s.seed() + 11, lane, 0);
             if (vv < hi) break;
             lo = hi;
         }
         double pw = hi - lo, q = 2 * (vv - lo) / pw - 1;
+        LandformColumn c = pools(s, f, i, lane, pw, q, u, v, ground, t, toe);
+        // below the dam of the terrace above, the travertine hangs over as a rounded curtain: flat at its lip,
+        // nearly upright at its foot, and reaching furthest out in the middle of each lane
+        if (i > 0) {
+            double hu = f.rim[i - 1] - (rows(f, s.seed(), i - 1, lane) - 1), h = hu - f.rim[i];
+            double qn = Math.min(1, Math.abs(q));
+            double reach = h * CURTAIN * (0.45 + 0.8 * (1 - qn * qn)) * (0.8 + 0.4 * Noise.hash01(s.seed() + 16, i, lane));
+            double d = u - f.start[i];
+            if (h > 0 && d < reach) {
+                double top = Math.floor(f.rim[i] + h * Math.sqrt(1 - (d / reach) * (d / reach)));
+                if (top > c.exact() || !Double.isNaN(c.water())) return wall(Math.max(top, f.rim[i]), ground);
+            }
+        }
+        return c;
+    }
+
+    /** How many rows of pools, each one block lower, terrace {@code i} has in a lane. */
+    private static int rows(Fan f, long seed, int i, int lane) {
+        int step = i + 1 < f.rim.length ? f.rim[i] - f.rim[i + 1] : 2;
+        return Math.max(1, Math.min(step - 1, 1 + (int) (4 * Noise.hash01(seed + 7, i, lane))));
+    }
+
+    /** The pools of one lane of a terrace: half-moon pools whose rims bow downhill, in rows that fall by one block. */
+    private LandformColumn pools(Site s, Fan f, int i, int lane, double pw, double q, double u, double v, double ground, TerrainColumn t, boolean toe) {
+        int rim = f.rim[i];
+        double inner = 1 - 2.6 / pw;
+        boolean side = Math.abs(q) > inner;                                   // the wall between two lanes (thick enough when bent)
+        // every rim in the lane bows downhill by the same amount, a little to one side, so the pools between
+        // two rims are crescents; lanes differ, so neighbouring pools fit into each other like scales
+        double qa = Math.max(-1, Math.min(1, q / inner)) - 0.5 * (Noise.hash01(s.seed() + 15, i, lane) - 0.5);
+        double b = pw * (0.25 + 0.2 * Noise.hash01(s.seed() + 12, i, lane));
+        double grad = Math.sqrt(1 + Math.pow(4 * b * qa / (pw - 2.6), 2));    // how steeply a rim crosses the lane
         // a terrace falls in 1 to 4 small steps of one block: rows of pools, each spilling into the next;
         // where the rows begin differs from lane to lane, so the pools do not line up across the fan
-        int step = i + 1 < f.rim.length ? rim - f.rim[i + 1] : 2;
-        int rows = Math.max(1, Math.min(step - 1, 1 + (int) (4 * Noise.hash01(s.seed() + 7, i, lane))));
+        int rows = rows(f, s.seed(), i, lane);
         double len = (f.start[i + 1] - f.start[i]) / rows;
-        double uw = u - 1.5 * Noise.fbm(s.seed() + 8, v / 12.0, i * 7.3, 2)
-                - len * (Noise.hash01(s.seed() + 13, i, lane) - 0.5);
-        int m = Math.max(0, Math.min(rows - 1, (int) Math.floor((uw - f.start[i]) / len)));
+        double uc = u - 1.5 * Noise.fbm(s.seed() + 8, v / 12.0, i * 7.3, 2)
+                - len * (Noise.hash01(s.seed() + 13, i, lane) - 0.5) + b * qa * qa;
+        if (side) {
+            // as high as the highest pool that may lie beside it
+            int m = Math.max(0, Math.min(rows - 1, (int) Math.floor((uc - 2 * grad - 1 - f.start[i]) / len)));
+            return wall(rim - m, ground);
+        }
+        int m = Math.max(0, Math.min(rows - 1, (int) Math.floor((uc - f.start[i]) / len)));
         int level = rim - m;
-        if (Math.abs(q) > 1 - 3.2 / pw) return wall(level, ground);             // the wall between two lanes (thick enough when bent)
-        // the dam along the lower edge bulges into its pool by its own amount: half-moon pools of all shapes
-        double end = f.start[i] + (m + 1) * len;                                  // in the lane's own, shifted measure
-        double bulge = pw * (0.12 + 0.4 * Noise.hash01(s.seed() + 12, i * 4L + m, lane));
-        if (uw >= end - RIM - bulge * (1 - q * q) || u >= f.start[i + 1] - RIM) return wall(level, ground);
-        rim = level;
+        // a row holds several pools of poolMin to poolMax along the slope, all at its level, each behind its own dam
+        double rowStart = f.start[i] + m * len;
+        int subs = Math.max(1, (int) Math.round(len / (set.poolMin() + (set.poolMax() - set.poolMin()) * Noise.hash01(s.seed() + 14, i * 4L + m, lane))));
+        double subLen = len / subs;
+        int p = Math.max(0, Math.min(subs - 1, (int) Math.floor((uc - rowStart) / subLen)));
+        double end = rowStart + (p + 1) * subLen;
+        // between pools of one row the water stands as high on both sides, so one block is enough;
+        // measured across the slope the dam keeps its thickness where the rim runs steeply
+        double dam = (p == subs - 1 ? RIM : 1) * grad;
+        if (uc >= end - dam || u >= f.start[i + 1] - RIM) return wall(level, ground);
         // a pool where the ground lies well below it and nothing open is near; otherwise a dry terrace at rim height
-        boolean water = t.bank() >= CLEARANCE + DRY && ground < rim - 1 && rim - ground <= 8 && ground >= SEA + 6;
-        return water ? new LandformColumn(rim + 6, rim - 1, ID, rim) : wall(rim, ground);
+        // and where the terrace above is kept too, so that the pool is not open towards a cut-off one
+        double above = i > 0 ? f.rim[i - 1] : f.rim[0] + 1;
+        boolean water = !toe && t.bank() >= CLEARANCE + DRY && ground < level - 1 && level - ground <= POOL_FLOAT
+                && above - ground <= FLOAT - 2 && ground >= SEA + 6;
+        return water ? new LandformColumn(level + 6, level - 1, ID, level) : wall(level, ground);
     }
 
     private static LandformColumn wall(double top, double ground) {
