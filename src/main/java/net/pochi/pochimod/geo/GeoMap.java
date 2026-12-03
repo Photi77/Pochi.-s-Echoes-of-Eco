@@ -200,6 +200,30 @@ public final class GeoMap implements HeightSource {
         }
         if (minEdge == Double.MAX_VALUE) minEdge = reach;
 
+        // age of the ocean floor: how far this plate has carried it from its own spreading ridges
+        double age = 1.0;
+        if (!a.continental) {
+            double ridgeDist = Double.MAX_VALUE;
+            for (int j = 1; j < m; j++) {
+                Site pj = sites[j];
+                double ex = pj.x - a.x, ez = pj.z - a.z, len = Math.sqrt(ex * ex + ez * ez);
+                double nx = ex / len, nz = ez / len;
+                double conv = (a.vx - pj.vx) * nx + (a.vz - pj.vz) * nz;
+                if (conv > -0.1) continue;                          // only edges where the plates move apart
+                double mx = (a.x + pj.x) * 0.5, mz = (a.z + pj.z) * 0.5;
+                double sd = (mx - wx) * nx + (mz - wz) * nz;        // distance to the bisector, on a's side
+                double qx = wx + sd * nx, qz = wz + sd * nz;        // foot point: is the a|j edge really there?
+                double da = Math.sqrt(sq(qx - a.x) + sq(qz - a.z)), margin = Double.MAX_VALUE;
+                for (int k = 0; k < n; k++) {
+                    if (sites[k] == a || sites[k] == pj) continue;
+                    margin = Math.min(margin, Math.sqrt(sq(qx - sites[k].x) + sq(qz - sites[k].z)) - da);
+                }
+                if (margin < 0) continue;
+                ridgeDist = Math.min(ridgeDist, Math.max(0, sd));
+            }
+            age = ridgeDist == Double.MAX_VALUE ? 1.0 : Math.min(1.0, ridgeDist / (ps * 0.45));
+        }
+
         double uplift = 1.0 - upliftKeep;
         double rift = 1.0 - riftKeep;
         double arc = 1.0 - arcKeep;
@@ -231,7 +255,7 @@ public final class GeoMap implements HeightSource {
         if (e < -1) e = -1;
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
-        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle);
+        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle, age);
     }
 
     private static double sq(double v) { return v * v; }

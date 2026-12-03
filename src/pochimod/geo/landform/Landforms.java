@@ -6,6 +6,7 @@ import pochimod.geo.config.Frequency;
 import pochimod.geo.config.GeoConfig;
 import pochimod.geo.shape.Fault;
 import pochimod.geo.shape.Hotspot;
+import pochimod.geo.shape.PlateAge;
 import pochimod.geo.shape.Trench;
 import pochimod.geo.shape.Stratovolcano;
 import pochimod.geo.shape.ShapeModule;
@@ -28,6 +29,8 @@ public final class Landforms {
             out.add(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
                     config.river()::breach));
         }
+        // the age of the ocean floor before what stands on it or is cut into it
+        if (config.landforms().getOrDefault(PlateAge.ID, Frequency.NONE) != Frequency.NONE) out.add(new PlateAge(new GeoMap(seeded), config.plateAge()));
         Frequency h = config.landforms().getOrDefault(Hotspot.ID, Frequency.NONE);
         if (h != Frequency.NONE) out.add(new Hotspot(new GeoMap(seeded), config.hotspot(), h.chance));
         if (config.landforms().getOrDefault(Trench.ID, Frequency.NONE) != Frequency.NONE) out.add(new Trench(new GeoMap(seeded), config.trench()));

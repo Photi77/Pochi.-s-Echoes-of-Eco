@@ -1,0 +1,10 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: out; a 48x48 box on the strongest trench near the origin of seed 777 (default settings) */
+public class AProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());double bx=384,bz=-1792,best=1;
+ 
+ System.err.printf("trench at %.0f, %.0f strength %.2f, Y %.1f%n",bx,bz,best,w.column((int)bx,(int)bz).terrain().terrainY());
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(4);int cx=(int)bx,cz=(int)bz;o.println("forceload add "+(cx-24)+" "+(cz-24)+" "+(cx+23)+" "+(cz+23));o.println("#waitload "+cx+" 0 "+cz);
+  for(int t=0;t<80;t++){int x=cx-23+r.nextInt(46),z=cz-23+r.nextInt(46);TerrainColumn tc=w.column(x,z).terrain();int g=(int)Math.floor(tc.terrainY());
+   o.println("#check floor:solid execute unless block "+x+" "+g+" "+z+" #pochimod:probe_air");
+   o.println("#check floor:water_above execute if block "+x+" "+(g+1)+" "+z+" minecraft:water");
+   o.println("#check sea:water_at_64 execute if block "+x+" 64 "+z+" minecraft:water");}}}}

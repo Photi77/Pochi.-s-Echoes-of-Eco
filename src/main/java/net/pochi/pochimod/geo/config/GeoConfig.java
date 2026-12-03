@@ -14,6 +14,7 @@ import net.pochi.pochimod.geo.river.RiverSettings;
 import net.pochi.pochimod.geo.shape.CalderaSettings;
 import net.pochi.pochimod.geo.shape.FaultSettings;
 import net.pochi.pochimod.geo.shape.HotspotSettings;
+import net.pochi.pochimod.geo.shape.PlateAgeSettings;
 import net.pochi.pochimod.geo.shape.TrenchSettings;
 import net.pochi.pochimod.geo.shape.StratovolcanoSettings;
 
@@ -47,6 +48,7 @@ import java.util.function.Function;
  * @param hotspot   size of hotspot island chains
  * @param trench    depth of ocean trenches
  * @param fault     offset and valley of transform faults
+ * @param plateAge  how the ocean floor deepens with age
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -58,7 +60,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         CappadociaSettings cappadocia, BasaltCoastSettings basaltCoast,
                         PamukkaleSettings pamukkale, ClimateSettings climate,
                         RainbowForestSettings rainbowForest, CrystalCaveSettings crystalCave,
-                        HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault, SortedMap<String, Frequency> landforms) {
+                        HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault,
+                        PlateAgeSettings plateAge, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -131,6 +134,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param fault(String name, double min, double max, Function<FaultSettings, Number> get) {
         return new Param("fault." + name, min, max, c -> get.apply(c.fault).doubleValue());
+    }
+
+    private static Param plateAge(String name, double min, double max, Function<PlateAgeSettings, Number> get) {
+        return new Param("plate_age." + name, min, max, c -> get.apply(c.plateAge).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -230,7 +237,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             trench("floor", -60, 0, TrenchSettings::floor),
             fault("offset", 0, 400, FaultSettings::offset),
             fault("depth", 0, 40, FaultSettings::depth),
-            fault("width", 4, 60, FaultSettings::width));
+            fault("width", 4, 60, FaultSettings::width),
+            plateAge("ridge", 0.2, 1, PlateAgeSettings::ridge));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -242,13 +250,14 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
                 CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
+                PlateAgeSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
                         Map.entry("salt_flat", Frequency.NORMAL), Map.entry("rainbow_forest", Frequency.NORMAL),
                         Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL),
                         Map.entry("hotspot", Frequency.NORMAL), Map.entry("trench", Frequency.NORMAL),
-                        Map.entry("fault", Frequency.NORMAL))));
+                        Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -261,7 +270,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 TowerKarstSettings.defaults(), TepuiSettings.defaults(), CappadociaSettings.defaults(),
                 BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), ClimateSettings.defaults(),
                 RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
-                TrenchSettings.defaults(), FaultSettings.defaults(), new TreeMap<>());
+                TrenchSettings.defaults(), FaultSettings.defaults(), PlateAgeSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -316,6 +325,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("hotspot.spacing"), v.get("hotspot.islands")),
                 new TrenchSettings(v.get("trench.depth"), v.get("trench.floor")),
                 new FaultSettings(v.get("fault.offset"), v.get("fault.depth"), v.get("fault.width")),
+                new PlateAgeSettings(v.get("plate_age.ridge")),
                 new TreeMap<>(landforms));
     }
 

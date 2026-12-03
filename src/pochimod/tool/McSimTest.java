@@ -25,6 +25,7 @@ import java.util.Locale;
  *  14. see TrenchChecks
  *  15. the defaults of a new world pass the checks made when it is opened again
  *  16. see FaultChecks
+ *  17. see AgeChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -140,6 +141,7 @@ public final class McSimTest {
         fails += HotspotChecks.run(seed);
         fails += TrenchChecks.run(seed);
         fails += FaultChecks.run(seed);
+        fails += AgeChecks.run(seed);
         // a new world writes the defaults, and opening it again checks them: they must be within their ranges
         var bad = pochimod.geo.config.GeoConfig.problems(pochimod.geo.config.GeoConfig.defaults().values());
         System.out.println("15. defaults within their ranges: " + (bad.isEmpty() ? "yes" : bad));

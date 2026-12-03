@@ -19,6 +19,7 @@ package net.pochi.pochimod.geo;
  * @param fault      0..1 nearness to a transform fault (plates sliding past each other), over a wide band; not part of y
  * @param faultSide  signed distance to that fault (blocks); its sign says on which plate the column is
  * @param faultAngle direction (radians) in which the plate on the + side moves along the fault
+ * @param age        0..1 age of the ocean floor: 0 at a spreading ridge of its plate, 1 far from every one; 1 on continents; not part of y
  */
 public record GeoSample(
         double y,
@@ -36,7 +37,8 @@ public record GeoSample(
         double trench,
         double fault,
         double faultSide,
-        double faultAngle
+        double faultAngle,
+        double age
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }
