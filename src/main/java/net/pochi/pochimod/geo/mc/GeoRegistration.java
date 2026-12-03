@@ -20,7 +20,10 @@ public final class GeoRegistration {
         modBus.addListener((RegisterEvent event) ->
                 event.register(Registries.DENSITY_FUNCTION_TYPE, helper ->
                         helper.register(Identifier.fromNamespaceAndPath(modId, "geo_field"), GeoFieldFunction.CODEC.codec())));
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> GeoConfigStore.load(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> {
+            GeoConfigStore.load(event.getServer());
+            GeoBiomes.capture(event.getServer());
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             GeoWorld.clearAll();
             GeoConfigStore.unload();

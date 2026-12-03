@@ -1,4 +1,4 @@
-# ランドフォーム拡張 引き継ぎ（2026-12-03、張家界の廃止まで）
+# ランドフォーム拡張 引き継ぎ（2026-12-03、TerraBlender を外すまで）
 
 新しいチャットで続きをするための記録。まずこれと `PLAN.md`、`custom_biomes.md` を読む。
 
@@ -32,7 +32,7 @@
 
 - 新しいワールドの既定（`GeoConfig.defaults()`）では、すべて `normal`。`geo.json` の `landforms` に無い既存ワールドには出ない
 - 設定の無い旧ワールド（`GeoConfig.legacy()`）の地形は変えていない（4シードで確認済み）
-- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、TerraBlender の地域に気候の届かない点で登録している（`ModOverworldRareRegion`、10f〜18f）
+- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、バイオームの源に「出うる」と知らせるのは `GeoBiomes` と `MultiNoiseBiomeSourceMixin`（TerraBlender は外した）
 - マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める。池の水もここで置く）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）、`refillPools`（洞窟の後に池の水を戻す）
 - ランドフォームの水（PLAN.md の土台7）は `LandformColumn.water`（NaN なら無し）。池の4方が閉じているかは McSimTest 9番が数える
 - 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat` が有効なワールドだけで作る。今は塩原の判定だけに使い、バニラのバイオームは変えていない（ずれを数えてから、バイオームに使うかを相談する決まり。`climate.md` 2.4）
@@ -41,7 +41,7 @@
 
 ## 次の予定（`custom_biomes.md`）
 
-1. TerraBlender を外す（自作バイオームの置き換えと張家界の廃止は済み）。外すと、既存のワールドのまだ作っていない所のバイオームの並びが変わる見込みなので、やり方を相談する（PLAN.md 11章）
+1. 自作バイオームの置き換え・張家界の廃止・TerraBlender を外すことは済んだ。次は未定（PLAN.md の土台9「プレートの拡張」や、気候の場をバニラのバイオームに使うか（`climate.md` 2.1 の C）など。相談して決める）
 
 ## 確かめ方
 

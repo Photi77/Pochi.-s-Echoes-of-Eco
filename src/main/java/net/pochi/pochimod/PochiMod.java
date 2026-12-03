@@ -32,13 +32,10 @@ import net.pochi.pochimod.recipe.ModRecipes;
 import net.pochi.pochimod.screen.ModMenuTypes;
 import net.pochi.pochimod.sound.ModSounds;
 import net.pochi.pochimod.util.ModCauldronInteraction;
-import net.pochi.pochimod.world.biome.ModTerraBlenderAPI;
-import net.pochi.pochimod.world.biome.surface.ModSurfaceRules;
 import net.pochi.pochimod.world.feature.ModFeature;
 import net.pochi.pochimod.world.feature.ModTreeDecoratorType;
 import net.pochi.pochimod.world.feature.ModTrunkPlacerTypes;
 import org.slf4j.Logger;
-import terrablender.api.SurfaceRuleManager;
 
 /**
  * MOD の入口。登録の呼び出しだけを置く。
@@ -68,7 +65,6 @@ public class PochiMod {
         ModLootModifiers.register(modEventBus);
         ModTreeDecoratorType.register(modEventBus);
         ModTrunkPlacerTypes.register(modEventBus);
-        ModTerraBlenderAPI.registerRegions();
         ModEnchantments.register(modEventBus);
         ModFeature.register(modEventBus);
         ModPotions.register(modEventBus);
@@ -86,7 +82,6 @@ public class PochiMod {
         event.enqueueWork(() -> {
             ModCauldronInteraction.bootstrap();
             ModMessages.regiser();
-            SurfaceRuleManager.addSurfaceRules(SurfaceRuleManager.RuleCategory.OVERWORLD, MOD_ID, ModSurfaceRules.makeRules());
             FoodNutritionRegistry.init();
         });
         CompostItem.registerDefaults();

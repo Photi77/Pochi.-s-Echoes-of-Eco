@@ -33,9 +33,4 @@ Echoes of Eco - A nature and ecology focused mod for Minecraft.
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.pochimod]]
-    modId="terrablender"
-    type="required"
-    versionRange="[21.11.0,)"
-    ordering="NONE"
-    side="BOTH"
+

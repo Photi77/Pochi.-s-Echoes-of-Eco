@@ -75,7 +75,7 @@ repositories {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
     }
     maven {
-        name = "MinecraftForge Maven (TerraBlender)"
+        name = "MinecraftForge Maven"
         url = "https://maven.minecraftforge.net/"
     }
 }
@@ -87,9 +87,6 @@ dependencies {
 
     // GeckoLib
     implementation("software.bernie.geckolib:geckolib-neoforge-1.21.11:${geckolib_version}")
-
-    // TerraBlender
-    implementation("com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}")
 }
 
 jar {
