@@ -61,6 +61,7 @@ public final class GeoWorld {
     private final ClimateField climate;               // null unless salt flats are on
     private final RiverField.SaltRule salt;
     private final CrystalCave caves;                  // null unless crystal caves are on
+    private final boolean noZhangjia;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -85,11 +86,15 @@ public final class GeoWorld {
             this.salt = (x, z) -> climate.aridity(x, z) > bar;
         }
         this.landforms = new LandformLayer(geo, modules, config, climate);   // stage A shapes count: no pillars on a volcano
+        this.noZhangjia = config.landforms().getOrDefault(GeoConfig.NO_ZHANGJIA, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
 
     public static final String CRYSTAL_CAVE = "crystal_cave";
+
+    /** Whether jungles stay jungles here instead of becoming the old zhangjia_biome (new worlds). */
+    public boolean noZhangjia() { return noZhangjia; }
 
     /** The crystal cave under the volcano whose foot contains (x, z), or null (also when caves are off). */
     public CrystalCave.Cave crystalCave(double x, double z) {

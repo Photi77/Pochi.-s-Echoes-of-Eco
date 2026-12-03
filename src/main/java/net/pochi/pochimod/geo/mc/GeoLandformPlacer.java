@@ -171,6 +171,25 @@ public final class GeoLandformPlacer {
         chunk.fillBiomesFromNoise(keep, null);
     }
 
+    /**
+     * In worlds where the Wulingyuan has replaced it, the old zhangjia_biome that TerraBlender puts in place
+     * of jungles becomes jungle again, before the features (its stone pillars and bridges) are placed.
+     */
+    public static void retire(ChunkAccess chunk, Holder<Biome> old, Holder<Biome> jungle) {
+        boolean any = false;
+        for (LevelChunkSection s : chunk.getSections()) {
+            java.util.Set<Holder<Biome>> seen = new java.util.HashSet<>();
+            s.getBiomes().getAll(seen::add);
+            any |= seen.contains(old);
+        }
+        if (!any) return;
+        BiomeResolver swap = (qx, qy, qz, sampler) -> {
+            Holder<Biome> b = chunk.getNoiseBiome(qx, qy, qz);
+            return b.equals(old) ? jungle : b;
+        };
+        chunk.fillBiomesFromNoise(swap, null);
+    }
+
     public static void paint(ChunkAccess chunk, GeoWorld world) {
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();

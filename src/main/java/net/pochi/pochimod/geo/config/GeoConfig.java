@@ -42,7 +42,9 @@ import java.util.function.Function;
  * @param rainbowForest size of the Rainbow Forest (petrified wood on painted badlands)
  * @param crystalCave how many volcanoes have a crystal cave under them
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
- *                  by a later version do not appear in the middle of an existing world.
+ *                  by a later version do not appear in the middle of an existing world. One entry is not a
+ *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
+ *                  zhangjia_biome, whose part the Wulingyuan has taken over.
  */
 public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
                         StratovolcanoSettings stratovolcano, CalderaSettings caldera,
@@ -201,6 +203,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             rainbow("aridity", 0.3, 0.95, RainbowForestSettings::aridity),
             cave("chance", 0.05, 1, CrystalCaveSettings::chance));
 
+    /** See landforms. */
+    public static final String NO_ZHANGJIA = "no_zhangjia";
+
     /** New worlds. */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
@@ -212,7 +217,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
                         Map.entry("salt_flat", Frequency.NORMAL), Map.entry("rainbow_forest", Frequency.NORMAL),
-                        Map.entry("crystal_cave", Frequency.NORMAL))));
+                        Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
