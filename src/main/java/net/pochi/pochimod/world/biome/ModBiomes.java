@@ -63,6 +63,9 @@ public class ModBiomes {
     /** The Rainbow Forest: petrified wood on painted badlands (geo/landform/RainbowForest). Written by hand like WULINGYUAN: dry, never chosen by climate. */
     public static final ResourceKey<Biome> RAINBOW_FOREST = register("rainbow_forest");
 
+    /** The limestone crystal caves under volcanoes (geo/cave/CrystalCave). Written by hand: no features, never chosen by climate. The old CRYSTAL_CAVE stays for TerraBlender. */
+    public static final ResourceKey<Biome> CRYSTAL_CAVERN = register("crystal_cavern");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

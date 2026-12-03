@@ -1,4 +1,4 @@
-# ランドフォーム拡張 引き継ぎ（2026-12-03、レインボーフォレストの組み込みまで）
+# ランドフォーム拡張 引き継ぎ（2026-12-03、水晶洞窟の組み込みまで）
 
 新しいチャットで続きをするための記録。まずこれと `PLAN.md`、`custom_biomes.md` を読む。
 
@@ -27,11 +27,12 @@
 | ジャイアンツ・コーズウェイ | C | `basalt_coast` | `basalt_coast.md` | 20a8c13 |
 | パムッカレ | C（池の水つき） | `pamukkale` | `pamukkale.md` | f41514f |
 | 塩原 | B（乾いた所の湖） | `salt_flat` | `climate.md` | 3330b84 |
-| レインボーフォレスト | C（気候を使う） | `rainbow_forest` | `rainbow_crystal.md` | （このコミット） |
+| レインボーフォレスト | C（気候を使う） | `rainbow_forest` | `rainbow_crystal.md` | 0a81861 |
+| 水晶洞窟（鍾乳洞） | 地下（立体） | `crystal_cave` | `rainbow_crystal.md` | （このコミット） |
 
 - 新しいワールドの既定（`GeoConfig.defaults()`）では、すべて `normal`。`geo.json` の `landforms` に無い既存ワールドには出ない
 - 設定の無い旧ワールド（`GeoConfig.legacy()`）の地形は変えていない（4シードで確認済み）
-- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、TerraBlender の地域に気候の届かない点で登録している（`ModOverworldRareRegion`、10f〜17f）
+- それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、TerraBlender の地域に気候の届かない点で登録している（`ModOverworldRareRegion`、10f〜18f）
 - マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める。池の水もここで置く）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）、`refillPools`（洞窟の後に池の水を戻す）
 - ランドフォームの水（PLAN.md の土台7）は `LandformColumn.water`（NaN なら無し）。池の4方が閉じているかは McSimTest 9番が数える
 - 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat` が有効なワールドだけで作る。今は塩原の判定だけに使い、バニラのバイオームは変えていない（ずれを数えてから、バイオームに使うかを相談する決まり。`climate.md` 2.4）
@@ -40,8 +41,7 @@
 
 ## 次の予定（`custom_biomes.md`）
 
-1. 水晶洞窟（`rainbow_crystal.md`）：火山の地下の決まった深さに、新しいセレナイトのブロックで巨大な柱。地下のバイオームを置く仕組みが要る（今の `biomes` は地面の6下から上だけ）
-2. 張家界の廃止、TerraBlender を外す（自作バイオームをすべて置き換えてから）
+1. 張家界の廃止、TerraBlender を外す（自作バイオームの置き換えは済み）
 
 ## 確かめ方
 
@@ -55,7 +55,8 @@
   - forceload は 96 四方を1つずつにする（100 か所をまとめて読み込むと詰まった）
   - 照合用のデータパック（`probe_*` のブロックタグ）はワールドの `datapacks/probe` に置く。scratchpad のワールド w5〜w11 は消えてもよい一時のもの
 - 外形の確認：`Unc2`（覆わない列を出す）、池の確認：`Pools`（池の4方を調べる）、池の近景：`PView`、サイトの数：`Count`、断面：`Sec`
-- 気候の地図：`ClimateViewer --seed <s> --range 24000 --dry 0.75 --out out/climate_<s>`、塩原の近景：`SaltView <seed> <x> <z> <size> <out>`、塩原のサーバー照合：`SProbe`、レインボーフォレスト：`RView`（珪化木の近景）・`RProbe`（サーバー照合）
+- 気候の地図：`ClimateViewer --seed <s> --range 24000 --dry 0.75 --out out/climate_<s>`、塩原の近景：`SaltView <seed> <x> <z> <size> <out>`、塩原のサーバー照合：`SProbe`、レインボーフォレスト：`RView`（珪化木の近景）・`RProbe`（サーバー照合）、水晶洞窟：`CaveViewer <seed> <pick> <out>`（上から・通路・結晶の部屋）・`CvProbe`（サーバー照合）
+- 立体の地形は `geo/cave`。列の高さ（`LandformColumn`）ではなく、ブロックごとの純粋関数。マイクラ側は洞窟（carver）の後に `GeoCavePlacer` が置く
 - 洞窟（carver）は隣のチャンクからも来る。ランドフォームの見える部分が carver に削られるブロック（水・方解石・テラコッタ・石・土など）なら、`refillPools`（carver の後）で埋め戻す
 - パムッカレのサーバー照合：`PProbe`（池の水・底・横・バイオーム・段の頂上）、`Model`（計算の値と実際のブロックを並べる。`Scan` で読む）、`LProbe`（サイトから離れた急な斜面の地面。比べる元）
 - Java にパスを渡すときは `E:/mod/...` の形にする（Git Bash の `/e/...` や、`;` でつないだ相対パスは Java に通じない）

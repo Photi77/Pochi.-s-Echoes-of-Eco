@@ -67,6 +67,13 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2f)
                     .requiresCorrectToolForDrops());
 
+    /** セレナイト（石膏の結晶）：水晶洞窟の巨大な結晶（geo/cave/CrystalCave）。ガラスのように向こうが透ける */
+    public static final DeferredHolder<Block, TransparentBlock> SELENITE = registryBlock("selenite",
+            TransparentBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
+                    .noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+
     public static final DeferredHolder<Block, Block> RAINBOW_WOOD = registryBlock("rainbow_wood",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)

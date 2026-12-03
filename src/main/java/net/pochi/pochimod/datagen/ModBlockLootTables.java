@@ -52,6 +52,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         dropSelf(ModBlocks.POTTERS_WHEEL.get());
         dropSelf(ModBlocks.SALT_BLOCK.get());
         dropSelf(ModBlocks.PETRIFIED_LOG.get());
+        dropSelf(ModBlocks.SELENITE.get());
 
         add(ModBlocks.CHROMITE_ORE.get(),
                 (block) -> createOreDrop(ModBlocks.CHROMITE_ORE.get(), ModItems.ROW_CHROMITE.get()));

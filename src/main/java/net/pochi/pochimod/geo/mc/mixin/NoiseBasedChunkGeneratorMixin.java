@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.pochi.pochimod.geo.mc.GeoCavePlacer;
 import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
@@ -48,6 +49,7 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.SALT_FLAT).ifPresent(b -> byModule.put(GeoLandformPlacer.SALT_FLAT, b));
         registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
+        registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));
         GeoWaterPlacer.place(chunk, world);
     }
 
@@ -73,5 +75,6 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         if (world == null) return;
         GeoWaterPlacer.repair(chunk, world);
         GeoLandformPlacer.refillPools(chunk, world);
+        GeoCavePlacer.carve(chunk, world);
     }
 }

@@ -5,6 +5,7 @@ import pochimod.geo.GeoSample;
 import pochimod.geo.GeoSettings;
 import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
+import pochimod.geo.cave.CrystalCave;
 import pochimod.geo.climate.ClimateField;
 import pochimod.geo.config.Frequency;
 import pochimod.geo.config.GeoConfig;
@@ -59,6 +60,7 @@ public final class GeoWorld {
     private final long sVariant;
     private final ClimateField climate;               // null unless salt flats are on
     private final RiverField.SaltRule salt;
+    private final CrystalCave caves;                  // null unless crystal caves are on
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -83,6 +85,15 @@ public final class GeoWorld {
             this.salt = (x, z) -> climate.aridity(x, z) > bar;
         }
         this.landforms = new LandformLayer(geo, modules, config, climate);   // stage A shapes count: no pillars on a volcano
+        this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
+                : new CrystalCave(config.crystalCave().chance());
+    }
+
+    public static final String CRYSTAL_CAVE = "crystal_cave";
+
+    /** The crystal cave under the volcano whose foot contains (x, z), or null (also when caves are off). */
+    public CrystalCave.Cave crystalCave(double x, double z) {
+        return caves == null ? null : caves.cave(volcano(x, z));
     }
 
     /** Landforms and other parts that need the climate field. */

@@ -1,0 +1,22 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.cave.*;import pochimod.geo.shape.*;import java.util.*;import java.io.*;
+/** args: out pick; checks in the pick-th nearest crystal cave of seed 777 (default settings): one box on the crystal room, one on a passage */
+public class CvProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());
+ Set<Long> seen=new HashSet<>();List<CrystalCave.Cave> found=new ArrayList<>();
+ for(int z=-24000;z<=24000;z+=400)for(int x=-24000;x<=24000;x+=400){var v=w.volcano(x,z);if(v==null||!seen.add(v.seed()))continue;var c=w.crystalCave(v.x(),v.z());if(c!=null)found.add(c);}
+ found.sort((p,q)->Double.compare(Math.hypot(p.crystalRoom().x(),p.crystalRoom().z()),Math.hypot(q.crystalRoom().x(),q.crystalRoom().z())));
+ CrystalCave.Cave c=found.get(Integer.parseInt(a[1]));var p=c.passages().get(0);int mid=p.xs().length/2;
+ int[][] boxes={{(int)c.crystalRoom().x(),(int)c.crystalRoom().z()},{(int)p.xs()[mid],(int)p.zs()[mid]}};String[] names={"room","passage"};
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(2);
+  for(int b=0;b<2;b++){int cx=boxes[b][0],cz=boxes[b][1];o.println("forceload add "+(cx-24)+" "+(cz-24)+" "+(cx+23)+" "+(cz+23));o.println("#waitload "+cx+" "+(int)c.crystalRoom().y()+" "+cz);
+   int n[]=new int[8];
+   for(int t=0;t<400000;t++){int x=cx-24+r.nextInt(48),z=cz-24+r.nextInt(48),y=c.minY()+r.nextInt(c.maxY()-c.minY()+1);int k=CrystalCave.at(c,x,y,z);if(k==0||n[k]>=40)continue;n[k]++;
+    String nm=names[b]+":";String cmd;
+    switch(k){case CrystalCave.AIR->cmd="#check "+nm+"air execute if block "+x+" "+y+" "+z+" minecraft:air";
+     case CrystalCave.CRYSTAL->cmd="#check "+nm+"selenite execute if block "+x+" "+y+" "+z+" pochimod:selenite";
+     case CrystalCave.DRIP->cmd="#check "+nm+"dripstone_block execute if block "+x+" "+y+" "+z+" minecraft:dripstone_block";
+     case CrystalCave.TIP_DOWN->cmd="#check "+nm+"stalactite execute if block "+x+" "+y+" "+z+" minecraft:pointed_dripstone[vertical_direction=down]";
+     case CrystalCave.TIP_UP->cmd="#check "+nm+"stalagmite execute if block "+x+" "+y+" "+z+" minecraft:pointed_dripstone[vertical_direction=up]";
+     default->cmd="#check "+nm+"lining_limestone execute if block "+x+" "+y+" "+z+" #pochimod:probe_limestone";}
+    o.println(cmd);
+    if(k==CrystalCave.AIR&&n[k]<=20)o.println("#check "+nm+"biome execute if biome "+x+" "+y+" "+z+" pochimod:crystal_cavern");}
+   System.err.println(names[b]+" at "+cx+","+cz+": "+Arrays.toString(n));}}}}
