@@ -12,6 +12,9 @@ import net.pochi.pochimod.geo.landform.TowerKarstSettings;
 import net.pochi.pochimod.geo.landform.WulingyuanSettings;
 import net.pochi.pochimod.geo.river.RiverSettings;
 import net.pochi.pochimod.geo.shape.CalderaSettings;
+import net.pochi.pochimod.geo.shape.FaultSettings;
+import net.pochi.pochimod.geo.shape.HotspotSettings;
+import net.pochi.pochimod.geo.shape.TrenchSettings;
 import net.pochi.pochimod.geo.shape.StratovolcanoSettings;
 
 import java.util.ArrayList;
@@ -41,6 +44,9 @@ import java.util.function.Function;
  * @param climate   numbers of the climate field, and how dry a lake must be to become a salt flat
  * @param rainbowForest size of the Rainbow Forest (petrified wood on painted badlands)
  * @param crystalCave how many volcanoes have a crystal cave under them
+ * @param hotspot   size of hotspot island chains
+ * @param trench    depth of ocean trenches
+ * @param fault     offset and valley of transform faults
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -51,7 +57,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         TowerKarstSettings towerKarst, TepuiSettings tepui,
                         CappadociaSettings cappadocia, BasaltCoastSettings basaltCoast,
                         PamukkaleSettings pamukkale, ClimateSettings climate,
-                        RainbowForestSettings rainbowForest, CrystalCaveSettings crystalCave, SortedMap<String, Frequency> landforms) {
+                        RainbowForestSettings rainbowForest, CrystalCaveSettings crystalCave,
+                        HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -112,6 +119,18 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param cave(String name, double min, double max, Function<CrystalCaveSettings, Number> get) {
         return new Param("crystal_cave." + name, min, max, c -> get.apply(c.crystalCave).doubleValue());
+    }
+
+    private static Param hotspot(String name, double min, double max, Function<HotspotSettings, Number> get) {
+        return new Param("hotspot." + name, min, max, c -> get.apply(c.hotspot).doubleValue());
+    }
+
+    private static Param trench(String name, double min, double max, Function<TrenchSettings, Number> get) {
+        return new Param("trench." + name, min, max, c -> get.apply(c.trench).doubleValue());
+    }
+
+    private static Param fault(String name, double min, double max, Function<FaultSettings, Number> get) {
+        return new Param("fault." + name, min, max, c -> get.apply(c.fault).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -201,7 +220,17 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             rainbow("rise", 6, 60, RainbowForestSettings::rise),
             rainbow("logs", 8, 60, RainbowForestSettings::logs),
             rainbow("aridity", 0.3, 0.95, RainbowForestSettings::aridity),
-            cave("chance", 0.05, 1, CrystalCaveSettings::chance));
+            cave("chance", 0.05, 1, CrystalCaveSettings::chance),
+            hotspot("heightMax", 40, 300, HotspotSettings::heightMax),
+            hotspot("radiusMin", 200, 2000, HotspotSettings::radiusMin),
+            hotspot("radiusMax", 200, 2000, HotspotSettings::radiusMax),
+            hotspot("spacing", 500, 2500, HotspotSettings::spacing),
+            hotspot("islands", 1, 12, HotspotSettings::islands),
+            trench("depth", 5, 60, TrenchSettings::depth),
+            trench("floor", -60, 0, TrenchSettings::floor),
+            fault("offset", 0, 400, FaultSettings::offset),
+            fault("depth", 0, 40, FaultSettings::depth),
+            fault("width", 4, 60, FaultSettings::width));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -212,12 +241,14 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
                 TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
-                CrystalCaveSettings.defaults(),
+                CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
                         Map.entry("salt_flat", Frequency.NORMAL), Map.entry("rainbow_forest", Frequency.NORMAL),
-                        Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL))));
+                        Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL),
+                        Map.entry("hotspot", Frequency.NORMAL), Map.entry("trench", Frequency.NORMAL),
+                        Map.entry("fault", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -229,7 +260,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 WulingyuanSettings.defaults(), StratovolcanoSettings.defaults(), CalderaSettings.defaults(),
                 TowerKarstSettings.defaults(), TepuiSettings.defaults(), CappadociaSettings.defaults(),
                 BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), ClimateSettings.defaults(),
-                RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), new TreeMap<>());
+                RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
+                TrenchSettings.defaults(), FaultSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -280,6 +312,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new RainbowForestSettings(v.get("rainbow_forest.radiusMin"), v.get("rainbow_forest.radiusMax"),
                         v.get("rainbow_forest.rise"), v.get("rainbow_forest.logs"), v.get("rainbow_forest.aridity")),
                 new CrystalCaveSettings(v.get("crystal_cave.chance")),
+                new HotspotSettings(v.get("hotspot.heightMax"), v.get("hotspot.radiusMin"), v.get("hotspot.radiusMax"),
+                        v.get("hotspot.spacing"), v.get("hotspot.islands")),
+                new TrenchSettings(v.get("trench.depth"), v.get("trench.floor")),
+                new FaultSettings(v.get("fault.offset"), v.get("fault.depth"), v.get("fault.width")),
                 new TreeMap<>(landforms));
     }
 
@@ -321,6 +357,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.pamukkale.laneMin() > c.pamukkale.laneMax()) bad.add("pamukkale.laneMin must not exceed laneMax");
         if (c.pamukkale.poolMin() > c.pamukkale.poolMax()) bad.add("pamukkale.poolMin must not exceed poolMax");
         if (c.rainbowForest.radiusMin() > c.rainbowForest.radiusMax()) bad.add("rainbow_forest.radiusMin must not exceed radiusMax");
+        if (c.hotspot.radiusMin() > c.hotspot.radiusMax()) bad.add("hotspot.radiusMin must not exceed radiusMax");
         return bad;
     }
 }

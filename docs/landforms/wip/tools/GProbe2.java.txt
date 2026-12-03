@@ -1,0 +1,6 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import java.util.*;import java.io.*;
+/** args: out x z n; n columns near (x, z): model ground and the checks for solid at every Y from ground-8 to ground+3 */
+public class GProbe2{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());int cx=Integer.parseInt(a[1]),cz=Integer.parseInt(a[2]),n=Integer.parseInt(a[3]);Random r=new Random(6);
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){for(int t=0;t<n;t++){int x=cx-23+r.nextInt(46),z=cz-23+r.nextInt(46);var c=w.column(x,z);int g=(int)Math.floor(c.terrain().terrainY());
+  System.out.printf("%d %d model %.2f kind %s side %.1f%n",x,z,c.terrain().terrainY(),c.terrain().kind(),w.network().geo().sample(x,z).faultSide());
+  for(int y=g-8;y<=g+3;y++)o.println("#check "+x+"@"+z+"@"+y+"@s execute unless block "+x+" "+y+" "+z+" #pochimod:probe_air");}}}}

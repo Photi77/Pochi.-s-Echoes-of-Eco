@@ -93,6 +93,8 @@ public final class GeoMap implements HeightSource {
         double upliftKeep = 1.0;   // soft union: 1 - prod(1 - v)
         double riftKeep = 1.0;
         double arcKeep = 1.0;      // volcanic arcs, same soft union
+        double trenchKeep = 1.0;   // ocean trenches, same soft union
+        double fault = 0, faultSide = 0, faultAngle = 0;   // the strongest transform fault near here
         double ridgeWeighted = 0, ridgeWeight = 0;
         double bw = s.beltWidth();
         double reach = Math.max(bw * 3.0, s.shelfWidth() * 1.2);
@@ -134,6 +136,17 @@ public final class GeoMap implements HeightSource {
 
                 // convergence: relative velocity along the normal (same value from both sides)
                 double conv = (pi.vx - pj.vx) * nx + (pi.vz - pj.vz) * nz;
+                // transform: the plates slide past each other along the edge, hardly closing or opening
+                double slide = (pi.vx - pj.vx) * -nz + (pi.vz - pj.vz) * nx;
+                double tf = Noise.smoothstep(0.35, 0.8, Math.abs(slide)) * (1 - Noise.smoothstep(0.15, 0.4, Math.abs(conv)))
+                        * mask * Math.exp(-sq(ad / (bw * 0.6)));
+                if (tf > fault) {
+                    fault = tf;
+                    faultSide = sd;
+                    // the plate on the + side (j) moves along the edge relative to the other: +tangent if slide < 0
+                    double tx = -nz, tz = nx, sgn = slide < 0 ? 1 : -1;
+                    faultAngle = Math.atan2(tz * sgn, tx * sgn);
+                }
 
                 // belt variation along the boundary: passes, wider and narrower stretches
                 double var = Noise.fbm(sBeltVar, wx / 1700.0, wz / 1700.0, 3);
@@ -159,9 +172,13 @@ public final class GeoMap implements HeightSource {
                     // volcanic arc: on the plate that is not subducted, a strip parallel to the boundary
                     if (pi.continental != pj.continental) {
                         arcKeep *= 1.0 - Math.min(1.0, c01 * strengthVar * mask * Math.exp(-sq((t - bw * 0.9) / (bw * 0.35))));
+                        // the trench: on the oceanic plate as it bends down, just off the edge (t < 0 there)
+                        trenchKeep *= 1.0 - Math.min(1.0, 1.4 * c01 * strengthVar * mask * Math.exp(-sq((-t - bw * 0.12) / (bw * 0.085))));
                     } else if (!pi.continental) {
                         double over = (pi.id < pj.id) == (sd < 0) ? ad : -ad;   // + on the lower id's side
                         arcKeep *= 1.0 - Math.min(1.0, c01 * strengthVar * mask * Math.exp(-sq((over - bw * 0.3) / (bw * 0.25))));
+                        // the other plate sinks under the arc: its trench on that side
+                        trenchKeep *= 1.0 - Math.min(1.0, 1.4 * c01 * strengthVar * mask * Math.exp(-sq((-over - bw * 0.1) / (bw * 0.07))));
                     }
 
                     // ridges in the boundary's own frame, stretched along it
@@ -186,6 +203,7 @@ public final class GeoMap implements HeightSource {
         double uplift = 1.0 - upliftKeep;
         double rift = 1.0 - riftKeep;
         double arc = 1.0 - arcKeep;
+        double trench = 1.0 - trenchKeep;
         double ridge = ridgeWeight > 1e-6 ? ridgeWeighted / ridgeWeight : 0.0;
 
         // coastline: crust plus noise, > 0 is continental surface
@@ -213,7 +231,7 @@ public final class GeoMap implements HeightSource {
         if (e < -1) e = -1;
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
-        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc);
+        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle);
     }
 
     private static double sq(double v) { return v * v; }

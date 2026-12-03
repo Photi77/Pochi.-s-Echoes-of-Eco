@@ -1,4 +1,4 @@
-# ランドフォーム拡張 引き継ぎ（2026-12-03、TerraBlender を外すまで）
+# ランドフォーム拡張 引き継ぎ（2026-12-04、断層まで）
 
 新しいチャットで続きをするための記録。まずこれと `PLAN.md`、`custom_biomes.md` を読む。
 
@@ -28,7 +28,10 @@
 | パムッカレ | C（池の水つき） | `pamukkale` | `pamukkale.md` | f41514f |
 | 塩原 | B（乾いた所の湖） | `salt_flat` | `climate.md` | 3330b84 |
 | レインボーフォレスト | C（気候を使う） | `rainbow_forest` | `rainbow_crystal.md` | 0a81861 |
-| 水晶洞窟（鍾乳洞） | 地下（立体） | `crystal_cave` | `rainbow_crystal.md` | （このコミット） |
+| 水晶洞窟（鍾乳洞） | 地下（立体） | `crystal_cave` | `rainbow_crystal.md` | （コミット済み） |
+| ホットスポット（火山島の列） | A（プレートの拡張） | `hotspot` | `hotspot.md` | （このコミット） |
+| 海溝 | A（プレートの拡張） | `trench` | `trench.md` | （ホットスポットと同じコミット） |
+| 断層（トランスフォーム） | A（プレートの拡張） | `fault` | `fault.md` | （このコミット） |
 
 - 新しいワールドの既定（`GeoConfig.defaults()`）では、すべて `normal`。`geo.json` の `landforms` に無い既存ワールドには出ない
 - 設定の無い旧ワールド（`GeoConfig.legacy()`）の地形は変えていない（4シードで確認済み）
@@ -41,7 +44,8 @@
 
 ## 次の予定（`custom_biomes.md`）
 
-1. 自作バイオームの置き換え・張家界の廃止・TerraBlender を外すことは済んだ。次は未定（PLAN.md の土台9「プレートの拡張」や、気候の場をバニラのバイオームに使うか（`climate.md` 2.1 の C）など。相談して決める）
+1. プレートの拡張（PLAN.md 土台9）の続き。1つずつ相談する決まり。残りはプレートの年齢。ホットスポットの続き（古い島の谷、環礁、大陸の上のイエローストーン）も候補（`hotspot.md`）
+2. 気候の場をバニラのバイオームに使うか（`climate.md` 2.1 の C）
 
 ## 確かめ方
 
@@ -55,8 +59,9 @@
   - forceload は 96 四方を1つずつにする（100 か所をまとめて読み込むと詰まった）
   - 照合用のデータパック（`probe_*` のブロックタグ）はワールドの `datapacks/probe` に置く。scratchpad のワールド w5〜w11 は消えてもよい一時のもの
 - 外形の確認：`Unc2`（覆わない列を出す）、池の確認：`Pools`（池の4方を調べる）、池の近景：`PView`、サイトの数：`Count`、断面：`Sec`
-- 気候の地図：`ClimateViewer --seed <s> --range 24000 --dry 0.75 --out out/climate_<s>`、塩原の近景：`SaltView <seed> <x> <z> <size> <out>`、塩原のサーバー照合：`SProbe`、レインボーフォレスト：`RView`（珪化木の近景）・`RProbe`（サーバー照合）、水晶洞窟：`CaveViewer <seed> <pick> <out>`（上から・通路・結晶の部屋）・`CvProbe`（サーバー照合）
+- 気候の地図：`ClimateViewer --seed <s> --range 24000 --dry 0.75 --out out/climate_<s>`、塩原の近景：`SaltView <seed> <x> <z> <size> <out>`、塩原のサーバー照合：`SProbe`、レインボーフォレスト：`RView`（珪化木の近景）・`RProbe`（サーバー照合）、ホットスポット：`HotspotViewer <seed> <pick> <out>`（列の全体と、いちばん新しい島）・`HProbe`（サーバー照合）、海溝：`TrenchViewer <seed> <out>`（地図と断面）・`TrProbe`・`FProbe`（海の底の高さを上下に調べる）、断層：`FaultViewer <seed> <out>`（断層あり・なしの地図）・`FtProbe`・`GProbe2`（地面の高さを上下に調べる）、水晶洞窟：`CaveViewer <seed> <pick> <out>`（上から・通路・結晶の部屋）・`CvProbe`（サーバー照合）
 - 立体の地形は `geo/cave`。列の高さ（`LandformColumn`）ではなく、ブロックごとの純粋関数。マイクラ側は洞窟（carver）の後に `GeoCavePlacer` が置く
+- 新しい数値（`geo.json` の点のつく名前）を足すときは、既定値が範囲に入っているか（McSimTest 15番）。範囲の外だと、作ったワールドを開き直せない
 - 張家界の廃止は `no_zhangjia`（`landforms` の中の、地形でない印）で新しいワールドだけ。`GeoLandformPlacer.retire`
 - 洞窟（carver）は隣のチャンクからも来る。ランドフォームの見える部分が carver に削られるブロック（水・方解石・テラコッタ・石・土など）なら、`refillPools`（carver の後）で埋め戻す
 - パムッカレのサーバー照合：`PProbe`（池の水・底・横・バイオーム・段の頂上）、`Model`（計算の値と実際のブロックを並べる。`Scan` で読む）、`LProbe`（サイトから離れた急な斜面の地面。比べる元）

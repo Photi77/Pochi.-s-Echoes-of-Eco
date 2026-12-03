@@ -4,6 +4,9 @@ import net.pochi.pochimod.geo.GeoMap;
 import net.pochi.pochimod.geo.GeoSettings;
 import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
+import net.pochi.pochimod.geo.shape.Fault;
+import net.pochi.pochimod.geo.shape.Hotspot;
+import net.pochi.pochimod.geo.shape.Trench;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
 import net.pochi.pochimod.geo.shape.ShapeModule;
 
@@ -15,12 +18,20 @@ public final class Landforms {
 
     /** Before rivers (stage A), those switched on in the world's settings. */
     public static List<ShapeModule> shapes(GeoConfig config, GeoSettings seeded) {
+        List<ShapeModule> out = new java.util.ArrayList<>();
+        // the fault first: it reads the plain ground again, and would wipe out what came before it
+        if (config.landforms().getOrDefault(Fault.ID, Frequency.NONE) != Frequency.NONE) out.add(new Fault(new GeoMap(seeded), config.fault()));
         Frequency f = config.landforms().getOrDefault(Stratovolcano.ID, Frequency.NONE);
-        if (f == Frequency.NONE) return List.of();
-        // calderas are a share of the volcanoes: about 6 / 15 / 25 % for rare / normal / common
-        double calderas = 0.25 * config.landforms().getOrDefault(Stratovolcano.CALDERA, Frequency.NONE).chance;
-        return List.of(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
-                config.river()::breach));
+        if (f != Frequency.NONE) {
+            // calderas are a share of the volcanoes: about 6 / 15 / 25 % for rare / normal / common
+            double calderas = 0.25 * config.landforms().getOrDefault(Stratovolcano.CALDERA, Frequency.NONE).chance;
+            out.add(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
+                    config.river()::breach));
+        }
+        Frequency h = config.landforms().getOrDefault(Hotspot.ID, Frequency.NONE);
+        if (h != Frequency.NONE) out.add(new Hotspot(new GeoMap(seeded), config.hotspot(), h.chance));
+        if (config.landforms().getOrDefault(Trench.ID, Frequency.NONE) != Frequency.NONE) out.add(new Trench(new GeoMap(seeded), config.trench()));
+        return List.copyOf(out);
     }
 
     /** After rivers (stage C), shaped by the world's settings. Each is off unless the settings list it. */

@@ -1,0 +1,6 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import java.util.*;import java.io.*;
+/** args: out x z n; for n columns around (x, z) of seed 777: model floor, and checks for water at every Y from floor-6 to floor+6 */
+public class FProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());int cx=Integer.parseInt(a[1]),cz=Integer.parseInt(a[2]),n=Integer.parseInt(a[3]);Random r=new Random(9);
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){for(int t=0;t<n;t++){int x=cx-23+r.nextInt(46),z=cz-23+r.nextInt(46);var c=w.column(x,z);int g=(int)Math.floor(c.terrain().terrainY());
+  System.out.printf("%d %d model %.2f slope %.2f%n",x,z,c.terrain().terrainY(),Math.hypot(w.column(x+1,z).terrain().terrainY()-w.column(x-1,z).terrain().terrainY(),w.column(x,z+1).terrain().terrainY()-w.column(x,z-1).terrain().terrainY())/2);
+  for(int y=g-6;y<=g+6;y++)o.println("#check "+x+"@"+z+"@"+y+"@w execute if block "+x+" "+y+" "+z+" minecraft:water");}}}}

@@ -21,6 +21,10 @@ import java.util.Locale;
  *  10. see VolcanoChecks
  *  11. see SaltChecks
  *  12. see CaveChecks
+ *  13. see HotspotChecks
+ *  14. see TrenchChecks
+ *  15. the defaults of a new world pass the checks made when it is opened again
+ *  16. see FaultChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -133,6 +137,13 @@ public final class McSimTest {
         fails += VolcanoChecks.run(seed);
         fails += SaltChecks.run(seed);
         fails += CaveChecks.run(seed);
+        fails += HotspotChecks.run(seed);
+        fails += TrenchChecks.run(seed);
+        fails += FaultChecks.run(seed);
+        // a new world writes the defaults, and opening it again checks them: they must be within their ranges
+        var bad = pochimod.geo.config.GeoConfig.problems(pochimod.geo.config.GeoConfig.defaults().values());
+        System.out.println("15. defaults within their ranges: " + (bad.isEmpty() ? "yes" : bad));
+        if (!bad.isEmpty()) fails++;
 
         System.out.println(fails == 0 ? "ALL CHECKS PASSED" : ("FAILED CHECKS: " + fails));
         if (fails > 0) System.exit(1);

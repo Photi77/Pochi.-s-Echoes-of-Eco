@@ -13,6 +13,12 @@ package pochimod.geo;
  * @param rift       0..~1 subsidence from divergent boundaries
  * @param ridge      0..~1 ridge-noise contribution of mountain belts
  * @param arc        0..1 volcanic arc: a strip inland of subduction zones and beside island arcs; not part of y
+ * @param vx         velocity of the plate this column belongs to (x); not part of y
+ * @param vz         ... and z
+ * @param trench     0..1 ocean trench: a narrow strip on the sinking plate along a subduction zone; not part of y
+ * @param fault      0..1 nearness to a transform fault (plates sliding past each other), over a wide band; not part of y
+ * @param faultSide  signed distance to that fault (blocks); its sign says on which plate the column is
+ * @param faultAngle direction (radians) in which the plate on the + side moves along the fault
  */
 public record GeoSample(
         double y,
@@ -24,7 +30,13 @@ public record GeoSample(
         double uplift,
         double rift,
         double ridge,
-        double arc
+        double arc,
+        double vx,
+        double vz,
+        double trench,
+        double fault,
+        double faultSide,
+        double faultAngle
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }
