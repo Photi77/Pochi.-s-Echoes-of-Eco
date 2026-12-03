@@ -70,17 +70,23 @@ public final class GeoWorld {
         this.shapes = List.copyOf(shapes);
         this.geo = ShapedTerrain.of(map, shapes);
         this.net = new RiverNetwork(geo, config.river());
-        this.landforms = new LandformLayer(geo, modules, config);   // stage A shapes count: no pillars on a volcano
         this.sVariant = Noise.hash(seed, 70, 1);
+        // the climate, only for worlds where something uses it (made before it existed: none)
+        boolean climateUsed = false;
+        for (String id : CLIMATE_USERS) climateUsed |= config.landforms().getOrDefault(id, Frequency.NONE) != Frequency.NONE;
+        this.climate = climateUsed ? new ClimateField(map, config.climate()) : null;
         // salt flats: lakes in a dry climate. More often means a lower bar for "dry"
         Frequency f = config.landforms().getOrDefault(SALT_FLAT, Frequency.NONE);
-        if (f == Frequency.NONE) { this.climate = null; this.salt = null; }
+        if (f == Frequency.NONE) this.salt = null;
         else {
-            this.climate = new ClimateField(map, config.climate());
             double bar = config.climate().saltAridity() + (f == Frequency.RARE ? 0.07 : f == Frequency.COMMON ? -0.07 : 0);
             this.salt = (x, z) -> climate.aridity(x, z) > bar;
         }
+        this.landforms = new LandformLayer(geo, modules, config, climate);   // stage A shapes count: no pillars on a volcano
     }
+
+    /** Landforms and other parts that need the climate field. */
+    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest");
 
     public static final String SALT_FLAT = "salt_flat";
 

@@ -61,6 +61,12 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).strength(3f)
                     .requiresCorrectToolForDrops());
 
+    /** 珪化木：石になった木の丸太（レインボーフォレスト、geo/landform/RainbowForest）。丸太と同じく向きを持つ */
+    public static final DeferredHolder<Block, RotatedPillarBlock> PETRIFIED_LOG = registryBlock("petrified_log",
+            RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2f)
+                    .requiresCorrectToolForDrops());
+
     public static final DeferredHolder<Block, Block> RAINBOW_WOOD = registryBlock("rainbow_wood",
             Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3f)

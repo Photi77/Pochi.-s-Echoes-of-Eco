@@ -1,0 +1,16 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: out pick; a 96x96 box with many petrified logs on the pick-th nearest Rainbow Forest of seed 777 (default settings) */
+public class RProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());
+ var ss=w.landforms().sites("rainbow_forest",-40000,-40000,40000,40000);ss.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));Site s=ss.get(Integer.parseInt(a[1]));RainbowForest rf=(RainbowForest)w.landforms().module("rainbow_forest");
+ int best=-1,bx=0,bz=0;for(int dz=-(int)s.radius();dz<s.radius();dz+=16)for(int dx=-(int)s.radius();dx<s.radius();dx+=16){int n=0;for(int k=0;k<256;k++){double x=s.x()+dx+(k%16)*6-48,z=s.z()+dz+(k/16)*6-48;if(s.distance(x,z)<s.radius()*0.8&&rf.log(s,x,z)[1]>0)n++;}if(n>best){best=n;bx=(int)s.x()+dx;bz=(int)s.z()+dz;}}
+ System.err.println("site "+s+" box at "+bx+","+bz);
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(3);o.println("forceload add "+(bx-48)+" "+(bz-48)+" "+(bx+47)+" "+(bz+47));o.println("#waitload "+bx+" 300 "+bz);int nl=0,nc=0;
+  for(int t=0;t<200000&&(nl<80||nc<120);t++){int x=bx-47+r.nextInt(94),z=bz-47+r.nextInt(94);GeoColumn c=w.column(x,z);LandformColumn f=c.landform();if(f==null||!"rainbow_forest".equals(f.module()))continue;
+   int top=(int)Math.floor(Math.max(f.exact(),c.terrain().terrainY()));int[] l=rf.log(s,x+.5,z+.5);
+   boolean log=l[1]>0&&top-l[1]>=c.terrain().terrainY()-1;
+   if(log){if(nl>=80)continue;nl++;o.println("#check log:top execute if block "+x+" "+top+" "+z+" pochimod:petrified_log[axis="+(char)l[0]+"]");}
+   else{if(nc>=120)continue;nc++;o.println("#check clay:top_terracotta execute if block "+x+" "+top+" "+z+" #minecraft:terracotta");
+    o.println("#check clay:below_terracotta execute if block "+x+" "+(top-1)+" "+z+" #minecraft:terracotta");}
+   o.println("#check "+(log?"log":"clay")+":above_open execute if block "+x+" "+(top+1)+" "+z+" #pochimod:probe_air");
+   o.println("#check "+(log?"log":"clay")+":biome execute if biome "+x+" "+(top+1)+" "+z+" pochimod:rainbow_forest");}
+  System.err.println(nl+" log, "+nc+" clay");}}}

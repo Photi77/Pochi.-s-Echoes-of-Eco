@@ -70,6 +70,11 @@ public final class LandformViewer {
                 if (t.kind() != TerrainColumn.Kind.LAND || pool) kind[k] = 1;
                 else if (f != null && f.exact() > t.terrainY() + 1) kind[k] = 2;
                 else if (t.salt()) kind[k] = 4;
+                if (f != null && "rainbow_forest".equals(f.module())) {          // bare clay all over the site
+                    var site = w.landforms().siteOf("rainbow_forest", x0 + i + 0.5, z0 + j + 0.5);
+                    var rf = (pochimod.geo.landform.RainbowForest) w.landforms().module("rainbow_forest");
+                    kind[k] = site != null && rf.log(site, x0 + i + 0.5, z0 + j + 0.5)[1] > 0 ? (byte) 6 : (byte) 5;
+                }
             }
         });
         byte[] copy = kind.clone();
@@ -273,12 +278,22 @@ public final class LandformViewer {
         ImageIO.write(img, "png", new File(out, "top.png"));
     }
 
+    /** Banded clay of the Painted Desert: red, purple, blue-grey and white. */
+    private static final int[] CHINLE = {Viewer.rgb(178, 84, 64), Viewer.rgb(150, 96, 120), Viewer.rgb(120, 130, 160),
+            Viewer.rgb(226, 214, 200), Viewer.rgb(196, 120, 80), Viewer.rgb(110, 100, 140)};
+
+    /** Petrified wood: reds, yellows and purples of the agate. */
+    private static final int[] PETRIFIED = {Viewer.rgb(196, 60, 60), Viewer.rgb(220, 170, 60), Viewer.rgb(140, 70, 150), Viewer.rgb(90, 60, 50)};
+
     private static final int[] BEDS = {Viewer.rgb(206, 170, 124), Viewer.rgb(190, 150, 108), Viewer.rgb(214, 186, 146),
             Viewer.rgb(176, 136, 104), Viewer.rgb(198, 160, 120), Viewer.rgb(186, 168, 144)};
 
     /** Colour of block y in column k. */
     private int colour(int k, int y, boolean topFace) {
         if (kind[k] == 1) return y >= h[k] ? Viewer.rgb(58, 120, 190) : Viewer.rgb(120, 110, 90);
+        if (kind[k] == 6) return y >= h[k] ? Viewer.rgb(150, 70, 110) : PETRIFIED[(int) (Noise.hash01(9, k, y) * PETRIFIED.length)];
+        if (kind[k] == 5) return y <= Math.min(ground[k], h[k]) - 4 ? Viewer.rgb(128, 128, 128)
+                : Viewer.shadeRgb(CHINLE[(int) (Noise.hash01(79, Math.floorDiv(y, 2), 0) * CHINLE.length)], 0.95 + 0.08 * Noise.hash01(6, k, y));
         if (kind[k] == 4) return pochimod.geo.climate.SaltPattern.ridge(w.seed(), x0 + k % n, z0 + k / n)
                 ? Viewer.rgb(214, 210, 200) : Viewer.rgb(242, 240, 234);
         if (volcano) return volcanoColour(k, y, topFace);

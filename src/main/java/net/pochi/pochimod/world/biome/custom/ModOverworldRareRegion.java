@@ -45,5 +45,7 @@ public class ModOverworldRareRegion extends Region {
        mapper.accept(Pair.of(Climate.parameters(outmost, outmost, outmost, outmost, outmost, outmost, 0f), ModBiomes.PAMUKKALE));
        Climate.Parameter past = Climate.Parameter.point(16f);
        mapper.accept(Pair.of(Climate.parameters(past, past, past, past, past, past, 0f), ModBiomes.SALT_FLAT));
+       Climate.Parameter beyondAll = Climate.Parameter.point(17f);
+       mapper.accept(Pair.of(Climate.parameters(beyondAll, beyondAll, beyondAll, beyondAll, beyondAll, beyondAll, 0f), ModBiomes.RAINBOW_FOREST));
     }
 }

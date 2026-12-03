@@ -552,6 +552,7 @@ public abstract class ModLangProvider extends LanguageProvider {
 
             this.add(ModBlocks.PAMMUKALE_BLOCK.get(), "パムッカレの石");
             this.add(ModBlocks.SALT_BLOCK.get(), "塩");
+            this.add(ModBlocks.PETRIFIED_LOG.get(), "珪化木");
 
             this.add(ModItems.FLY_BOAT.get(), "気球");
             this.add(ModItems.FLY_CHEST_BOAT.get(), "チェスト付き気球");
@@ -627,6 +628,7 @@ public abstract class ModLangProvider extends LanguageProvider {
         @Override
         protected void addTranslations() {
 
+            this.add(ModBlocks.PETRIFIED_LOG.get(), "Petrified Log");
             this.add(ModBlocks.CABERNET_SAUVIGNON.log().get(), "Cabernet Sauvignon Wood");
             this.add(ModBlocks.CABERNET_SAUVIGNON.wood().get(), "Cabernet Sauvignon Log");
             this.add(ModBlocks.CABERNET_SAUVIGNON.strippedLog().get(), "Stripped Cabernet Sauvignon Wood");

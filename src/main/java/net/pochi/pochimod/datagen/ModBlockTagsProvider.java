@@ -45,7 +45,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.ALUNITE_BLOCK.get(),
                         ModBlocks.SANITARY_BLOCK.get(),
                         ModBlocks.TITANIUM_ORE.get(), ModBlocks.DEEPSLATE_TITANIUM_ORE.get(), ModBlocks.NETHERRACK_TITANIUM_ORE.get(),
-                        ModBlocks.PAMMUKALE_BLOCK.get(),
+                        ModBlocks.PAMMUKALE_BLOCK.get(), ModBlocks.PETRIFIED_LOG.get(),
                         ModBlocks.CINNABAR.block().get(), ModBlocks.BLACK_DIAMOND.block().get(), ModBlocks.YELLOW_DIAMOND.block().get(),
                         ModBlocks.GOSHENITE.block().get(), ModBlocks.RUTILE.block().get(), ModBlocks.JADE.block().get(),
                         ModBlocks.EUCLASE.block().get(), ModBlocks.ALEXANDRITE.block().get(), ModBlocks.PHOSPHOPHYLITE.block().get(),

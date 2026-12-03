@@ -31,4 +31,10 @@ public interface LandformModule {
 
     /** Called once with the ground that sites are chosen from, for modules that look around a site. */
     default void bind(HeightSource ground) {}
+
+    /**
+     * Called once with the world's climate, when it has one, before any site is asked for. A module that
+     * needs a climate has no sites without it.
+     */
+    default void bindClimate(pochimod.geo.climate.ClimateField climate) {}
 }

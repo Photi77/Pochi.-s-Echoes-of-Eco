@@ -60,6 +60,9 @@ public class ModBiomes {
     /** Salt flats: dry lakes (geo/river/RiverField, TerrainColumn.salt). Written by hand like WULINGYUAN: dry, never chosen by climate. */
     public static final ResourceKey<Biome> SALT_FLAT = register("salt_flat");
 
+    /** The Rainbow Forest: petrified wood on painted badlands (geo/landform/RainbowForest). Written by hand like WULINGYUAN: dry, never chosen by climate. */
+    public static final ResourceKey<Biome> RAINBOW_FOREST = register("rainbow_forest");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));

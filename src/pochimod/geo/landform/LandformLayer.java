@@ -41,12 +41,18 @@ public final class LandformLayer {
     private final ConcurrentHashMap<Cell, Optional<Candidate>> standing = new ConcurrentHashMap<>();
 
     public LandformLayer(HeightSource ground, List<LandformModule> modules, GeoConfig config) {
+        this(ground, modules, config, null);
+    }
+
+    public LandformLayer(HeightSource ground, List<LandformModule> modules, GeoConfig config,
+                         pochimod.geo.climate.ClimateField climate) {
         this.ground = ground;
         for (LandformModule m : modules) {
             Frequency f = config.landforms().getOrDefault(m.id(), Frequency.NONE);
             if (f == Frequency.NONE) continue;
             if (m.maxRadius() > m.spacing()) throw new IllegalArgumentException(m.id() + ": maxRadius > spacing");
             m.bind(ground);
+            if (climate != null) m.bindClimate(climate);
             entries.add(new Entry(m, f.chance, Noise.hash(ground.settings().seed(), m.id().hashCode(), 90)));
         }
     }
@@ -74,6 +80,26 @@ public final class LandformLayer {
             for (long dz = -1; dz <= 1; dz++) for (long dx = -1; dx <= 1; dx++) {
                 Candidate c = standing(new Cell(e, cx + dx, cz + dz));
                 if (c != null && c.site.distance(x, z) < c.site.radius()) return m.id();
+            }
+        }
+        return null;
+    }
+
+    /** The module with this id, if it is switched on in this world; else null. */
+    public LandformModule module(String id) {
+        for (Entry e : entries) if (e.module.id().equals(id)) return e.module;
+        return null;
+    }
+
+    /** The site of module id that contains (x, z), or null. */
+    public Site siteOf(String id, double x, double z) {
+        for (int e = 0; e < entries.size(); e++) {
+            LandformModule m = entries.get(e).module;
+            if (!m.id().equals(id)) continue;
+            long cx = square(m, x), cz = square(m, z);
+            for (long dz = -1; dz <= 1; dz++) for (long dx = -1; dx <= 1; dx++) {
+                Candidate c = standing(new Cell(e, cx + dx, cz + dz));
+                if (c != null && c.site.distance(x, z) < c.site.radius()) return c.site;
             }
         }
         return null;

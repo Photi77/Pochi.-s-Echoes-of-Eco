@@ -14,6 +14,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.geo.Noise;
 import net.pochi.pochimod.geo.climate.SaltPattern;
+import net.pochi.pochimod.geo.landform.RainbowForest;
+import net.pochi.pochimod.geo.landform.Site;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.pochi.pochimod.geo.landform.LandformColumn;
 import net.pochi.pochimod.geo.river.TerrainColumn;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
@@ -35,7 +39,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *           so that the tops keep the grass and dirt the surface rules gave them. On a volcano, the stone
  *           under the surface becomes layers of lava and ash that follow the slope. Travertine terraces
  *           become white all over, their tops and pool floors included. Salt flats get a crust of salt
- *           with a honeycomb of slightly darker ridges.
+ *           with a honeycomb of slightly darker ridges. The Rainbow Forest becomes bare banded clay all over its
+ *           site, with petrified logs lying on it.
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
@@ -45,6 +50,7 @@ public final class GeoLandformPlacer {
     public static final String BASALT_COAST = "basalt_coast";
     public static final String PAMUKKALE = "pamukkale";
     public static final String SALT_FLAT = "salt_flat";
+    public static final String RAINBOW_FOREST = "rainbow_forest";
     private static final int CRUST = 3;                // blocks of salt under the surface of a salt flat
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -178,6 +184,7 @@ public final class GeoLandformPlacer {
                 if (c.terrain().salt()) { salt(chunk, lx, lz, x, z, c, seed); continue; }
                 LandformColumn f = c.landform();
                 if (f != null && PAMUKKALE.equals(f.module())) { travertine(chunk, lx, lz, x, z, c, f, seed); continue; }
+                if (f != null && RAINBOW_FOREST.equals(f.module())) { painted(chunk, lx, lz, x, z, c, f, world); continue; }
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
                 for (int y = from; y <= to; y++) {
@@ -209,6 +216,41 @@ public final class GeoLandformPlacer {
         }
     }
 
+    /** Banded clay of the Painted Desert: red, purple, blue-grey and white, two blocks a band. */
+    private static final BlockState[] CHINLE = {
+            Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.PURPLE_TERRACOTTA.defaultBlockState(), Blocks.CYAN_TERRACOTTA.defaultBlockState(),
+            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.MAGENTA_TERRACOTTA.defaultBlockState(),
+            Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState()};
+
+    /**
+     * The whole site, hills and low ground alike: bare clay in level bands from a little below the ground
+     * up (grass and dirt included), and on top the petrified logs, lying along their axis.
+     */
+    private static void painted(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, GeoWorld world) {
+        painted(chunk, lx, lz, x, z, c, f, world, false);
+    }
+
+    /** With fill, after the carvers: only air is filled, so that a ravine cut through the hills is closed again. */
+    private static void painted(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, GeoWorld world, boolean fill) {
+        int top = (int) Math.floor(Math.max(f.exact(), c.terrain().terrainY()));
+        int from = (int) Math.floor(c.terrain().terrainY()) - 3;
+        int logFrom = top + 1, axis = 0;
+        Site site = world.landforms().siteOf(RAINBOW_FOREST, x + 0.5, z + 0.5);
+        if (site != null && world.landforms().module(RAINBOW_FOREST) instanceof RainbowForest rf) {
+            int[] log = rf.log(site, x + 0.5, z + 0.5);
+            if (log[1] > 0 && top - log[1] >= c.terrain().terrainY() - 1) { logFrom = top - log[1] + 1; axis = log[0]; }
+        }
+        BlockState log = ModBlocks.PETRIFIED_LOG.get().defaultBlockState()
+                .setValue(RotatedPillarBlock.AXIS, axis == 'x' ? Direction.Axis.X : Direction.Axis.Z);
+        long seed = world.seed();
+        for (int y = from; y <= top; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || (fill ? !s.isAir() : s.isAir() || !s.getFluidState().isEmpty())) continue;
+            long band = Math.floorDiv(y, 2);
+            set(chunk, lx, y, lz, y >= logFrom ? log : CHINLE[(int) (Noise.hash01(seed + 66, band, 0) * CHINLE.length)]);
+        }
+    }
+
     /** The crust of a salt flat: salt a few blocks deep, and on top a honeycomb of calcite ridges. */
     private static void salt(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, long seed) {
         BlockState salt = ModBlocks.SALT_BLOCK.get().defaultBlockState(), ridge = Blocks.CALCITE.defaultBlockState();
@@ -228,13 +270,18 @@ public final class GeoLandformPlacer {
     public static void refillPools(ChunkAccess chunk, GeoWorld world) {
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
-        // salt flats: a cave from a neighbouring chunk may open the crust; close it again, as salt
+        // salt flats and the Rainbow Forest: a cave from a neighbouring chunk may cut into them; close it again
         if (world.climate() != null) {
             BlockState salt = ModBlocks.SALT_BLOCK.get().defaultBlockState(), ridge = Blocks.CALCITE.defaultBlockState();
             for (int lz = 0; lz < 16; lz++)
                 for (int lx = 0; lx < 16; lx++) {
                     int x = x0 + lx, z = z0 + lz;
-                    TerrainColumn t = world.column(x, z).terrain();
+                    GeoColumn gc = world.column(x, z);
+                    TerrainColumn t = gc.terrain();
+                    if (gc.landform() != null && RAINBOW_FOREST.equals(gc.landform().module())) {
+                        painted(chunk, lx, lz, x, z, gc, gc.landform(), world, true);
+                        continue;
+                    }
                     if (!t.salt()) continue;
                     int top = (int) Math.floor(t.terrainY());
                     for (int y = top - CRUST; y <= top; y++) {
