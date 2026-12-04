@@ -200,28 +200,24 @@ public final class GeoMap implements HeightSource {
         }
         if (minEdge == Double.MAX_VALUE) minEdge = reach;
 
-        // age of the ocean floor: how far this plate has carried it from its own spreading ridges
+        // age of the ocean floor: how far this plate has carried it from its own spreading ridges. Across an
+        // edge that is not a ridge the floors of the two plates differ in age, so near edges the ages of the
+        // oceanic plates around are averaged, each weighed by how near its cell is (1 inside, 0 from
+        // AGE_BLEND plate sizes away): the same on both sides of every edge, also where three plates meet.
+        // Toward a continental plate, whose sea floor keeps its depth, the age goes to "old" at the edge.
         double age = 1.0;
         if (!a.continental) {
-            double ridgeDist = Double.MAX_VALUE;
-            for (int j = 1; j < m; j++) {
-                Site pj = sites[j];
-                double ex = pj.x - a.x, ez = pj.z - a.z, len = Math.sqrt(ex * ex + ez * ez);
-                double nx = ex / len, nz = ez / len;
-                double conv = (a.vx - pj.vx) * nx + (a.vz - pj.vz) * nz;
-                if (conv > -0.1) continue;                          // only edges where the plates move apart
-                double mx = (a.x + pj.x) * 0.5, mz = (a.z + pj.z) * 0.5;
-                double sd = (mx - wx) * nx + (mz - wz) * nz;        // distance to the bisector, on a's side
-                double qx = wx + sd * nx, qz = wz + sd * nz;        // foot point: is the a|j edge really there?
-                double da = Math.sqrt(sq(qx - a.x) + sq(qz - a.z)), margin = Double.MAX_VALUE;
-                for (int k = 0; k < n; k++) {
-                    if (sites[k] == a || sites[k] == pj) continue;
-                    margin = Math.min(margin, Math.sqrt(sq(qx - sites[k].x) + sq(qz - sites[k].z)) - da);
-                }
-                if (margin < 0) continue;
-                ridgeDist = Math.min(ridgeDist, Math.max(0, sd));
+            double wb = ps * AGE_BLEND, sum = 0, wsum = 0, toLand = 1;
+            for (int j = 0; j < m; j++) {
+                Site p = sites[j];
+                double dc = cellDist(p, wx, wz, sites, n);
+                if (dc >= wb) continue;
+                double w = 1 - Noise.smoothstep(0, wb, dc);
+                if (p.continental) { toLand = Math.min(toLand, 1 - w); continue; }
+                sum += w * age(p, wx, wz, sites, n, m, ps);
+                wsum += w;
             }
-            age = ridgeDist == Double.MAX_VALUE ? 1.0 : Math.min(1.0, ridgeDist / (ps * 0.45));
+            age = 1 - (1 - sum / wsum) * toLand;
         }
 
         double uplift = 1.0 - upliftKeep;
@@ -258,6 +254,45 @@ public final class GeoMap implements HeightSource {
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
         return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle, age, hillPart, lowPart);
+    }
+
+    /** How far an age blends in from each side of an edge that is not a ridge, in plate sizes. */
+    private static final double AGE_BLEND = 0.12;
+
+    /** How far (wx, wz) lies outside the cell of plate p (0 inside); continuous, as the cells themselves. */
+    private static double cellDist(Site p, double wx, double wz, Site[] sites, int n) {
+        double dp = sq(wx - p.x) + sq(wz - p.z), d = 0;
+        for (int k = 0; k < n; k++) {
+            Site q = sites[k];
+            if (q == p) continue;
+            double len = Math.sqrt(sq(q.x - p.x) + sq(q.z - p.z));
+            d = Math.max(d, (dp - sq(wx - q.x) - sq(wz - q.z)) / (2 * len));    // how far past the p|q bisector
+        }
+        return d;
+    }
+
+    /** The age plate p would give the ocean floor at (wx, wz): its distance to its own spreading ridges. */
+    private static double age(Site p, double wx, double wz, Site[] sites, int n, int m, double ps) {
+        double ridgeDist = Double.MAX_VALUE;
+        for (int j = 0; j < m; j++) {
+            Site pj = sites[j];
+            if (pj == p) continue;
+            double ex = pj.x - p.x, ez = pj.z - p.z, len = Math.sqrt(ex * ex + ez * ez);
+            double nx = ex / len, nz = ez / len;
+            double conv = (p.vx - pj.vx) * nx + (p.vz - pj.vz) * nz;
+            if (conv > -0.1) continue;                          // only edges where the plates move apart
+            double mx = (p.x + pj.x) * 0.5, mz = (p.z + pj.z) * 0.5;
+            double sd = (mx - wx) * nx + (mz - wz) * nz;        // distance to the bisector, on p's side
+            double qx = wx + sd * nx, qz = wz + sd * nz;        // foot point: is the p|j edge really there?
+            double dp = Math.sqrt(sq(qx - p.x) + sq(qz - p.z)), margin = Double.MAX_VALUE;
+            for (int k = 0; k < n; k++) {
+                if (sites[k] == p || sites[k] == pj) continue;
+                margin = Math.min(margin, Math.sqrt(sq(qx - sites[k].x) + sq(qz - sites[k].z)) - dp);
+            }
+            // past the end of the p|j edge the distance grows on with how far past (no jump at the end)
+            ridgeDist = Math.min(ridgeDist, Math.hypot(Math.max(0, sd), Math.max(0, -margin)));
+        }
+        return ridgeDist == Double.MAX_VALUE ? 1.0 : Math.min(1.0, ridgeDist / (ps * 0.45));
     }
 
     private static double sq(double v) { return v * v; }
