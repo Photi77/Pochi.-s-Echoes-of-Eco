@@ -358,6 +358,27 @@ public final class Hotspot implements ShapeModule {
         return NONE;
     }
 
+    /**
+     * How far (x, z) lies outside the outer edge of the nearest coral reef's flat (negative inside it, in its
+     * lagoon or on its island), for the warm sea round reefs; POSITIVE_INFINITY if no reef is within upTo.
+     */
+    public double reefDistance(double x, double z, double upTo) {
+        if (!atolls) return Double.POSITIVE_INFINITY;
+        double reach = set.spacing() * set.islands() * 1.2 + set.radiusMax() * 1.5 + upTo;
+        double best = Double.POSITIVE_INFINITY;
+        for (long cz = (long) Math.floor((z - reach) / CELL); cz <= (long) Math.floor((z + reach) / CELL); cz++)
+            for (long cx = (long) Math.floor((x - reach) / CELL); cx <= (long) Math.floor((x + reach) / CELL); cx++)
+                for (Island i : chain(cx, cz)) {
+                    if (i.reef == 0) continue;
+                    // the reef lies within the radius and a barrier reef's offshore reach
+                    double out = i.radius * 1.5 + 200 + REEF_HALF * 1.2 + upTo;
+                    if (Math.abs(x - i.x) > out || Math.abs(z - i.z) > out) continue;
+                    double d = Math.hypot(x - i.x, z - i.z) - ringAt(i, Math.atan2(z - i.z, x - i.x)) - half(i, x, z);
+                    best = Math.min(best, d);
+                }
+        return best <= upTo ? best : Double.POSITIVE_INFINITY;
+    }
+
     private static double smoothMax(double a, double b) {
         double k = BLEND, hh = Math.max(k - Math.abs(a - b), 0) / k;
         return Math.max(a, b) + hh * hh * k * 0.25;

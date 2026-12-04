@@ -52,6 +52,13 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
         registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));
+        if (world.reefSea()) {
+            var warm = registry.get(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+            var luke = registry.get(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN);
+            var deep = registry.get(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
+            if (warm.isPresent() && luke.isPresent() && deep.isPresent())
+                GeoReefPlacer.biomes(chunk, world, warm.get(), luke.get(), deep.get());
+        }
         if (world.noZhangjia()) {
             var old = registry.get(ModBiomes.ZHANGJAI_BIOME);
             var jungle = registry.get(net.minecraft.world.level.biome.Biomes.JUNGLE);

@@ -64,6 +64,7 @@ public final class GeoWorld {
     private final RiverField.SaltRule salt;
     private final CrystalCave caves;                  // null unless crystal caves are on
     private final boolean noZhangjia;
+    private final boolean reefSea;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -89,6 +90,7 @@ public final class GeoWorld {
         }
         this.landforms = new LandformLayer(geo, modules, config, climate);   // stage A shapes count: no pillars on a volcano
         this.noZhangjia = config.landforms().getOrDefault(GeoConfig.NO_ZHANGJIA, Frequency.NONE) != Frequency.NONE;
+        this.reefSea = config.landforms().getOrDefault(GeoConfig.REEF_SEA, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -149,6 +151,17 @@ public final class GeoWorld {
     public boolean hasReefs() {
         for (ShapeModule m : shapes) if (m instanceof Hotspot h && h.reefs()) return true;
         return false;
+    }
+
+    /** Whether the sea round coral reefs is made a warm ocean (new worlds; older ones keep the climate's sea). */
+    public boolean reefSea() { return reefSea && hasReefs(); }
+
+    /** See Hotspot.reefDistance: how far (x, z) lies outside the nearest reef, or POSITIVE_INFINITY beyond upTo. */
+    public double reefDistance(double x, double z, double upTo) {
+        double best = Double.POSITIVE_INFINITY;
+        for (ShapeModule m : shapes)
+            if (m instanceof Hotspot h && h.reefs()) best = Math.min(best, h.reefDistance(x, z, upTo));
+        return best;
     }
 
     /** The volcano whose foot contains (x, z), or null (also when volcanoes are off). */

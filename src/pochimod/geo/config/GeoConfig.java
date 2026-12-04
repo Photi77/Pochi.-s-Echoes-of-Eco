@@ -264,6 +264,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
+    /** See landforms: the sea round coral reefs is a warm ocean, with a lukewarm one round it. */
+    public static final String REEF_SEA = "reef_sea";
 
     /** New worlds. */
     public static GeoConfig defaults() {
@@ -281,7 +283,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("hotspot", Frequency.NORMAL), Map.entry("trench", Frequency.NORMAL),
                         Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL),
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),
-                        Map.entry("yellowstone", Frequency.NORMAL))));
+                        Map.entry("yellowstone", Frequency.NORMAL), Map.entry(REEF_SEA, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

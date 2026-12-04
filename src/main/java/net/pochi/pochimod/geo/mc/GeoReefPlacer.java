@@ -1,6 +1,12 @@
 package net.pochi.pochimod.geo.mc;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +32,40 @@ public final class GeoReefPlacer {
     private static final Block[] FAN = {Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN,
             Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN};
 
+    /** Out to this far past the reef flat the sea is warm; out to HALO lukewarm (blocks). */
+    private static final double WARM_PAD = 64, HALO = 320;
+
     private GeoReefPlacer() {}
+
+    /**
+     * The sea round coral reefs: the climate of vanilla oceans does not know where reefs grow (they follow
+     * ClimateField.seaWarmth), so in new worlds the ocean biomes there become warm_ocean, and lukewarm (deep
+     * lukewarm over deep ocean) round that. Only ocean biomes are changed, and none to a colder one: islands,
+     * beaches and caves keep theirs. Done before the surface rules, which look at it.
+     */
+    public static void biomes(ChunkAccess chunk, GeoWorld world, Holder<Biome> warm, Holder<Biome> lukewarm, Holder<Biome> deepLukewarm) {
+        if (!world.reefSea()) return;
+        ChunkPos cp = chunk.getPos();
+        int qx0 = QuartPos.fromBlock(cp.getMinBlockX()), qz0 = QuartPos.fromBlock(cp.getMinBlockZ());
+        int[] zone = new int[16];                              // 0 none, 1 lukewarm, 2 warm
+        boolean any = false;
+        for (int i = 0; i < 16; i++) {
+            int x = QuartPos.toBlock(qx0 + (i & 3)) + 2, z = QuartPos.toBlock(qz0 + (i >> 2)) + 2;
+            double d = world.reefDistance(x, z, HALO);
+            zone[i] = d <= WARM_PAD ? 2 : d <= HALO ? 1 : 0;
+            any |= zone[i] != 0;
+        }
+        if (!any) return;
+        BiomeResolver swap = (qx, qy, qz, sampler) -> {
+            Holder<Biome> b = chunk.getNoiseBiome(qx, qy, qz);
+            int k = zone[(qx - qx0) + 4 * (qz - qz0)];
+            if (k == 0 || !b.is(BiomeTags.IS_OCEAN) || b.is(Biomes.WARM_OCEAN)) return b;
+            if (k == 2) return warm;
+            if (b.is(Biomes.LUKEWARM_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN)) return b;
+            return b.is(BiomeTags.IS_DEEP_OCEAN) ? deepLukewarm : lukewarm;
+        };
+        chunk.fillBiomesFromNoise(swap, null);
+    }
 
     public static void paint(ChunkAccess chunk, GeoWorld world) {
         if (!world.hasReefs()) return;
