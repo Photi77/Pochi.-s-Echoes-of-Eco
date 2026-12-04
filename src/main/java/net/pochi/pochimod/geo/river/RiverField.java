@@ -55,6 +55,8 @@ public final class RiverField {
     public interface SaltRule { boolean dry(double x, double z); }
 
     private static final int LAKE_CELLS = 5;       // how many cells away a lake still matters
+    /** How fast a river coming into a salt flat may rise away from it, per block. */
+    private static final double SALT_INFLOW = 0.05;
     private static final double SHORE = 1.5;       // shore height above the lake
     private static final double SHORE_SLOPE = 0.9; // outer slope of the shore
 
@@ -200,6 +202,7 @@ public final class RiverField {
         // lake here (NaN = none), and the shores of lakes nearby
         double bank = TerrainColumn.MAX_BANK;
         double lake = Double.NaN, shore = Double.NEGATIVE_INFINITY;
+        double saltCap = Double.POSITIVE_INFINITY;     // a river coming into a salt flat comes down to it
         boolean salt = false;
         if (lakes[b].length > 0) {
             double margin = 14 + 12 * Noise.fbm(sShore, x / 60.0, z / 60.0, 2);
@@ -216,8 +219,10 @@ public final class RiverField {
                 // a salt flat holds no water: its shore only meets the flat, a lake's stands above its water
                 shore = Math.max(shore, k.salt ? Math.floor(k.level) + 0.5 - SHORE - SHORE_SLOPE * Math.max(0, d - margin)
                         : k.level - SHORE_SLOPE * Math.max(0, d - margin - 8));
+                if (k.salt) saltCap = Math.min(saltCap, Math.floor(k.level) + 0.5 + SALT_INFLOW * Math.max(0, d - margin));
             }
             if (lake > shore) shore = lake;       // the profile that holds water in and lifts rivers
+            if (salt) saltCap = Math.min(saltCap, Math.floor(lake) + 0.5);
         }
 
         double valley = Double.POSITIVE_INFINITY, valleyFloor = Double.POSITIVE_INFINITY;
@@ -292,7 +297,10 @@ public final class RiverField {
         if (!Double.isNaN(chanWater)) {
             if (baseY <= sea) chanWater = Math.max(sea, shore);   // a river does not stand above the sea
             terrain = Math.min(terrain, chanBed);
-            if (!(lake >= chanWater - 0.5))
+            boolean river = !(lake >= chanWater - 0.5);           // the river, not the lake it runs into
+            // beside a salt flat the water stands no higher than the flat, so that none runs out onto it
+            if (chanWater > saltCap) chanWater = saltCap;
+            if (river)
                 return new TerrainColumn(baseY, terrain, Math.max(chanWater, terrain),
                         TerrainColumn.Kind.RIVER, chanWidth, chanGrad, 0);
         }

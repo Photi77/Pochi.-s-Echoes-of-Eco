@@ -20,6 +20,8 @@ package pochimod.geo;
  * @param faultSide  signed distance to that fault (blocks); its sign says on which plate the column is
  * @param faultAngle direction (radians) in which the plate on the + side moves along the fault
  * @param age        0..1 age of the ocean floor: 0 at a spreading ridge of its plate, 1 far from every one; 1 on continents; not part of y
+ * @param hills      the part of the normalized elevation that the rolling hills of land add (it is part of y)
+ * @param lowland    the part that the rise of the land inland from the coast adds (it is part of y)
  */
 public record GeoSample(
         double y,
@@ -38,7 +40,9 @@ public record GeoSample(
         double fault,
         double faultSide,
         double faultAngle,
-        double age
+        double age,
+        double hills,
+        double lowland
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }

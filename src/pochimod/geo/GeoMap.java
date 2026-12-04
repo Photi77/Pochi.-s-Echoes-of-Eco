@@ -238,11 +238,13 @@ public final class GeoMap implements HeightSource {
         // mountain relief: a raised core (plateau / foothills) plus ridged crests
         double mountain = s.mountainHeight() * Math.pow(uplift, 1.25) * (0.28 + 0.72 * ridge);
 
-        double e;
+        double e, hillPart = 0, lowPart = 0;
         if (c > 0) {
             double inland = Noise.smoothstep(0, 0.9, c);
             double hills = 0.5 + 0.5 * Noise.fbm(sHills, x / 520.0, z / 520.0, 5);
-            e = 0.004 + s.lowlandRise() * inland + s.hillAmount() * inland * hills
+            hillPart = s.hillAmount() * inland * hills;
+            lowPart = s.lowlandRise() * inland;
+            e = 0.004 + lowPart + hillPart
                     + mountain - 0.07 * rift * inland;
         } else {
             double d = -c;
@@ -255,7 +257,7 @@ public final class GeoMap implements HeightSource {
         if (e < -1) e = -1;
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
-        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle, age);
+        return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle, age, hillPart, lowPart);
     }
 
     private static double sq(double v) { return v * v; }
