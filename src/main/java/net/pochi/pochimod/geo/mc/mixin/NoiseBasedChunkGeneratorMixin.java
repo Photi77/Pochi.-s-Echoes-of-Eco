@@ -15,6 +15,7 @@ import net.pochi.pochimod.geo.mc.GeoCavePlacer;
 import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.mc.GeoReefPlacer;
+import net.pochi.pochimod.geo.mc.GeoSpringPlacer;
 import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
 import net.pochi.pochimod.geo.world.GeoWorld;
 import net.pochi.pochimod.world.biome.ModBiomes;
@@ -84,5 +85,6 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         GeoLandformPlacer.refillPools(chunk, world);
         GeoCavePlacer.carve(chunk, world);
         GeoReefPlacer.paint(chunk, world);          // after the carvers, which cut the sea floor too
+        GeoSpringPlacer.paint(chunk, world);
     }
 }

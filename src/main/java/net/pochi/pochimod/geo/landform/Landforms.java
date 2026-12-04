@@ -9,6 +9,7 @@ import net.pochi.pochimod.geo.shape.Craton;
 import net.pochi.pochimod.geo.shape.Hotspot;
 import net.pochi.pochimod.geo.shape.PlateAge;
 import net.pochi.pochimod.geo.shape.Trench;
+import net.pochi.pochimod.geo.shape.Yellowstone;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
 import net.pochi.pochimod.geo.shape.ShapeModule;
 
@@ -32,6 +33,9 @@ public final class Landforms {
         }
         // old continental interiors worn flat, before what stands on them
         if (config.landforms().getOrDefault(Craton.ID, Frequency.NONE) != Frequency.NONE) out.add(new Craton(new GeoMap(seeded), config.craton()));
+        // the hotspot under a continent, after the interiors are worn flat
+        Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);
+        if (ys != Frequency.NONE) out.add(new Yellowstone(new GeoMap(seeded), config.yellowstone(), ys.chance));
         // the age of the ocean floor before what stands on it or is cut into it
         if (config.landforms().getOrDefault(PlateAge.ID, Frequency.NONE) != Frequency.NONE) out.add(new PlateAge(new GeoMap(seeded), config.plateAge()));
         Frequency h = config.landforms().getOrDefault(Hotspot.ID, Frequency.NONE);

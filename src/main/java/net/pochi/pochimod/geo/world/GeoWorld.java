@@ -16,6 +16,7 @@ import net.pochi.pochimod.geo.river.RiverField;
 import net.pochi.pochimod.geo.river.RiverNetwork;
 import net.pochi.pochimod.geo.river.TerrainColumn;
 import net.pochi.pochimod.geo.shape.Hotspot;
+import net.pochi.pochimod.geo.shape.Yellowstone;
 import net.pochi.pochimod.geo.shape.ShapeModule;
 import net.pochi.pochimod.geo.shape.ShapedTerrain;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
@@ -126,6 +127,22 @@ public final class GeoWorld {
                 if (k != Hotspot.NONE) return k;
             }
         return Hotspot.NONE;
+    }
+
+    /** The hot spring or geyser of a continental hotspot whose rings reach (x, z), or null. */
+    public Yellowstone.Spring spring(double x, double z) {
+        for (ShapeModule m : shapes)
+            if (m instanceof Yellowstone y) {
+                Yellowstone.Spring s = y.springAt(x, z);
+                if (s != null) return s;
+            }
+        return null;
+    }
+
+    /** Whether this world has hotspots under continents at all. */
+    public boolean hasSprings() {
+        for (ShapeModule m : shapes) if (m instanceof Yellowstone) return true;
+        return false;
     }
 
     /** Whether this world has coral reefs at all. */
