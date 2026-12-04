@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 /**
  * Hotspot island chains (docs/landforms/hotspot.md).
  *
- * Usage: java -cp out/classes pochimod.tool.HotspotViewer <seed> <pick> <out>
+ * Usage: java -cp out/classes pochimod.tool.HotspotViewer <seed> <pick> <out> [age]
  * Counts the chains within 40000 blocks, then for the pick-th nearest writes chain.png (the whole chain
  * from above, 8 blocks a pixel, shaded) and island.png (the youngest island in perspective), and prints
  * every island: age, height, radius.
@@ -82,8 +82,8 @@ public final class HotspotViewer {
             }
         ImageIO.write(img, "png", new File(out, "chain.png"));
 
-        // the youngest island in perspective
-        Hotspot.Island i0 = c.get(0);
+        // the youngest island (or the one of the age given) in perspective
+        Hotspot.Island i0 = c.get(Math.min(c.size() - 1, a.length > 3 ? Integer.parseInt(a[3]) : 0));
         int n = (int) Math.min(2000, i0.radius() * 2.6);
         LandformViewer v = new LandformViewer(w, (int) i0.x() - n / 2, (int) i0.z() - n / 2, n, true);
         double m = n / 2.0, g = 65;

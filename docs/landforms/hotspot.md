@@ -43,11 +43,42 @@
 - McSimTest 13番（`HotspotChecks`）：近い列2つのいちばん新しい島で、順番・世界の高さの外・水の計画・島から遠い所の地面が「ホットスポット無し」と同じ・島が海面より上・チャンクの時間（12345 で 2.4〜3.7 ms）
 - サーバーでの照合（シード777、新しいワールド、いちばん近い列のいちばん新しい島 (5181, 8194)、頂上 Y214・半径 1180）：中腹の 46 四方で地面 58 / 60・上の空き 60 / 60（外れの 2 は急な斜面でノイズの段が計算と 1 ずれるもの）。山頂の 46 四方は 60 / 60 が水で、計算どおり：山頂の穴（ピットクレーター）は閉じた窪みなので、川の段が湖にする。本物（キラウエア）の穴は溶岩湖で、水の湖ではない（違いとして残す）。半径の 0.85 の所はもう海で 60 / 60 が水
 
+## 古い島の谷（MOD に組み込み済み、2026-12-04）
+
+### 現実
+
+- カウアイ島（列でいちばん古い大きな島、約 500 万年）：ワイメア渓谷は長さ約 16 km、深さ 900〜1100 m。島の高さ（約 1600 m）の半分を超える [5][6]
+- 谷は雨で刻まれる。風上（貿易風の来る側）は雨が多く、谷が深く崖が急（ナパリ海岸）[7][8]
+- 新しい島（ハワイ島）はまだなめらかで、谷は浅い
+
+### 試作（`Hotspot`）
+
+- 列の 2 番目からの島（年齢 1 以上で海面より 8 以上高い島）に、放射状の谷を 9〜13 本
+- 谷は、平らな底と急な壁。上の端（島の高さの 1〜3 割の所から）は丸い円形劇場のよう。幅は上の端と河口で広い
+- 深さ：島の海面からの高さ × `valleys`（0.7）× 年齢（年齢 1 で半分、2 から全部）× 雨（風上 1、風下 0.55）。風上の向きはワールドで1つ
+- 谷の底は、なめらかな山の形（溶岩の筋や地溝帯の高まりを除いた形）から深さを引いた高さで、海面より下げない。海に向かって下がるだけなので、池にならない
+- 島どうしが重なる所：島をまとめてから谷を刻む（谷が次の島の裾で止まらない）。ただし次の島の面が 4〜20 以上高い所では谷を消す（若い島の溶岩が埋めた）
+- 設定：`geo.json` の `hotspot.valleys`（0〜1）
+
+### 数字（`HotspotValleys <seed> <pick>`）
+
+| シード 12345、5 島の列 | 海面からの高さ | いちばん深い谷 | 5 以上削られた陸 | 閉じたくぼみ（谷なし） |
+|---|---|---|---|---|
+| 年齢 0 | 173 | 36（隣の島の谷の端） | 1% | 2（2） |
+| 年齢 1 | 116 | 55 | 34% | 10（4） |
+| 年齢 2 | 79 | 55 | 48% | 19（5） |
+| 年齢 3 | 43 | 55 | 51% | 19（7） |
+
+- 閉じたくぼみ：16 離れた 8 点より低い陸の点（水がたまりうる）。最初は谷の底が山の小さな凹凸をそのまま写していて、谷の中に池が並んだ（最大 40）→ 底をなめらかな形からにして、島をまとめてから刻むようにした。残りの多くは、若い島が谷を埋めた所の谷の端
+- 画像（`HotspotViewer 12345 0 out/hsv_12345 <年齢>`）：`chain.png` に池は見えない
+- McSimTest 13番（12345・777）は通る（いちばん重いチャンク 2.8〜3.2 ms）
+- サーバーでの照合（シード12345、新しいワールド、geo.json に `hotspot.valleys` 0.7、5 島の列の年齢 2 の島のいちばん深い谷 (12356, 16735)、計算の地面 Y85〜90）：12 列のうち 9 列が同じ、+1 が 2、+3 が 1（急な壁ぎわ。木の可能性もあり、未確認）。調べ方は `GProbe3`（シードを引数に取る `GProbe2`）
+
 ## わかっている限界・次の候補
 
 - 山頂の穴に水の湖ができる（上の照合）
 
-- 古い島も新しい島と同じくなめらか。本物の古い島（カウアイ）は深い谷で刻まれている → 古さで深くなる谷を足す候補
+- 古い島の谷は組み込んだ（上）
 - 環礁（古い島の上のサンゴ礁）はまだ無い
 - 大陸の上のホットスポット（イエローストーンの高原とカルデラの列）はまだ
 
@@ -57,3 +88,7 @@
 2. O'Connor et al. 2013, Constraints on past plate and mantle motion from new ages for the Hawaiian-Emperor Seamount Chain — https://epic.awi.de/id/eprint/35519/
 3. Yellowstone hotspot (Wikipedia) — https://en.wikipedia.com/wiki/Yellowstone_hotspot
 4. USGS, A window into Yellowstone's interior — https://www.usgs.gov/observatories/yvo/news/window-yellowstones-interior-part-i-how-yellowstone-shapes-western-usa
+5. Waimea Canyon (Wikipedia) — https://en.wikipedia.org/wiki/Waimea_Canyon_State_Park
+6. Waimea Canyon, Kauai (NASA Earth Observatory) — https://earthobservatory.nasa.gov/images/4067/waimea-canyon-kauai
+7. You can see history in the landscape of Kauai (USGS Volcano Watch) — https://www.usgs.gov/news/volcano-watch-you-can-see-history-landscape-kauai
+8. Hawaiian topography (earth@home) — https://earthathome.org/hoe/hi/topography

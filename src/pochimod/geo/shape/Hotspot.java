@@ -36,6 +36,7 @@ public final class Hotspot implements ShapeModule {
     private final double chance;
     private final long salt;
     private final double sea;
+    private final double windward;
     private final ConcurrentHashMap<Cell, List<Island>> chains = new ConcurrentHashMap<>();
 
     /** @param chance share of the squares with a plume, before the conditions (an ocean plate, far from its edges) */
@@ -45,6 +46,7 @@ public final class Hotspot implements ShapeModule {
         this.chance = chance;
         this.salt = Noise.hash(base.settings().seed(), 81, 7);
         this.sea = base.settings().seaLevel();
+        this.windward = 2 * Math.PI * Noise.hash01(salt + 9, 0, 0);     // where the trade winds come from, one for the world
     }
 
     // ------------------------------------------------------------------ chains
@@ -111,13 +113,27 @@ public final class Hotspot implements ShapeModule {
     public double height(double x, double z, GeoSample s) {
         double y = s.y();
         boolean hit = false;
-        for (Island i : islandsNear(x, z)) {
+        List<Island> near = islandsNear(x, z);
+        for (Island i : near) {
             double v = shield(i, x, z);
             if (v <= y - BLEND) continue;
             y = smoothMax(y, v);
             hit = true;
         }
-        return hit ? y : s.y();
+        if (!hit) return s.y();
+        // the valleys of the old islands, cut into the islands together, so that a valley running into the
+        // foot of the next island goes on to the sea; but where the next island stands well above this one
+        // its lava has buried them
+        if (set.valleys() > 0 && y > sea + 1) {
+            double merged = y;
+            for (Island i : near) {
+                if (i.age == 0 || i.top <= sea + 8) continue;
+                double own = shield(i, x, z);
+                double buried = Noise.smoothstep(4, 20, merged - own);
+                if (buried < 1) y = Math.min(y, merged + (valleys(i, x, z, merged, sea, set.valleys(), windward) - merged) * (1 - buried));
+            }
+        }
+        return y;
     }
 
     /** A shield volcano: broad and gently domed, a ridge along each rift zone, a pit crater on the youngest. */
@@ -139,6 +155,51 @@ public final class Hotspot implements ShapeModule {
         v += 4 * Noise.fbm(i.seed + 1, x / 90.0, z / 90.0, 3) * t * (1 - t) * 4;   // lava flows
         if (i.age == 0 && r < i.radius * 0.05) v -= 10 * (1 - sq(r / (i.radius * 0.05)));    // the pit crater
         return v;
+    }
+
+    /**
+     * Erosion of an old shield (Kauai): radial valleys with flat floors and steep walls whose heads are wide
+     * rounded amphitheatres high on the island; between them sharp ridges. They deepen with the island's
+     * age (fully from the second older island on) and are deeper on the windward side, where the rain falls.
+     * The floor of a valley goes down towards the sea but not below it.
+     */
+    private static double valleys(Island i, double x, double z, double v, double sea, double share, double windward) {
+        double dx = x - i.x, dz = z - i.z, r = Math.hypot(dx, dz), th = Math.atan2(dz, dx);
+        double rad = i.radius * (1 + 0.16 * Noise.fbm(i.seed, 1.8 * Math.cos(th), 1.3 * Math.sin(th), 3));
+        if (r >= rad) return v;
+        double above = i.top - sea;
+        double rain = 0.55 + 0.45 * Math.cos(th - windward);
+        double depth = share * above * Math.min(1, i.age / 2.0) * rain;
+        double t = r / rad;
+        // the shore of the island: where the dome meets the sea, roughly
+        double shore = Math.min(0.95, 1 - Math.pow(Math.max(0, (sea - i.floor) / (i.top - i.floor)), 0.6));
+        double bend = 50 * Noise.fbm(i.seed + 5, x / 300.0, z / 300.0, 3) + 15 * Noise.fbm(i.seed + 6, x / 80.0, z / 80.0, 2);
+        double a = th + bend / Math.max(r, 1);
+        int count = 9 + (int) (5 * Noise.hash01(i.seed, 30, 0));
+        double step = 2 * Math.PI / count, pos = a / step, y = v;
+        // the floor of every valley: the smooth dome (no lava flows or rift ridges) less the depth, never
+        // below the sea, so that it only goes down towards the sea and holds no lakes
+        double h = i.top - i.floor;
+        long i0 = (long) Math.floor(pos);
+        for (long k = i0 - 1; k <= i0 + 1; k++) {
+            long j = Math.floorMod(k, count);
+            double centre = (k + 0.2 + 0.6 * Noise.hash01(i.seed + 31, j, 0)) * step;
+            double head = (0.12 + 0.2 * Noise.hash01(i.seed + 31, j, 1)) * shore;      // the amphitheatre at its top
+            double u = (t - head) / (shore - head);                                      // 0 at the head, 1 at the shore (and on into the sea)
+            // width across: wide at the head and at the mouth, flat floor, steep walls
+            double half = rad * (0.035 + 0.03 * Noise.hash01(i.seed + 31, j, 2)) * (1.6 - 0.7 * Noise.smoothstep(0, 0.35, u) + 0.4 * Math.min(u, 1.5));
+            double across = Math.abs(a - centre) * r;
+            double wall = 1 - Noise.smoothstep(0.6, 1.0, across / half);
+            // above the head a rounded end, an amphitheatre about as wide as the valley
+            double radial = u < 0 ? Math.max(0, 1 - 2 * sq((t - head) * rad / half)) : 1;
+            double w = wall * radial;
+            if (w <= 0) continue;
+            double tt = Math.min(1, t);
+            double dome = i.floor + h * Math.pow(1 - tt, 1.5) * (1 + 1.5 * tt);
+            double floor = Math.max(sea + 1, dome - depth * (0.6 + 0.4 * Noise.hash01(i.seed + 31, j, 3)));
+            y = Math.min(y, v + (Math.min(v, floor) - v) * w);
+        }
+        return y;
     }
 
     private static double smoothMax(double a, double b) {
