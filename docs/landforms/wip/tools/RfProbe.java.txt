@@ -1,0 +1,11 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.shape.*;import java.util.*;import java.io.*;
+/** args: out x z span seed; 10 reef, 10 lagoon, 6 motu columns near (x, z): commands that say which block is at the top */
+public class RfProbe{public static void main(String[] a)throws Exception{long seed=Long.parseLong(a[4]);GeoWorld w=GeoWorld.of(seed,GeoConfig.defaults());int cx=Integer.parseInt(a[1]),cz=Integer.parseInt(a[2]),sp=Integer.parseInt(a[3]);Random r=new Random(8);
+int[] want={0,10,10,6},got=new int[4];int x1=Integer.MAX_VALUE,z1=Integer.MAX_VALUE,x2=Integer.MIN_VALUE,z2=Integer.MIN_VALUE;List<String> cmds=new ArrayList<>();
+for(int t=0;t<200000;t++){int x=cx-sp/2+r.nextInt(sp),z=cz-sp/2+r.nextInt(sp);var c=w.column(x,z);if(w.reef(x,z,c.terrain().baseY())==3){cx=x;cz=z;break;}}
+System.out.println("centre "+cx+" "+cz);
+for(int t=0;t<200000&&(got[1]<10||got[2]<10||got[3]<6);t++){int x=cx-150+r.nextInt(300),z=cz-150+r.nextInt(300);var c=w.column(x,z);int k=w.reef(x,z,c.terrain().baseY());if(k==0||got[k]>=want[k])continue;
+ if(Math.abs(x-cx)>150||Math.abs(z-cz)>150)continue;got[k]++;int g=(int)Math.floor(c.terrain().terrainY());System.out.println(x+" "+z+" kind "+k+" ground "+c.terrain().terrainY());
+ x1=Math.min(x1,x);z1=Math.min(z1,z);x2=Math.max(x2,x);z2=Math.max(z2,z);
+ for(int y=g-2;y<=g+2;y++)for(String b:new String[]{"#minecraft:coral_blocks","minecraft:sand","#minecraft:corals","#minecraft:wall_corals","minecraft:water","minecraft:stone","minecraft:gravel"})cmds.add("execute if block "+x+" "+y+" "+z+" "+b+" run say R "+x+" "+z+" "+y+" "+b.replace("#minecraft:","").replace("minecraft:",""));}
+try(PrintStream o=new PrintStream(a[0],"UTF-8")){o.println("forceload add "+x1+" "+z1+" "+x2+" "+z2);o.println("#waitload "+x1+" 0 "+z1);o.println("#waitload "+x2+" 0 "+z2);for(String s:cmds)o.println(s);}}}

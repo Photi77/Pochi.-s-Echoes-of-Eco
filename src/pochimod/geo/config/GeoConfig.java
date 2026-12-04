@@ -268,7 +268,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL),
                         Map.entry("hotspot", Frequency.NORMAL), Map.entry("trench", Frequency.NORMAL),
                         Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL),
-                        Map.entry("craton", Frequency.NORMAL))));
+                        Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

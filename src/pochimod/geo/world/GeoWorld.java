@@ -15,6 +15,7 @@ import pochimod.geo.landform.Landforms;
 import pochimod.geo.river.RiverField;
 import pochimod.geo.river.RiverNetwork;
 import pochimod.geo.river.TerrainColumn;
+import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.ShapeModule;
 import pochimod.geo.shape.ShapedTerrain;
 import pochimod.geo.shape.Stratovolcano;
@@ -113,6 +114,25 @@ public final class GeoWorld {
     public GeoSettings settings() { return gs; }
     public RiverNetwork network() { return net; }
     public LandformLayer landforms() { return landforms; }
+
+    /**
+     * What the coral reefs of hotspot islands make of (x, z) (Hotspot.REEF, LAGOON, MOTU or NONE), given the
+     * height of the ground before rivers there. NONE when there are no reefs in this world.
+     */
+    public int reef(double x, double z, double ground) {
+        for (ShapeModule m : shapes)
+            if (m instanceof Hotspot h && h.reefs()) {
+                int k = h.atollKind(x, z, ground);
+                if (k != Hotspot.NONE) return k;
+            }
+        return Hotspot.NONE;
+    }
+
+    /** Whether this world has coral reefs at all. */
+    public boolean hasReefs() {
+        for (ShapeModule m : shapes) if (m instanceof Hotspot h && h.reefs()) return true;
+        return false;
+    }
 
     /** The volcano whose foot contains (x, z), or null (also when volcanoes are off). */
     public Stratovolcano.Cone volcano(double x, double z) {

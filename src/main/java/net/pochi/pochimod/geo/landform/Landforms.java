@@ -35,7 +35,8 @@ public final class Landforms {
         // the age of the ocean floor before what stands on it or is cut into it
         if (config.landforms().getOrDefault(PlateAge.ID, Frequency.NONE) != Frequency.NONE) out.add(new PlateAge(new GeoMap(seeded), config.plateAge()));
         Frequency h = config.landforms().getOrDefault(Hotspot.ID, Frequency.NONE);
-        if (h != Frequency.NONE) out.add(new Hotspot(new GeoMap(seeded), config.hotspot(), h.chance));
+        if (h != Frequency.NONE) out.add(new Hotspot(new GeoMap(seeded), config.hotspot(), h.chance,
+                config.landforms().getOrDefault(Hotspot.ATOLL, Frequency.NONE) != Frequency.NONE));
         if (config.landforms().getOrDefault(Trench.ID, Frequency.NONE) != Frequency.NONE) out.add(new Trench(new GeoMap(seeded), config.trench()));
         return List.copyOf(out);
     }

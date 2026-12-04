@@ -3,6 +3,7 @@ package pochimod.geo.shape;
 import pochimod.geo.GeoSample;
 import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
+import pochimod.geo.climate.ClimateField;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +24,28 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Hotspot implements ShapeModule {
     public static final String ID = "hotspot";
+    /** Atolls on the old sunken islands of the chains, in warm water (landforms entry). */
+    public static final String ATOLL = "atoll";
     private static final int CELL = 14000;
     private static final double BLEND = 6;
 
-    /** One island or seamount: centre, radius at the floor, the floor, its top, age in the chain, rift zones. */
-    public record Island(double x, double z, double radius, double floor, double top, int age, double[] rifts, long seed) {}
+    /**
+     * One island or seamount: centre, radius at the floor, the floor, its top, age in the chain, rift zones;
+     * its coral reef in warm water (reef: 0 none, FRINGING, BARRIER or ATOLL), the radius of an atoll's ring,
+     * and where its shore lies (a share of the radius, 0 if under the sea).
+     */
+    public record Island(double x, double z, double radius, double floor, double top, int age, double[] rifts, long seed,
+                         int reef, double ring, double shoreT) {}
+
+    /** Darwin's order, as an island grows old and sinks: a reef along its shore, then round it, then alone. */
+    public static final int FRINGING = 1, BARRIER = 2, ATOLL_REEF = 3;
+
+    /** What the atoll makes of a place (atollKind). */
+    public static final int NONE = 0, REEF = 1, LAGOON = 2, MOTU = 3;
+    /** Sea warmth an atoll needs (ClimateField.seaWarmth, about -0.8 .. 0.8). */
+    private static final double WARM = 0.1;
+    /** Half width of the reef flat; depth of the lagoon. */
+    private static final double REEF_HALF = 28, LAGOON_DEPTH = 12;
 
     private record Cell(long cx, long cz) {}
 
@@ -37,10 +55,17 @@ public final class Hotspot implements ShapeModule {
     private final long salt;
     private final double sea;
     private final double windward;
+    private final boolean atolls;
+    private final long worldSeed;
     private final ConcurrentHashMap<Cell, List<Island>> chains = new ConcurrentHashMap<>();
 
     /** @param chance share of the squares with a plume, before the conditions (an ocean plate, far from its edges) */
-    public Hotspot(HeightSource base, HotspotSettings settings, double chance) {
+    public Hotspot(HeightSource base, HotspotSettings settings, double chance) { this(base, settings, chance, false); }
+
+    /** @param atolls whether old islands sunk to about the sea in warm water become atolls */
+    public Hotspot(HeightSource base, HotspotSettings settings, double chance, boolean atolls) {
+        this.atolls = atolls;
+        this.worldSeed = base.settings().seed();
         this.base = base;
         this.set = settings;
         this.chance = chance;
@@ -91,10 +116,24 @@ public final class Hotspot implements ShapeModule {
             double[] rifts = new double[nr];
             double a0 = 2 * Math.PI * Noise.hash01(seed, 15, k);
             for (int i = 0; i < nr; i++) rifts[i] = a0 + 2 * Math.PI * i / nr + 0.6 * (Noise.hash01(seed, 16 + i, k) - 0.5);
-            out.add(new Island(ix, iz, r, s.y(), top, k, rifts, Noise.hash(seed, 20, k)));
+            long is = Noise.hash(seed, 20, k);
+            // Darwin: in warm water a young island has a reef along its shore; as it sinks the reef keeps
+            // growing up to the sea, away from the shrinking island (a barrier reef round a lagoon); once the
+            // island is gone a ring of reef round a lagoon is left (an atoll)
+            int reef = 0;
+            double ring = 0;
+            if (atolls && top > sea - 60 && ClimateField.seaWarmth(worldSeed, ix, iz) > WARM) {
+                if (k >= 3 && top < sea + 12) { reef = ATOLL_REEF; ring = r * (0.36 + 0.12 * Noise.hash01(is, 40, 0)); }
+                else if (k >= 2 || top < sea + 12) reef = BARRIER;
+                else reef = FRINGING;
+            }
+            out.add(new Island(ix, iz, r, s.y(), top, k, rifts, is, reef, ring, shoreT(s.y(), top)));
         }
         return List.copyOf(out);
     }
+
+    /** Whether old islands in warm water have coral reefs in this world. */
+    public boolean reefs() { return atolls; }
 
     /** Every island whose foot may reach (x, z). */
     public List<Island> islandsNear(double x, double z) {
@@ -120,6 +159,17 @@ public final class Hotspot implements ShapeModule {
             y = smoothMax(y, v);
             hit = true;
         }
+        // reefs: the highest of them, but inside the lagoon of one no other reef rises (neighbouring reefs
+        // grow together, with the reef round the outside)
+        double reef = Double.NEGATIVE_INFINITY, cap = Double.POSITIVE_INFINITY;
+        for (Island i : near) {
+            if (i.reef == 0) continue;
+            double v = atoll(i, x, z, sea);
+            reef = Math.max(reef, v);
+            if (inLagoon(i, x, z)) cap = Math.min(cap, v);
+        }
+        reef = Math.min(reef, cap);
+        if (reef > y) { y = reef; hit = true; }
         if (!hit) return s.y();
         // the valleys of the old islands, cut into the islands together, so that a valley running into the
         // foot of the next island goes on to the sea; but where the next island stands well above this one
@@ -136,17 +186,39 @@ public final class Hotspot implements ShapeModule {
         return y;
     }
 
-    /** A shield volcano: broad and gently domed, a ridge along each rift zone, a pit crater on the youngest. */
-    private static double shield(Island i, double x, double z) {
-        double dx = x - i.x, dz = z - i.z, r = Math.hypot(dx, dz);
-        double th = Math.atan2(dz, dx);
-        double lobe = 1 + 0.16 * Noise.fbm(i.seed, 1.8 * Math.cos(th), 1.3 * Math.sin(th), 3);
+    /** How far along the radius (0..1) the smooth dome of a shield from floor to top meets the sea. */
+    private double shoreT(double floor, double top) {
+        if (top <= sea) return 0;
+        double lo = 0, hi = 1, h = top - floor;
+        for (int n = 0; n < 30; n++) {
+            double t = (lo + hi) / 2;
+            if (floor + h * Math.pow(1 - t, 1.5) * (1 + 1.5 * t) > sea) lo = t; else hi = t;
+        }
+        return lo;
+    }
+
+    /** Rift zones, 0..1: 1 along one, at angle th. */
+    private static double ridge(Island i, double th) {
         double ridge = 0;
         for (double a : i.rifts) {
             double d = Math.atan2(Math.sin(th - a), Math.cos(th - a));
             ridge = Math.max(ridge, Math.exp(-sq(d / 0.22)));
         }
-        double rad = i.radius * lobe * (1 + 0.1 * ridge);                  // the rift zones reach further out
+        return ridge;
+    }
+
+    /** The radius of the shield's foot at angle th: lobed, and further out along the rift zones. */
+    private static double radAt(Island i, double th) {
+        double lobe = 1 + 0.16 * Noise.fbm(i.seed, 1.8 * Math.cos(th), 1.3 * Math.sin(th), 3);
+        return i.radius * lobe * (1 + 0.1 * ridge(i, th));
+    }
+
+    /** A shield volcano: broad and gently domed, a ridge along each rift zone, a pit crater on the youngest. */
+    private static double shield(Island i, double x, double z) {
+        double dx = x - i.x, dz = z - i.z, r = Math.hypot(dx, dz);
+        double th = Math.atan2(dz, dx);
+        double ridge = ridge(i, th);
+        double rad = radAt(i, th);                                          // the rift zones reach further out
         double t = r / rad;
         if (t >= 1) return Double.NEGATIVE_INFINITY;
         double h = i.top - i.floor;
@@ -200,6 +272,90 @@ public final class Hotspot implements ShapeModule {
             y = Math.min(y, v + (Math.min(v, floor) - v) * w);
         }
         return y;
+    }
+
+    /**
+     * The reef's outline at angle th: an atoll's ring is lobed, not a circle; a fringing reef lies just off
+     * the shore, a barrier reef further out with a lagoon between.
+     */
+    private static double ringAt(Island i, double th) {
+        double wob = Noise.fbm(i.seed + 42, 5 * Math.cos(th), 5 * Math.sin(th), 2);
+        if (i.reef == ATOLL_REEF)
+            return i.ring * (1 + 0.14 * Noise.fbm(i.seed + 41, 1.6 * Math.cos(th), 1.6 * Math.sin(th), 3) + 0.05 * wob);
+        double shore = i.shoreT * radAt(i, th);
+        return i.reef == FRINGING ? shore + 30 + 10 * wob : shore * 1.15 + 110 + 30 * wob;
+    }
+
+    /**
+     * A reef: a reef flat just under the sea, as a ring; outside a steep reef front down to the volcano.
+     * A barrier reef or an atoll also has low sand islets (motu) on parts of it, one or two passes through
+     * it, deeper, and inside a flat lagoon with a few coral knolls. Where the island stands higher, it is
+     * the island (the caller takes the higher of the two).
+     */
+    private static double atoll(Island i, double x, double z, double sea) {
+        double dx = x - i.x, dz = z - i.z, r = Math.hypot(dx, dz), th = Math.atan2(dz, dx);
+        double d = r - ringAt(i, th);
+        double half = half(i, x, z);
+        if (d > half) return sea - 1 - 1.2 * (d - half) - 0.004 * sq(d - half);          // the reef front
+        double y;
+        if (d >= -half) {
+            y = sea - 1;
+            // motu: sand islets on about a third of the ring
+            double m = Noise.fbm(i.seed + 44, x / 160.0, z / 160.0, 3);
+            double core = 1 - Math.abs(d) / (half * 0.85);
+            if (i.reef != FRINGING && m > 0.12 && core > 0) y = sea - 1 + Math.min(1, (m - 0.12) * 5) * Math.min(1, core * 2) * (4 + 1.5 * m);
+        } else {
+            // the lagoon: down from the reef to a flat floor, with knolls
+            double in = -d - half;
+            y = sea - LAGOON_DEPTH + (LAGOON_DEPTH - 1) * Math.exp(-in / 22);
+            double kn = Noise.fbm(i.seed + 45, x / 70.0, z / 70.0, 2);
+            if (kn > 0.35) y = Math.max(y, sea - LAGOON_DEPTH + (LAGOON_DEPTH - 2) * Math.min(1, (kn - 0.35) * 5));
+        }
+        // passes: one or two gaps in the reef, a few blocks deep, where the lagoon meets the sea
+        int passes = i.reef == FRINGING ? 0 : 1 + (int) (2 * Noise.hash01(i.seed, 46, 0));
+        for (int p = 0; p < passes; p++) {
+            double a = 2 * Math.PI * Noise.hash01(i.seed, 47, p);
+            double gap = Math.abs(Math.IEEEremainder(th - a, 2 * Math.PI)) * r;
+            if (gap < 18 && d > -half - 30) y = Math.min(y, sea - 5 + 4 * sq(gap / 18));
+        }
+        return y;
+    }
+
+    /** Half the width of the reef flat at (x, z). */
+    private static double half(Island i, double x, double z) {
+        return REEF_HALF * (0.8 + 0.4 * (0.5 + 0.5 * Noise.fbm(i.seed + 43, x / 120.0, z / 120.0, 2)));
+    }
+
+    /** Whether (x, z) lies inside the reef flat of a barrier reef or an atoll, in its lagoon. */
+    private static boolean inLagoon(Island i, double x, double z) {
+        if (i.reef == FRINGING) return false;
+        double d = Math.hypot(x - i.x, z - i.z) - ringAt(i, Math.atan2(z - i.z, x - i.x));
+        return d < -half(i, x, z);
+    }
+
+    /**
+     * What the reefs make of (x, z), for the blocks: reef (coral), lagoon (sand), motu (sand), or none.
+     * ground is the height of the ground there: where an island stands above its reef, it is the island.
+     */
+    public int atollKind(double x, double z, double ground) {
+        if (!atolls) return NONE;
+        List<Island> near = islandsNear(x, z);
+        for (Island i : near) {
+            if (i.reef == 0) continue;
+            // inside a lagoon and under the sea, the lagoon (also over the drowned foot of the island)
+            if (ground < sea - 0.5 && inLagoon(i, x, z)) return LAGOON;
+        }
+        for (Island i : near) {
+            if (i.reef == 0) continue;
+            double r = Math.hypot(x - i.x, z - i.z), th = Math.atan2(z - i.z, x - i.x);
+            double d = r - ringAt(i, th);
+            if (d > REEF_HALF * 3) continue;
+            double y = atoll(i, x, z, sea);
+            if (y < ground - 0.5) continue;
+            if (Math.max(y, ground) > sea) return MOTU;          // above the sea: sand (motu, or the beach of a fringing reef)
+            if (d > -REEF_HALF * 1.2 && d < REEF_HALF * 2.5 && y > sea - 9) return REEF;
+        }
+        return NONE;
     }
 
     private static double smoothMax(double a, double b) {

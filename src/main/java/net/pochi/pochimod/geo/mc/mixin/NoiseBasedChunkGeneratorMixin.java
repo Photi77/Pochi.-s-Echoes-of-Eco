@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.pochi.pochimod.geo.mc.GeoCavePlacer;
 import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
+import net.pochi.pochimod.geo.mc.GeoReefPlacer;
 import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
 import net.pochi.pochimod.geo.world.GeoWorld;
 import net.pochi.pochimod.world.biome.ModBiomes;
@@ -66,7 +67,8 @@ public abstract class NoiseBasedChunkGeneratorMixin {
     private void pochimod$paintLandforms(WorldGenRegion region, StructureManager structures, RandomState random,
                                          ChunkAccess chunk, CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world != null) GeoLandformPlacer.paint(chunk, world);
+        if (world == null) return;
+        GeoLandformPlacer.paint(chunk, world);
     }
 
     @Inject(
@@ -81,5 +83,6 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         GeoWaterPlacer.repair(chunk, world);
         GeoLandformPlacer.refillPools(chunk, world);
         GeoCavePlacer.carve(chunk, world);
+        GeoReefPlacer.paint(chunk, world);          // after the carvers, which cut the sea floor too
     }
 }

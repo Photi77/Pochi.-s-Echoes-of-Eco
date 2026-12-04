@@ -27,6 +27,7 @@ import java.util.Locale;
  *  16. see FaultChecks
  *  17. see AgeChecks
  *  18. see CratonChecks
+ *  19. see ReefChecks
  *
  * Usage: java -cp build pochimod.tool.McSimTest [seed]
  */
@@ -144,6 +145,7 @@ public final class McSimTest {
         fails += FaultChecks.run(seed);
         fails += AgeChecks.run(seed);
         fails += CratonChecks.run(seed);
+        fails += ReefChecks.run(seed);
         // a new world writes the defaults, and opening it again checks them: they must be within their ranges
         var bad = pochimod.geo.config.GeoConfig.problems(pochimod.geo.config.GeoConfig.defaults().values());
         System.out.println("15. defaults within their ranges: " + (bad.isEmpty() ? "yes" : bad));

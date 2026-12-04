@@ -90,6 +90,11 @@ public final class ClimateField {
         return t;
     }
 
+    /** Warmth at the sea surface (the broad warm and cold belts alone), for a world of this seed. */
+    public static double seaWarmth(long worldSeed, double x, double z) {
+        return 0.8 * Noise.fbm(Noise.hash(worldSeed, 77, 3) + 3, x / 40000.0, z / 40000.0, 2);
+    }
+
     /** Aridity and warmth at one node. */
     double[] at(double x, double z) {
         double here = ground.sample(x, z).y();
