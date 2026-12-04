@@ -44,7 +44,7 @@ final class CratonChecks {
         for (int z = -16000; z <= 16000; z += 128)
             for (int x = -16000; x <= 16000; x += 128) {
                 GeoSample s = plain.network().geo().sample(x, z);
-                double score = cr.craton(s) - Math.hypot(x, z) / 200000.0;
+                double score = cr.craton(x, z, s) - Math.hypot(x, z) / 200000.0;
                 if (s.y() > sea + 1 && score > best) { best = score; bx = x; bz = z; }
             }
         if (best < 0.8) { System.out.println("18. craton: none on land within 16000 blocks"); return 1; }
@@ -68,7 +68,7 @@ final class CratonChecks {
         for (int i = 0; i < 4000; i++) {
             double x = bx + (r.nextDouble() - 0.5) * 30000, z = bz + (r.nextDouble() - 0.5) * 30000;
             GeoSample s = plain.network().geo().sample(x, z);
-            if (cr.craton(s) > 0) continue;
+            if (cr.craton(x, z, s) > 0) continue;
             far++;
             if (a.network().geo().sample(x, z).y() != s.y()) changed++;
         }

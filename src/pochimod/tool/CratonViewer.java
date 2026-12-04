@@ -43,7 +43,7 @@ public final class CratonViewer {
                 GeoSample s = plain.sample(x, z);
                 if (s.y() < 66) continue;
                 land++;
-                if (cr.craton(s) > 0.8) {
+                if (cr.craton(x, z, s) > 0.8) {
                     full++;
                     rw += Math.abs(with.sample(x, z).y() - with.sample(x + 64, z).y());
                     rp += Math.abs(s.y() - plain.sample(x + 64, z).y());
@@ -74,7 +74,7 @@ public final class CratonViewer {
             for (int i = 0; i < n; i++) {
                 GeoSample s = h.sample(-20000 + i * sc, -20000 + j * sc);
                 y[j * n + i] = s.y();
-                if (where != null) k[j * n + i] = where.craton(s);
+                if (where != null) k[j * n + i] = where.craton(-20000 + i * sc, -20000 + j * sc, s);
             }
         });
         BufferedImage img = new BufferedImage(n, n, BufferedImage.TYPE_INT_RGB);

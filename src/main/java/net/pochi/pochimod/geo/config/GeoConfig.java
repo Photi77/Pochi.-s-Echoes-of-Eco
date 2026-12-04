@@ -246,7 +246,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             fault("width", 4, 60, FaultSettings::width),
             plateAge("ridge", 0.2, 1, PlateAgeSettings::ridge),
             craton("flatten", 0, 1, CratonSettings::flatten),
-            craton("level", 0, 1, CratonSettings::level));
+            craton("level", 0, 1, CratonSettings::level),
+            craton("wobble", 0, 1, CratonSettings::wobble));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -336,7 +337,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new TrenchSettings(v.get("trench.depth"), v.get("trench.floor")),
                 new FaultSettings(v.get("fault.offset"), v.get("fault.depth"), v.get("fault.width")),
                 new PlateAgeSettings(v.get("plate_age.ridge")),
-                new CratonSettings(v.get("craton.flatten"), v.get("craton.level")),
+                new CratonSettings(v.get("craton.flatten"), v.get("craton.level"), v.get("craton.wobble")),
                 new TreeMap<>(landforms));
     }
 

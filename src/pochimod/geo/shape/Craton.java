@@ -20,6 +20,7 @@ public final class Craton implements ShapeModule {
 
     private final CratonSettings set;
     private final double reach, relief, sea, level;
+    private final long seed;
 
     public Craton(HeightSource base, CratonSettings settings) {
         GeoSettings g = base.settings();
@@ -27,20 +28,26 @@ public final class Craton implements ShapeModule {
         this.reach = Math.max(g.beltWidth() * 3.0, g.shelfWidth() * 1.2);   // where GeoMap stops measuring the distance to an edge
         this.relief = g.landRelief();
         this.sea = g.seaLevel();
+        this.seed = g.seed() * 31 + 0x5CA1AB1EL;
         // the even level the hills and rise are worn to: a share of what they come to at most
         this.level = settings.level() * (g.lowlandRise() + g.hillAmount());
     }
 
-    /** 0 near plate edges and on mountains, 1 in the middle of a continental plate. */
-    public double craton(GeoSample s) {
+    /**
+     * 0 near plate edges and on mountains, 1 in the middle of a continental plate. The distance to the edges
+     * is moved by a slow noise (a share `wobble` of the reach), so that the outline wanders instead of
+     * following the straight plate edges.
+     */
+    public double craton(double x, double z, GeoSample s) {
         if (!s.continental()) return 0;
-        return Noise.smoothstep(0.6 * reach, 0.98 * reach, s.edgeDist()) * (1 - Noise.smoothstep(0.02, 0.12, s.uplift()));
+        double t = s.edgeDist() / reach + set.wobble() * Noise.fbm(seed, x / reach, z / reach, 4);
+        return Noise.smoothstep(0.6, 0.98, t) * (1 - Noise.smoothstep(0.02, 0.12, s.uplift()));
     }
 
     @Override
     public double height(double x, double z, GeoSample s) {
         if (s.lowland() <= 0) return s.y();
-        double k = craton(s);
+        double k = craton(x, z, s);
         if (k <= 0) return s.y();
         double y = s.y() + set.flatten() * k * (level - s.hills() - s.lowland()) * relief;
         return s.y() > sea + 1 ? Math.max(y, sea + 1) : y;
