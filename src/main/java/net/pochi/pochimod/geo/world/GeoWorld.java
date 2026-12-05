@@ -65,6 +65,7 @@ public final class GeoWorld {
     private final CrystalCave caves;                  // null unless crystal caves are on
     private final boolean noZhangjia;
     private final boolean reefSea;
+    private final boolean pitLava;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -91,6 +92,7 @@ public final class GeoWorld {
         this.landforms = new LandformLayer(geo, modules, config, climate);   // stage A shapes count: no pillars on a volcano
         this.noZhangjia = config.landforms().getOrDefault(GeoConfig.NO_ZHANGJIA, Frequency.NONE) != Frequency.NONE;
         this.reefSea = config.landforms().getOrDefault(GeoConfig.REEF_SEA, Frequency.NONE) != Frequency.NONE;
+        this.pitLava = config.landforms().getOrDefault(GeoConfig.PIT_LAVA, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -155,6 +157,16 @@ public final class GeoWorld {
 
     /** Whether the sea round coral reefs is made a warm ocean (new worlds; older ones keep the climate's sea). */
     public boolean reefSea() { return reefSea && hasReefs(); }
+
+    /** Whether the lakes in the pit craters of the youngest hotspot islands are lava (new worlds). */
+    public boolean pitLava() { return pitLava; }
+
+    /** See Hotspot.inPit: whether (x, z) lies in the pit crater of a young hotspot island. */
+    public boolean inPit(double x, double z, double margin) {
+        for (ShapeModule m : shapes)
+            if (m instanceof Hotspot h && h.inPit(x, z, margin)) return true;
+        return false;
+    }
 
     /** See Hotspot.reefDistance: how far (x, z) lies outside the nearest reef, or POSITIVE_INFINITY beyond upTo. */
     public double reefDistance(double x, double z, double upTo) {

@@ -359,6 +359,18 @@ public final class Hotspot implements ShapeModule {
     }
 
     /**
+     * Whether (x, z) lies in the pit crater at the top of the youngest island of a chain (with margin blocks
+     * round it). The river step makes a lake of the closed pit; new worlds fill it with lava (Kilauea).
+     */
+    public boolean inPit(double x, double z, double margin) {
+        for (Island i : islandsNear(x, z)) {
+            if (i.age != 0 || i.top <= sea) continue;
+            if (Math.hypot(x - i.x, z - i.z) < i.radius * 0.05 + margin) return true;
+        }
+        return false;
+    }
+
+    /**
      * How far (x, z) lies outside the outer edge of the nearest coral reef's flat (negative inside it, in its
      * lagoon or on its island), for the warm sea round reefs; POSITIVE_INFINITY if no reef is within upTo.
      */

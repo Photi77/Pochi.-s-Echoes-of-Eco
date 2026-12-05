@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.pochi.pochimod.geo.mc.GeoCavePlacer;
 import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
+import net.pochi.pochimod.geo.mc.GeoPitPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.mc.GeoReefPlacer;
 import net.pochi.pochimod.geo.mc.GeoSpringPlacer;
@@ -93,5 +94,6 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         GeoCavePlacer.carve(chunk, world);
         GeoReefPlacer.paint(chunk, world);          // after the carvers, which cut the sea floor too
         GeoSpringPlacer.paint(chunk, world);
+        GeoPitPlacer.paint(chunk, world);
     }
 }
