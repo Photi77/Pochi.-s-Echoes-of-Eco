@@ -268,6 +268,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String REEF_SEA = "reef_sea";
     /** See landforms: the lake in the pit crater of the youngest hotspot island is lava (Kilauea). */
     public static final String PIT_LAVA = "pit_lava";
+    /** See landforms: the biomes follow the climate field (ClimateBiomes) instead of the vanilla temperature and humidity. */
+    public static final String CLIMATE_BIOMES = "climate_biomes";
 
     /** New worlds. */
     public static GeoConfig defaults() {
@@ -286,7 +288,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL),
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),
                         Map.entry("yellowstone", Frequency.NORMAL), Map.entry(REEF_SEA, Frequency.NORMAL),
-                        Map.entry(PIT_LAVA, Frequency.NORMAL))));
+                        Map.entry(PIT_LAVA, Frequency.NORMAL), Map.entry(CLIMATE_BIOMES, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

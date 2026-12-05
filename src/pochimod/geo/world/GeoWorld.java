@@ -6,6 +6,7 @@ import pochimod.geo.GeoSettings;
 import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
 import pochimod.geo.cave.CrystalCave;
+import pochimod.geo.climate.ClimateBiomes;
 import pochimod.geo.climate.ClimateField;
 import pochimod.geo.config.Frequency;
 import pochimod.geo.config.GeoConfig;
@@ -66,6 +67,7 @@ public final class GeoWorld {
     private final boolean noZhangjia;
     private final boolean reefSea;
     private final boolean pitLava;
+    private final boolean climateBiomes;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -93,6 +95,7 @@ public final class GeoWorld {
         this.noZhangjia = config.landforms().getOrDefault(GeoConfig.NO_ZHANGJIA, Frequency.NONE) != Frequency.NONE;
         this.reefSea = config.landforms().getOrDefault(GeoConfig.REEF_SEA, Frequency.NONE) != Frequency.NONE;
         this.pitLava = config.landforms().getOrDefault(GeoConfig.PIT_LAVA, Frequency.NONE) != Frequency.NONE;
+        this.climateBiomes = config.landforms().getOrDefault(GeoConfig.CLIMATE_BIOMES, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -108,7 +111,7 @@ public final class GeoWorld {
     }
 
     /** Landforms and other parts that need the climate field. */
-    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest");
+    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", GeoConfig.CLIMATE_BIOMES);
 
     public static final String SALT_FLAT = "salt_flat";
 
@@ -160,6 +163,19 @@ public final class GeoWorld {
 
     /** Whether the lakes in the pit craters of the youngest hotspot islands are lava (new worlds). */
     public boolean pitLava() { return pitLava; }
+
+    /** Whether the biome temperature and humidity come from the climate field (ClimateBiomes; new worlds). */
+    public boolean climateBiomes() { return climateBiomes; }
+
+    /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
+    public double biomeTemperature(int x, int z, double vanilla) {
+        return climateBiomes ? ClimateBiomes.temperature(climate, x, z, vanilla) : vanilla;
+    }
+
+    /** Multi-noise vegetation (humidity): the vanilla noise, or the climate field mixed in (ClimateBiomes). */
+    public double biomeVegetation(int x, int z, double vanilla) {
+        return climateBiomes ? ClimateBiomes.vegetation(climate, x, z, vanilla) : vanilla;
+    }
 
     /** See Hotspot.inPit: whether (x, z) lies in the pit crater of a young hotspot island. */
     public boolean inPit(double x, double z, double margin) {

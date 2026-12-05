@@ -18,8 +18,10 @@ public final class GeoRegistration {
 
     public static void register(IEventBus modBus, String modId) {
         modBus.addListener((RegisterEvent event) ->
-                event.register(Registries.DENSITY_FUNCTION_TYPE, helper ->
-                        helper.register(Identifier.fromNamespaceAndPath(modId, "geo_field"), GeoFieldFunction.CODEC.codec())));
+                event.register(Registries.DENSITY_FUNCTION_TYPE, helper -> {
+                    helper.register(Identifier.fromNamespaceAndPath(modId, "geo_field"), GeoFieldFunction.CODEC.codec());
+                    helper.register(Identifier.fromNamespaceAndPath(modId, "geo_climate"), GeoClimateFunction.CODEC.codec());
+                }));
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> {
             GeoConfigStore.load(event.getServer());
             GeoBiomes.capture(event.getServer());

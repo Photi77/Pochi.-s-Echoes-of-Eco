@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import net.pochi.pochimod.geo.mc.GeoClimateFunction;
 import net.pochi.pochimod.geo.mc.GeoConfigStore;
 import net.pochi.pochimod.geo.mc.GeoFieldFunction;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
@@ -44,6 +45,11 @@ public abstract class RandomStateMixin implements GeoRandomStateAccess {
                     GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current());
                     RandomStateMixin.this.pochimod$geoWorld = world;
                     return new GeoFieldFunction.Bound(world, marker.field());
+                }
+                if (function instanceof GeoClimateFunction.Marker marker) {
+                    // the vanilla part is already wired (Marker.mapAll); other worlds keep it alone
+                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current());
+                    return world.climateBiomes() ? new GeoClimateFunction.Bound(world, marker.field(), marker.vanilla()) : marker.vanilla();
                 }
                 return visitor.apply(function);
             }
