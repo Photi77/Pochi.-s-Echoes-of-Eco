@@ -40,14 +40,14 @@
 - それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、バイオームの源に「出うる」と知らせるのは `GeoBiomes` と `MultiNoiseBiomeSourceMixin`（TerraBlender は外した）
 - マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める。池の水もここで置く）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）、`refillPools`（洞窟の後に池の水を戻す）
 - ランドフォームの水（PLAN.md の土台7）は `LandformColumn.water`（NaN なら無し）。池の4方が閉じているかは McSimTest 9番が数える
-- 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat` が有効なワールドだけで作る。今は塩原の判定だけに使い、バニラのバイオームは変えていない（ずれを数えてから、バイオームに使うかを相談する決まり。`climate.md` 2.4）
+- 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat`・`rainbow_forest`・`climate_biomes` のどれかが有効なワールドだけで作る。塩原の判定と、`climate_biomes` のある新しいワールドではバイオームの気温・湿り気（`ClimateBiomes`、密度関数 `pochimod:geo_climate`。`climate.md` 9章）に使う
 - 塩原は `TerrainColumn.salt`（種類は LAND）。湖ごとに、水が流れ出る所（`RiverNetwork.lakeOutlet`）の乾燥で決める。McSimTest 11番が確かめる
 - 洞窟（carver）は表面ルールの後に走り、水・方解石・石・土を削る（`overworld_carver_replaceables`）。水を持つ地形の壁には、このタグに無いブロックを使う
 
 ## 次の予定（`custom_biomes.md`）
 
 1. プレートの拡張（PLAN.md 土台9）の4つ（ホットスポット・海溝・断層・プレートの年齢）は済んだ。大陸の内部（安定陸塊）も済んだ。プレートの境の年齢の段をならすのも済んだ（`plate_age.md`）。安定陸塊の縁も雑音でやわらげた（`craton.md`）。ホットスポットの続きは古い島の谷を組み込んだ。環礁（裾礁・堡礁も）も組み込んだ。イエローストーン（大陸の上のホットスポット、`yellowstone.md`）も組み込んだ。サンゴ礁のまわりも暖かい海のバイオームにした（`hotspot.md`、landforms の `reef_sea`）
-2. 気候の場をバニラのバイオームに使うか（`climate.md` 2.1 の C）
+2. 気候の場をバニラのバイオームに使うか（`climate.md` 2.1 の C）→ 済み（2026-12-05、ユーザー決定で C。landforms の `climate_biomes`、`climate.md` 8・9章）
 
 ## 確かめ方
 
