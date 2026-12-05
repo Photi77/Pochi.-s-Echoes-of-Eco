@@ -58,12 +58,18 @@ public final class GeoSpringPlacer {
         clearAbove(chunk, lx, top + 1, lz);
     }
 
+    /** Height of the mound just outside a geyser's vent (q = 0.45 in the formula below). */
+    private static final int VENT_RIM = (int) Math.round(3 * (1 - 0.45 / 2.0));
+
     private static void geyser(ChunkAccess chunk, int lx, int lz, int top, double q) {
         int h = (int) Math.round(3 * Math.max(0, 1 - q / 2.0));         // the mound
         for (int y = top - 1; y <= top + h; y++) set(chunk, lx, y, lz, SINTER);
-        if (q < 0.45) {                                                 // the vent, its water a block under the rim
-            for (int y = top - 2; y < top + h; y++) set(chunk, lx, y, lz, WATER);
-            set(chunk, lx, top + h, lz, Blocks.AIR.defaultBlockState());
+        if (q < 0.45) {
+            // the vent: its water a block under the top of the rim round it (the mound just outside the
+            // vent, VENT_RIM above the ground), air above
+            int water = top + VENT_RIM - 1;
+            for (int y = top - 2; y <= water; y++) set(chunk, lx, y, lz, WATER);
+            for (int y = water + 1; y <= top + h; y++) set(chunk, lx, y, lz, Blocks.AIR.defaultBlockState());
         }
         clearAbove(chunk, lx, top + h + 1, lz);
     }
