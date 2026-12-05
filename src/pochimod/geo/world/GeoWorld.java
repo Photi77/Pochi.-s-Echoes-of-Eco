@@ -111,7 +111,7 @@ public final class GeoWorld {
     }
 
     /** Landforms and other parts that need the climate field. */
-    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", GeoConfig.CLIMATE_BIOMES);
+    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", "mesa", GeoConfig.CLIMATE_BIOMES);
 
     public static final String SALT_FLAT = "salt_flat";
 
