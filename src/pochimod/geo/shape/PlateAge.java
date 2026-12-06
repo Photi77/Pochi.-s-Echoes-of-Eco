@@ -5,7 +5,7 @@ import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
 
 /**
- * The ocean floor deepens with its age (see docs/landforms/plate_age.md). New floor forms hot at a
+ * The ocean floor deepens with its age (see docs/landforms/plates.md). New floor forms hot at a
  * spreading ridge, about 2500 m down, and sinks as it cools while the plate carries it away: depth grows
  * as the square root of age (Parsons and Sclater 1977), then levels off near 6000 m.
  *

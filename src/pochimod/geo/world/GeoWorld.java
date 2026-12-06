@@ -68,6 +68,7 @@ public final class GeoWorld {
     private final boolean reefSea;
     private final boolean pitLava;
     private final boolean climateBiomes;
+    private final boolean noSiteStructures;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -96,6 +97,7 @@ public final class GeoWorld {
         this.reefSea = config.landforms().getOrDefault(GeoConfig.REEF_SEA, Frequency.NONE) != Frequency.NONE;
         this.pitLava = config.landforms().getOrDefault(GeoConfig.PIT_LAVA, Frequency.NONE) != Frequency.NONE;
         this.climateBiomes = config.landforms().getOrDefault(GeoConfig.CLIMATE_BIOMES, Frequency.NONE) != Frequency.NONE;
+        this.noSiteStructures = config.landforms().getOrDefault(GeoConfig.NO_SITE_STRUCTURES, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -166,6 +168,9 @@ public final class GeoWorld {
 
     /** Whether the biome temperature and humidity come from the climate field (ClimateBiomes; new worlds). */
     public boolean climateBiomes() { return climateBiomes; }
+
+    /** Whether structures above ground are kept out of landform sites (new worlds). */
+    public boolean noSiteStructures() { return noSiteStructures; }
 
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {

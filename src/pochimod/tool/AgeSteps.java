@@ -8,7 +8,7 @@ import pochimod.geo.world.GeoWorld;
 import java.util.Locale;
 
 /**
- * Steps in the ocean floor at plate edges (docs/landforms/plate_age.md).
+ * Steps in the ocean floor at plate edges (docs/landforms/plates.md).
  *
  * Usage: java -cp out/classes pochimod.tool.AgeSteps <seed>
  * Walks a 40000 square in steps of 8 blocks and, where two neighbours lie on different oceanic plates

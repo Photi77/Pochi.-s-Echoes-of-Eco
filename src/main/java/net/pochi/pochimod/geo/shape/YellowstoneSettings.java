@@ -1,7 +1,7 @@
 package net.pochi.pochimod.geo.shape;
 
 /**
- * The hotspot under a continent in one world (docs/landforms/yellowstone.md).
+ * The hotspot under a continent in one world (docs/landforms/hotspot.md).
  *
  * @param plateau     how much the swell round the plume raises the ground, at most
  * @param swell       radius of that swell

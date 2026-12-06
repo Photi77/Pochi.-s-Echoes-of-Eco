@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
- * Transform faults (docs/landforms/fault.md).
+ * Transform faults (docs/landforms/plates.md).
  *
  * Usage: java -cp out/classes pochimod.tool.FaultViewer <seed> <out>
  * Finds the strongest fault on land near the origin and writes fault.png and plain.png: the same

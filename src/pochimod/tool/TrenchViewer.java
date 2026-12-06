@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.stream.IntStream;
 
 /**
- * Ocean trenches (docs/landforms/trench.md).
+ * Ocean trenches (docs/landforms/plates.md).
  *
  * Usage: java -cp out/classes pochimod.tool.TrenchViewer <seed> <out>
  * Finds the most trench-like place near the origin, writes map.png (12000 blocks square around it,

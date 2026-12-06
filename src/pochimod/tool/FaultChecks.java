@@ -17,7 +17,7 @@ import java.util.Random;
 
 /**
  * Check 16 of McSimTest, around the strongest transform fault on land near the origin
- * (docs/landforms/fault.md): two worlds asked in opposite orders agree (rivers included), the ground
+ * (docs/landforms/plates.md): two worlds asked in opposite orders agree (rivers included), the ground
  * stays inside the world, water plans are well formed, ground away from faults is that of a world
  * without them, and a chunk stays within the time budget.
  */

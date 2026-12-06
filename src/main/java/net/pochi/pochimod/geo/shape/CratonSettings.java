@@ -1,7 +1,7 @@
 package net.pochi.pochimod.geo.shape;
 
 /**
- * Old stable continental interiors in one world (docs/landforms/craton.md).
+ * Old stable continental interiors in one world (docs/landforms/plates.md).
  *
  * @param flatten share of the way the ground is worn to the even level in the middle of a continental plate (0..1)
  * @param level   that level, as a share of the most the rise inland and the hills add (0..1)

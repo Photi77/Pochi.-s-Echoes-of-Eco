@@ -6,7 +6,7 @@ import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
 
 /**
- * Old stable continental interiors (cratons and shields, see docs/landforms/craton.md). Far from every
+ * Old stable continental interiors (cratons and shields, see docs/landforms/plates.md). Far from every
  * plate edge nothing has raised the land for a very long time: it has been worn down to a low, flat
  * surface (the Canadian Shield: 300 to 600 m high, the bedrock relief only 50 to 60 m).
  *

@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.stream.IntStream;
 
 /**
- * The hotspot under a continent (docs/landforms/yellowstone.md).
+ * The hotspot under a continent (docs/landforms/hotspot.md).
  *
  * Usage: java -cp out/classes pochimod.tool.YellowstoneViewer <seed> <pick> <out>
  * Lists the plumes within about 100000 blocks, then for the pick-th nearest writes track.png (plateau,

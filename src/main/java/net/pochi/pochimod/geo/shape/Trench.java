@@ -5,7 +5,7 @@ import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
 
 /**
- * Ocean trenches (see docs/landforms/trench.md). Where an oceanic plate bends down under another plate,
+ * Ocean trenches (see docs/landforms/plates.md). Where an oceanic plate bends down under another plate,
  * the sea floor drops into a long narrow trough just off the edge: 7 to 11 km deep against some 4 km for
  * the ocean floor around it. GeoMap says how much of a trench each place is (GeoSample.trench); this
  * lowers the ocean floor by that much, never near a coast and never below the floor of the settings.

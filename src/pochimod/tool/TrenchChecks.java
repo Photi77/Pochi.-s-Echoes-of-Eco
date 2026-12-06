@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Check 14 of McSimTest, around the strongest trench near the origin (docs/landforms/trench.md): two
+ * Check 14 of McSimTest, around the strongest trench near the origin (docs/landforms/plates.md): two
  * worlds asked in opposite orders agree (rivers included), the floor stays above the floor of the
  * settings, water plans are well formed, ground away from trenches is that of a world without them, and
  * a chunk stays within the time budget.

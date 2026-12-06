@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Check 20 of McSimTest, around the nearest plume under a continent (docs/landforms/yellowstone.md): two
+ * Check 20 of McSimTest, around the nearest plume under a continent (docs/landforms/hotspot.md): two
  * worlds asked in opposite orders agree (rivers included), the ground stays inside the world, water plans
  * are well formed, ground far from plumes is that of a world without them, the young caldera holds a lake,
  * and a chunk stays within the time budget.

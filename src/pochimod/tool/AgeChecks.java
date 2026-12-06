@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Check 17 of McSimTest, around the youngest ocean floor near the origin (docs/landforms/plate_age.md):
+ * Check 17 of McSimTest, around the youngest ocean floor near the origin (docs/landforms/plates.md):
  * two worlds asked in opposite orders agree (rivers included), water plans are well formed, land and
  * shallow sea are those of a world without it, the floor never lies deeper than there, and a chunk
  * stays within the time budget.

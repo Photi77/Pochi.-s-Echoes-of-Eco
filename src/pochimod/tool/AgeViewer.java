@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
- * Ocean floor by age (docs/landforms/plate_age.md).
+ * Ocean floor by age (docs/landforms/plates.md).
  *
  * Usage: java -cp out/classes pochimod.tool.AgeViewer <seed> <out>
  * Writes age.png and plain.png: 40000 blocks square around the origin, 32 blocks a pixel, the depth of

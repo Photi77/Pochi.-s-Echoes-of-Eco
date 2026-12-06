@@ -5,7 +5,7 @@ import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
 
 /**
- * Transform faults, after the San Andreas fault (see docs/landforms/fault.md). Where two plates slide
+ * Transform faults, after the San Andreas fault (see docs/landforms/plates.md). Where two plates slide
  * past each other, everything that crosses the fault is torn and carried sideways: ridges and valleys
  * end at the fault and go on further along it, and streams make a dog-leg there (Wallace Creek, 130 m).
  * The fault itself is a straight valley, worn into the crushed rock, with sag ponds along it.

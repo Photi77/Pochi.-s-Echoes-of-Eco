@@ -1,7 +1,7 @@
 package pochimod.geo.shape;
 
 /**
- * Ocean floor by age in one world (docs/landforms/plate_age.md).
+ * Ocean floor by age in one world (docs/landforms/plates.md).
  *
  * @param ridge depth at a spreading ridge, as a share of the depth of old ocean floor
  */

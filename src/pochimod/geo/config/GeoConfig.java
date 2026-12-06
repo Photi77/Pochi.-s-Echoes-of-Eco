@@ -282,6 +282,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String PIT_LAVA = "pit_lava";
     /** See landforms: the biomes follow the climate field (ClimateBiomes) instead of the vanilla temperature and humidity. */
     public static final String CLIMATE_BIOMES = "climate_biomes";
+    /** See landforms: no structures above ground (villages, outposts, temples) start inside a landform site. */
+    public static final String NO_SITE_STRUCTURES = "no_site_structures";
 
     /** New worlds. */
     public static GeoConfig defaults() {
@@ -301,7 +303,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),
                         Map.entry("yellowstone", Frequency.NORMAL), Map.entry(REEF_SEA, Frequency.NORMAL),
                         Map.entry(PIT_LAVA, Frequency.NORMAL), Map.entry(CLIMATE_BIOMES, Frequency.NORMAL),
-                        Map.entry("mesa", Frequency.NORMAL))));
+                        Map.entry("mesa", Frequency.NORMAL), Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

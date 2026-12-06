@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A hotspot under a continent, after Yellowstone (docs/landforms/yellowstone.md).
+ * A hotspot under a continent, after Yellowstone (docs/landforms/hotspot.md).
  *
  * The plate moves over a plume that stays where it is. Over the plume the crust is swollen into a broad
  * high plateau, and the latest super-eruption has left a large elliptic caldera on it: a raised rim, a flat

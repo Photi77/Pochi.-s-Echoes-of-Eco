@@ -6,7 +6,8 @@
   "mixins": [
     "MultiNoiseBiomeSourceMixin",
     "NoiseBasedChunkGeneratorMixin",
-    "RandomStateMixin"
+    "RandomStateMixin",
+    "StructureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

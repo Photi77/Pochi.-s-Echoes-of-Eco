@@ -10,7 +10,7 @@ import net.pochi.pochimod.geo.shape.Yellowstone;
 import net.pochi.pochimod.geo.world.GeoWorld;
 
 /**
- * Hot springs and geysers in the young caldera of a hotspot under a continent (docs/landforms/yellowstone.md),
+ * Hot springs and geysers in the young caldera of a hotspot under a continent (docs/landforms/hotspot.md),
  * after the carvers, on the levelled ground round each spring:
  *   - a hot spring: a pool of water two or three deep, then rings of coloured mats outwards (cyan, yellow,
  *     orange, brown terracotta, as at Grand Prismatic Spring), then white sinter (calcite) round it

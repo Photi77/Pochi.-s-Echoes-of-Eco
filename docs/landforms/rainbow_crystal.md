@@ -1,6 +1,6 @@
 # レインボーフォレスト（化石の森）と水晶洞窟
 
-2026-12-03。`custom_biomes.md` の B の2つ（`rainbow_wood_biome`、`crystal_cave`）の置き換え。
+2026-12-03。PLAN.md の付録 の B の2つ（`rainbow_wood_biome`、`crystal_cave`）の置き換え。
 
 状態：レインボーフォレストと水晶洞窟は **MOD に組み込み済み**（新しいワールドの既定で有効）。
 

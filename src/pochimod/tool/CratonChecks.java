@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Check 18 of McSimTest, around the middle of the nearest craton (docs/landforms/craton.md): two worlds
+ * Check 18 of McSimTest, around the middle of the nearest craton (docs/landforms/plates.md): two worlds
  * asked in opposite orders agree (rivers included), water plans are well formed, land stays land, the
  * ground away from cratons is that of a world without them, the relief there is lower, and a chunk
  * stays within the time budget.

@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
- * Old stable continental interiors (docs/landforms/craton.md).
+ * Old stable continental interiors (docs/landforms/plates.md).
  *
  * Usage: java -cp out/classes pochimod.tool.CratonViewer <seed> <out>
  * Writes craton.png and plain.png (40000 blocks square, 16 blocks a pixel, shaded relief, sea blue)
