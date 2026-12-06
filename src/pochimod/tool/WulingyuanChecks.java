@@ -30,7 +30,7 @@ final class WulingyuanChecks {
 
     static int run(long seed) {
         int fails = 0;
-        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast", "pamukkale", "rainbow_forest")) {
+        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast", "pamukkale", "rainbow_forest", "mesa")) {
             ID = id;
             fails += runOne(seed);
         }
@@ -118,7 +118,9 @@ final class WulingyuanChecks {
     private static double slowest(long seed, Site s) {
         GeoWorld w = world(seed, Frequency.NORMAL);
         int x0 = (int) s.x() - 512, z0 = (int) s.z() - 512;
-        for (int z = 0; z < 1024; z += 64) for (int x = 0; x < 1024; x += 64) w.column(x0 + x, z0 + z);
+        // one untimed pass first: the drainage tiles of the area are built on first use (timed by check 2),
+        // which can make a single group several times slower without saying anything about the landform
+        for (int cz = 0; cz < 64; cz++) for (int cx = 0; cx < 64; cx++) McSimTest.chunk(w, x0 + cx * 16, z0 + cz * 16);
         double worst = 0;
         for (int gz = 0; gz < 8; gz++) for (int gx = 0; gx < 8; gx++) {
             long t = System.nanoTime();

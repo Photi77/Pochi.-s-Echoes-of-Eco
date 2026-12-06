@@ -51,6 +51,7 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.PAMUKKALE).ifPresent(b -> byModule.put(GeoLandformPlacer.PAMUKKALE, b));
         registry.get(ModBiomes.SALT_FLAT).ifPresent(b -> byModule.put(GeoLandformPlacer.SALT_FLAT, b));
         registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
+        registry.get(net.minecraft.world.level.biome.Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.MESA, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
         registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));
         if (world.reefSea()) {

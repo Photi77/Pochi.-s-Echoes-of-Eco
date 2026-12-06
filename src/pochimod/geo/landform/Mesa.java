@@ -18,7 +18,7 @@ public final class Mesa implements LandformModule {
     public static final String ID = "mesa";
     private static final double SHORE = 72;                           // sea level 65
     private static final double CLEARANCE = 8;                        // flat ground kept beside rivers and lakes
-    private static final double SKIRT = 0.42;                         // height of the skirt at the cliff, share of the rise
+    public static final double SKIRT = 0.42;                          // height of the skirt at the cliff, share of the rise
     private static final double SPIRE_CELL = 70;
 
     private final MesaSettings set;

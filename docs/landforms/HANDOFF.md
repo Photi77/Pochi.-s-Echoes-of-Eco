@@ -34,13 +34,14 @@
 | 断層（トランスフォーム） | A（プレートの拡張） | `fault` | `fault.md` | （ホットスポットと同じコミット） |
 | プレートの年齢（海の底の深さ） | A（プレートの拡張） | `plate_age` | `plate_age.md` | 192014d |
 | 大陸の内部（安定陸塊） | A（プレートの拡張） | `craton` | `craton.md` | （このコミット） |
+| メサ（モニュメント・バレー） | C（気候を使う） | `mesa` | `mesa.md` | b67a9cf（試作）、（このコミット） |
 
 - 新しいワールドの既定（`GeoConfig.defaults()`）では、すべて `normal`。`geo.json` の `landforms` に無い既存ワールドには出ない
 - 設定の無い旧ワールド（`GeoConfig.legacy()`）の地形は変えていない（4シードで確認済み）
 - それぞれ手書きのバイオーム JSON（`src/main/resources/data/pochimod/worldgen/biome/`）を持ち、バイオームの源に「出うる」と知らせるのは `GeoBiomes` と `MultiNoiseBiomeSourceMixin`（TerraBlender は外した）
 - マイクラ側は `geo/mc/GeoLandformPlacer`：`trim`（余分を消し、地面から正確な高さまでの空気・水を石で埋める。池の水もここで置く）、`biomes`（モジュール id → バイオーム）、`paint`（モジュールごとの岩の層）、`refillPools`（洞窟の後に池の水を戻す）
 - ランドフォームの水（PLAN.md の土台7）は `LandformColumn.water`（NaN なら無し）。池の4方が閉じているかは McSimTest 9番が数える
-- 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat`・`rainbow_forest`・`climate_biomes` のどれかが有効なワールドだけで作る。塩原の判定と、`climate_biomes` のある新しいワールドではバイオームの気温・湿り気（`ClimateBiomes`、密度関数 `pochimod:geo_climate`。`climate.md` 9章）に使う
+- 気候の場（土台8）は `geo/climate/ClimateField`（乾燥・暖かさ・風）。数値は `geo.json` の `climate.*`。`salt_flat`・`rainbow_forest`・`mesa`・`climate_biomes` のどれかが有効なワールドだけで作る。塩原の判定と、`climate_biomes` のある新しいワールドではバイオームの気温・湿り気（`ClimateBiomes`、密度関数 `pochimod:geo_climate`。`climate.md` 9章）に使う
 - 塩原は `TerrainColumn.salt`（種類は LAND）。湖ごとに、水が流れ出る所（`RiverNetwork.lakeOutlet`）の乾燥で決める。McSimTest 11番が確かめる
 - 洞窟（carver）は表面ルールの後に走り、水・方解石・石・土を削る（`overworld_carver_replaceables`）。水を持つ地形の壁には、このタグに無いブロックを使う
 

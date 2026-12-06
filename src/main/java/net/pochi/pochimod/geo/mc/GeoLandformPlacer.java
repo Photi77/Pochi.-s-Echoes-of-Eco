@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.geo.Noise;
 import net.pochi.pochimod.geo.climate.SaltPattern;
+import net.pochi.pochimod.geo.landform.Mesa;
 import net.pochi.pochimod.geo.landform.RainbowForest;
 import net.pochi.pochimod.geo.landform.Site;
 import net.minecraft.core.Direction;
@@ -40,7 +41,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
  *           under the surface becomes layers of lava and ash that follow the slope. Travertine terraces
  *           become white all over, their tops and pool floors included. Salt flats get a crust of salt
  *           with a honeycomb of slightly darker ridges. The Rainbow Forest becomes bare banded clay all over its
- *           site, with petrified logs lying on it.
+ *           site, with petrified logs lying on it. The mesas get level beds of red sandstone over banded
+ *           shale, a cap of pale sandstone on the tops, and red sand on their skirts.
  */
 public final class GeoLandformPlacer {
     public static final String WULINGYUAN = "wulingyuan";
@@ -51,6 +53,7 @@ public final class GeoLandformPlacer {
     public static final String PAMUKKALE = "pamukkale";
     public static final String SALT_FLAT = "salt_flat";
     public static final String RAINBOW_FOREST = "rainbow_forest";
+    public static final String MESA = Mesa.ID;
     private static final int CRUST = 3;                // blocks of salt under the surface of a salt flat
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -204,6 +207,7 @@ public final class GeoLandformPlacer {
                 LandformColumn f = c.landform();
                 if (f != null && PAMUKKALE.equals(f.module())) { travertine(chunk, lx, lz, x, z, c, f, seed); continue; }
                 if (f != null && RAINBOW_FOREST.equals(f.module())) { painted(chunk, lx, lz, x, z, c, f, world); continue; }
+                if (f != null && MESA.equals(f.module())) { mesa(chunk, lx, lz, x, z, c, f, world); continue; }
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
                 for (int y = from; y <= to; y++) {
@@ -267,6 +271,43 @@ public final class GeoLandformPlacer {
             if (s == null || (fill ? !s.isAir() : s.isAir() || !s.getFluidState().isEmpty())) continue;
             long band = Math.floorDiv(y, 2);
             set(chunk, lx, y, lz, y >= logFrom ? log : CHINLE[(int) (Noise.hash01(seed + 66, band, 0) * CHINLE.length)]);
+        }
+    }
+
+    /** The cliff-forming sandstone of the walls (De Chelly): red, with a few darker and paler beds. */
+    private static final BlockState[] MESA_WALL = {
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(),
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
+            Blocks.RED_TERRACOTTA.defaultBlockState()};
+
+    /** The soft shale under it (Organ Rock), which forms the skirts: red and brown bands with a few white ones. */
+    private static final BlockState[] MESA_SHALE = {
+            Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.BROWN_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(),
+            Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+
+    /**
+     * The rock above the ground: shale below the top of the skirts, the wall sandstone above, and on the tall
+     * remnants (mesas, buttes, spires) a cap of bare pale sandstone 3 blocks thick. The skirts and other low
+     * rock get red sand on top. The cap and the sand replace whatever the surface rules of the badlands put
+     * there (terracotta bands, grass); below them only stone is coloured.
+     */
+    private static void mesa(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, GeoWorld world) {
+        double ground = c.terrain().terrainY();
+        if (f.exact() <= ground + 1) return;
+        Site site = world.landforms().siteOf(MESA, x + 0.5, z + 0.5);
+        if (site == null || !(world.landforms().module(MESA) instanceof Mesa m)) return;
+        double rise = m.rise(site);
+        double shaleTop = site.level() + Mesa.SKIRT * rise;
+        int from = (int) Math.floor(ground) - 2, to = (int) Math.floor(f.exact());
+        boolean tall = f.exact() >= site.level() + 0.7 * rise - 0.5 && f.exact() - ground >= 0.5 * rise;
+        long seed = world.seed();
+        for (int y = from; y <= to; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || s.isAir() || !s.getFluidState().isEmpty()) continue;
+            if (tall && y > to - 3) set(chunk, lx, y, lz, Blocks.SANDSTONE.defaultBlockState());
+            else if (!tall && y == to) set(chunk, lx, y, lz, Blocks.RED_SAND.defaultBlockState());
+            else if (s.is(BlockTags.BASE_STONE_OVERWORLD)) set(chunk, lx, y, lz, bed(y < shaleTop ? MESA_SHALE : MESA_WALL, seed + 7, x, y, z));
         }
     }
 

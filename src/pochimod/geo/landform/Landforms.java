@@ -50,6 +50,6 @@ public final class Landforms {
         return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst()),
                 new Tepui(config.tepui()), new Cappadocia(config.cappadocia()),
                 new BasaltCoast(config.basaltCoast()), new Pamukkale(config.pamukkale()),
-                new RainbowForest(config.rainbowForest()), new Mesa(MesaSettings.defaults()));
+                new RainbowForest(config.rainbowForest()), new Mesa(config.mesa()));
     }
 }

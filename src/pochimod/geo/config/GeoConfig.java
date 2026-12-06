@@ -6,6 +6,7 @@ import pochimod.geo.climate.ClimateSettings;
 import pochimod.geo.landform.BasaltCoastSettings;
 import pochimod.geo.landform.CappadociaSettings;
 import pochimod.geo.landform.PamukkaleSettings;
+import pochimod.geo.landform.MesaSettings;
 import pochimod.geo.landform.RainbowForestSettings;
 import pochimod.geo.landform.TepuiSettings;
 import pochimod.geo.landform.TowerKarstSettings;
@@ -53,6 +54,7 @@ import java.util.function.Function;
  * @param plateAge  how the ocean floor deepens with age
  * @param craton    how flat old continental interiors are worn
  * @param yellowstone the hotspot under a continent
+ * @param mesa      size of the mesa fields (Monument Valley)
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -65,7 +67,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         PamukkaleSettings pamukkale, ClimateSettings climate,
                         RainbowForestSettings rainbowForest, CrystalCaveSettings crystalCave,
                         HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault,
-                        PlateAgeSettings plateAge, CratonSettings craton, YellowstoneSettings yellowstone, SortedMap<String, Frequency> landforms) {
+                        PlateAgeSettings plateAge, CratonSettings craton, YellowstoneSettings yellowstone,
+                        MesaSettings mesa, SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -150,6 +153,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param yellowstone(String name, double min, double max, Function<YellowstoneSettings, Number> get) {
         return new Param("yellowstone." + name, min, max, c -> get.apply(c.yellowstone).doubleValue());
+    }
+
+    private static Param mesa(String name, double min, double max, Function<MesaSettings, Number> get) {
+        return new Param("mesa." + name, min, max, c -> get.apply(c.mesa).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -260,7 +267,12 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             yellowstone("calderaLong", 150, 1500, YellowstoneSettings::calderaLong),
             yellowstone("calderaShort", 100, 1200, YellowstoneSettings::calderaShort),
             yellowstone("track", 0, 15000, YellowstoneSettings::track),
-            yellowstone("trackWidth", 100, 1500, YellowstoneSettings::trackWidth));
+            yellowstone("trackWidth", 100, 1500, YellowstoneSettings::trackWidth),
+            mesa("radiusMin", 300, 1500, MesaSettings::radiusMin),
+            mesa("radiusMax", 300, 1500, MesaSettings::radiusMax),
+            mesa("riseMin", 20, 160, MesaSettings::riseMin),
+            mesa("riseMax", 20, 160, MesaSettings::riseMax),
+            mesa("aridity", 0.3, 0.95, MesaSettings::aridity));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -278,7 +290,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 TepuiSettings.defaults(), CappadociaSettings.defaults(), BasaltCoastSettings.defaults(),
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
                 CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
-                PlateAgeSettings.defaults(), CratonSettings.defaults(), YellowstoneSettings.defaults(),
+                PlateAgeSettings.defaults(), CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
@@ -288,7 +300,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL),
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),
                         Map.entry("yellowstone", Frequency.NORMAL), Map.entry(REEF_SEA, Frequency.NORMAL),
-                        Map.entry(PIT_LAVA, Frequency.NORMAL), Map.entry(CLIMATE_BIOMES, Frequency.NORMAL))));
+                        Map.entry(PIT_LAVA, Frequency.NORMAL), Map.entry(CLIMATE_BIOMES, Frequency.NORMAL),
+                        Map.entry("mesa", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -302,7 +315,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 BasaltCoastSettings.defaults(), PamukkaleSettings.defaults(), ClimateSettings.defaults(),
                 RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
                 TrenchSettings.defaults(), FaultSettings.defaults(), PlateAgeSettings.defaults(),
-                CratonSettings.defaults(), YellowstoneSettings.defaults(), new TreeMap<>());
+                CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -361,6 +374,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 new CratonSettings(v.get("craton.flatten"), v.get("craton.level"), v.get("craton.wobble")),
                 new YellowstoneSettings(v.get("yellowstone.plateau"), v.get("yellowstone.swell"), v.get("yellowstone.calderaLong"),
                         v.get("yellowstone.calderaShort"), v.get("yellowstone.track"), v.get("yellowstone.trackWidth")),
+                new MesaSettings(v.get("mesa.radiusMin"), v.get("mesa.radiusMax"), v.get("mesa.riseMin"),
+                        v.get("mesa.riseMax"), v.get("mesa.aridity")),
                 new TreeMap<>(landforms));
     }
 
@@ -402,6 +417,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.pamukkale.laneMin() > c.pamukkale.laneMax()) bad.add("pamukkale.laneMin must not exceed laneMax");
         if (c.pamukkale.poolMin() > c.pamukkale.poolMax()) bad.add("pamukkale.poolMin must not exceed poolMax");
         if (c.rainbowForest.radiusMin() > c.rainbowForest.radiusMax()) bad.add("rainbow_forest.radiusMin must not exceed radiusMax");
+        if (c.mesa.radiusMin() > c.mesa.radiusMax()) bad.add("mesa.radiusMin must not exceed radiusMax");
+        if (c.mesa.riseMin() > c.mesa.riseMax()) bad.add("mesa.riseMin must not exceed riseMax");
         if (c.hotspot.radiusMin() > c.hotspot.radiusMax()) bad.add("hotspot.radiusMin must not exceed radiusMax");
         return bad;
     }
