@@ -37,11 +37,35 @@ import java.util.TreeMap;
  *                               the start: falling back to other numbers would leave steps in the terrain
  *                               for good. Only landform parameters may be missing (the file is older than
  *                               they are); they take their default and the file is left as it is.
+ *
+ * The world creation screen (GeoSettingsScreen) leaves its choice here as pending; the next new world without
+ * a file takes it instead of the defaults. It is dropped when the player leaves the creation screen without
+ * making a world (GeoClientEvents), so that it cannot reach a world made later.
  */
 public final class GeoConfigStore {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FORMAT = 1;
     private static volatile GeoConfig current = GeoConfig.defaults();
+    private static volatile Pending pending;
+
+    /** What the creation screen chose: the numbers it changed and every landform entry. */
+    public record Pending(Map<String, Double> values, Map<String, Frequency> landforms) {
+        public Pending {
+            values = Map.copyOf(values);
+            landforms = Map.copyOf(landforms);
+        }
+    }
+
+    public static Pending pending() { return pending; }
+
+    /** Only values within their ranges (the sliders cannot leave them); anything else is refused. */
+    public static void setPending(Pending p) {
+        List<String> bad = GeoConfig.problems(p.values());
+        if (!bad.isEmpty()) throw new IllegalArgumentException(String.join("; ", bad));
+        pending = p;
+    }
+
+    public static void clearPending() { pending = null; }
 
     private GeoConfigStore() {}
 
@@ -83,7 +107,10 @@ public final class GeoConfigStore {
             current = GeoConfig.legacy();
             LOGGER.info("This world has no {}: it keeps the terrain from before settings were stored per world", file);
         } else {
-            current = GeoConfig.defaults();
+            Pending p = pending;
+            pending = null;
+            current = p == null ? GeoConfig.defaults() : GeoConfig.of(p.values(), p.landforms());
+            if (p != null) LOGGER.info("New world: terrain settings from the creation screen");
             write(file, Stored.of(current));
         }
     }
