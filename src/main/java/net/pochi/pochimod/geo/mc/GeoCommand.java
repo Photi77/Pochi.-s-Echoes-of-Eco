@@ -1,0 +1,195 @@
+package net.pochi.pochimod.geo.mc;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ColumnPos;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.geo.GeoSample;
+import net.pochi.pochimod.geo.climate.ClimateField;
+import net.pochi.pochimod.geo.landform.LandformColumn;
+import net.pochi.pochimod.geo.landform.Site;
+import net.pochi.pochimod.geo.river.RiverSettings;
+import net.pochi.pochimod.geo.river.TerrainColumn;
+import net.pochi.pochimod.geo.shape.Hotspot;
+import net.pochi.pochimod.geo.shape.Stratovolcano;
+import net.pochi.pochimod.geo.world.GeoColumn;
+import net.pochi.pochimod.geo.world.GeoWorld;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Commands to look at the terrain from inside the game (operators only). They read the same pure functions
+ * the chunk generator uses, so they change nothing in the world.
+ *
+ *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
+ *   /geo locate <id>  the nearest site of a landform (or "volcano", "caldera"), like /locate
+ */
+@EventBusSubscriber(modid = PochiMod.MOD_ID)
+public final class GeoCommand {
+    private static final SimpleCommandExceptionType NO_GEO =
+            new SimpleCommandExceptionType(Component.literal("このディメンションは PochiMod の地形ではありません"));
+    /** Half sizes of the squares searched one after another; the last one is the search limit. */
+    private static final double[] SEARCH = {4000, 8000, 16000, 32000, 64000};
+
+    private GeoCommand() {}
+
+    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("geo")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("info")
+                        .executes(ctx -> info(ctx, here(ctx)))
+                        .then(Commands.argument("pos", ColumnPosArgument.columnPos())
+                                .executes(ctx -> info(ctx, ColumnPosArgument.getColumnPos(ctx, "pos")))))
+                .then(Commands.literal("locate")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((ctx, b) -> {
+                                    GeoWorld w = geo(ctx.getSource().getLevel());
+                                    return SharedSuggestionProvider.suggest(w == null ? List.of() : locatable(w), b);
+                                })
+                                .executes(ctx -> locate(ctx, StringArgumentType.getString(ctx, "id"))))));
+    }
+
+    private static GeoWorld geo(ServerLevel level) {
+        return ((GeoRandomStateAccess) (Object) level.getChunkSource().randomState()).pochimod$geo();
+    }
+
+    private static GeoWorld geoOrThrow(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        GeoWorld w = geo(ctx.getSource().getLevel());
+        if (w == null) throw NO_GEO.create();
+        return w;
+    }
+
+    private static ColumnPos here(CommandContext<CommandSourceStack> ctx) {
+        var p = ctx.getSource().getPosition();
+        return new ColumnPos((int) Math.floor(p.x), (int) Math.floor(p.z));
+    }
+
+    private static List<String> locatable(GeoWorld w) {
+        List<String> ids = new ArrayList<>(w.landforms().ids());
+        ids.add("volcano");
+        ids.add("caldera");
+        return ids;
+    }
+
+    // ------------------------------------------------------------------ info
+
+    private static int info(CommandContext<CommandSourceStack> ctx, ColumnPos pos) throws CommandSyntaxException {
+        GeoWorld w = geoOrThrow(ctx);
+        int x = pos.x(), z = pos.z();
+        GeoColumn c = w.column(x, z);
+        GeoSample s = c.sample();
+        TerrainColumn t = c.terrain();
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal("== 地形 (" + x + ", " + z + ") ==").withStyle(ChatFormatting.GOLD));
+
+        lines.add(line("プレート", "#" + Long.toHexString(s.plateId() & 0xFFFFF) + (s.continental() ? " 大陸" : " 海洋")
+                + f("、境界まで %.0f", s.edgeDist())
+                + f("、地殻 %.2f、uplift %.2f、rift %.2f、ridge %.2f", s.crust(), s.uplift(), s.rift(), s.ridge())));
+        lines.add(line("プレート（続き）", f("火山弧 %.2f、海溝 %.2f、断層 %.2f、海底の年齢 %.2f", s.arc(), s.trench(), s.fault(), s.age())));
+
+        RiverSettings rs = w.network().settings();
+        int cell = rs.cellSize();
+        double km2 = w.network().area(Math.floorDiv(x, cell), Math.floorDiv(z, cell)) * cell * cell / 1e6;
+        String water = switch (t.kind()) {
+            case LAND -> t.salt() ? "塩原" : "陸";
+            case RIVER -> f("川（幅 %.1f、水面 %.1f）", t.width(), t.waterY());
+            case LAKE -> f("湖（水面 %.1f）", t.waterY());
+            case OCEAN -> "海";
+        };
+        lines.add(line("川", water + f("、地面 %.1f（削る前 %.1f）、集水面積 %.3f km²", t.terrainY(), t.baseY(), km2)
+                + (t.kind() == TerrainColumn.Kind.LAND && t.bank() < TerrainColumn.MAX_BANK ? f("、川・湖まで約 %.0f", t.bank()) : "")));
+
+        String site = w.landforms().siteAt(x + 0.5, z + 0.5);
+        LandformColumn lf = c.landform();
+        if (site == null) lines.add(line("ランドフォーム", "なし"));
+        else {
+            Site st = w.landforms().siteOf(site, x + 0.5, z + 0.5);
+            String where = st == null ? "" : f("（中心 %.0f, %.0f、半径 %.0f、中心から %.0f）", st.x(), st.z(), st.radius(), st.distance(x + 0.5, z + 0.5));
+            lines.add(line("ランドフォーム", site + where + (lf == null ? "、この列は地面のまま" : f("、高さ %.1f", lf.exact()))));
+        }
+        Stratovolcano.Cone v = w.volcano(x + 0.5, z + 0.5);
+        if (v != null)
+            lines.add(line("火山", (v.caldera() != null ? "カルデラ" : "成層火山") + f("（中心 %.0f, %.0f、半径 %.0f、山頂 %.0f）", v.x(), v.z(), v.radius(), v.summit())
+                    + (v.island() ? "、島" : "")));
+        int reef = w.reef(x + 0.5, z + 0.5, t.terrainY());
+        if (reef != Hotspot.NONE)
+            lines.add(line("サンゴ礁", reef == Hotspot.REEF ? "礁" : reef == Hotspot.LAGOON ? "礁湖" : "州島（モツ）"));
+        if (w.crystalCave(x + 0.5, z + 0.5) != null) lines.add(line("地下", "水晶洞窟の範囲"));
+
+        ClimateField cl = w.climate();
+        if (cl == null) lines.add(line("気候", "このワールドには気候の場がない"));
+        else {
+            double[] wind = cl.wind(x + 0.5, z + 0.5);
+            lines.add(line("気候", f("乾燥 %.2f、暖かさ %.2f、風の向き（%+.2f, %+.2f）", cl.aridity(x + 0.5, z + 0.5),
+                    cl.warmth(x + 0.5, z + 0.5), wind[0], wind[1])
+                    + (w.climateBiomes() ? "、バイオームはこの気候で選ぶ" : "")));
+        }
+        for (Component l : lines) ctx.getSource().sendSuccess(() -> l, false);
+        return 1;
+    }
+
+    private static Component line(String label, String text) {
+        return Component.literal(label + "：").withStyle(ChatFormatting.YELLOW).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
+    }
+
+    private static String f(String format, Object... args) { return String.format(Locale.ROOT, format, args); }
+
+    // ------------------------------------------------------------------ locate
+
+    private static int locate(CommandContext<CommandSourceStack> ctx, String id) throws CommandSyntaxException {
+        GeoWorld w = geoOrThrow(ctx);
+        if (!locatable(w).contains(id)) {
+            ctx.getSource().sendFailure(Component.literal("このワールドに無い地形です：" + id + "（探せるもの：" + String.join("、", locatable(w)) + "）"));
+            return 0;
+        }
+        var p = ctx.getSource().getPosition();
+        double px = p.x, pz = p.z;
+        for (double h : SEARCH) {
+            double bestD = Double.MAX_VALUE, bx = 0, bz = 0, br = 0;
+            if (id.equals("volcano") || id.equals("caldera")) {
+                for (Stratovolcano.Cone v : w.volcanoes(px - h, pz - h, px + h, pz + h)) {
+                    if (id.equals("caldera") && v.caldera() == null) continue;
+                    double d = Math.hypot(v.x() - px, v.z() - pz);
+                    if (d < bestD) { bestD = d; bx = v.x(); bz = v.z(); br = v.radius(); }
+                }
+            } else {
+                for (Site s : w.landforms().sites(id, px - h, pz - h, px + h, pz + h)) {
+                    double d = Math.hypot(s.x() - px, s.z() - pz);
+                    if (d < bestD) { bestD = d; bx = s.x(); bz = s.z(); br = s.radius(); }
+                }
+            }
+            // a site in the square may still be farther than one just outside it: only accept what lies within h
+            if (bestD <= h) {
+                int ix = (int) Math.floor(bx), iz = (int) Math.floor(bz);
+                int y = (int) Math.ceil(w.column(ix, iz).surfaceY()) + 2;
+                MutableComponent coords = ComponentUtils.wrapInSquareBrackets(Component.literal(ix + ", ~, " + iz))
+                        .withStyle(st -> st.withColor(ChatFormatting.GREEN)
+                                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + ix + " " + y + " " + iz)));
+                Component msg = Component.literal(id + " の中心 ").append(coords)
+                        .append(Component.literal(f("（%.0f ブロック先、半径 %.0f）", bestD, br)));
+                ctx.getSource().sendSuccess(() -> msg, false);
+                return (int) Math.min(Integer.MAX_VALUE, bestD);
+            }
+        }
+        ctx.getSource().sendFailure(Component.literal(f("%.0f ブロック以内に %s は見つかりませんでした", SEARCH[SEARCH.length - 1], id)));
+        return 0;
+    }
+}

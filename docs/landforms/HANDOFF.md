@@ -52,6 +52,7 @@
 
 ## 確かめ方
 
+- ゲームの中（OP のみ、`geo/mc/GeoCommand`）：`/geo info [x z]` でその列のプレート・川（集水面積）・ランドフォーム・火山・サンゴ礁・水晶洞窟・気候、`/geo locate <id>` でいちばん近いサイト（ランドフォームの id と `volcano`・`caldera`。6万4千ブロックまで、座標をクリックすると /tp が入る）。ワールドは何も変えない
 - 試作のコンパイル：`javac -encoding UTF-8 -sourcepath src -d out/classes src/pochimod/tool/*.java`
 - 画像：`java -Xmx5g -cp out/classes pochimod.tool.LandformViewer --seed 777 --id <id> --site 0 [--range 40000] --out out/<名前>`（火山・カルデラは `--id stratovolcano` / `caldera`）
 - テスト：`java -Xmx6g -cp out/classes pochimod.tool.McSimTest <seed>` を 19980907・777・12345 で。1シード 10〜15 分（カルデラを 6万四方で探すため遅い）。出力は終わるまで grep で止まるので、バックグラウンドで回す

@@ -85,6 +85,13 @@ public final class LandformLayer {
         return null;
     }
 
+    /** Ids of the modules switched on in this world. */
+    public List<String> ids() {
+        List<String> ids = new ArrayList<>();
+        for (Entry e : entries) ids.add(e.module.id());
+        return ids;
+    }
+
     /** The module with this id, if it is switched on in this world; else null. */
     public LandformModule module(String id) {
         for (Entry e : entries) if (e.module.id().equals(id)) return e.module;

@@ -202,6 +202,13 @@ public final class GeoWorld {
         return null;
     }
 
+    /** Standing volcanoes (calderas included) whose centre lies in the area. */
+    public List<Stratovolcano.Cone> volcanoes(double minX, double minZ, double maxX, double maxZ) {
+        List<Stratovolcano.Cone> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes) if (m instanceof Stratovolcano v) found.addAll(v.cones(minX, minZ, maxX, maxZ));
+        return found;
+    }
+
     // ------------------------------------------------------------------ columns
 
     /** Column at block (x, z). Values are for the block centre. */
