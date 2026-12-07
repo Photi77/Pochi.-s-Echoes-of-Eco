@@ -111,7 +111,7 @@ public final class GeoCommand {
      * Things of this kind whose centre lies in the square: {x, z, radius} each. Hotspot islands count once
      * they stand above the sea; "atoll" is a ring of reef left by a sunken island.
      */
-    private static List<double[]> candidates(GeoWorld w, String id, double minX, double minZ, double maxX, double maxZ) {
+    static List<double[]> candidates(GeoWorld w, String id, double minX, double minZ, double maxX, double maxZ) {
         List<double[]> out = new ArrayList<>();
         switch (id) {
             case "volcano", "caldera" -> {

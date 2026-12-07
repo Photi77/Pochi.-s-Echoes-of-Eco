@@ -89,7 +89,7 @@
 ## 確かめ方
 
 - ワールド作成画面（S2、`geo/mc/client/GeoSettingsScreen`）：「標準」のワールドタイプの「カスタマイズ」から。プリセット（`geo/config/GeoPresets`）、スライダー、ランドフォームの頻度、プレートの地図（`geo/world/GeoPreview`、GeoMap だけ、3万2千ブロック四方）。「完了」の値は `GeoConfigStore` の保留になり、次に作る新しいワールドの geo.json に書かれる。ワールド一覧かタイトルに戻ると保留は消える。「ワールドを再作成」は設定を引き継がない（未対応）
-- ゲームの中（OP のみ、`geo/mc/GeoCommand`）：`/geo info [x z]` でその列のプレート・川（集水面積）・ランドフォーム・火山・サンゴ礁・水晶洞窟・気候、`/geo locate <id>` でいちばん近いサイト（ランドフォームの id と `volcano`・`caldera`・`hotspot`・`atoll`・`yellowstone`。6万4千ブロックまで、座標をクリックすると /tp が入る。`salt_flat` は重いので別のスレッドで 1万6千ブロックまで）。ワールドは何も変えない
+- ゲームの中（OP のみ、`geo/mc/GeoCommand`）：`/geo info [x z]` でその列のプレート・川（集水面積）・ランドフォーム・火山・サンゴ礁・水晶洞窟・気候、`/geo locate <id>` でいちばん近いサイト（ランドフォームの id と `volcano`・`caldera`・`hotspot`・`atoll`・`yellowstone`。6万4千ブロックまで、座標をクリックすると /tp が入る。`salt_flat` は重いので別のスレッドで 1万6千ブロックまで）。ワールドは何も変えない。バニラの `/locate biome pochimod:<ランドフォーム>` も、同じサイトを探して答える（`GeoBiomeLocate`、6400 四方まで）
 - 試作のコンパイル：`javac -encoding UTF-8 -sourcepath src -d out/classes src/pochimod/tool/*.java`
 - 画像：`java -Xmx5g -cp out/classes pochimod.tool.LandformViewer --seed 777 --id <id> --site 0 [--range 40000] --out out/<名前>`（火山・カルデラは `--id stratovolcano` / `caldera`）
 - テスト：`java -Xmx6g -cp out/classes pochimod.tool.McSimTest <seed>` を 19980907・777・12345 で。1シード 10〜15 分（カルデラを 6万四方で探すため遅い）。出力は終わるまで grep で止まるので、バックグラウンドで回す
