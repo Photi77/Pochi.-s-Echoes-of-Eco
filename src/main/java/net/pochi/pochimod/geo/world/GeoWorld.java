@@ -72,6 +72,7 @@ public final class GeoWorld {
     private final boolean biomesFirst;
     private final boolean noSeaBarrier;
     private final boolean beachNearSea;
+    private final boolean barePitRim;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -104,6 +105,7 @@ public final class GeoWorld {
         this.biomesFirst = config.landforms().getOrDefault(GeoConfig.BIOMES_FIRST, Frequency.NONE) != Frequency.NONE;
         this.noSeaBarrier = config.landforms().getOrDefault(GeoConfig.NO_SEA_BARRIER, Frequency.NONE) != Frequency.NONE;
         this.beachNearSea = config.landforms().getOrDefault(GeoConfig.BEACH_NEAR_SEA, Frequency.NONE) != Frequency.NONE;
+        this.barePitRim = config.landforms().getOrDefault(GeoConfig.BARE_PIT_RIM, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -183,6 +185,9 @@ public final class GeoWorld {
 
     /** Whether the sea is kept clear of the aquifer's walls (new worlds). */
     public boolean noSeaBarrier() { return noSeaBarrier; }
+
+    /** Whether the ground round the pit's lava lake is bare basalt (new worlds; only with pitLava). */
+    public boolean barePitRim() { return pitLava && barePitRim; }
 
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {
