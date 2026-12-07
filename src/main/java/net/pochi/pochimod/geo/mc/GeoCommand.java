@@ -1,6 +1,7 @@
 package net.pochi.pochimod.geo.mc;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.logging.LogUtils;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -29,24 +30,37 @@ import net.pochi.pochimod.geo.shape.Hotspot;
 import net.pochi.pochimod.geo.shape.Stratovolcano;
 import net.pochi.pochimod.geo.world.GeoColumn;
 import net.pochi.pochimod.geo.world.GeoWorld;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Commands to look at the terrain from inside the game (operators only). They read the same pure functions
  * the chunk generator uses, so they change nothing in the world.
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
- *   /geo locate <id>  the nearest site of a landform (or "volcano", "caldera"), like /locate
+ *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
+ *                     yellowstone), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleCommandExceptionType NO_GEO =
             new SimpleCommandExceptionType(Component.literal("このディメンションは PochiMod の地形ではありません"));
     /** Half sizes of the squares searched one after another; the last one is the search limit. */
     private static final double[] SEARCH = {4000, 8000, 16000, 32000, 64000};
+    /** Salt flats are read from the drainage cell by cell, which must be built for the whole square: nearer. */
+    private static final double[] SEARCH_SALT = {2000, 4000, 8000, 16000};
+    /** One search for salt flats at a time, beside the server thread. */
+    private static final ExecutorService SLOW = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "PochiMod /geo locate");
+        t.setDaemon(true);
+        return t;
+    });
 
     private GeoCommand() {}
 
@@ -86,7 +100,38 @@ public final class GeoCommand {
         List<String> ids = new ArrayList<>(w.landforms().ids());
         ids.add("volcano");
         ids.add("caldera");
+        if (w.hasSaltFlats()) ids.add(GeoWorld.SALT_FLAT);
+        if (w.hasHotspots()) ids.add("hotspot");
+        if (w.hasReefs()) ids.add("atoll");
+        if (w.hasSprings()) ids.add("yellowstone");
         return ids;
+    }
+
+    /**
+     * Things of this kind whose centre lies in the square: {x, z, radius} each. Hotspot islands count once
+     * they stand above the sea; "atoll" is a ring of reef left by a sunken island.
+     */
+    private static List<double[]> candidates(GeoWorld w, String id, double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> out = new ArrayList<>();
+        switch (id) {
+            case "volcano", "caldera" -> {
+                for (Stratovolcano.Cone v : w.volcanoes(minX, minZ, maxX, maxZ))
+                    if (id.equals("volcano") || v.caldera() != null) out.add(new double[]{v.x(), v.z(), v.radius()});
+            }
+            case GeoWorld.SALT_FLAT -> out.addAll(w.saltFlats(minX, minZ, maxX, maxZ));
+            case "hotspot", "atoll" -> {
+                double sea = w.settings().seaLevel();
+                for (Hotspot.Island i : w.hotspotIslands(minX, minZ, maxX, maxZ)) {
+                    if (id.equals("hotspot") ? i.top() > sea : i.reef() == Hotspot.ATOLL_REEF)
+                        out.add(new double[]{i.x(), i.z(), id.equals("atoll") ? i.ring() : i.radius()});
+                }
+            }
+            case "yellowstone" -> out.addAll(w.yellowstones(minX, minZ, maxX, maxZ));
+            default -> {
+                for (Site s : w.landforms().sites(id, minX, minZ, maxX, maxZ)) out.add(new double[]{s.x(), s.z(), s.radius()});
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ info
@@ -160,21 +205,39 @@ public final class GeoCommand {
             ctx.getSource().sendFailure(Component.literal("このワールドに無い地形です：" + id + "（探せるもの：" + String.join("、", locatable(w)) + "）"));
             return 0;
         }
-        var p = ctx.getSource().getPosition();
-        double px = p.x, pz = p.z;
-        for (double h : SEARCH) {
+        CommandSourceStack src = ctx.getSource();
+        var p = src.getPosition();
+        if (!id.equals(GeoWorld.SALT_FLAT)) return report(src, search(w, id, p.x, p.z, SEARCH));
+        // salt flats take seconds: off the server thread, the answer comes when it is found
+        src.sendSuccess(() -> Component.literal("塩原を探しています（数秒〜数十秒かかります）").withStyle(ChatFormatting.GRAY), false);
+        SLOW.execute(() -> {
+            Found r;
+            try {
+                r = search(w, id, p.x, p.z, SEARCH_SALT);
+            } catch (RuntimeException e) {
+                r = new Found(Component.literal("塩原を探せませんでした：" + e), false, 0);
+            }
+            Found done = r;
+            LOGGER.info("/geo locate {} at ({}, {}): {}", id, (int) p.x, (int) p.z, r.message().getString());
+            src.getServer().execute(() -> report(src, done));
+        });
+        return 1;
+    }
+
+    private record Found(Component message, boolean ok, int distance) {}
+
+    private static int report(CommandSourceStack src, Found r) {
+        if (r.ok()) src.sendSuccess(r::message, false);
+        else src.sendFailure(r.message());
+        return r.ok() ? r.distance() : 0;
+    }
+
+    private static Found search(GeoWorld w, String id, double px, double pz, double[] search) {
+        for (double h : search) {
             double bestD = Double.MAX_VALUE, bx = 0, bz = 0, br = 0;
-            if (id.equals("volcano") || id.equals("caldera")) {
-                for (Stratovolcano.Cone v : w.volcanoes(px - h, pz - h, px + h, pz + h)) {
-                    if (id.equals("caldera") && v.caldera() == null) continue;
-                    double d = Math.hypot(v.x() - px, v.z() - pz);
-                    if (d < bestD) { bestD = d; bx = v.x(); bz = v.z(); br = v.radius(); }
-                }
-            } else {
-                for (Site s : w.landforms().sites(id, px - h, pz - h, px + h, pz + h)) {
-                    double d = Math.hypot(s.x() - px, s.z() - pz);
-                    if (d < bestD) { bestD = d; bx = s.x(); bz = s.z(); br = s.radius(); }
-                }
+            for (double[] c : candidates(w, id, px - h, pz - h, px + h, pz + h)) {
+                double d = Math.hypot(c[0] - px, c[1] - pz);
+                if (d < bestD) { bestD = d; bx = c[0]; bz = c[1]; br = c[2]; }
             }
             // a site in the square may still be farther than one just outside it: only accept what lies within h
             if (bestD <= h) {
@@ -185,11 +248,9 @@ public final class GeoCommand {
                                 .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + ix + " " + y + " " + iz)));
                 Component msg = Component.literal(id + " の中心 ").append(coords)
                         .append(Component.literal(f("（%.0f ブロック先、半径 %.0f）", bestD, br)));
-                ctx.getSource().sendSuccess(() -> msg, false);
-                return (int) Math.min(Integer.MAX_VALUE, bestD);
+                return new Found(msg, true, (int) Math.min(Integer.MAX_VALUE, bestD));
             }
         }
-        ctx.getSource().sendFailure(Component.literal(f("%.0f ブロック以内に %s は見つかりませんでした", SEARCH[SEARCH.length - 1], id)));
-        return 0;
+        return new Found(Component.literal(f("%.0f ブロック以内に %s は見つかりませんでした", search[search.length - 1], id)), false, 0);
     }
 }

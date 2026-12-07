@@ -40,7 +40,8 @@ import java.util.TreeMap;
  *
  * The world creation screen (GeoSettingsScreen) leaves its choice here as pending; the next new world without
  * a file takes it instead of the defaults. It is dropped when the player leaves the creation screen without
- * making a world (GeoClientEvents), so that it cannot reach a world made later.
+ * making a world (GeoClientEvents), so that it cannot reach a world made later. "Re-Create" puts the old
+ * world's settings there (pendingFromWorld), so the new world gets the same terrain.
  */
 public final class GeoConfigStore {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -66,6 +67,30 @@ public final class GeoConfigStore {
     }
 
     public static void clearPending() { pending = null; }
+
+    /**
+     * "Re-Create" of a world (docs/BUGS.md L-13): its terrain settings become pending, so that the new world
+     * gets the same terrain as the old one and the creation screen starts from them. A world without the file
+     * is older than it: GeoConfig.legacy() cannot be written as a file (its marginCells and cutLoops are outside
+     * what a file holds), so that new world starts from the defaults, as does one whose file cannot be used.
+     */
+    public static void pendingFromWorld(Path worldRoot) {
+        Path file = worldRoot.resolve("pochimod").resolve("geo.json");
+        pending = null;
+        if (!Files.exists(file)) {
+            LOGGER.info("Re-created world: the old world has no {}, the new one starts from the defaults", file);
+            return;
+        }
+        try {
+            Stored stored = parse(file);
+            if (stored.format != FORMAT) throw new IllegalArgumentException("formatVersion " + stored.format + " is not supported");
+            setPending(new Pending(stored.parameters, stored.landforms));
+            LOGGER.info("Re-created world: terrain settings from {}", file);
+        } catch (IOException | RuntimeException e) {
+            pending = null;
+            LOGGER.warn("Re-created world: cannot use the terrain settings in {}, the defaults are used: {}", file, e.getMessage());
+        }
+    }
 
     private GeoConfigStore() {}
 
@@ -118,8 +143,7 @@ public final class GeoConfigStore {
     private static GeoConfig read(Path file, boolean existing) {
         Stored stored;
         try {
-            JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-            stored = Stored.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+            stored = parse(file);
         } catch (IOException | JsonParseException e) {
             throw refuse(file, List.of(String.valueOf(e.getMessage())), e);
         }
@@ -136,6 +160,11 @@ public final class GeoConfigStore {
         else if (stored.created != Stored.checksum(stored.parameters, stored.landforms))
             LOGGER.warn("{} was changed after the world was created: new chunks will not fit the existing ones", file);
         return config;
+    }
+
+    private static Stored parse(Path file) throws IOException {
+        JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+        return Stored.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
     }
 
     private static IllegalStateException refuse(Path file, List<String> problems, Throwable cause) {

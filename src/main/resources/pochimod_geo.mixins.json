@@ -9,6 +9,9 @@
     "RandomStateMixin",
     "StructureMixin"
   ],
+  "client": [
+    "client.WorldListEntryMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

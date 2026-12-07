@@ -1,6 +1,7 @@
 package pochimod.tool;
 
 import pochimod.geo.config.GeoConfig;
+import pochimod.geo.config.GeoPresets;
 import pochimod.geo.river.RiverField;
 import pochimod.geo.river.TerrainColumn;
 import pochimod.geo.world.GeoColumn;
@@ -30,13 +31,19 @@ import java.util.Locale;
  *  19. see ReefChecks
  *  20. see YellowstoneChecks
  *
- * Usage: java -cp build pochimod.tool.McSimTest [seed]
+ * Usage: java -cp build pochimod.tool.McSimTest [seed [preset]]
+ *   preset: an index in GeoPresets.PRESETS (docs/BUGS.md L-15). Checks 1-5 run on that preset's world and
+ *   15 checks its values; the landform checks (6-20) build their own worlds from the defaults and are skipped.
  */
 public final class McSimTest {
     private static final int WIDEST = 64;
     public static void main(String[] args) {
         long seed = args.length > 0 ? Long.parseLong(args[0]) : 19980907L;
-        GeoWorld w = GeoWorld.of(seed, GeoConfig.defaults());
+        int preset = args.length > 1 ? Integer.parseInt(args[1]) : -1;
+        GeoConfig config = preset < 0 ? GeoConfig.defaults()
+                : GeoConfig.of(GeoPresets.values(GeoPresets.PRESETS.get(preset)), GeoConfig.defaults().landforms());
+        if (preset >= 0) System.out.println("preset " + preset + " " + GeoPresets.PRESETS.get(preset).name() + ": " + GeoPresets.values(GeoPresets.PRESETS.get(preset)));
+        GeoWorld w = GeoWorld.of(seed, config);
         int fails = 0;
 
         // ---------------------------------------------------------------- 1. region seams
@@ -136,21 +143,23 @@ public final class McSimTest {
         System.out.println("5. channel depth (max found / expected):" + sb + (badDepth > 0 ? "  -> " + badDepth + " widths too shallow" : ""));
         if (badDepth > 0) fails++;
 
-        fails += FoundationChecks.run(seed);
-        fails += WulingyuanChecks.run(seed);
-        fails += VolcanoChecks.run(seed);
-        fails += SaltChecks.run(seed);
-        fails += CaveChecks.run(seed);
-        fails += HotspotChecks.run(seed);
-        fails += TrenchChecks.run(seed);
-        fails += FaultChecks.run(seed);
-        fails += AgeChecks.run(seed);
-        fails += CratonChecks.run(seed);
-        fails += ReefChecks.run(seed);
-        fails += YellowstoneChecks.run(seed);
-        // a new world writes the defaults, and opening it again checks them: they must be within their ranges
-        var bad = pochimod.geo.config.GeoConfig.problems(pochimod.geo.config.GeoConfig.defaults().values());
-        System.out.println("15. defaults within their ranges: " + (bad.isEmpty() ? "yes" : bad));
+        if (preset < 0) {
+            fails += FoundationChecks.run(seed);
+            fails += WulingyuanChecks.run(seed);
+            fails += VolcanoChecks.run(seed);
+            fails += SaltChecks.run(seed);
+            fails += CaveChecks.run(seed);
+            fails += HotspotChecks.run(seed);
+            fails += TrenchChecks.run(seed);
+            fails += FaultChecks.run(seed);
+            fails += AgeChecks.run(seed);
+            fails += CratonChecks.run(seed);
+            fails += ReefChecks.run(seed);
+            fails += YellowstoneChecks.run(seed);
+        }
+        // a new world writes its values, and opening it again checks them: they must be within their ranges
+        var bad = GeoConfig.problems(config.values());
+        System.out.println("15. " + (preset < 0 ? "defaults" : "preset values") + " within their ranges: " + (bad.isEmpty() ? "yes" : bad));
         if (!bad.isEmpty()) fails++;
 
         System.out.println(fails == 0 ? "ALL CHECKS PASSED" : ("FAILED CHECKS: " + fails));

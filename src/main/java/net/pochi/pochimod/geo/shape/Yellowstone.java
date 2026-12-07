@@ -78,6 +78,23 @@ public final class Yellowstone implements ShapeModule {
         return new Plume(x, z, ux, uz, at.y(), Noise.hash(salt + 3, cx, cz));
     }
 
+    /** Plumes whose centre lies in the area (for /geo locate). */
+    public List<Plume> plumes(double minX, double minZ, double maxX, double maxZ) {
+        List<Plume> out = new ArrayList<>();
+        for (long cz = (long) Math.floor(minZ / CELL); cz <= (long) Math.floor(maxZ / CELL); cz++)
+            for (long cx = (long) Math.floor(minX / CELL); cx <= (long) Math.floor(maxX / CELL); cx++) {
+                Plume p = plume(cx, cz);
+                if (p != null && p.x >= minX && p.x < maxX && p.z >= minZ && p.z < maxZ) out.add(p);
+            }
+        return out;
+    }
+
+    /** The centre of the young caldera over a plume: a little behind it, against the plate's motion. */
+    public double[] calderaCentre(Plume p) {
+        double back = 0.2 * set.calderaLong();
+        return new double[]{p.x - back * p.ux, p.z - back * p.uz, set.calderaLong()};
+    }
+
     /** Every plume whose plateau or plain may reach (x, z). */
     public List<Plume> plumesNear(double x, double z) {
         double reach = Math.max(set.swell(), set.track() + set.trackWidth() * 2);

@@ -1,12 +1,17 @@
 package net.pochi.pochimod.geo.mc.mixin;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,7 +47,27 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         if (world == null) return;
         GeoLandformPlacer.trim(chunk, world);
         var registry = region.registryAccess().lookupOrThrow(Registries.BIOME);
-        java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> byModule = new java.util.HashMap<>();
+        if (!world.biomesFirst()) surfaceBiomes(registry, chunk, world);
+        registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));   // needs the caves' blocks
+        GeoWaterPlacer.place(chunk, world);
+    }
+
+    /**
+     * New worlds (landforms "biomes_first"): the biomes of landforms, reefs and the retired zhangjia biome are
+     * set as soon as the chunk has its biomes. The surface rules of a chunk also read the biomes of its
+     * neighbours; set only before each chunk's own surface, those were still the vanilla ones at chunk borders.
+     */
+    @Inject(method = "doCreateBiomes", at = @At("RETURN"), require = 1)
+    private void pochimod$biomesFirst(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk,
+                                      CallbackInfo ci) {
+        GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
+        if (world == null || !world.biomesFirst()) return;
+        surfaceBiomes(structures.registryAccess().lookupOrThrow(Registries.BIOME), chunk, world);
+    }
+
+    /** The biomes that follow the terrain at the surface: landforms, reef seas, the retired zhangjia biome. */
+    private static void surfaceBiomes(HolderLookup.RegistryLookup<Biome> registry, ChunkAccess chunk, GeoWorld world) {
+        java.util.Map<String, Holder<Biome>> byModule = new java.util.HashMap<>();
         registry.get(ModBiomes.WULINGYUAN).ifPresent(b -> byModule.put(GeoLandformPlacer.WULINGYUAN, b));
         registry.get(ModBiomes.TOWER_KARST).ifPresent(b -> byModule.put(GeoLandformPlacer.TOWER_KARST, b));
         registry.get(ModBiomes.TEPUI).ifPresent(b -> byModule.put(GeoLandformPlacer.TEPUI, b));
@@ -51,22 +76,20 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.PAMUKKALE).ifPresent(b -> byModule.put(GeoLandformPlacer.PAMUKKALE, b));
         registry.get(ModBiomes.SALT_FLAT).ifPresent(b -> byModule.put(GeoLandformPlacer.SALT_FLAT, b));
         registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
-        registry.get(net.minecraft.world.level.biome.Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.MESA, b));
+        registry.get(Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.MESA, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
-        registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));
         if (world.reefSea()) {
-            var warm = registry.get(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
-            var luke = registry.get(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN);
-            var deep = registry.get(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
+            var warm = registry.get(Biomes.WARM_OCEAN);
+            var luke = registry.get(Biomes.LUKEWARM_OCEAN);
+            var deep = registry.get(Biomes.DEEP_LUKEWARM_OCEAN);
             if (warm.isPresent() && luke.isPresent() && deep.isPresent())
                 GeoReefPlacer.biomes(chunk, world, warm.get(), luke.get(), deep.get());
         }
         if (world.noZhangjia()) {
             var old = registry.get(ModBiomes.ZHANGJAI_BIOME);
-            var jungle = registry.get(net.minecraft.world.level.biome.Biomes.JUNGLE);
+            var jungle = registry.get(Biomes.JUNGLE);
             if (old.isPresent() && jungle.isPresent()) GeoLandformPlacer.retire(chunk, old.get(), jungle.get());
         }
-        GeoWaterPlacer.place(chunk, world);
     }
 
     @Inject(

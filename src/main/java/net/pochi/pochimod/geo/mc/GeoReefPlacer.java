@@ -57,7 +57,7 @@ public final class GeoReefPlacer {
         }
         if (!any) return;
         BiomeResolver swap = (qx, qy, qz, sampler) -> {
-            Holder<Biome> b = chunk.getNoiseBiome(qx, qy, qz);
+            Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, qx, qy, qz);
             int k = zone[(qx - qx0) + 4 * (qz - qz0)];
             if (k == 0 || !b.is(BiomeTags.IS_OCEAN) || b.is(Biomes.WARM_OCEAN)) return b;
             if (k == 2) return warm;

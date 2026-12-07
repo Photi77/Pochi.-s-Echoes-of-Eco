@@ -284,8 +284,24 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String CLIMATE_BIOMES = "climate_biomes";
     /** See landforms: no structures above ground (villages, outposts, temples) start inside a landform site. */
     public static final String NO_SITE_STRUCTURES = "no_site_structures";
+    /**
+     * Landform biomes are set when the chunk's biomes are made, not right before its surface: the surface rules
+     * blend in the biomes of the neighbouring chunks, which were still the vanilla ones at chunk borders
+     * (grass in lines across the badlands of a mesa, docs/BUGS.md L-17). New worlds.
+     */
+    public static final String BIOMES_FIRST = "biomes_first";
+    /**
+     * In the sea, nothing solid between the floor and the surface: the vanilla aquifer walled off shallow
+     * shelves (floor less than 8 below the sea), where it picks a water level of its own (docs/BUGS.md L-18).
+     */
+    public static final String NO_SEA_BARRIER = "no_sea_barrier";
+    /** Low ground is coast (beach biomes) only near the sea, not behind a coastal ridge (docs/BUGS.md L-19). */
+    public static final String BEACH_NEAR_SEA = "beach_near_sea";
 
-    /** New worlds. */
+    /**
+     * New worlds. The mesa (Monument Valley) is not among them since 2026-12-07: the vanilla badlands were found
+     * to be enough. It can still be chosen on the creation screen, and worlds made with it keep it.
+     */
     public static GeoConfig defaults() {
         return new GeoConfig(GeoSettings.defaults(0), RiverSettings.defaults(), WulingyuanSettings.defaults(),
                 StratovolcanoSettings.defaults(), CalderaSettings.defaults(), TowerKarstSettings.defaults(),
@@ -303,7 +319,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),
                         Map.entry("yellowstone", Frequency.NORMAL), Map.entry(REEF_SEA, Frequency.NORMAL),
                         Map.entry(PIT_LAVA, Frequency.NORMAL), Map.entry(CLIMATE_BIOMES, Frequency.NORMAL),
-                        Map.entry("mesa", Frequency.NORMAL), Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL))));
+                        Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL),
+                        Map.entry(BIOMES_FIRST, Frequency.NORMAL),
+                        Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

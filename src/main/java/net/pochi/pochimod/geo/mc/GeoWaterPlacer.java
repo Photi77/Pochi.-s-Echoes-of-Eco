@@ -63,10 +63,16 @@ public final class GeoWaterPlacer {
 
         private void fill(WaterPlan plan, int lx, int lz) {
             boolean replaceGround = shape && plan.kind() != TerrainColumn.Kind.OCEAN;
+            // the aquifer may wall off a shallow sea; above the floor (and any landform on it) it is sea again
+            int seaFrom = Integer.MAX_VALUE;
+            if (shape && !replaceGround && world.noSeaBarrier()) {
+                ChunkPos cp = chunk.getPos();
+                seaFrom = (int) Math.floor(world.column(cp.getMinBlockX() + lx, cp.getMinBlockZ() + lz).surfaceY()) + 1;
+            }
             for (int y = plan.fillFrom(); y <= plan.fillTo(); y++) {
                 BlockState s = get(lx, y, lz);
                 if (s == null || s.is(Blocks.BEDROCK) || s == WATER) continue;
-                if (replaceGround || s.isAir()) set(lx, y, lz, WATER);
+                if (replaceGround || s.isAir() || y >= seaFrom) set(lx, y, lz, WATER);
             }
         }
 

@@ -135,6 +135,17 @@ public final class Hotspot implements ShapeModule {
     /** Whether old islands in warm water have coral reefs in this world. */
     public boolean reefs() { return atolls; }
 
+    /** Islands and seamounts whose centre lies in the area (for /geo locate). */
+    public List<Island> islands(double minX, double minZ, double maxX, double maxZ) {
+        double reach = set.spacing() * set.islands() * 1.2;          // a chain runs this far from its plume
+        List<Island> found = new ArrayList<>();
+        for (long cz = (long) Math.floor((minZ - reach) / CELL); cz <= (long) Math.floor((maxZ + reach) / CELL); cz++)
+            for (long cx = (long) Math.floor((minX - reach) / CELL); cx <= (long) Math.floor((maxX + reach) / CELL); cx++)
+                for (Island i : chain(cx, cz))
+                    if (i.x >= minX && i.x < maxX && i.z >= minZ && i.z < maxZ) found.add(i);
+        return found;
+    }
+
     /** Every island whose foot may reach (x, z). */
     public List<Island> islandsNear(double x, double z) {
         double reach = set.spacing() * set.islands() * 1.2 + set.radiusMax() * 1.5;

@@ -169,9 +169,19 @@ public final class GeoLandformPlacer {
         if (!any) return;
         BiomeResolver keep = (qx, qy, qz, sampler) -> {
             int i = (qx - qx0) + 4 * (qz - qz0);
-            return qy >= from[i] ? which[i] : chunk.getNoiseBiome(qx, qy, qz);
+            return qy >= from[i] ? which[i] : storedBiome(chunk, qx, qy, qz);
         };
         chunk.fillBiomesFromNoise(keep, null);
+    }
+
+    /**
+     * The biome stored in the chunk, read as ChunkAccess.getNoiseBiome does but without the check of a proto
+     * chunk that its biome step is over: with "biomes_first" the biomes are changed at the end of that step.
+     */
+    public static Holder<Biome> storedBiome(ChunkAccess chunk, int qx, int qy, int qz) {
+        int min = QuartPos.fromBlock(chunk.getMinY());
+        int y = net.minecraft.util.Mth.clamp(qy, min, min + QuartPos.fromBlock(chunk.getHeight()) - 1);
+        return chunk.getSection(chunk.getSectionIndex(QuartPos.toBlock(y))).getNoiseBiome(qx & 3, y & 3, qz & 3);
     }
 
     /**
@@ -187,7 +197,7 @@ public final class GeoLandformPlacer {
         }
         if (!any) return;
         BiomeResolver swap = (qx, qy, qz, sampler) -> {
-            Holder<Biome> b = chunk.getNoiseBiome(qx, qy, qz);
+            Holder<Biome> b = storedBiome(chunk, qx, qy, qz);
             return b.equals(old) ? jungle : b;
         };
         chunk.fillBiomesFromNoise(swap, null);

@@ -69,6 +69,9 @@ public final class GeoWorld {
     private final boolean pitLava;
     private final boolean climateBiomes;
     private final boolean noSiteStructures;
+    private final boolean biomesFirst;
+    private final boolean noSeaBarrier;
+    private final boolean beachNearSea;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -98,6 +101,9 @@ public final class GeoWorld {
         this.pitLava = config.landforms().getOrDefault(GeoConfig.PIT_LAVA, Frequency.NONE) != Frequency.NONE;
         this.climateBiomes = config.landforms().getOrDefault(GeoConfig.CLIMATE_BIOMES, Frequency.NONE) != Frequency.NONE;
         this.noSiteStructures = config.landforms().getOrDefault(GeoConfig.NO_SITE_STRUCTURES, Frequency.NONE) != Frequency.NONE;
+        this.biomesFirst = config.landforms().getOrDefault(GeoConfig.BIOMES_FIRST, Frequency.NONE) != Frequency.NONE;
+        this.noSeaBarrier = config.landforms().getOrDefault(GeoConfig.NO_SEA_BARRIER, Frequency.NONE) != Frequency.NONE;
+        this.beachNearSea = config.landforms().getOrDefault(GeoConfig.BEACH_NEAR_SEA, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -172,6 +178,12 @@ public final class GeoWorld {
     /** Whether structures above ground are kept out of landform sites (new worlds). */
     public boolean noSiteStructures() { return noSiteStructures; }
 
+    /** Whether landform biomes are set with the chunk's biomes, before any surface is built (new worlds). */
+    public boolean biomesFirst() { return biomesFirst; }
+
+    /** Whether the sea is kept clear of the aquifer's walls (new worlds). */
+    public boolean noSeaBarrier() { return noSeaBarrier; }
+
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {
         return climateBiomes ? ClimateBiomes.temperature(climate, x, z, vanilla) : vanilla;
@@ -214,6 +226,60 @@ public final class GeoWorld {
         return found;
     }
 
+    /** Whether this world has salt flats. */
+    public boolean hasSaltFlats() { return salt != null; }
+
+    /** Whether this world has hotspots under the oceans. */
+    public boolean hasHotspots() {
+        for (ShapeModule m : shapes) if (m instanceof Hotspot) return true;
+        return false;
+    }
+
+    /** Hotspot islands and seamounts whose centre lies in the area. */
+    public List<Hotspot.Island> hotspotIslands(double minX, double minZ, double maxX, double maxZ) {
+        List<Hotspot.Island> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes) if (m instanceof Hotspot h) found.addAll(h.islands(minX, minZ, maxX, maxZ));
+        return found;
+    }
+
+    /** Young calderas of hotspots under continents whose plume lies in the area: {x, z, half length} each. */
+    public List<double[]> yellowstones(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Yellowstone y)
+                for (Yellowstone.Plume p : y.plumes(minX, minZ, maxX, maxZ)) found.add(y.calderaCentre(p));
+        return found;
+    }
+
+    /**
+     * Salt flats whose middle lies in the area: {x, z, radius} each, the mean of the lake's cells in the area
+     * and the radius of a disc of their size. The same rule as RiverField: a lake whose outlet is dry. Every
+     * routing cell of the area is read, so the drainage of the whole area is built: keep the area small.
+     */
+    public List<double[]> saltFlats(double minX, double minZ, double maxX, double maxZ) {
+        if (salt == null) return List.of();
+        int C = net.settings().cellSize();
+        java.util.Map<Long, Boolean> dry = new java.util.HashMap<>();
+        java.util.Map<Long, double[]> lakes = new java.util.HashMap<>();
+        for (int gz = net.cellZ(minZ); gz <= net.cellZ(maxZ); gz++)
+            for (int gx = net.cellX(minX); gx <= net.cellX(maxX); gx++) {
+                if (net.isOcean(gx, gz) || Double.isNaN(net.lakeLevel(gx, gz))) continue;
+                int[] o = net.lakeOutlet(gx, gz);
+                long k = ((long) o[0] << 32) ^ (o[1] & 0xffffffffL);
+                if (!dry.computeIfAbsent(k, key -> salt.dry((o[0] + 0.5) * C, (o[1] + 0.5) * C))) continue;
+                double[] a = lakes.computeIfAbsent(k, key -> new double[3]);
+                a[0] += (gx + 0.5) * C;
+                a[1] += (gz + 0.5) * C;
+                a[2]++;
+            }
+        List<double[]> found = new java.util.ArrayList<>();
+        for (double[] a : lakes.values()) {
+            double x = a[0] / a[2], z = a[1] / a[2];
+            if (x >= minX && x < maxX && z >= minZ && z < maxZ) found.add(new double[]{x, z, C * Math.sqrt(a[2] / Math.PI)});
+        }
+        return found;
+    }
+
     // ------------------------------------------------------------------ columns
 
     /** Column at block (x, z). Values are for the block centre. */
@@ -231,7 +297,7 @@ public final class GeoWorld {
         double cx = x + 0.5, cz = z + 0.5;
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region(x, z).column(cx, cz, s.y());
-        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s), erosion(t, s), ridges(t, s, cx, cz));
+        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s), ridges(t, s, cx, cz));
     }
 
     private RiverField region(int x, int z) {
@@ -255,7 +321,7 @@ public final class GeoWorld {
     // ------------------------------------------------------------------ biome parameters
 
     /** Ocean depth -> deep/ocean continentalness; land -> coast..far inland by crust. */
-    private double continents(TerrainColumn t, GeoSample s) {
+    private double continents(TerrainColumn t, GeoSample s, double cx, double cz) {
         if (t.kind() == TerrainColumn.Kind.OCEAN) {
             double depth = clamp((gs.seaLevel() - t.terrainY()) / gs.oceanDepth(), 0, 1);
             return -0.2 - 0.85 * Math.sqrt(depth);                 // -0.2 (shallow) .. -1.05 (deep)
@@ -263,7 +329,27 @@ public final class GeoWorld {
         double inland = -0.16 + 1.16 * Noise.smoothstep(0, 0.6, s.crust());   // -0.16 (beach band) .. 1.0
         // only low ground is coast (below -0.11): no beaches up a steep shore, crossing about 10 blocks up
         double high = -0.16 + 0.1 * Noise.smoothstep(6, 14, t.terrainY() - gs.seaLevel());
-        return Math.max(inland, high);
+        double c = Math.max(inland, high);
+        // and only near the sea: low ground behind a coastal ridge is no beach (new worlds)
+        if (beachNearSea && c < -0.11) c = Math.max(c, -0.16 + 0.1 * Noise.smoothstep(SHORE_NEAR, SHORE_FAR, seaDistance(cx, cz)));
+        return c;
+    }
+
+    /** Low land this near the sea (blocks) is coast; from SHORE_FAR on it is inland. */
+    private static final double SHORE_NEAR = 64, SHORE_FAR = 128;
+
+    /** Distance to the centre of the nearest ocean routing cell, up to a little past SHORE_FAR. */
+    private double seaDistance(double x, double z) {
+        int C = net.settings().cellSize();
+        int gx = net.cellX(x), gz = net.cellZ(z), r = (int) Math.ceil(SHORE_FAR / C) + 1;
+        double best = SHORE_FAR + C;
+        for (int dz = -r; dz <= r; dz++)
+            for (int dx = -r; dx <= r; dx++) {
+                if (!net.isOcean(gx + dx, gz + dz)) continue;
+                double d = Math.hypot((gx + dx + 0.5) * C - x, (gz + dz + 0.5) * C - z);
+                if (d < best) best = d;
+            }
+        return best;
     }
 
     /** Mountains (tectonic uplift or high ground) -> low erosion; plains -> high erosion. */
