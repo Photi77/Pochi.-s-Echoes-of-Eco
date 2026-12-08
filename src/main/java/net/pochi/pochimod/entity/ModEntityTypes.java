@@ -18,260 +18,260 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<SparrowEntity>> SPARROW =
             ENTITY_TYPES.register("sparrow",
                     key -> EntityType.Builder.of(SparrowEntity::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.35F, 0.35F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DeerEntity>> DEER =
             ENTITY_TYPES.register("deer",
                     key -> EntityType.Builder.of(DeerEntity::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(1F, 1.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DoeEntity>> DOE =
             ENTITY_TYPES.register("doe",
                     key -> EntityType.Builder.of(DoeEntity::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.2f)
+                            .sized(0.9F, 1.5F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Sakaban>> SAKABAN =
             ENTITY_TYPES.register("sakaban",
                     key -> EntityType.Builder.of(Sakaban::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.5F, 0.3F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Cicada>> CICADA =
             ENTITY_TYPES.register("cicada",
                     key -> EntityType.Builder.of(Cicada::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.35F, 0.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Dragonfly>> DRAGONFLY =
             ENTITY_TYPES.register("dragonfly",
                     key -> EntityType.Builder.of(Dragonfly::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.5F, 0.25F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Butterfly>> BUTTERFLY =
             ENTITY_TYPES.register("butterfly",
                     key -> EntityType.Builder.of(Butterfly::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<LongTailTit>> LONG_TIT =
             ENTITY_TYPES.register("long_tit",
                     key -> EntityType.Builder.of(LongTailTit::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.3F, 0.3F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Seal>> SEAL =
             ENTITY_TYPES.register("seal",
                     key -> EntityType.Builder.of(Seal::new, MobCategory.CREATURE)
-                            .sized(0.9F, 0.6F)
+                            .sized(0.9F, 0.5F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<HermitCrab>> HERMIT_CRAB =
             ENTITY_TYPES.register("hermit_crab",
                     key -> EntityType.Builder.of(HermitCrab::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.45F, 0.35F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MiniHipo>> MINI_HIPO =
             ENTITY_TYPES.register("mini_hipo",
                     key -> EntityType.Builder.of(MiniHipo::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(1F, 0.95F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Mongoose>> MONGOOSE =
             ENTITY_TYPES.register("mongoose",
                     key -> EntityType.Builder.of(Mongoose::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.5F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Ant>> ANT =
             ENTITY_TYPES.register("ant",
                     key -> EntityType.Builder.of(Ant::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.25F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Etupirka>> ETUPIRKA =
             ENTITY_TYPES.register("etupirka",
                     key -> EntityType.Builder.of(Etupirka::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.45F, 0.65F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Snake>> SNAKE =
             ENTITY_TYPES.register("snake",
                     key -> EntityType.Builder.of(Snake::new, MobCategory.CREATURE)
-                            .sized(0.5F, 0.5F)
+                            .sized(0.6F, 0.25F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Peacock>> PEACOCK =
             ENTITY_TYPES.register("peacock",
                     key -> EntityType.Builder.of(Peacock::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.7F, 1.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BurrowingOwl>> BURROWING_OWL =
             ENTITY_TYPES.register("burrowing_owl",
                     key -> EntityType.Builder.of(BurrowingOwl::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.35F, 0.55F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Folivore>> FOLIVORE =
             ENTITY_TYPES.register("folivore",
                     key -> EntityType.Builder.of(Folivore::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.5F, 0.9F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GiantOtter>> GIANT_OTTER =
             ENTITY_TYPES.register("giant_otter",
                     key -> EntityType.Builder.of(GiantOtter::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.7F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GuyanaRupicola>> GUYANA_RUPICOLA =
             ENTITY_TYPES.register("guyana_rupicola",
                     key -> EntityType.Builder.of(GuyanaRupicola::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.4F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<HarpyEagle>> HARPY_EAGLE =
             ENTITY_TYPES.register("harpy_eagle",
                     key -> EntityType.Builder.of(HarpyEagle::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.7F, 1F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MuskCat>> MUSK_CAT =
             ENTITY_TYPES.register("musk_cat",
                     key -> EntityType.Builder.of(MuskCat::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.6F, 0.5F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Perisso>> PERISSO =
             ENTITY_TYPES.register("perisso",
                     key -> EntityType.Builder.of(Perisso::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.5F, 0.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Ratel>> RATEL =
             ENTITY_TYPES.register("ratel",
                     key -> EntityType.Builder.of(Ratel::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.6F, 0.45F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Wombat>> WOMBAT =
             ENTITY_TYPES.register("wombat",
                     key -> EntityType.Builder.of(Wombat::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.7F, 0.65F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Beaver>> BEAVER =
             ENTITY_TYPES.register("beaver",
                     key -> EntityType.Builder.of(Beaver::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.6F, 0.5F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<HammerHeadShark>> HAMMER_HEAD =
             ENTITY_TYPES.register("hammer_head",
                     key -> EntityType.Builder.of(HammerHeadShark::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(1.6F, 1.1F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<LeafySeaDragon>> LEAFY_SEA =
             ENTITY_TYPES.register("leafy_sea",
                     key -> EntityType.Builder.of(LeafySeaDragon::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.5F, 0.55F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Kiwi>> KIWI =
             ENTITY_TYPES.register("kiwi",
                     key -> EntityType.Builder.of(Kiwi::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.5F, 0.65F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RockPenguin>> ROCK_PENGUIN =
             ENTITY_TYPES.register("rock_penguin",
                     key -> EntityType.Builder.of(RockPenguin::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.45F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Skunk>> SKUNK =
             ENTITY_TYPES.register("skunk",
                     key -> EntityType.Builder.of(Skunk::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.55F, 0.65F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Sturgeon>> STURGEON =
             ENTITY_TYPES.register("sturgeon",
                     key -> EntityType.Builder.of(Sturgeon::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(1F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Quokka>> QUOKKA =
             ENTITY_TYPES.register("quokka",
                     key -> EntityType.Builder.of(Quokka::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.5F, 0.8F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WoodPecker>> WOOD_PECKER =
             ENTITY_TYPES.register("wood_pecker",
                     key -> EntityType.Builder.of(WoodPecker::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.35F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
 
     public static final DeferredHolder<EntityType<?>, EntityType<Felis>> FELIS =
             ENTITY_TYPES.register("felis",
                     key -> EntityType.Builder.of(Felis::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.55F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FruitFly>> FRUIT_FLY =
             ENTITY_TYPES.register("fruit_fly",
                     key -> EntityType.Builder.of(FruitFly::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.3F, 0.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Indicatoridae>> INDICATOR_IDAE =
             ENTITY_TYPES.register("indicator_idae",
                     key -> EntityType.Builder.of(Indicatoridae::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.35F, 0.35F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MantisShrimp>> MANTIS_SHRIMP =
             ENTITY_TYPES.register("mantis_shrimp",
                     key -> EntityType.Builder.of(MantisShrimp::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.45F, 0.3F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Meerkat>> MEERKAT =
             ENTITY_TYPES.register("meerkat",
                     key -> EntityType.Builder.of(Meerkat::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.45F, 0.35F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<PallasCat>> PALLAS_CAT =
             ENTITY_TYPES.register("pallas_cat",
                     key -> EntityType.Builder.of(PallasCat::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.6F, 0.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Pangolin>> PANGOLIN =
             ENTITY_TYPES.register("pangolin",
                     key -> EntityType.Builder.of(Pangolin::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.6F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Porcupine>> PORCUPINE =
             ENTITY_TYPES.register("porcupine",
                     key -> EntityType.Builder.of(Porcupine::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(0.7F, 0.65F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Tapir>> TAPIR =
             ENTITY_TYPES.register("tapir",
                     key -> EntityType.Builder.of(Tapir::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.0f)
+                            .sized(1F, 1.1F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
 
@@ -280,7 +280,7 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Betta>> BETTA =
             ENTITY_TYPES.register("betta",
                     key -> EntityType.Builder.of(Betta::new, MobCategory.CREATURE)
-                            .sized(0.6f, 1.8f)
+                            .sized(0.4F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<Albatross>> ALBATROSS =
@@ -292,7 +292,7 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<IberianPig>> IBERIAN_PIG =
             ENTITY_TYPES.register("iberian_pig",
                     key -> EntityType.Builder.of(IberianPig::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(0.9F, 0.85F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<Uguisu>> UGUISU =
@@ -304,7 +304,7 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Emu>> EMU =
             ENTITY_TYPES.register("emu",
                     key -> EntityType.Builder.of(Emu::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.8F, 1.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<GiantSalamander>> GIANT_SALAMANDER =
@@ -322,19 +322,19 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Capybara>> CAPYBARA =
             ENTITY_TYPES.register("capybara",
                     key -> EntityType.Builder.of(Capybara::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(0.8F, 0.8F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Chameleon>> CHAMELEON =
             ENTITY_TYPES.register("chameleon",
                     key -> EntityType.Builder.of(Chameleon::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.2f)
+                            .sized(0.45F, 0.35F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Platypus>> PLATYPUS =
             ENTITY_TYPES.register("platypus",
                     key -> EntityType.Builder.of(Platypus::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.55F, 0.25F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<Crow>> CROW =
@@ -352,7 +352,7 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Giraffe>> GIRAFFE =
             ENTITY_TYPES.register("giraffe",
                     key -> EntityType.Builder.of(Giraffe::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(1.2F, 3.9F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<KiwahiruStadium>> KIWAHIRU_STADIUM =
@@ -376,37 +376,37 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Clione>> CLIONE =
             ENTITY_TYPES.register("clione",
                     key -> EntityType.Builder.of(Clione::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.45F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SootyShearwater>> SOOTY_SHEARWATER =
             ENTITY_TYPES.register("sooty_shearwater",
                     key -> EntityType.Builder.of(SootyShearwater::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(0.45F, 0.45F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AsianBear>> ASIAN_BEAR =
             ENTITY_TYPES.register("asian_bear",
                     key -> EntityType.Builder.of(AsianBear::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.2f)
+                            .sized(1.2F, 1.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ElectricCatfish>> ELECTRIC_CATFISH =
             ENTITY_TYPES.register("electric_catfish",
                     key -> EntityType.Builder.of(ElectricCatfish::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.7F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FlowerMantis>> FLOWER_MANTIS =
             ENTITY_TYPES.register("flower_mantis",
                     key -> EntityType.Builder.of(FlowerMantis::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.4F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Cassowary>> CASSOWARY =
             ENTITY_TYPES.register("cassowary",
                     key -> EntityType.Builder.of(Cassowary::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.8F, 1.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<ScarletMacaw>> SCARLET_MACAW =
@@ -436,43 +436,43 @@ public class ModEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<AncientLizard>> ANCIENT_LIZARD =
             ENTITY_TYPES.register("ancient_lizard",
                     key -> EntityType.Builder.of(AncientLizard::new, MobCategory.CREATURE)
-                            .sized(1.0f, 1.5f)
+                            .sized(0.5F, 0.3F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Mole>> MOLE =
             ENTITY_TYPES.register("mole",
                     key -> EntityType.Builder.of(Mole::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.2f)
+                            .sized(0.45F, 0.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<UralOwl>> URAL_OWL =
             ENTITY_TYPES.register("ural_owl",
                     key -> EntityType.Builder.of(UralOwl::new, MobCategory.CREATURE)
-                            .sized(0.8f, 1.5f)
+                            .sized(0.55F, 0.85F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<LeopardGecko>> LEOPARD_GECKO =
             ENTITY_TYPES.register("leopard_gecko",
                     key -> EntityType.Builder.of(LeopardGecko::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.2F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Crocodile>> CROCODILE =
             ENTITY_TYPES.register("crocodile",
                     key -> EntityType.Builder.of(Crocodile::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(1.5F, 0.6F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Rhino>> RHINO =
             ENTITY_TYPES.register("rhino",
                     key -> EntityType.Builder.of(Rhino::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(1.6F, 1.7F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Squirrel>> SQUIRREL =
             ENTITY_TYPES.register("squirrel",
                     key -> EntityType.Builder.of(Squirrel::new, MobCategory.CREATURE)
-                            .sized(0.4f, 0.4f)
+                            .sized(0.4F, 0.5F)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Flamingo>> FLAMINGO =
