@@ -121,7 +121,7 @@ public class Capybara extends Animal {
         } else {
             f = 0.0F;
         }
-        this.walkAnimation.update(f, 0.2F, this.tickCount);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
