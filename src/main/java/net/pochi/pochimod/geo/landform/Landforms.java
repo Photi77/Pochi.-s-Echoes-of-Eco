@@ -29,7 +29,8 @@ public final class Landforms {
             // calderas are a share of the volcanoes: about 6 / 15 / 25 % for rare / normal / common
             double calderas = 0.25 * config.landforms().getOrDefault(Stratovolcano.CALDERA, Frequency.NONE).chance;
             out.add(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
-                    config.river()::breach));
+                    config.river()::breach,
+                    config.landforms().getOrDefault(Stratovolcano.RIM_PEAKS, Frequency.NONE) != Frequency.NONE));
         }
         // old continental interiors worn flat, before what stands on them
         if (config.landforms().getOrDefault(Craton.ID, Frequency.NONE) != Frequency.NONE) out.add(new Craton(new GeoMap(seeded), config.craton()));

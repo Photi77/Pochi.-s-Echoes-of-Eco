@@ -30,6 +30,9 @@ final class VolcanoView {
     static boolean calderas;
 
     static GeoConfig config(Frequency f) {
+        // -DrimPeaks: as new worlds, with peaks along the caldera rims
+        if (calderas && Boolean.getBoolean("rimPeaks"))
+            return GeoConfig.of(Map.of(), Map.of(Stratovolcano.ID, f, Stratovolcano.CALDERA, f, Stratovolcano.RIM_PEAKS, f));
         return GeoConfig.of(Map.of(), calderas ? Map.of(Stratovolcano.ID, f, Stratovolcano.CALDERA, f) : Map.of(Stratovolcano.ID, f));
     }
 

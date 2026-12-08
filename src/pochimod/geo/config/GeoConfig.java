@@ -19,6 +19,7 @@ import pochimod.geo.shape.YellowstoneSettings;
 import pochimod.geo.shape.HotspotSettings;
 import pochimod.geo.shape.PlateAgeSettings;
 import pochimod.geo.shape.TrenchSettings;
+import pochimod.geo.shape.Stratovolcano;
 import pochimod.geo.shape.StratovolcanoSettings;
 
 import java.util.ArrayList;
@@ -326,7 +327,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL),
                         Map.entry(BIOMES_FIRST, Frequency.NORMAL),
                         Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL),
-                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL))));
+                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL),
+                        Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

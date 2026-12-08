@@ -26,6 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Stratovolcano implements ShapeModule {
     public static final String ID = "stratovolcano";
     public static final String CALDERA = "caldera";       // its frequency in the settings: the share of calderas
+    /** Landforms key: peaks along a caldera's rim, so that it does not look like a flat table from outside (L-08). */
+    public static final String RIM_PEAKS = "caldera_rim_peaks";
     public static final int SPACING = 1400;
     public static final int MAX_RADIUS = 1300;          // 1.07 x this < SPACING, so the 3x3 squares around a point are enough
     private static final double MIN_GAP = 0.6;          // centres closer than this share of the radii sum exclude
@@ -58,6 +60,7 @@ public final class Stratovolcano implements ShapeModule {
     private final double chance;
     private final CalderaSettings cal;
     private final double calderaChance;
+    private final boolean rimPeaks;
     private final java.util.function.DoubleUnaryOperator breach;
     private final long salt;
     private final GeoSettings gs;
@@ -77,12 +80,19 @@ public final class Stratovolcano implements ShapeModule {
      */
     public Stratovolcano(HeightSource base, StratovolcanoSettings settings, double chance, CalderaSettings caldera,
                          double calderaChance, java.util.function.DoubleUnaryOperator breach) {
+        this(base, settings, chance, caldera, calderaChance, breach, false);
+    }
+
+    /** @param rimPeaks raise peaks along caldera rims (new worlds); the lowest point of a rim stays where it was */
+    public Stratovolcano(HeightSource base, StratovolcanoSettings settings, double chance, CalderaSettings caldera,
+                         double calderaChance, java.util.function.DoubleUnaryOperator breach, boolean rimPeaks) {
         if (settings.radiusMax() > MAX_RADIUS) throw new IllegalArgumentException("radiusMax > " + MAX_RADIUS);
         this.base = base;
         this.set = settings;
         this.chance = chance;
         this.cal = caldera;
         this.calderaChance = calderaChance;
+        this.rimPeaks = rimPeaks;
         this.breach = breach;
         this.gs = base.settings();
         this.salt = Noise.hash(gs.seed(), ID.hashCode(), 91);
@@ -99,7 +109,7 @@ public final class Stratovolcano implements ShapeModule {
             if (c == null) continue;
             double dx = x - c.x, dz = z - c.z;
             if (dx * dx + dz * dz >= c.radius * c.radius * 1.1449) continue;     // 1.07 r: the most the outline bulges
-            double v = cone(c, x, z);
+            double v = cone(c, x, z, rimPeaks);
             if (c.caldera != null && dx * dx + dz * dz < sq(c.caldera.radius * 0.97)) {
                 // inside the rim the floor wins, also over higher ground that was there before
                 double t = Noise.smoothstep(0.8, 0.96, Math.sqrt(dx * dx + dz * dz) / c.caldera.radius);
@@ -115,7 +125,7 @@ public final class Stratovolcano implements ShapeModule {
     }
 
     /** Height of one cone at (x, z), or -infinity outside its foot. */
-    private static double cone(Cone c, double x, double z) {
+    private static double cone(Cone c, double x, double z, boolean rimPeaks) {
         double dx = x - c.x, dz = z - c.z, r = Math.sqrt(dx * dx + dz * dz);
         double th = Math.atan2(dz, dx), cs = Math.cos(th), sn = Math.sin(th);
         // the foot is not a circle: lobes of old lava and debris
@@ -149,6 +159,7 @@ public final class Stratovolcano implements ShapeModule {
             // rough flows on the lower slope
             h += 3.5 * Noise.fbm(c.seed + 3, x / 55.0, z / 55.0, 3) * Noise.smoothstep(uc, uc + 0.2, u) * (1 - u);
         }
+        if (k != null && rimPeaks) h += rimPeak(c, cs, sn, r / rc);
         if (k != null && !Double.isNaN(k.notch)) h = notch(c, k, th, r, rc, h);
         if (c.pRadius > 0) {
             double pr = Math.hypot(x - c.px, z - c.pz);
@@ -177,6 +188,18 @@ public final class Stratovolcano implements ShapeModule {
             }
         }
         return h;
+    }
+
+    /**
+     * Peaks along a caldera's rim (Crater Lake's rim varies by about 300 m), so that from outside it is not one flat
+     * line. Only raises: the lowest point of the rim, and so the lake and the gap, stay. Fades into the inner wall
+     * and down the outer slope. q = r / rim.
+     */
+    private static double rimPeak(Cone c, double cs, double sn, double q) {
+        double bell = q <= 1 ? Noise.smoothstep(0.82, 1.0, q) : 1 - Noise.smoothstep(1.0, 1.4, q);
+        if (bell <= 0) return 0;
+        double along = Noise.smoothstep(-0.05, 0.45, Noise.fbm(c.seed + 13, 2.2 * cs, 2.2 * sn, 3));
+        return 0.12 * c.height * along * bell;
     }
 
     /** A gap in the rim, a little above the floor, falling outwards so that water leaves the basin through it. */
