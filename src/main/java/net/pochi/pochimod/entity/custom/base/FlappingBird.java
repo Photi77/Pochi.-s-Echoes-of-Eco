@@ -36,11 +36,16 @@ public abstract class FlappingBird extends IdleAnimal implements FlyingAnimal {
 
         this.flapping *= 0.9F;
         Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround() && vec3.y < 0.0D) {
+        if (!this.onGround() && vec3.y < 0.0D && this.glidesWhenFalling()) {
             this.setDeltaMovement(vec3.multiply(1.0D, 0.6D, 1.0D));
         }
 
         this.flap += this.flapping * 2.0F;
+    }
+
+    /** 落ちるときに羽を広げてゆっくり降りるか。急降下して獲物を襲う鳥は、獲物がいるあいだ false にする */
+    protected boolean glidesWhenFalling() {
+        return true;
     }
 
     @Override

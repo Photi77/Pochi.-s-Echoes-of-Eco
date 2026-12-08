@@ -36,7 +36,8 @@ public class HarpyEagle extends FlappingBird {
 
     public HarpyEagle(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new FlyingMoveControl(this, 10, false);
+        // 獲物を追って素早く向きを変えられるように、上下の向きの変え方を大きめにする
+        this.moveControl = new FlyingMoveControl(this, 20, false);
         this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
@@ -56,6 +57,25 @@ public class HarpyEagle extends FlappingBird {
 
     protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
         return pSize.height() * 0.6F;
+    }
+
+    /**
+     * 空中での加速。バニラは空中だと FLYING_SPEED を見ずに 0.02 で固定なので、ワシが人より遅く飛んでいた。
+     * getSpeed()（＝ゴールの速さの倍率 × FLYING_SPEED）に合わせて加速する。
+     * 空気抵抗（×0.91）とつり合う速さはおよそ「加速 × 11」：うろつき（1.5倍）で約 0.5、攻撃（2.0倍）で約 0.67 ブロック/tick
+     */
+    @Override
+    protected float getFlyingSpeed() {
+        if (this.onGround() || this.isVehicle()) {
+            return super.getFlyingSpeed();
+        }
+        return Math.max(0.02F, this.getSpeed() * 0.02F);
+    }
+
+    /** 獲物がいるあいだはゆっくり降りずに急降下する */
+    @Override
+    protected boolean glidesWhenFalling() {
+        return this.getTarget() == null;
     }
 
     public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
