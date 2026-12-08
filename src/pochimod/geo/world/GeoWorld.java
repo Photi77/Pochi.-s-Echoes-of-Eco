@@ -75,6 +75,7 @@ public final class GeoWorld {
     private final boolean beachNearSea;
     private final boolean barePitRim;
     private final boolean noSpires;
+    private final boolean wetlands;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -110,6 +111,7 @@ public final class GeoWorld {
         this.beachNearSea = config.landforms().getOrDefault(GeoConfig.BEACH_NEAR_SEA, Frequency.NONE) != Frequency.NONE;
         this.barePitRim = config.landforms().getOrDefault(GeoConfig.BARE_PIT_RIM, Frequency.NONE) != Frequency.NONE;
         this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
+        this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -337,7 +339,7 @@ public final class GeoWorld {
         double cx = x + 0.5, cz = z + 0.5;
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region(x, z).column(cx, cz, s.y());
-        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s), ridges(t, s, cx, cz));
+        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
     }
 
     private RiverField region(int x, int z) {
@@ -393,10 +395,31 @@ public final class GeoWorld {
     }
 
     /** Mountains (tectonic uplift or high ground) -> low erosion; plains -> high erosion. */
-    private double erosion(TerrainColumn t, GeoSample s) {
+    private double erosion(TerrainColumn t, GeoSample s, double x, double z) {
         double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
-        return clamp(0.55 - 1.5 * Math.max(s.uplift(), h * 1.6), -1, 0.9);
+        double e = clamp(0.55 - 1.5 * Math.max(s.uplift(), h * 1.6), -1, 0.9);
+        // the land above never reaches vanilla's flattest band (erosion > 0.55), the only one with swamps and
+        // mangroves: low, wet ground by rivers and lakes is put into it, in patches (new worlds, docs/landforms/climate.md)
+        if (wetlands && wetland(t, x, z)) e = Math.max(e, WET_EROSION);
+        return e;
     }
+
+    private static final double WET_EROSION = 0.7;
+    private static final long WET_SALT = 0x57455453L;
+
+    /** Low, wet ground, in patches; more of it near rivers and lakes. */
+    private boolean wetland(TerrainColumn t, double x, double z) {
+        if (t.kind() != TerrainColumn.Kind.LAND) return false;
+        double above = t.terrainY() - gs.seaLevel();
+        if (above > WET_ABOVE) return false;
+        double low = 1 - Noise.smoothstep(WET_ABOVE * 0.4, WET_ABOVE, above);
+        double near = 1 - Noise.smoothstep(WET_NEAR * 0.5, WET_NEAR, t.bank());
+        double moist = climate == null ? 0.6 : 1 - Noise.smoothstep(0.35, 0.65, climate.aridity(x, z));
+        double patch = Noise.fbm(seed ^ WET_SALT, x / 600.0, z / 600.0, 3);
+        return low * moist * (0.45 + 0.55 * near) > 0.3 && patch > WET_PATCH - 0.25 * near;
+    }
+
+    private static final double WET_ABOVE = 18, WET_NEAR = 64, WET_PATCH = -0.1;
 
     /** |weirdness| grows with height (peaks near 2/3); 0 in river channels -> river biomes. */
     private double ridges(TerrainColumn t, GeoSample s, double x, double z) {
