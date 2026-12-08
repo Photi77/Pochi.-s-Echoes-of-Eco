@@ -99,15 +99,11 @@ public class Cassowary extends Animal{
                 for (int z = -1; z <= 1; z++) {
                     BlockPos checkPos = mobPos.offset(x, y, z);
                     BlockState state = this.level().getBlockState(checkPos);
-
-                    // 溶岩ブロックの場合のみ固める
-                    if (state.is(Blocks.LAVA)) {
-                        double distance = Math.sqrt(x * x + z * z);
-                        //if (distance <= 1.5) {
-                        //    this.level().setBlock(checkPos,
-                        //            ModBlocks.SOLIDIFIED_LAVA.get().defaultBlockState(),
-                        //            3);
-                        //}
+                    // 源の溶岩だけ固める（固めた溶岩は5秒後に源の溶岩に戻るので、流れている溶岩を固めると溶岩が増える）
+                    if (state.is(Blocks.LAVA) && state.getFluidState().isSource()) {
+                        this.level().setBlock(checkPos,
+                                net.pochi.pochimod.block.ModBlocks.SOLIDIFIED_LAVA.get().defaultBlockState(),
+                                3);
                     }
                 }
             }

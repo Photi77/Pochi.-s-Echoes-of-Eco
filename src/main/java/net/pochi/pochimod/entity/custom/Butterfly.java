@@ -218,7 +218,7 @@ public class Butterfly extends Animal implements GeoEntity{
                 this.setResting(false);
             }
 
-            super.hurtServer(pLevel, p_27424_, p_27425_); return false;
+            return super.hurtServer(pLevel, p_27424_, p_27425_);
         }
     }
 

@@ -145,7 +145,7 @@ public class DirtGolem extends TamableAnimal implements NeutralMob {
         this.level().broadcastEntityEvent(this, (byte)4);
         float f = this.getAttackDamage();
         float f1 = (int)f > 0 ? f / 2.0F + (float)this.random.nextInt((int)f) : f;
-        boolean flag = false; p_28837_.hurt(this.damageSources().mobAttack(this), f1);
+        boolean flag = p_28837_.hurtServer(pLevel, this.damageSources().mobAttack(this), f1);
         if (flag) {
             double d2;
             if (p_28837_ instanceof LivingEntity) {

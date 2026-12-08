@@ -58,16 +58,25 @@ public class Skunk extends WalkingAnimal {
 
     @Override
     public boolean hurtServer(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_32820_, float p_32821_) {
-        AreaEffectCloud areaeffectcloud = new AreaEffectCloud(pLevel, this.getX(), this.getY(), this.getZ());
-        areaeffectcloud.setOwner(this);
-        //areaeffectcloud.setParticle(ParticleTypes.WITCH); // setParticle(SimpleParticleType) removed in 1.21.11
-        areaeffectcloud.setRadius(3.0F);
-        areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
-        areaeffectcloud.setDuration(200);
-        areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
-        areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
-        pLevel.addFreshEntity(areaeffectcloud);
-        return false;
+        // 他の生き物に攻撃されたときだけ臭いを出す（毒や雲のダメージでは出さない）
+        if (p_32820_.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
+            AreaEffectCloud areaeffectcloud = new AreaEffectCloud(pLevel, this.getX(), this.getY(), this.getZ());
+            areaeffectcloud.setOwner(this);
+            //areaeffectcloud.setParticle(ParticleTypes.WITCH); // setParticle(SimpleParticleType) removed in 1.21.11
+            areaeffectcloud.setRadius(3.0F);
+            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
+            areaeffectcloud.setDuration(200);
+            areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
+            areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
+            pLevel.addFreshEntity(areaeffectcloud);
+        }
+        return super.hurtServer(pLevel, p_32820_, p_32821_);
+    }
+
+    // 自分の雲のウィザーで弱らないように
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return !effect.is(MobEffects.WITHER) && super.canBeAffected(effect);
     }
 
     protected SoundEvent getAmbientSound() {

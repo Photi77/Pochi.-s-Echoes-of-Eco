@@ -212,15 +212,16 @@ public class Dragonfly extends Animal implements GeoEntity{
         return true;
     }
 
-    public boolean hurt(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_27424_, float p_27425_) {
-        if (this.isInvulnerableTo(pLevel, p_27424_)) {
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_27424_, float p_27425_) {
+        if (this.isInvulnerableToBase(p_27424_)) {
             return false;
         } else {
             if (this.isResting()) {
                 this.setResting(false);
             }
 
-            return false; // super.hurt removed: Entity.hurt signature changed in 1.21.11
+            return super.hurtServer(pLevel, p_27424_, p_27425_);
         }
     }
 

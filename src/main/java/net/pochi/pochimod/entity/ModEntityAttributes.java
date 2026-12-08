@@ -91,10 +91,15 @@ public final class ModEntityAttributes {
         event.put(CROCODILE.get(), Wolf.createAttributes().build());
         event.put(RHINO.get(), Rhino.createAttributes().build());
         event.put(SQUIRREL.get(), Squirrel.createAttributes().build());
-
+        event.put(FLAMINGO.get(), Flamingo.createAttributes().build());
+        event.put(YAKUSHIMA_AKAKOKKO.get(), YakushimaAkakokko.createAttributes().build());
+        event.put(YAKUSHIMA_DEER.get(), YakushimaDeer.createAttributes().build());
+        event.put(OCTOPUS.get(), Octopus.createAttributes().build());
+        event.put(WOBBEGONG.get(), Wobbegong.createAttributes().build());
+        event.put(YAKUSHIMA_MOUSE.get(), YakushimaMouse.createAttributes().build());
 
         event.put(ORE_SEARCH.get(), Zombie.createAttributes().build());
-        event.put(DIRT_GOLEM.get(), LongTailTit.setAttributes());
+        event.put(DIRT_GOLEM.get(), DirtGolem.createAttributes().build());
         event.put(PICKAXE_HEAD.get(), IronGolem.createAttributes().build());
         event.put(SUMMONED_CLIONE.get(), SummonedClioneEntity.createAttributes().build());
         event.put(DECOY_TAIL.get(), DecoyTailEntity.createAttributes().build());
