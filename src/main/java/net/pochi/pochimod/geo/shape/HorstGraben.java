@@ -19,6 +19,10 @@ import net.pochi.pochimod.geo.Noise;
  */
 public final class HorstGraben implements ShapeModule {
     public static final String ID = "horst_graben";
+    /** Landforms key (new worlds): basins sunk along the rift valley, which the rivers fill as long lakes. */
+    public static final String LAKES = "horst_graben_lakes";
+    private static final double LAKE = 45;          // how much deeper the valley sinks in a basin, at most
+    private static final double BASIN = 1100;       // scale of the basins along the valley
     private static final double FLOOR = 3;          // the valley floor stays at least this far above the sea
     private static final double WOBBLE = 25;        // the fault traces are not straight
     private static final double SEGMENT = 700;      // length over which a fault's throw changes
@@ -27,9 +31,13 @@ public final class HorstGraben implements ShapeModule {
     private final HorstGrabenSettings set;
     private final double sea;
     private final long seed;
+    private final boolean lakes;
 
-    public HorstGraben(HeightSource base, HorstGrabenSettings settings) {
+    public HorstGraben(HeightSource base, HorstGrabenSettings settings) { this(base, settings, false); }
+
+    public HorstGraben(HeightSource base, HorstGrabenSettings settings, boolean lakes) {
         this.set = settings;
+        this.lakes = lakes;
         this.sea = base.settings().seaLevel();
         this.seed = Noise.hash(base.settings().seed(), 97, 3);
     }
@@ -69,6 +77,15 @@ public final class HorstGraben implements ShapeModule {
         return d;
     }
 
+    /**
+     * 0..1: where the valley floor sinks further, in basins strung along it. Closed on every side (the valley
+     * walls across it, the floor rising again along it), so the rivers fill them as long, narrow lakes, as in
+     * the rift lakes of East Africa (Tanganyika, Malawi).
+     */
+    private double basin(double along) {
+        return Noise.smoothstep(0.05, 0.4, Noise.fbm(seed + 41, along / BASIN, 0.5, 2));
+    }
+
     /** Half the width of the scarp between two throws: steep, about 65 degrees at its middle. */
     private static double scarp(double a, double b, double gain) {
         return Math.max(3, 0.35 * Math.abs(a - b) * gain);
@@ -96,7 +113,7 @@ public final class HorstGraben implements ShapeModule {
         int n = k;
         double strength = 0.55 + 0.45 * Noise.smoothstep(-0.4, 0.4, Noise.fbm(seed + 31L * k, along / SEGMENT, 0.37 * k, 2));
         int m = Math.abs(n);
-        if (m == 0) return -set.depth() * strength;
+        if (m == 0) return -set.depth() * strength - (lakes ? LAKE * basin(along) : 0);
         if (m % 2 == 1) {
             double near = n > 0 ? t : 1 - t;                                // 0 at the side toward the rift
             return set.height() * strength * Math.max(0, 1 - 0.25 * (m - 1)) * (1 - SHOULDER_SLOPE * near);

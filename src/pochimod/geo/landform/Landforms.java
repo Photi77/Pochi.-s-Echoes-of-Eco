@@ -36,7 +36,8 @@ public final class Landforms {
         // old continental interiors worn flat, before what stands on them
         if (config.landforms().getOrDefault(Craton.ID, Frequency.NONE) != Frequency.NONE) out.add(new Craton(new GeoMap(seeded), config.craton()));
         // continental rifts broken into fault blocks, on the worn interiors (the craton reads the plain hills)
-        if (config.landforms().getOrDefault(HorstGraben.ID, Frequency.NONE) != Frequency.NONE) out.add(new HorstGraben(new GeoMap(seeded), config.horstGraben()));
+        if (config.landforms().getOrDefault(HorstGraben.ID, Frequency.NONE) != Frequency.NONE) out.add(new HorstGraben(new GeoMap(seeded), config.horstGraben(),
+                config.landforms().getOrDefault(HorstGraben.LAKES, Frequency.NONE) != Frequency.NONE));
         // the hotspot under a continent, after the interiors are worn flat
         Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);
         if (ys != Frequency.NONE) out.add(new Yellowstone(new GeoMap(seeded), config.yellowstone(), ys.chance));
