@@ -95,6 +95,12 @@ public final class ClimateField {
         return 0.8 * Noise.fbm(Noise.hash(worldSeed, 77, 3) + 3, x / 40000.0, z / 40000.0, 2);
     }
 
+    /**
+     * Aridity and warmth at (x, z) as a node of the grid would have them, without filling the grid round it: for
+     * statistics over a wide area (ClimateBiomes.of).
+     */
+    public double[] point(double x, double z) { return at(x, z); }
+
     /** Aridity and warmth at one node. */
     double[] at(double x, double z) {
         double here = ground.sample(x, z).y();

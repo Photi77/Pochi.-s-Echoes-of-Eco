@@ -19,6 +19,7 @@ import net.pochi.pochimod.geo.landform.Landforms;
 import net.pochi.pochimod.geo.river.RiverField;
 import net.pochi.pochimod.geo.river.RiverNetwork;
 import net.pochi.pochimod.geo.river.TerrainColumn;
+import net.pochi.pochimod.geo.shape.HorstGraben;
 import net.pochi.pochimod.geo.shape.Hotspot;
 import net.pochi.pochimod.geo.shape.Yellowstone;
 import net.pochi.pochimod.geo.shape.ShapeModule;
@@ -71,6 +72,7 @@ public final class GeoWorld {
     private final boolean reefSea;
     private final boolean pitLava;
     private final boolean climateBiomes;
+    private final ClimateBiomes biomes;              // null unless climateBiomes
     private final boolean noSiteStructures;
     private final boolean biomesFirst;
     private final boolean noSeaBarrier;
@@ -79,6 +81,7 @@ public final class GeoWorld {
     private final boolean noSpires;
     private final boolean wetlands;
     private final boolean karstWet;
+    private final boolean karstPaddies;
     private final boolean swampPonds;
     private final Doline dolines;       // null unless dolines are on
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
@@ -110,6 +113,10 @@ public final class GeoWorld {
         this.reefSea = config.landforms().getOrDefault(GeoConfig.REEF_SEA, Frequency.NONE) != Frequency.NONE;
         this.pitLava = config.landforms().getOrDefault(GeoConfig.PIT_LAVA, Frequency.NONE) != Frequency.NONE;
         this.climateBiomes = config.landforms().getOrDefault(GeoConfig.CLIMATE_BIOMES, Frequency.NONE) != Frequency.NONE;
+        // the quantiles of this world's own climate (new worlds), or those of seed 777
+        this.biomes = !climateBiomes ? null
+                : config.landforms().getOrDefault(GeoConfig.CLIMATE_OWN_QUANTILES, Frequency.NONE) != Frequency.NONE
+                ? ClimateBiomes.of(climate, map, gs.seaLevel()) : ClimateBiomes.SEED_777;
         this.noSiteStructures = config.landforms().getOrDefault(GeoConfig.NO_SITE_STRUCTURES, Frequency.NONE) != Frequency.NONE;
         this.biomesFirst = config.landforms().getOrDefault(GeoConfig.BIOMES_FIRST, Frequency.NONE) != Frequency.NONE;
         this.noSeaBarrier = config.landforms().getOrDefault(GeoConfig.NO_SEA_BARRIER, Frequency.NONE) != Frequency.NONE;
@@ -118,6 +125,7 @@ public final class GeoWorld {
         this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
         this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
         this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
+        this.karstPaddies = karstWet && config.landforms().getOrDefault(TowerKarst.PADDIES, Frequency.NONE) != Frequency.NONE;
         this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
         this.dolines = config.landforms().getOrDefault(Doline.ID, Frequency.NONE) == Frequency.NONE ? null
                 : new Doline(map, config.doline());
@@ -207,20 +215,26 @@ public final class GeoWorld {
     /** Whether tower karst stands in wetlands: only its towers get the tower karst biome (new worlds). */
     public boolean karstWet() { return karstWet; }
 
+    /** Whether the wet plains between the towers have paddy fields (new worlds). */
+    public boolean karstPaddies() { return karstPaddies; }
+
     /** Whether swamps and mangroves get their pools at any height (new worlds). */
     public boolean swampPonds() { return swampPonds; }
 
     /** Whether the ground round the pit's lava lake is bare basalt (new worlds; only with pitLava). */
     public boolean barePitRim() { return pitLava && barePitRim; }
 
+    /** How the climate becomes the biome climate (null unless climateBiomes). */
+    public ClimateBiomes climateBiomesTables() { return biomes; }
+
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {
-        return climateBiomes ? ClimateBiomes.temperature(climate, x, z, vanilla) : vanilla;
+        return climateBiomes ? biomes.temperature(climate, x, z, vanilla) : vanilla;
     }
 
     /** Multi-noise vegetation (humidity): the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeVegetation(int x, int z, double vanilla) {
-        return climateBiomes ? ClimateBiomes.vegetation(climate, x, z, vanilla) : vanilla;
+        return climateBiomes ? biomes.vegetation(climate, x, z, vanilla) : vanilla;
     }
 
     /** See Hotspot.inPit: whether (x, z) lies in the pit crater of a young hotspot island. */
@@ -268,6 +282,30 @@ public final class GeoWorld {
     public List<Hotspot.Island> hotspotIslands(double minX, double minZ, double maxX, double maxZ) {
         List<Hotspot.Island> found = new java.util.ArrayList<>();
         for (ShapeModule m : shapes) if (m instanceof Hotspot h) found.addAll(h.islands(minX, minZ, maxX, maxZ));
+        return found;
+    }
+
+    /** Whether the continental rifts of this world are broken into horsts and grabens. */
+    public boolean hasHorstGraben() {
+        for (ShapeModule m : shapes) if (m instanceof HorstGraben) return true;
+        return false;
+    }
+
+    /**
+     * Points on the axes of continental rifts in the area (the middle of the rift valley): {x, z, 0} each, one
+     * for every point of a 160 block grid near an axis. Reads the plate map only, about 40 000 points for a
+     * square 32 000 blocks across.
+     */
+    public List<double[]> riftValleys(double minX, double minZ, double maxX, double maxZ) {
+        if (!hasHorstGraben()) return List.of();
+        double step = 160, sea = gs.seaLevel();
+        List<double[]> found = new java.util.ArrayList<>();
+        for (double z = Math.ceil(minZ / step) * step; z <= maxZ; z += step)
+            for (double x = Math.ceil(minX / step) * step; x <= maxX; x += step) {
+                GeoSample s = geo.sample(x, z);
+                if (s.riftLand() < 0.4 || Math.abs(s.riftSide()) > step * 0.6 || s.y() < sea + 2) continue;
+                found.add(new double[]{x - s.riftSide() * Math.cos(s.riftAngle()), z - s.riftSide() * Math.sin(s.riftAngle()), 0});
+            }
         return found;
     }
 

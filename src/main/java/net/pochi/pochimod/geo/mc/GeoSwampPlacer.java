@@ -47,6 +47,7 @@ public final class GeoSwampPlacer {
         int[] plan = new int[n * n];
         boolean[] cand = new boolean[n * n], land = new boolean[n * n];
         boolean any = false;
+        java.util.Map<Long, int[]> paddies = new java.util.HashMap<>();
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++) {
                 int x = x0 + i - M, z = z0 + j - M;
@@ -54,7 +55,8 @@ public final class GeoSwampPlacer {
                 plan[j * n + i] = (int) Math.floor(c.surfaceY());
                 land[j * n + i] = c.terrain().kind() == TerrainColumn.Kind.LAND;
                 cand[j * n + i] = c.erosion() >= WET && c.surfaceY() <= c.terrain().terrainY() + 0.01 && c.terrain().kind() == TerrainColumn.Kind.LAND
-                        && noise.getValue(x, 0.0, z) >= 0;
+                        && noise.getValue(x, 0.0, z) >= 0
+                        && !GeoPaddyPlacer.claims(world, x, z, paddies);   // paddy fields and their banks
                 any |= cand[j * n + i];
             }
         if (!any) return;

@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
  *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
- *                     yellowstone), like /locate
+ *                     yellowstone, horst_graben: the middle of a rift valley), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
@@ -55,6 +55,8 @@ public final class GeoCommand {
     private static final double[] SEARCH = {4000, 8000, 16000, 32000, 64000};
     /** Salt flats are read from the drainage cell by cell, which must be built for the whole square: nearer. */
     private static final double[] SEARCH_SALT = {2000, 4000, 8000, 16000};
+    private static final double[] SEARCH_RIFT = {4000, 8000, 16000, 32000};
+    private static final String RIFT = "horst_graben";
     /** One search for salt flats at a time, beside the server thread. */
     private static final ExecutorService SLOW = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "PochiMod /geo locate");
@@ -104,6 +106,7 @@ public final class GeoCommand {
         if (w.hasHotspots()) ids.add("hotspot");
         if (w.hasReefs()) ids.add("atoll");
         if (w.hasSprings()) ids.add("yellowstone");
+        if (w.hasHorstGraben()) ids.add(RIFT);
         return ids;
     }
 
@@ -127,6 +130,7 @@ public final class GeoCommand {
                 }
             }
             case "yellowstone" -> out.addAll(w.yellowstones(minX, minZ, maxX, maxZ));
+            case RIFT -> out.addAll(w.riftValleys(minX, minZ, maxX, maxZ));
             default -> {
                 for (Site s : w.landforms().sites(id, minX, minZ, maxX, maxZ)) out.add(new double[]{s.x(), s.z(), s.radius()});
             }
@@ -149,6 +153,9 @@ public final class GeoCommand {
                 + f("、境界まで %.0f", s.edgeDist())
                 + f("、地殻 %.2f、uplift %.2f、rift %.2f、ridge %.2f", s.crust(), s.uplift(), s.rift(), s.ridge())));
         lines.add(line("プレート（続き）", f("火山弧 %.2f、海溝 %.2f、断層 %.2f、海底の年齢 %.2f", s.arc(), s.trench(), s.fault(), s.age())));
+        if (s.riftLand() > 0.05)
+            lines.add(line("大陸の裂け目", f("強さ %.2f、谷の中心線まで %.0f", s.riftLand(), Math.abs(s.riftSide()))
+                    + (w.hasHorstGraben() ? "、地塁・地溝あり" : "")));
 
         RiverSettings rs = w.network().settings();
         int cell = rs.cellSize();
@@ -207,15 +214,17 @@ public final class GeoCommand {
         }
         CommandSourceStack src = ctx.getSource();
         var p = src.getPosition();
-        if (!id.equals(GeoWorld.SALT_FLAT)) return report(src, search(w, id, p.x, p.z, SEARCH));
-        // salt flats take seconds: off the server thread, the answer comes when it is found
-        src.sendSuccess(() -> Component.literal("塩原を探しています（数秒〜数十秒かかります）").withStyle(ChatFormatting.GRAY), false);
+        boolean salt = id.equals(GeoWorld.SALT_FLAT);
+        if (!salt && !id.equals(RIFT)) return report(src, search(w, id, p.x, p.z, SEARCH));
+        // salt flats and rifts take seconds: off the server thread, the answer comes when it is found
+        String name = salt ? "塩原" : "地溝（地塁・地溝の谷）";
+        src.sendSuccess(() -> Component.literal(name + "を探しています（数秒〜数十秒かかります）").withStyle(ChatFormatting.GRAY), false);
         SLOW.execute(() -> {
             Found r;
             try {
-                r = search(w, id, p.x, p.z, SEARCH_SALT);
+                r = search(w, id, p.x, p.z, salt ? SEARCH_SALT : SEARCH_RIFT);
             } catch (RuntimeException e) {
-                r = new Found(Component.literal("塩原を探せませんでした：" + e), false, 0);
+                r = new Found(Component.literal(name + "を探せませんでした：" + e), false, 0);
             }
             Found done = r;
             LOGGER.info("/geo locate {} at ({}, {}): {}", id, (int) p.x, (int) p.z, r.message().getString());

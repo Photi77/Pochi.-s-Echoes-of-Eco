@@ -7,6 +7,7 @@ import pochimod.geo.config.GeoConfig;
 import pochimod.geo.shape.Fault;
 import pochimod.geo.shape.Craton;
 import pochimod.geo.shape.Hotspot;
+import pochimod.geo.shape.HorstGraben;
 import pochimod.geo.shape.PlateAge;
 import pochimod.geo.shape.Trench;
 import pochimod.geo.shape.Yellowstone;
@@ -34,6 +35,8 @@ public final class Landforms {
         }
         // old continental interiors worn flat, before what stands on them
         if (config.landforms().getOrDefault(Craton.ID, Frequency.NONE) != Frequency.NONE) out.add(new Craton(new GeoMap(seeded), config.craton()));
+        // continental rifts broken into fault blocks, on the worn interiors (the craton reads the plain hills)
+        if (config.landforms().getOrDefault(HorstGraben.ID, Frequency.NONE) != Frequency.NONE) out.add(new HorstGraben(new GeoMap(seeded), config.horstGraben()));
         // the hotspot under a continent, after the interiors are worn flat
         Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);
         if (ys != Frequency.NONE) out.add(new Yellowstone(new GeoMap(seeded), config.yellowstone(), ys.chance));

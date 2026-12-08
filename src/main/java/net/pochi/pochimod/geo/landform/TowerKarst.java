@@ -24,6 +24,8 @@ public final class TowerKarst implements LandformModule {
 
     /** Landforms key: towers only in warm, wet lowlands, standing in a wetland (Guilin, Ninh Binh). New worlds. */
     public static final String WET = "tower_karst_wet";
+    /** Landforms key (new worlds): paddy fields on the wet plains between the towers (geo/mc/GeoPaddyPlacer). */
+    public static final String PADDIES = "tower_karst_paddies";
     private static final double WET_ARIDITY = 0.55;                   // at most this dry
     private static final double WET_WARMTH = -0.3;                    // at least this warm (about the warmer 70 % of land)
     private static final double WET_ABOVE = 45;                       // a lowland: the plain at most this far above the sea

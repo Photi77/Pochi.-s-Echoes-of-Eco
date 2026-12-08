@@ -9,6 +9,7 @@ import pochimod.geo.landform.PamukkaleSettings;
 import pochimod.geo.landform.MesaSettings;
 import pochimod.geo.landform.InselbergSettings;
 import pochimod.geo.shape.DolineSettings;
+import pochimod.geo.shape.HorstGrabenSettings;
 import pochimod.geo.landform.RainbowForestSettings;
 import pochimod.geo.landform.TepuiSettings;
 import pochimod.geo.landform.TowerKarstSettings;
@@ -60,6 +61,7 @@ import java.util.function.Function;
  * @param mesa      size of the mesa fields (Monument Valley)
  * @param inselberg size of the inselbergs (Uluru, Kata Tjuta)
  * @param doline    the dolines (sinkholes) of karst plateaus
+ * @param horstGraben the fault blocks of continental rifts
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -74,6 +76,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault,
                         PlateAgeSettings plateAge, CratonSettings craton, YellowstoneSettings yellowstone,
                         MesaSettings mesa, InselbergSettings inselberg, DolineSettings doline,
+                        HorstGrabenSettings horstGraben,
                         SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
@@ -171,6 +174,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param doline(String name, double min, double max, Function<DolineSettings, Number> get) {
         return new Param("doline." + name, min, max, c -> get.apply(c.doline).doubleValue());
+    }
+
+    private static Param horstGraben(String name, double min, double max, Function<HorstGrabenSettings, Number> get) {
+        return new Param("horst_graben." + name, min, max, c -> get.apply(c.horstGraben).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -296,7 +303,11 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             doline("radiusMin", 4, 60, DolineSettings::radiusMin),
             doline("radiusMax", 4, 60, DolineSettings::radiusMax),
             doline("depth", 0.05, 0.5, DolineSettings::depth),
-            doline("collapse", 0, 0.3, DolineSettings::collapse));
+            doline("collapse", 0, 0.3, DolineSettings::collapse),
+            horstGraben("width", 80, 400, HorstGrabenSettings::width),
+            horstGraben("height", 0, 120, HorstGrabenSettings::height),
+            horstGraben("depth", 0, 60, HorstGrabenSettings::depth),
+            horstGraben("uplift", 0, 80, HorstGrabenSettings::uplift));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -327,6 +338,11 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String NO_SPIRES = "no_spires";
     /** Low wet ground by rivers and lakes gets the flattest erosion band, where vanilla puts swamps and mangroves. */
     public static final String WETLANDS = "wetlands";
+    /**
+     * With climate_biomes: the climate is mapped onto the vanilla spread by the quantiles of the world's own climate,
+     * not those of seed 777 (a dry seed got deserts and badlands on a third of its land). New worlds.
+     */
+    public static final String CLIMATE_OWN_QUANTILES = "climate_own_quantiles";
     /** Swamps and mangroves get their pools at any height, not only at Y62 as vanilla's surface rules put them. */
     public static final String SWAMP_PONDS = "swamp_ponds";
 
@@ -341,7 +357,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
                 CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
                 PlateAgeSettings.defaults(), CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(), DolineSettings.defaults(),
+                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
@@ -360,7 +376,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL),
                         Map.entry(WETLANDS, Frequency.NORMAL), Map.entry("inselberg", Frequency.NORMAL),
                         Map.entry(pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL),
-                        Map.entry(SWAMP_PONDS, Frequency.NORMAL), Map.entry("doline", Frequency.NORMAL))));
+                        Map.entry(SWAMP_PONDS, Frequency.NORMAL), Map.entry("doline", Frequency.NORMAL),
+                        Map.entry("horst_graben", Frequency.NORMAL),
+                        Map.entry(pochimod.geo.landform.TowerKarst.PADDIES, Frequency.NORMAL),
+                        Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -375,7 +394,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
                 TrenchSettings.defaults(), FaultSettings.defaults(), PlateAgeSettings.defaults(),
                 CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(), DolineSettings.defaults(), new TreeMap<>());
+                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -440,6 +459,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("inselberg.heightMax"), v.get("inselberg.aridity")),
                 new DolineSettings(v.get("doline.spacing"), v.get("doline.radiusMin"), v.get("doline.radiusMax"),
                         v.get("doline.depth"), v.get("doline.collapse")),
+                new HorstGrabenSettings(v.get("horst_graben.width"), v.get("horst_graben.height"), v.get("horst_graben.depth"),
+                        v.get("horst_graben.uplift")),
                 new TreeMap<>(landforms));
     }
 

@@ -22,6 +22,14 @@ package net.pochi.pochimod.geo;
  * @param age        0..1 age of the ocean floor: 0 at a spreading ridge of its plate, 1 far from every one; 1 on continents; not part of y
  * @param hills      the part of the normalized elevation that the rolling hills of land add (it is part of y)
  * @param lowland    the part that the rise of the land inland from the coast adds (it is part of y)
+ * @param riftLand   0..~1 like rift, but only from boundaries where two continents part (continental rifts); not part of y
+ * @param riftSide   signed distance (blocks) to the axis of the strongest of those near here; its sign is the
+ *                   same all along that boundary; not part of y
+ * @param riftAngle  direction (radians) across that boundary, toward the + side; not part of y
+ * @param riftSide2  the same for the second strongest (where two meet)
+ * @param riftAngle2 ... and its direction
+ * @param riftMix    0..0.5, how much the second counts: 0.5 where the two are as strong, so that nothing
+ *                   jumps where the strongest changes; not part of y
  */
 public record GeoSample(
         double y,
@@ -42,7 +50,13 @@ public record GeoSample(
         double faultAngle,
         double age,
         double hills,
-        double lowland
+        double lowland,
+        double riftLand,
+        double riftSide,
+        double riftAngle,
+        double riftSide2,
+        double riftAngle2,
+        double riftMix
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }
