@@ -48,11 +48,12 @@ public final class Landforms {
 
     /** After rivers (stage C), shaped by the world's settings. Each is off unless the settings list it. */
     public static List<LandformModule> modules(GeoConfig config) {
-        return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst()),
+        return List.of(new Wulingyuan(config.wulingyuan()), new TowerKarst(config.towerKarst(),
+                config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE),
                 new Tepui(config.tepui()), new Cappadocia(config.cappadocia()),
                 new BasaltCoast(config.basaltCoast()),
                 new Pamukkale(config.pamukkale(), config.landforms().getOrDefault(Pamukkale.NO_FLOAT, Frequency.NONE) != Frequency.NONE),
                 new RainbowForest(config.rainbowForest()), new Mesa(config.mesa()),
-                new Inselberg(InselbergSettings.defaults()));
+                new Inselberg(config.inselberg()));
     }
 }

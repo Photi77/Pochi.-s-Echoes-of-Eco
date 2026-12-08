@@ -11,6 +11,7 @@ import net.pochi.pochimod.geo.climate.ClimateField;
 import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
 import net.pochi.pochimod.geo.landform.LandformColumn;
+import net.pochi.pochimod.geo.landform.TowerKarst;
 import net.pochi.pochimod.geo.landform.LandformLayer;
 import net.pochi.pochimod.geo.landform.LandformModule;
 import net.pochi.pochimod.geo.landform.Landforms;
@@ -76,6 +77,7 @@ public final class GeoWorld {
     private final boolean barePitRim;
     private final boolean noSpires;
     private final boolean wetlands;
+    private final boolean karstWet;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -112,6 +114,7 @@ public final class GeoWorld {
         this.barePitRim = config.landforms().getOrDefault(GeoConfig.BARE_PIT_RIM, Frequency.NONE) != Frequency.NONE;
         this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
         this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
+        this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -127,10 +130,12 @@ public final class GeoWorld {
     }
 
     /** Landforms and other parts that need the climate field. */
-    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", "mesa", "inselberg", GeoConfig.CLIMATE_BIOMES);
+    private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", "mesa", "inselberg",
+            GeoConfig.CLIMATE_BIOMES, TowerKarst.WET);
 
     public static final String SALT_FLAT = "salt_flat";
     private static final String WULINGYUAN = "wulingyuan";
+    private static final String TOWER_KARST = "tower_karst";
 
     /** The climate field, or null when nothing in this world uses it. */
     public ClimateField climate() { return climate; }
@@ -192,6 +197,9 @@ public final class GeoWorld {
 
     /** Whether the sea is kept clear of the aquifer's walls (new worlds). */
     public boolean noSeaBarrier() { return noSeaBarrier; }
+
+    /** Whether tower karst stands in wetlands: only its towers get the tower karst biome (new worlds). */
+    public boolean karstWet() { return karstWet; }
 
     /** Whether the ground round the pit's lava lake is bare basalt (new worlds; only with pitLava). */
     public boolean barePitRim() { return pitLava && barePitRim; }
@@ -401,6 +409,8 @@ public final class GeoWorld {
         // the land above never reaches vanilla's flattest band (erosion > 0.55), the only one with swamps and
         // mangroves: low, wet ground by rivers and lakes is put into it, in patches (new worlds, docs/landforms/climate.md)
         if (wetlands && wetland(t, x, z)) e = Math.max(e, WET_EROSION);
+        // the plain of a tower karst is a wetland too (Guilin, Ninh Binh); the towers keep their own biome
+        if (karstWet && t.kind() == TerrainColumn.Kind.LAND && TOWER_KARST.equals(landforms.siteAt(x, z))) e = Math.max(e, WET_EROSION);
         return e;
     }
 

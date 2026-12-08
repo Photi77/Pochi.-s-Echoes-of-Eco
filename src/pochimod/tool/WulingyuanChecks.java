@@ -30,7 +30,7 @@ final class WulingyuanChecks {
 
     static int run(long seed) {
         int fails = 0;
-        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast", "pamukkale", "rainbow_forest", "mesa")) {
+        for (String id : List.of("wulingyuan", "tower_karst", "tepui", "cappadocia", "basalt_coast", "pamukkale", "rainbow_forest", "mesa", "inselberg")) {
             ID = id;
             fails += runOne(seed);
         }

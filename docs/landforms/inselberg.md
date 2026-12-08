@@ -1,6 +1,6 @@
 # インゼルベルク（ウルル・カタジュタ）
 
-状態：**試作**（2026-12-08、`src/pochimod/geo/landform/Inselberg.java`）。MOD にはまだ入れていない（GeoConfig に数値が無く、`InselbergSettings.defaults()` を使う）。
+状態：**MOD に組み込み済み**（2026-12-08、ユーザーの了承）。新しいワールドでは既定で有効（`inselberg` を normal）。`landforms` に無い前からのワールドには出ない。
 
 ## 資料
 
@@ -42,12 +42,17 @@
 - 最初は、川のそばで何も返さなかったので峡谷の壁で外形が足りなかった（1679 列）。メサと同じ扱いにして 0
 - カタジュタ型は、最初はドームが重なって 1 つの塊になった。散らばりを長さの 0.32 → 0.5 倍にして、ドームのあいだに谷ができた
 
-## MOD に入れるときにすること
+## マイクラ側
 
-- GeoConfig に `inselberg.*`（lengthMin/Max、heightMin/Max、aridity）、landforms の既定に `inselberg`、作成画面（GeoPresets）にも
-- 岩の色：赤い砂岩（red_sandstone・smooth_red_sandstone・cut_red_sandstone・テラコッタ）。表面も草の無い裸の岩
-- バイオームはそのまま（まわりの砂漠やサバンナ）
-- McSimTest 9 番に足す
+- 数値 `inselberg.*`（lengthMin/Max 380/700、heightMin/Max 45/90、aridity 0.55）を GeoConfig に。作成画面にも「インゼルベルク」
+- 岩（`GeoLandformPlacer.inselberg`）：地面の 2 下から頂上まで、草や土も含めて赤い砂岩（red_sandstone・smooth・cut・オレンジのテラコッタ・テラコッタ）。ウルルの地層はほぼ垂直に立っているので、縞は高さではなく平面の向きで変える
+- バイオームはそのまま（まわりの砂漠やサバンナ）。`/geo locate inselberg` で探せる
+- McSimTest 9 番に足した
+
+### サーバーでの確認（2026-12-08、シード777、新しいワールド、(-13001, -3619) のウルル型の真ん中 256 四方）
+
+- 岩の列 5291 のうち、一番上の高さが計算と同じ 5212（98.5%）。外れは ±1〜3 で、洞窟が開いた所など
+- 一番上のブロックは赤い砂岩・テラコッタだけ（草・土 0）
 
 ## 資料
 

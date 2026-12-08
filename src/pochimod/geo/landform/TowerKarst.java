@@ -3,6 +3,7 @@ package pochimod.geo.landform;
 import pochimod.geo.GeoSample;
 import pochimod.geo.HeightSource;
 import pochimod.geo.Noise;
+import pochimod.geo.climate.ClimateField;
 import pochimod.geo.river.TerrainColumn;
 
 /**
@@ -21,9 +22,25 @@ public final class TowerKarst implements LandformModule {
     private static final double CLEARANCE = 12;                      // flat ground kept beside rivers and lakes
     private static final double COVER = 8;                           // envelope reaches this far beyond a tower
 
-    private final TowerKarstSettings set;
+    /** Landforms key: towers only in warm, wet lowlands, standing in a wetland (Guilin, Ninh Binh). New worlds. */
+    public static final String WET = "tower_karst_wet";
+    private static final double WET_ARIDITY = 0.55;                   // at most this dry
+    private static final double WET_WARMTH = -0.3;                    // at least this warm (about the warmer 70 % of land)
+    private static final double WET_ABOVE = 45;                       // a lowland: the plain at most this far above the sea
 
-    public TowerKarst(TowerKarstSettings settings) { this.set = settings; }
+    private final TowerKarstSettings set;
+    private final boolean wet;
+    private ClimateField climate;
+
+    public TowerKarst(TowerKarstSettings settings) { this(settings, false); }
+
+    /** @param wet towers only where it is warm and wet and low, as in Guilin; the plain between them is a wetland */
+    public TowerKarst(TowerKarstSettings settings, boolean wet) {
+        this.set = settings;
+        this.wet = wet;
+    }
+
+    @Override public void bindClimate(ClimateField climate) { this.climate = climate; }
 
     @Override public String id() { return ID; }
 
@@ -39,7 +56,8 @@ public final class TowerKarst implements LandformModule {
     public Site site(HeightSource ground, double x, double z, long seed) {
         GeoSample c = ground.sample(x, z);
         int sea = ground.settings().seaLevel();
-        if (c.uplift() > 0.15 || c.y() < sea + 4 || c.y() > sea + 70) return null;
+        if (c.uplift() > 0.15 || c.y() < sea + 4 || c.y() > sea + (wet ? WET_ABOVE : 70)) return null;
+        if (wet && (climate == null || climate.aridity(x, z) > WET_ARIDITY || climate.warmth(x, z) < WET_WARMTH)) return null;
         // stands in for the limestone province until there is a geology field
         long sRock = Noise.hash(ground.settings().seed(), 96, 1);
         if (Noise.fbm(sRock, x / 4200.0, z / 4200.0, 2) < 0.15) return null;

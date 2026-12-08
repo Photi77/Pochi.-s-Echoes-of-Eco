@@ -94,9 +94,9 @@ public final class GeoBiomeLocate {
 
     /** A column of the site in its biome: the centre if it is, else the first of some rings round it. */
     private static int @Nullable [] inside(GeoWorld w, String id, double[] site) {
-        for (double f : new double[]{0, 0.25, 0.5, 0.75})
-            for (int k = 0; k < (f == 0 ? 1 : 12); k++) {
-                double a = k * Math.PI / 6;
+        for (double f : new double[]{0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75})
+            for (int k = 0; k < (f == 0 ? 1 : 24); k++) {
+                double a = k * Math.PI / 12;
                 int x = (int) Math.floor(site[0] + f * site[2] * Math.cos(a)), z = (int) Math.floor(site[1] + f * site[2] * Math.sin(a));
                 if (inBiome(w, id, x, z)) return new int[]{x, z};
             }
@@ -108,6 +108,7 @@ public final class GeoBiomeLocate {
         GeoColumn c = w.column(x, z);
         if (id.equals(GeoLandformPlacer.SALT_FLAT)) return c.terrain().salt();
         return !c.terrain().salt() && c.terrain().kind() == TerrainColumn.Kind.LAND
-                && id.equals(w.landforms().siteAt(x + 0.5, z + 0.5));
+                && id.equals(w.landforms().siteAt(x + 0.5, z + 0.5))
+                && (!w.karstWet() || !id.equals(GeoLandformPlacer.TOWER_KARST) || GeoLandformPlacer.tower(c));
     }
 }

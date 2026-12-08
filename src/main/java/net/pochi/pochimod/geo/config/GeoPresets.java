@@ -68,6 +68,7 @@ public final class GeoPresets {
             new Entry("basalt_coast", "柱状節理の海岸", Kind.FREQUENCY),
             new Entry("pamukkale", "パムッカレ", Kind.FREQUENCY),
             new Entry("mesa", "メサ", Kind.FREQUENCY),
+            new Entry("inselberg", "インゼルベルク", Kind.FREQUENCY),
             new Entry("rainbow_forest", "レインボーフォレスト", Kind.FREQUENCY),
             new Entry("salt_flat", "塩原", Kind.FREQUENCY),
             new Entry("crystal_cave", "水晶洞窟", Kind.FREQUENCY),

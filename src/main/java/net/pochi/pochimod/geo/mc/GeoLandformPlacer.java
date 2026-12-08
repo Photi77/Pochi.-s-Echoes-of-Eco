@@ -54,6 +54,7 @@ public final class GeoLandformPlacer {
     public static final String SALT_FLAT = "salt_flat";
     public static final String RAINBOW_FOREST = "rainbow_forest";
     public static final String MESA = Mesa.ID;
+    public static final String INSELBERG = net.pochi.pochimod.geo.landform.Inselberg.ID;
     private static final int CRUST = 3;                // blocks of salt under the surface of a salt flat
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -161,6 +162,7 @@ public final class GeoLandformPlacer {
             GeoColumn c = world.column(x, z);
             String id = c.terrain().salt() ? SALT_FLAT
                     : c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
+            if (TOWER_KARST.equals(id) && world.karstWet() && !tower(c)) id = null;   // the plain: a wetland, vanilla's choice
             which[i] = id == null ? null : byModule.get(id);
             boolean inside = which[i] != null;
             from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;
@@ -173,6 +175,13 @@ public final class GeoLandformPlacer {
         };
         chunk.fillBiomesFromNoise(keep, null);
     }
+
+    /** A column of a karst tower (not the plain between them), for worlds where the plain is a wetland. */
+    public static boolean tower(GeoColumn c) {
+        return c.landform() != null && c.landform().exact() > c.terrain().terrainY() + TOWER_ABOVE;
+    }
+
+    private static final double TOWER_ABOVE = 4;
 
     /**
      * The biome stored in the chunk, read as ChunkAccess.getNoiseBiome does but without the check of a proto
@@ -218,6 +227,7 @@ public final class GeoLandformPlacer {
                 if (f != null && PAMUKKALE.equals(f.module())) { travertine(chunk, lx, lz, x, z, c, f, seed); continue; }
                 if (f != null && RAINBOW_FOREST.equals(f.module())) { painted(chunk, lx, lz, x, z, c, f, world); continue; }
                 if (f != null && MESA.equals(f.module())) { mesa(chunk, lx, lz, x, z, c, f, world); continue; }
+                if (f != null && INSELBERG.equals(f.module())) { inselberg(chunk, lx, lz, x, z, c, f, seed); continue; }
                 if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
                 int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
                 for (int y = from; y <= to; y++) {
@@ -318,6 +328,28 @@ public final class GeoLandformPlacer {
             if (tall && y > to - 3) set(chunk, lx, y, lz, Blocks.SANDSTONE.defaultBlockState());
             else if (!tall && y == to) set(chunk, lx, y, lz, Blocks.RED_SAND.defaultBlockState());
             else if (s.is(BlockTags.BASE_STONE_OVERWORLD)) set(chunk, lx, y, lz, bed(y < shaleTop ? MESA_SHALE : MESA_WALL, seed + 7, x, y, z));
+        }
+    }
+
+    /** Uluru's arkose: orange-red sandstone with a few paler and darker beds. */
+    private static final BlockState[] ARKOSE = {
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(),
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
+            Blocks.TERRACOTTA.defaultBlockState()};
+
+    /**
+     * An inselberg: bare rock from a little below the ground to its top, grass and soil included. The beds of
+     * Uluru stand nearly upright, so they run as stripes across the plan instead of up the walls.
+     */
+    private static void inselberg(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, long seed) {
+        double ground = c.terrain().terrainY();
+        if (f.exact() <= ground + 1) return;
+        int from = (int) Math.floor(ground) - 2, to = (int) Math.floor(f.exact());
+        int across = Math.floorDiv(3 * x + 2 * z, 4);
+        for (int y = from; y <= to; y++) {
+            BlockState s = get(chunk, lx, y, lz);
+            if (s == null || s.isAir() || !s.getFluidState().isEmpty()) continue;
+            set(chunk, lx, y, lz, bed(ARKOSE, seed + 11, x, across, z));
         }
     }
 
