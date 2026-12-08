@@ -129,7 +129,9 @@ final class FoundationChecks {
     private static int landforms(long seed) {
         List<LandformModule> drums = List.of(new Drum("test_a", 1), new Drum("test_b", 2));
         GeoConfig on = GeoConfig.of(Map.of(), Map.of("test_a", Frequency.COMMON, "test_b", Frequency.NORMAL));
-        GeoWorld plain = world(seed, GeoConfig.defaults());
+        // the same settings without the modules: the landforms must not move the ground under them (the defaults
+        // have more than landforms in them, such as dolines, which do move it)
+        GeoWorld plain = new GeoWorld(seed, on, List.of(), List.of());
         GeoWorld a = new GeoWorld(seed, on, List.of(), drums), b = new GeoWorld(seed, on, List.of(), drums);
         GeoWorld off = new GeoWorld(seed, GeoConfig.defaults(), List.of(), drums);
         int diff = compare(a, b, 4096, 20000), bad = 0, plans = 0, hit = 0, leak = 0;
