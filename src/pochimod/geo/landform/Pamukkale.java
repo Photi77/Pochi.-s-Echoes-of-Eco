@@ -17,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Pamukkale implements LandformModule {
     public static final String ID = "pamukkale";
+    /** Landforms key: the spring's mound and the curtains stand no higher above the ground than a terrace may (L-07). */
+    public static final String NO_FLOAT = "pamukkale_no_float";
     private static final double CLEARANCE = 8;                       // flat ground kept beside rivers and lakes
     private static final double DRY = 3;                             // no pools this close to that, so that walls stay around them
     private static final double RIM = 2;                             // the dam along the lower edge of a terrace
@@ -33,7 +35,19 @@ public final class Pamukkale implements LandformModule {
     private HeightSource ground;
     private final ConcurrentHashMap<Long, Fan> fans = new ConcurrentHashMap<>();
 
-    public Pamukkale(PamukkaleSettings settings) { this.set = settings; }
+    private final boolean noFloat;
+
+    public Pamukkale(PamukkaleSettings settings) { this(settings, false); }
+
+    /**
+     * @param noFloat new worlds: the rims are worked out from the ground before rivers, so where a river has cut
+     *                deep below the spring, its mound and the curtain below a high terrace stood as walls far above
+     *                the ground (up to 130 blocks); they are held to the same limit as the terraces
+     */
+    public Pamukkale(PamukkaleSettings settings, boolean noFloat) {
+        this.set = settings;
+        this.noFloat = noFloat;
+    }
 
     @Override public String id() { return ID; }
 
@@ -139,12 +153,12 @@ public final class Pamukkale implements LandformModule {
             }
             return new LandformColumn(env, ground, ID, Double.NaN);
         }
-        if (u < 0) return wall(f.rim[0] + 1, ground);                  // a low mound around the spring
+        if (u < 0) return mound(f, ground);                            // a low mound around the spring
         // the terrace edges wander across the slope instead of running straight; the end of the fan does not,
         // so no pools near it (its last dam may lie beyond it)
         boolean toe = u > f.length - 10;
         u -= 5 * Noise.fbm(s.seed() + 6, v / 45.0, u / 90.0, 2);
-        if (u < 0) return wall(f.rim[0] + 1, ground);
+        if (u < 0) return mound(f, ground);
         int i = 0;
         while (i + 1 < f.rim.length && f.start[i + 1] <= u) i++;
         int rim = f.rim[i];
@@ -177,7 +191,8 @@ public final class Pamukkale implements LandformModule {
             double d = u - f.start[i];
             if (h > 0 && d < reach) {
                 double top = Math.floor(f.rim[i] + h * Math.sqrt(1 - (d / reach) * (d / reach)));
-                if (top > c.exact() || !Double.isNaN(c.water())) return wall(Math.max(top, f.rim[i]), ground);
+                boolean floats = noFloat && top - ground > FLOAT;
+                if (!floats && (top > c.exact() || !Double.isNaN(c.water()))) return wall(Math.max(top, f.rim[i]), ground);
             }
         }
         return c;
@@ -228,6 +243,14 @@ public final class Pamukkale implements LandformModule {
         boolean water = !toe && t.bank() >= CLEARANCE + DRY && ground < level - 1 && level - ground <= POOL_FLOAT
                 && above - ground <= FLOAT - 2 && ground >= SEA + 6;
         return water ? new LandformColumn(level + 6, level - 1, ID, level) : wall(level, ground);
+    }
+
+    /** The mound round the spring; in new worlds it slopes down to the ground where it would float, as a terrace does. */
+    private LandformColumn mound(Fan f, double ground) {
+        double rim = f.rim[0] + 1;
+        if (!noFloat || rim - ground <= FLOAT) return wall(rim, ground);
+        double top = Math.floor(rim - 3 * Math.max(0, rim - ground - FLOAT - 2));
+        return new LandformColumn(rim + 8, Math.max(ground, top), ID, Double.NaN);
     }
 
     private static LandformColumn wall(double top, double ground) {

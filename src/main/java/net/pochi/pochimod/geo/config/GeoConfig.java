@@ -328,7 +328,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(BIOMES_FIRST, Frequency.NORMAL),
                         Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL),
                         Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL),
-                        Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL))));
+                        Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL),
+                        Map.entry(net.pochi.pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
