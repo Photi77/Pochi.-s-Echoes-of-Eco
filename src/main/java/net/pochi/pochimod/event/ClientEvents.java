@@ -147,6 +147,29 @@ public class ClientEvents {
         //            codecRegisterHelper.register(Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "guyane"), GuyaneMountain.CODEC));
         //}
 
+        /**
+         * 緑の葉っぱにバイオームの葉の色を掛ける（バニラのオークと同じ）。
+         * テクスチャは灰色で、モデルの親が minecraft:block/leaves（tintindex 0）。
+         * 花の咲く木（cherry, peach, plum, almond）と maple は色付きのテクスチャなので入れない。
+         */
+        @SubscribeEvent
+        public static void registerBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register(
+                (state, level, pos, tintIndex) -> level != null && pos != null
+                    ? net.minecraft.client.renderer.BiomeColors.getAverageFoliageColor(level, pos)
+                    : -12012264,
+                net.pochi.pochimod.block.ModBlocks.BANANA.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.CABERNET_SAUVIGNON.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.CINNAMON.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.COCONUT.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.COFFEE.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.COLA.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.DURIAN.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.KIWI.leaves().get(),
+                net.pochi.pochimod.block.ModBlocks.LEMON.leaves().get()
+            );
+        }
+
         /** mineral_color tint source を登録（MOD バスのみで動作） */
         @SubscribeEvent
         public static void registerItemTintSources(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) {
