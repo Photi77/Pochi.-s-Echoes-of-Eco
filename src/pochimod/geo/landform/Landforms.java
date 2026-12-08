@@ -52,6 +52,7 @@ public final class Landforms {
                 new Tepui(config.tepui()), new Cappadocia(config.cappadocia()),
                 new BasaltCoast(config.basaltCoast()),
                 new Pamukkale(config.pamukkale(), config.landforms().getOrDefault(Pamukkale.NO_FLOAT, Frequency.NONE) != Frequency.NONE),
-                new RainbowForest(config.rainbowForest()), new Mesa(config.mesa()));
+                new RainbowForest(config.rainbowForest()), new Mesa(config.mesa()),
+                new Inselberg(InselbergSettings.defaults()));
     }
 }
