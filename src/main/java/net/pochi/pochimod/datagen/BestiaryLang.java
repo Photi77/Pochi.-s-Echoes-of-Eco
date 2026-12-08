@@ -306,9 +306,9 @@ final class BestiaryLang {
                     "Attacks Drowned with its powerful punch."},
             {"hermit_crab",
                     "貝殻を背負って暮らすカニの仲間。",
-                    "足もとのブロックを背負い、ときどき落とす。サケで繁殖する。",
+                    "渡したブロックを背負い、ときどき落とす。背負えるブロックは殻の色で決まり、水色のヤドカリはダイヤモンドやエメラルドの鉱石も背負えるレアもの。サケで繁殖する。",
                     "A crab that carries a shell on its back.",
-                    "Carries the block beneath it as a shell and sometimes drops it. Breeds with salmon."},
+                    "Carries a block you give it and sometimes drops a copy. Its shell color tells which blocks it can carry; rare aqua ones even carry diamond and emerald ores. Breeds with salmon."},
 
             // ---- 爬虫類 ----
             {"snake",

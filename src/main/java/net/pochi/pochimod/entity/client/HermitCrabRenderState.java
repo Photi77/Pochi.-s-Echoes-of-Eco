@@ -7,4 +7,5 @@ import org.jetbrains.annotations.Nullable;
 public class HermitCrabRenderState extends LivingEntityRenderState {
     @Nullable
     public BlockState carriedBlock;
+    public net.pochi.pochimod.entity.custom.HermitCrabVariant variant = net.pochi.pochimod.entity.custom.HermitCrabVariant.SAND;
 }

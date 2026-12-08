@@ -37,9 +37,33 @@ public class HermitCrab extends Animal {
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
     private int idleAnimationTimeout = 0;
     private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
+    /** 種類（HermitCrabVariant の並び順）。殻の色と、背負えるブロックが決まる */
+    private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.INT);
     public int eggTime = this.random.nextInt(6000) + 600;
     public HermitCrab(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
+    }
+
+    public HermitCrabVariant getVariant() {
+        HermitCrabVariant[] all = HermitCrabVariant.values();
+        int i = this.entityData.get(DATA_VARIANT);
+        return i >= 0 && i < all.length ? all[i] : HermitCrabVariant.SAND;
+    }
+
+    public void setVariant(HermitCrabVariant variant) {
+        this.entityData.set(DATA_VARIANT, variant.ordinal());
+    }
+
+    /** 湧いたとき（自然湧き・スポーンエッグ・コマンド）に種類を決める。繁殖で生まれた子は getBreedOffspring で決める */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+                                                                   net.minecraft.world.DifficultyInstance difficulty,
+                                                                   net.minecraft.world.entity.EntitySpawnReason reason,
+                                                                   @Nullable net.minecraft.world.entity.SpawnGroupData spawnData) {
+        if (reason != net.minecraft.world.entity.EntitySpawnReason.BREEDING) {
+            setVariant(HermitCrabVariant.random(level.getRandom()));
+        }
+        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     protected void registerGoals() {
@@ -53,22 +77,17 @@ public class HermitCrab extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    /** 背負えるブロック（自然の地面のありふれたもの）。高価なブロックを増やせないようにする */
-    private static boolean isShellBlock(BlockState state) {
-        return state.is(net.minecraft.tags.BlockTags.SAND)
-                || state.is(net.minecraft.tags.BlockTags.DIRT)
-                || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
-                || state.is(Blocks.GRAVEL)
-                || state.is(Blocks.CLAY)
-                || state.is(Blocks.COBBLESTONE)
-                || state.is(Blocks.SANDSTONE)
-                || state.is(Blocks.RED_SANDSTONE);
-    }
-
     public InteractionResult mobInteract(Player p_28298_, InteractionHand p_28299_) {
         ItemStack itemstack = p_28298_.getItemInHand(p_28299_);
-        // 背負えるのは砂や石など自然の地面のブロックだけ。渡したブロックは1個減り、前に背負っていたブロックは返す
-        if (itemstack.getItem() instanceof BlockItem blockItem && isShellBlock(blockItem.getBlock().defaultBlockState())) {
+        if (itemstack.getItem() instanceof BlockItem blockItem && !this.isBaby()) {
+            // 背負えるブロックは種類（殻の色）で決まる
+            if (!getVariant().canCarry(blockItem.getBlock().defaultBlockState())) {
+                if (!this.level().isClientSide()) {
+                    p_28298_.displayClientMessage(net.minecraft.network.chat.Component.translatable("entity.pochimod.hermit_crab.cannot_carry"), true);
+                }
+                return InteractionResult.FAIL;
+            }
+            // 渡したブロックは1個減り、前に背負っていたブロックは返す
             if (!this.level().isClientSide()) {
                 BlockState old = getCarriedBlock();
                 if (old != null) {
@@ -87,10 +106,12 @@ public class HermitCrab extends Animal {
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CARRY_STATE, Optional.empty());
+        builder.define(DATA_VARIANT, HermitCrabVariant.SAND.ordinal());
     }
 
     public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput p_32520_) {
         super.addAdditionalSaveData(p_32520_);
+        p_32520_.putString("variant", getVariant().id());
         BlockState blockstate = this.getCarriedBlock();
         if (blockstate != null) {
             p_32520_.store("carried", net.minecraft.world.level.block.state.BlockState.CODEC, blockstate);
@@ -99,22 +120,33 @@ public class HermitCrab extends Animal {
 
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput p_32511_) {
         super.readAdditionalSaveData(p_32511_);
-        BlockState blockstate = null;
-        blockstate = p_32511_.read("carried", net.minecraft.world.level.block.state.BlockState.CODEC).orElse(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-        if (blockstate != null) {
-            setCarriedBlock(blockstate);
-        }
+        // 種類がない古いデータは砂色にする
+        setVariant(HermitCrabVariant.byId(p_32511_.getStringOr("variant", HermitCrabVariant.SAND.id())));
+        setCarriedBlock(p_32511_.read("carried", net.minecraft.world.level.block.state.BlockState.CODEC)
+                .filter(s -> !s.isAir()).orElse(null));
     }
 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.HERMIT_CRAB.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        HermitCrab child = ModEntityTypes.HERMIT_CRAB.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
+        if (child != null) {
+            HermitCrabVariant other = p_146744_ instanceof HermitCrab crab ? crab.getVariant() : getVariant();
+            child.setVariant(HermitCrabVariant.inherit(getVariant(), other, this.random));
+        }
+        return child;
     }
 
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+            BlockState carried = getCarriedBlock();
+            // 種類を分ける前に背負わせた、今の種類では背負えないブロックは、増やさずに一度だけ返して降ろす
+            if (carried != null && !getVariant().canCarry(carried)) {
+                this.spawnAtLocation((ServerLevel) this.level(), carried.getBlock().asItem().getDefaultInstance());
+                setCarriedBlock(null);
+                return;
+            }
             if(!(getCarriedBlock() == null)) {
                 BlockState state = getCarriedBlock();
                 ItemStack stack = state.getBlock().asItem().getDefaultInstance();

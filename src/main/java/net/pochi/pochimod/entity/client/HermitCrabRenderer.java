@@ -6,12 +6,19 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.entity.custom.HermitCrab;
+import net.pochi.pochimod.entity.custom.HermitCrabVariant;
 import net.pochi.pochimod.entity.layer.HermitCrabBlockLayer;
 import net.pochi.pochimod.entity.layer.ModModelLayers;
 
 public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRenderState, HermitCrabModel> {
     private static final float SCALE = 0.35F;
-    private static final Identifier HERMIT_CRAB_LOCATION = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/hermit_crab_textures.png");
+    /** 種類ごとのテクスチャ（殻の色で背負えるブロックが分かる） */
+    private static final java.util.Map<HermitCrabVariant, Identifier> TEXTURES = new java.util.EnumMap<>(HermitCrabVariant.class);
+    static {
+        for (HermitCrabVariant v : HermitCrabVariant.values()) {
+            TEXTURES.put(v, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/" + v.texture() + ".png"));
+        }
+    }
 
     public HermitCrabRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new HermitCrabModel(pContext.bakeLayer(ModModelLayers.HERMIT_CRAB_LAYER)), 0.2F);
@@ -34,10 +41,11 @@ public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRender
     public void extractRenderState(HermitCrab entity, HermitCrabRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.carriedBlock = entity.getCarriedBlock();
+        state.variant = entity.getVariant();
     }
 
     @Override
     public Identifier getTextureLocation(HermitCrabRenderState pState) {
-        return HERMIT_CRAB_LOCATION;
+        return TEXTURES.get(pState.variant);
     }
 }
