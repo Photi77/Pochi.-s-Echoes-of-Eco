@@ -8,6 +8,7 @@ import pochimod.geo.landform.CappadociaSettings;
 import pochimod.geo.landform.PamukkaleSettings;
 import pochimod.geo.landform.MesaSettings;
 import pochimod.geo.landform.InselbergSettings;
+import pochimod.geo.shape.DolineSettings;
 import pochimod.geo.landform.RainbowForestSettings;
 import pochimod.geo.landform.TepuiSettings;
 import pochimod.geo.landform.TowerKarstSettings;
@@ -58,6 +59,7 @@ import java.util.function.Function;
  * @param yellowstone the hotspot under a continent
  * @param mesa      size of the mesa fields (Monument Valley)
  * @param inselberg size of the inselbergs (Uluru, Kata Tjuta)
+ * @param doline    the dolines (sinkholes) of karst plateaus
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -71,7 +73,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         RainbowForestSettings rainbowForest, CrystalCaveSettings crystalCave,
                         HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault,
                         PlateAgeSettings plateAge, CratonSettings craton, YellowstoneSettings yellowstone,
-                        MesaSettings mesa, InselbergSettings inselberg, SortedMap<String, Frequency> landforms) {
+                        MesaSettings mesa, InselbergSettings inselberg, DolineSettings doline,
+                        SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
         geo = geo.withSeed(0);
@@ -164,6 +167,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param inselberg(String name, double min, double max, Function<InselbergSettings, Number> get) {
         return new Param("inselberg." + name, min, max, c -> get.apply(c.inselberg).doubleValue());
+    }
+
+    private static Param doline(String name, double min, double max, Function<DolineSettings, Number> get) {
+        return new Param("doline." + name, min, max, c -> get.apply(c.doline).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -284,7 +291,12 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             inselberg("lengthMax", 150, 1000, InselbergSettings::lengthMax),
             inselberg("heightMin", 20, 140, InselbergSettings::heightMin),
             inselberg("heightMax", 20, 140, InselbergSettings::heightMax),
-            inselberg("aridity", 0.3, 0.95, InselbergSettings::aridity));
+            inselberg("aridity", 0.3, 0.95, InselbergSettings::aridity),
+            doline("spacing", 40, 400, DolineSettings::spacing),
+            doline("radiusMin", 4, 60, DolineSettings::radiusMin),
+            doline("radiusMax", 4, 60, DolineSettings::radiusMax),
+            doline("depth", 0.05, 0.5, DolineSettings::depth),
+            doline("collapse", 0, 0.3, DolineSettings::collapse));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -329,7 +341,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
                 CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
                 PlateAgeSettings.defaults(), CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(),
+                InselbergSettings.defaults(), DolineSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
@@ -348,7 +360,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL),
                         Map.entry(WETLANDS, Frequency.NORMAL), Map.entry("inselberg", Frequency.NORMAL),
                         Map.entry(pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL),
-                        Map.entry(SWAMP_PONDS, Frequency.NORMAL))));
+                        Map.entry(SWAMP_PONDS, Frequency.NORMAL), Map.entry("doline", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -363,7 +375,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
                 TrenchSettings.defaults(), FaultSettings.defaults(), PlateAgeSettings.defaults(),
                 CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(), new TreeMap<>());
+                InselbergSettings.defaults(), DolineSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -426,6 +438,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("mesa.riseMax"), v.get("mesa.aridity")),
                 new InselbergSettings(v.get("inselberg.lengthMin"), v.get("inselberg.lengthMax"), v.get("inselberg.heightMin"),
                         v.get("inselberg.heightMax"), v.get("inselberg.aridity")),
+                new DolineSettings(v.get("doline.spacing"), v.get("doline.radiusMin"), v.get("doline.radiusMax"),
+                        v.get("doline.depth"), v.get("doline.collapse")),
                 new TreeMap<>(landforms));
     }
 
@@ -471,6 +485,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         if (c.mesa.riseMin() > c.mesa.riseMax()) bad.add("mesa.riseMin must not exceed riseMax");
         if (c.inselberg.lengthMin() > c.inselberg.lengthMax()) bad.add("inselberg.lengthMin must not exceed lengthMax");
         if (c.inselberg.heightMin() > c.inselberg.heightMax()) bad.add("inselberg.heightMin must not exceed heightMax");
+        if (c.doline.radiusMin() > c.doline.radiusMax()) bad.add("doline.radiusMin must not exceed radiusMax");
         if (c.hotspot.radiusMin() > c.hotspot.radiusMax()) bad.add("hotspot.radiusMin must not exceed radiusMax");
         return bad;
     }

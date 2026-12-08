@@ -61,6 +61,7 @@ public final class GeoPresets {
             new Entry("fault", "断層", Kind.ON_OFF),
             new Entry("plate_age", "海の底の深さ（プレートの年齢）", Kind.ON_OFF),
             new Entry("craton", "大陸の内部（安定陸塊）", Kind.ON_OFF),
+            new Entry("doline", "ドリーネ（カルスト台地）", Kind.ON_OFF),
             new Entry("wulingyuan", "武陵源", Kind.FREQUENCY),
             new Entry("tower_karst", "タワーカルスト", Kind.FREQUENCY),
             new Entry("tepui", "テプイ", Kind.FREQUENCY),

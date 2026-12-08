@@ -12,6 +12,7 @@ import pochimod.geo.config.Frequency;
 import pochimod.geo.config.GeoConfig;
 import pochimod.geo.landform.LandformColumn;
 import pochimod.geo.landform.TowerKarst;
+import pochimod.geo.shape.Doline;
 import pochimod.geo.landform.LandformLayer;
 import pochimod.geo.landform.LandformModule;
 import pochimod.geo.landform.Landforms;
@@ -79,6 +80,7 @@ public final class GeoWorld {
     private final boolean wetlands;
     private final boolean karstWet;
     private final boolean swampPonds;
+    private final Doline dolines;       // null unless dolines are on
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -117,6 +119,8 @@ public final class GeoWorld {
         this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
         this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
         this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
+        this.dolines = config.landforms().getOrDefault(Doline.ID, Frequency.NONE) == Frequency.NONE ? null
+                : new Doline(map, config.doline());
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -337,6 +341,18 @@ public final class GeoWorld {
                 c.continents(), c.erosion(), c.ridges());
     }
 
+    /** Dry ground with the dolines dug in after the rivers (so they stay dry), fading out beside water. */
+    private TerrainColumn dolines(TerrainColumn t, double x, double z) {
+        double away = Noise.smoothstep(DOLINE_CLEAR, DOLINE_CLEAR + 10, t.bank());
+        if (away <= 0) return t;
+        double y = dolines.lower(t.terrainY(), x, z);
+        if (y >= t.terrainY()) return t;
+        y = t.terrainY() - (t.terrainY() - y) * away;
+        return new TerrainColumn(t.baseY(), y, t.waterY(), t.kind(), t.width(), t.gradient(), t.bank(), t.salt());
+    }
+
+    private static final double DOLINE_CLEAR = 4;
+
     /** The column as the landform module makes it, before spires are taken down (cached on its own). */
     private GeoColumn raw(int x, int z) {
         ColumnCache c = rawColumns.get();
@@ -352,6 +368,7 @@ public final class GeoWorld {
         double cx = x + 0.5, cz = z + 0.5;
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region(x, z).column(cx, cz, s.y());
+        if (dolines != null && t.kind() == TerrainColumn.Kind.LAND && !t.salt()) t = dolines(t, cx, cz);
         return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
     }
 
