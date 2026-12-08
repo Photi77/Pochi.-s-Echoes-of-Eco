@@ -108,7 +108,7 @@ public class Wombat extends Animal {
 
         // クールダウン（tick単位、600 = 30秒）
         private int lastGrowTick = -600; // 初回はすぐ発動できるよう負値にしておく
-        private static final int COOLDOWN = 200;
+        private static final int COOLDOWN = 600;
 
         public WombatGrowCropGoal(Wombat wombat, int searchRadius) {
             this.wombat = wombat;

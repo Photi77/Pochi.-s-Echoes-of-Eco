@@ -27,6 +27,13 @@ import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
 public class Quokka extends WalkingAnimal {
+    private int healCooldown = 0;
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.healCooldown > 0) this.healCooldown--;
+    }
 
     public int eggTime = 600;
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
@@ -71,17 +78,21 @@ public class Quokka extends WalkingAnimal {
 
     @Override
     public InteractionResult mobInteract(Player p_27584_, InteractionHand p_27585_) {
-        if(p_27584_.getMainHandItem().is(Items.APPLE)) {
+        // リンゴをもらうと笑顔で周りを少し回復する（リンゴは1個減る。30秒に1回）
+        if (p_27584_.getMainHandItem().is(Items.APPLE) && this.healCooldown <= 0) {
+            if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+            p_27584_.getMainHandItem().consume(1, p_27584_);
+            this.healCooldown = 600;
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(p_27584_.level(), this.getX(), this.getY(), this.getZ());
             areaeffectcloud.setOwner(this);
             //areaeffectcloud.setParticle(ParticleTypes.HEART); // setParticle(SimpleParticleType) removed in 1.21.11
             areaeffectcloud.setRadius(3.0F);
-            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 40, 2));
+            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 40, 0));
             //areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 6));
-            areaeffectcloud.setDuration(200);
-            areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
+            areaeffectcloud.setDuration(20); // 1回だけ効く
             areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
             this.level().addFreshEntity(areaeffectcloud);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(p_27584_, p_27585_);
     }

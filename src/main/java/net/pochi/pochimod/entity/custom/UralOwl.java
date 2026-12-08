@@ -48,7 +48,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
 
     // 成長促進範囲
     private static final int GROWTH_RANGE = 8; // 8ブロック範囲
-    private static final int GROWTH_CHECK_INTERVAL = 100; // 5秒ごと
+    private static final int GROWTH_CHECK_INTERVAL = 600; // 30秒ごと
     private int growthTimer = 0;
 
     // 成長させた苗木の記録（同じ苗木を連続で成長させないため）

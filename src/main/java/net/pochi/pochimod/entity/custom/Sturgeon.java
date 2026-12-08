@@ -36,7 +36,7 @@ import java.util.function.Predicate;
 
 public class Sturgeon extends DolphinLikeAnimal {
 
-    public int eggTime = this.random.nextInt(6000) + 600;
+    public int eggTime = this.random.nextInt(12000) + 12000;
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL = SynchedEntityData.defineId(Sturgeon.class, EntityDataSerializers.INT);
     public static final int TOTAL_AIR_SUPPLY = 4800;
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
@@ -171,7 +171,7 @@ public class Sturgeon extends DolphinLikeAnimal {
             this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), ModItems.CAVIAR.get());
             this.gameEvent(GameEvent.ENTITY_PLACE);
-            this.eggTime = this.random.nextInt(6000) + 600;
+            this.eggTime = this.random.nextInt(12000) + 12000;
 
         }
     }

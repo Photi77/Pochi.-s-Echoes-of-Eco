@@ -53,11 +53,31 @@ public class HermitCrab extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
+    /** 背負えるブロック（自然の地面のありふれたもの）。高価なブロックを増やせないようにする */
+    private static boolean isShellBlock(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.SAND)
+                || state.is(net.minecraft.tags.BlockTags.DIRT)
+                || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.CLAY)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE);
+    }
+
     public InteractionResult mobInteract(Player p_28298_, InteractionHand p_28299_) {
         ItemStack itemstack = p_28298_.getItemInHand(p_28299_);
-        if (itemstack.getItem() instanceof BlockItem blockItem) {
+        // 背負えるのは砂や石など自然の地面のブロックだけ。渡したブロックは1個減り、前に背負っていたブロックは返す
+        if (itemstack.getItem() instanceof BlockItem blockItem && isShellBlock(blockItem.getBlock().defaultBlockState())) {
+            if (!this.level().isClientSide()) {
+                BlockState old = getCarriedBlock();
+                if (old != null) {
+                    this.spawnAtLocation((ServerLevel) this.level(), old.getBlock().asItem().getDefaultInstance());
+                }
+                setCarriedBlock(blockItem.getBlock().defaultBlockState());
+                itemstack.consume(1, p_28298_);
+            }
             p_28298_.playSound(SoundEvents.CHEST_OPEN, 1.0F, 1.0F);
-            setCarriedBlock(blockItem.getBlock().defaultBlockState());
             return InteractionResult.SUCCESS;
         } else {
             return super.mobInteract(p_28298_, p_28299_);
@@ -101,7 +121,7 @@ public class HermitCrab extends Animal {
                 this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.spawnAtLocation((ServerLevel) this.level(), stack);
                 this.gameEvent(GameEvent.ENTITY_PLACE);
-                this.eggTime = this.random.nextInt(600) + 600;
+                this.eggTime = this.random.nextInt(6000) + 6000; // 5〜10分
             }
         }
     }

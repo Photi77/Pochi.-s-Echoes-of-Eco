@@ -60,9 +60,8 @@ public class Skunk extends WalkingAnimal {
             areaeffectcloud.setOwner(this);
             //areaeffectcloud.setParticle(ParticleTypes.WITCH); // setParticle(SimpleParticleType) removed in 1.21.11
             areaeffectcloud.setRadius(3.0F);
-            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
-            areaeffectcloud.setDuration(200);
-            areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
+            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 0)); // ウィザーI
+            areaeffectcloud.setDuration(100); // 5秒。広がらない
             areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
             pLevel.addFreshEntity(areaeffectcloud);
         }

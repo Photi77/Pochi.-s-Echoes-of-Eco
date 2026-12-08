@@ -57,7 +57,7 @@ public class YakushimaMouse extends Animal {
             if (this.seedCooldown > 0) {
                 this.seedCooldown--;
             } else {
-                this.seedCooldown = 150;
+                this.seedCooldown = 1200; // 1分に1回
                 if (this.level() instanceof ServerLevel serverLevel) {
                     this.tryPlantNearby(serverLevel);
                 }
@@ -67,6 +67,8 @@ public class YakushimaMouse extends Animal {
 
     private void tryPlantNearby(ServerLevel serverLevel) {
         BlockPos myPos = this.blockPosition();
+        // 周り（半径3）に花やシダがもう6本以上あれば植えない（一面が埋まらないように）
+        if (countNearby(serverLevel, myPos, 3, s -> s.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS) || s.is(Blocks.FERN)) >= 6) return;
         for (int attempts = 0; attempts < 8; attempts++) {
             int dx = this.random.nextInt(3) - 1;
             int dz = this.random.nextInt(3) - 1;
@@ -84,12 +86,14 @@ public class YakushimaMouse extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
-        if (itemstack.is(Items.WHEAT_SEEDS) && !this.level().isClientSide()) {
-            if (this.random.nextFloat() < 0.5f) {
-                this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(Items.WHEAT_SEEDS, 2));
-            }
+        boolean seeds = itemstack.is(Items.WHEAT_SEEDS);
+        int before = itemstack.getCount();
+        InteractionResult result = super.mobInteract(player, hand);
+        // 種を食べたとき（繁殖のエサとして減ったとき）だけ、ためこんだ種を分けてくれる
+        if (seeds && !this.level().isClientSide() && itemstack.getCount() < before && this.random.nextFloat() < 0.5f) {
+            this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), new ItemStack(Items.WHEAT_SEEDS, 2));
         }
-        return super.mobInteract(player, hand);
+        return result;
     }
 
     @Override
@@ -120,5 +124,13 @@ public class YakushimaMouse extends Animal {
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
         this.playSound(SoundEvents.RABBIT_JUMP, 0.1F, 1.0F);
+    }
+
+    private static int countNearby(ServerLevel level, BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {
+        int count = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, 1, radius))) {
+            if (test.test(level.getBlockState(p))) count++;
+        }
+        return count;
     }
 }

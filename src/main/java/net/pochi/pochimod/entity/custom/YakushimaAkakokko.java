@@ -67,7 +67,7 @@ public class YakushimaAkakokko extends Animal {
             if (this.berryCooldown > 0) {
                 this.berryCooldown--;
             } else {
-                this.berryCooldown = 400;
+                this.berryCooldown = 2400; // 2分に1回
                 if (this.level() instanceof ServerLevel serverLevel) {
                     this.tryPlantBerryBush(serverLevel);
                 }
@@ -84,6 +84,8 @@ public class YakushimaAkakokko extends Animal {
 
     private void tryPlantBerryBush(ServerLevel serverLevel) {
         BlockPos myPos = this.blockPosition();
+        // 周り（半径5）にスイートベリーの茂みがもう3つ以上あれば植えない（とげで歩けなくならないように）
+        if (countNearby(serverLevel, myPos, 5, s -> s.is(Blocks.SWEET_BERRY_BUSH)) >= 3) return;
         for (int attempts = 0; attempts < 10; attempts++) {
             int dx = this.random.nextInt(11) - 5;
             int dz = this.random.nextInt(11) - 5;
@@ -100,7 +102,11 @@ public class YakushimaAkakokko extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
-        if (itemstack.is(Items.SWEET_BERRIES) && !this.level().isClientSide() && !this.isSinging) {
+        boolean berries = itemstack.is(Items.SWEET_BERRIES);
+        int before = itemstack.getCount();
+        InteractionResult result = super.mobInteract(player, hand);
+        // ベリーを食べたとき（繁殖のエサとして減ったとき）だけ歌う
+        if (berries && !this.level().isClientSide() && !this.isSinging && itemstack.getCount() < before) {
             this.isSinging = true;
             this.singingTimer = 200;
             if (this.level() instanceof ServerLevel serverLevel) {
@@ -108,7 +114,7 @@ public class YakushimaAkakokko extends Animal {
                         .forEach(p -> p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60 * 20, 0)));
             }
         }
-        return super.mobInteract(player, hand);
+        return result;
     }
 
     @Override
@@ -139,5 +145,13 @@ public class YakushimaAkakokko extends Animal {
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
         this.playSound(SoundEvents.CHICKEN_STEP, 0.1F, 1.0F);
+    }
+
+    private static int countNearby(ServerLevel level, BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {
+        int count = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, 1, radius))) {
+            if (test.test(level.getBlockState(p))) count++;
+        }
+        return count;
     }
 }

@@ -84,9 +84,6 @@ public class Porcupine extends Animal {
     public boolean doHurtTarget(net.minecraft.server.level.ServerLevel pLevel, net.minecraft.world.entity.Entity p_32257_) {
         if (super.doHurtTarget(pLevel, p_32257_)) {
             if (p_32257_ instanceof LivingEntity livingEntity) {
-                if(random.nextInt(10) == 0) {
-                    this.spawnAtLocation(pLevel, ModItems.CAVIAR.get());
-                }
                 this.addEffect(new MobEffectInstance(ModEffects.INV,20,0,true,false));
             }
             return true;

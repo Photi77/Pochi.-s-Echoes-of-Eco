@@ -59,7 +59,7 @@ public class YakushimaDeer extends Animal {
             if (this.bonemealCooldown > 0) {
                 this.bonemealCooldown--;
             } else {
-                this.bonemealCooldown = 200;
+                this.bonemealCooldown = 1200; // 1分に1回
                 BlockState below = this.level().getBlockState(this.blockPosition().below());
                 if (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK)) {
                     if (this.level() instanceof ServerLevel serverLevel) {
@@ -72,6 +72,8 @@ public class YakushimaDeer extends Animal {
 
     private void tryPlantNearby(ServerLevel serverLevel) {
         BlockPos myPos = this.blockPosition();
+        // 周り（半径3）に花やシダがもう6本以上あれば植えない（一面が埋まらないように）
+        if (countNearby(serverLevel, myPos, 3, s -> s.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS) || s.is(Blocks.FERN)) >= 6) return;
         for (int attempts = 0; attempts < 10; attempts++) {
             int dx = this.random.nextInt(5) - 2;
             int dz = this.random.nextInt(5) - 2;
@@ -120,5 +122,13 @@ public class YakushimaDeer extends Animal {
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
         this.playSound(SoundEvents.HORSE_STEP, 0.15F, 1.0F);
+    }
+
+    private static int countNearby(ServerLevel level, BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {
+        int count = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, 1, radius))) {
+            if (test.test(level.getBlockState(p))) count++;
+        }
+        return count;
     }
 }

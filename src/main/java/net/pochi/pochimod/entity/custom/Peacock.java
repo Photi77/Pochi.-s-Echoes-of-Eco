@@ -36,7 +36,7 @@ public class Peacock extends Animal implements FlyingAnimal {
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
 
-    public int eggTime = 600;
+    public int eggTime = this.random.nextInt(6000) + 6000; // 羽を広げて経験値を出すまで（5〜10分）
 
     private int idleAnimationTimeout = 0;
     public float flap;
@@ -91,8 +91,8 @@ public class Peacock extends Animal implements FlyingAnimal {
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
             this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.gameEvent(GameEvent.ENTITY_PLACE);
-            this.eggTime = 600;
-            ExperienceOrb.award((ServerLevel) this.level(), this.position(), this.random.nextInt(3000));
+            this.eggTime = this.random.nextInt(6000) + 6000;
+            ExperienceOrb.award((ServerLevel) this.level(), this.position(), 3 + this.random.nextInt(5));
         }
     }
 

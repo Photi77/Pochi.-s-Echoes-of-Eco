@@ -86,20 +86,14 @@ public class Meerkat extends Animal {
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+            // 見張り：近くのモンスター（半径24）だけを10秒光らせて知らせる
             List<LivingEntity> list = this.level().getEntitiesOfClass(
                     LivingEntity.class,
-                    this.getBoundingBox().inflate(50, 50, 50)  // 100 → 30
-            );
-
-            if (!list.isEmpty()) {
-                for (LivingEntity entity : list) {
-                    double d0 = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-                    if (d0 < 2500.0D) {  // 30² = 900 ✅
-                        if (!entity.is(this)) {
-                            entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300));
-                        }
-                    }
-                }
+                    this.getBoundingBox().inflate(24.0D),
+                    entity -> entity instanceof net.minecraft.world.entity.monster.Enemy
+                            && this.distanceToSqr(entity) < 24.0D * 24.0D);
+            for (LivingEntity entity : list) {
+                entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
             }
             this.eggTime = this.random.nextInt(600) + 600;
         }
