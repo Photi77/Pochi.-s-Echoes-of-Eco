@@ -78,6 +78,7 @@ public final class GeoWorld {
     private final boolean noSpires;
     private final boolean wetlands;
     private final boolean karstWet;
+    private final boolean swampPonds;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -115,6 +116,7 @@ public final class GeoWorld {
         this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
         this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
         this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
+        this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -200,6 +202,9 @@ public final class GeoWorld {
 
     /** Whether tower karst stands in wetlands: only its towers get the tower karst biome (new worlds). */
     public boolean karstWet() { return karstWet; }
+
+    /** Whether swamps and mangroves get their pools at any height (new worlds). */
+    public boolean swampPonds() { return swampPonds; }
 
     /** Whether the ground round the pit's lava lake is bare basalt (new worlds; only with pitLava). */
     public boolean barePitRim() { return pitLava && barePitRim; }

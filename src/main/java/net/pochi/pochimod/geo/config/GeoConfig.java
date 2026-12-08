@@ -315,6 +315,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String NO_SPIRES = "no_spires";
     /** Low wet ground by rivers and lakes gets the flattest erosion band, where vanilla puts swamps and mangroves. */
     public static final String WETLANDS = "wetlands";
+    /** Swamps and mangroves get their pools at any height, not only at Y62 as vanilla's surface rules put them. */
+    public static final String SWAMP_PONDS = "swamp_ponds";
 
     /**
      * New worlds. The mesa (Monument Valley) is not among them since 2026-12-07: the vanilla badlands were found
@@ -345,7 +347,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL),
                         Map.entry(net.pochi.pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL),
                         Map.entry(WETLANDS, Frequency.NORMAL), Map.entry("inselberg", Frequency.NORMAL),
-                        Map.entry(net.pochi.pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL))));
+                        Map.entry(net.pochi.pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL),
+                        Map.entry(SWAMP_PONDS, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
