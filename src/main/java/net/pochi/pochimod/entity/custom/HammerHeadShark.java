@@ -93,10 +93,6 @@ public class HammerHeadShark extends DolphinLikeAnimal {
         return ModEntityTypes.HAMMER_HEAD.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.MOVEMENT_SPEED, (double)1.2F).add(Attributes.ATTACK_DAMAGE, 3.0D);
-    }
-
     public int getMaxAirSupply() {
         return 4800;
     }

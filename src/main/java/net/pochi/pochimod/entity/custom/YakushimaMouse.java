@@ -50,12 +50,6 @@ public class YakushimaMouse extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 4.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.3D);
-    }
-
     @Override
     public void aiStep() {
         super.aiStep();

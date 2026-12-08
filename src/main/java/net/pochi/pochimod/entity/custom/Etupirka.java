@@ -75,15 +75,6 @@ public class Etupirka extends Turtle implements FlyingAnimal {
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, AbstractFish.class, false));
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 5.0D)
-                .add(Attributes.ATTACK_DAMAGE, 8.0f)
-                .add(Attributes.ATTACK_SPEED, 2.0f)
-                .add(Attributes.FLYING_SPEED, (double)4.0F)
-                .add(Attributes.MOVEMENT_SPEED, 0.3f).build();
-    }
-
     public void aiStep() {
         super.aiStep();
         this.calculateFlapping();

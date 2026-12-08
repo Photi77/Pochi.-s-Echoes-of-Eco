@@ -46,12 +46,6 @@ public class Flamingo extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 10.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.2D);
-    }
-
     @Override
     public void tick() {
         super.tick();

@@ -128,13 +128,6 @@ public class Octopus extends AgeableaterAnimal {
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 12.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.8D)
-                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.5D);
-    }
-
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);

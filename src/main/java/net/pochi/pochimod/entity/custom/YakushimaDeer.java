@@ -52,12 +52,6 @@ public class YakushimaDeer extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 12.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.22D);
-    }
-
     @Override
     public void aiStep() {
         super.aiStep();

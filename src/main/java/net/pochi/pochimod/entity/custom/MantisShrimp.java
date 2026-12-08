@@ -114,10 +114,6 @@ public class MantisShrimp extends Animal {
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Drowned.class, false));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.MOVEMENT_SPEED, (double)0.1F).add(Attributes.ATTACK_DAMAGE, 3.0D);
-    }
-
     protected PathNavigation createNavigation(Level p_28362_) {
         return new WaterBoundPathNavigation(this, p_28362_);
     }

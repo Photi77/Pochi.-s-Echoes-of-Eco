@@ -62,7 +62,6 @@ public class SootyShearwater extends Animal implements FlyingAnimal {
 
     // アイテムドロップ確率
     // 攻撃関連
-    private static final double ATTACK_DAMAGE = 3.0;
     private static final double ATTACK_RANGE = 2.0;
     private static final int ATTACK_COOLDOWN = 40; // 2秒
     private int attackCooldownTimer = 0;
@@ -83,15 +82,6 @@ public class SootyShearwater extends Animal implements FlyingAnimal {
         this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
-    }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 16.0D)
-                .add(Attributes.FLYING_SPEED, 0.5D)
-                .add(Attributes.MOVEMENT_SPEED, 0.3D)
-                .add(Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE)
-                .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
     @Override

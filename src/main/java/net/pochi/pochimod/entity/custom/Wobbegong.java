@@ -103,15 +103,6 @@ public class Wobbegong extends AgeableaterAnimal {
         ));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.8D)
-                .add(Attributes.ATTACK_DAMAGE, 4.0D)
-                .add(Attributes.ATTACK_KNOCKBACK, 0.1D)
-                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.5D);
-    }
-
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);

@@ -42,7 +42,6 @@ public class Rhino extends Animal implements PlayerRideable {
 
     // 突進関連
     private static final double CHARGE_SPEED = 0.6; // 突進速度
-    private static final double NORMAL_SPEED = 0.25; // 通常速度
     private static final int CHARGE_DURATION = 40; // 3秒間突進
     private static final int CHARGE_COOLDOWN = 100; // 5秒のクールダウン
 
@@ -129,15 +128,6 @@ public class Rhino extends Animal implements PlayerRideable {
         this.setCharging(tag.getBooleanOr("Charging", false));
         this.chargeTimer = tag.getIntOr("ChargeTimer", 0);
         this.chargeCooldownTimer = tag.getIntOr("ChargeCooldown", 0);
-    }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 40.0D) // 頑丈
-                .add(Attributes.MOVEMENT_SPEED, NORMAL_SPEED)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 0.8D) // ノックバック耐性
-                .add(Attributes.ATTACK_DAMAGE, 8.0D)
-                .add(Attributes.ARMOR, 4.0D); // 防御力
     }
 
     public boolean isCharging() {

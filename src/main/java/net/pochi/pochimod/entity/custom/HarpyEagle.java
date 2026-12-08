@@ -42,15 +42,6 @@ public class HarpyEagle extends FlappingBird {
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 100.0D)
-                .add(Attributes.ATTACK_DAMAGE, 8.0f)
-                .add(Attributes.ATTACK_SPEED, 2.0f)
-                .add(Attributes.FLYING_SPEED, 1.5F)
-                .add(Attributes.MOVEMENT_SPEED, 0.5f).build();
-    }
-
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 2.0D, true));

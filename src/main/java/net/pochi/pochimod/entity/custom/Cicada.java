@@ -102,11 +102,6 @@ public class Cicada extends Animal implements GeoEntity{
     protected void pushEntities() {
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 5.0D).build();
-    }
-
     public boolean isResting() {
         return (this.entityData.get(DATA_ID_FLAGS) & 1) != 0;
     }

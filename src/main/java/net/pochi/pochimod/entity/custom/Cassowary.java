@@ -74,12 +74,6 @@ public class Cassowary extends Animal{
         super.readAdditionalSaveData(tag);
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0D);
-    }
-
     @Override
     public void tick() {
         super.tick();

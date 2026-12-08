@@ -28,12 +28,6 @@ public class Sakaban extends AbstractSchoolingFish implements GeoEntity {
         super((EntityType<? extends AbstractSchoolingFish>) entityType, level);
     }
 
-    public static AttributeSupplier setAttributes() {
-        return AbstractSchoolingFish.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 3.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.3f).build();
-    }
-
     public int getMaxSchoolSize() {
         return 5;
     }

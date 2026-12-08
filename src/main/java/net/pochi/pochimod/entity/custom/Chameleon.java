@@ -68,13 +68,6 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
     
-    public static AttributeSupplier.Builder createAttributes() {
-        return PathfinderMob.createMobAttributes()
-            .add(Attributes.MAX_HEALTH, 8.0D)
-            .add(Attributes.MOVEMENT_SPEED, 0.25D)
-            .add(Attributes.ARMOR, 2.0D);
-    }
-    
     @Override
     public void tick() {
         super.tick();

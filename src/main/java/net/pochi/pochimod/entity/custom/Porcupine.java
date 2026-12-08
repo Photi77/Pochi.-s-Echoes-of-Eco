@@ -55,10 +55,6 @@ public class Porcupine extends Animal {
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Creeper.class, false));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     public Porcupine(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }

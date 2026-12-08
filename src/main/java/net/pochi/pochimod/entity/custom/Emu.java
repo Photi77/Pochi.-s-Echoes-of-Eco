@@ -72,12 +72,6 @@ public class Emu extends Animal {
         super.readAdditionalSaveData(tag);
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.MOVEMENT_SPEED,(double)0.5F);
-    }
-
 
     public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
         return false;

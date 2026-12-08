@@ -85,15 +85,6 @@ public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 5.0D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0f)
-                .add(Attributes.ATTACK_SPEED, 2.0f)
-                .add(Attributes.FLYING_SPEED, (double)4.0F)
-                .add(Attributes.MOVEMENT_SPEED, 0.3f).build();
-    }
-
     protected PathNavigation createNavigation(Level pLevel) {
         FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
         flyingpathnavigation.setCanOpenDoors(false);

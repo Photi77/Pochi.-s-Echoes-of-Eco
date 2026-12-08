@@ -59,12 +59,6 @@ public class YakushimaAkakokko extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes()
-                .add(Attributes.MAX_HEALTH, 6.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     @Override
     public void aiStep() {
         super.aiStep();
