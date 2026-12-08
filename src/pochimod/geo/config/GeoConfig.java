@@ -299,6 +299,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String BEACH_NEAR_SEA = "beach_near_sea";
     /** Bare basalt round the pit's lava lake, so no plant grows where the lava can set it on fire (docs/BUGS.md L-10). */
     public static final String BARE_PIT_RIM = "bare_pit_rim";
+    /** No single column of Wulingyuan rock stands high above all four beside it (docs/BUGS.md L-05). */
+    public static final String NO_SPIRES = "no_spires";
 
     /**
      * New worlds. The mesa (Monument Valley) is not among them since 2026-12-07: the vanilla badlands were found
@@ -324,7 +326,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL),
                         Map.entry(BIOMES_FIRST, Frequency.NORMAL),
                         Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL),
-                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL))));
+                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

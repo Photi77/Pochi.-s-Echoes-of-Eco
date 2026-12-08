@@ -10,6 +10,7 @@ import net.pochi.pochimod.geo.climate.ClimateBiomes;
 import net.pochi.pochimod.geo.climate.ClimateField;
 import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
+import net.pochi.pochimod.geo.landform.LandformColumn;
 import net.pochi.pochimod.geo.landform.LandformLayer;
 import net.pochi.pochimod.geo.landform.LandformModule;
 import net.pochi.pochimod.geo.landform.Landforms;
@@ -73,9 +74,11 @@ public final class GeoWorld {
     private final boolean noSeaBarrier;
     private final boolean beachNearSea;
     private final boolean barePitRim;
+    private final boolean noSpires;
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
+    private final ThreadLocal<ColumnCache> rawColumns = ThreadLocal.withInitial(ColumnCache::new);
 
     public GeoWorld(long seed, GeoConfig config, List<ShapeModule> shapes, List<LandformModule> modules) {
         this.seed = seed;
@@ -106,6 +109,7 @@ public final class GeoWorld {
         this.noSeaBarrier = config.landforms().getOrDefault(GeoConfig.NO_SEA_BARRIER, Frequency.NONE) != Frequency.NONE;
         this.beachNearSea = config.landforms().getOrDefault(GeoConfig.BEACH_NEAR_SEA, Frequency.NONE) != Frequency.NONE;
         this.barePitRim = config.landforms().getOrDefault(GeoConfig.BARE_PIT_RIM, Frequency.NONE) != Frequency.NONE;
+        this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
                 : new CrystalCave(config.crystalCave().chance());
     }
@@ -124,6 +128,7 @@ public final class GeoWorld {
     private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", "mesa", GeoConfig.CLIMATE_BIOMES);
 
     public static final String SALT_FLAT = "salt_flat";
+    private static final String WULINGYUAN = "wulingyuan";
 
     /** The climate field, or null when nothing in this world uses it. */
     public ClimateField climate() { return climate; }
@@ -298,7 +303,37 @@ public final class GeoWorld {
         return col;
     }
 
+    /** Wulingyuan rock this much higher than all four columns beside it is a spire. */
+    private static final double SPIRE = 13;
+
     private GeoColumn compute(int x, int z) {
+        if (!noSpires) return computeRaw(x, z);
+        GeoColumn c = raw(x, z);
+        LandformColumn f = c.landform();
+        if (f == null || !WULINGYUAN.equals(f.module()) || f.exact() - c.terrain().terrainY() < SPIRE) return c;
+        // The module keeps a column only inside a 3x3 piece of rock, but works the pieces out from this
+        // column's own ground, which differs a little from the ground beside it; at the edge of a gap that
+        // can leave a column standing alone (L-05). The columns beside it are looked at as they really are.
+        double beside = Math.max(Math.max(raw(x - 1, z).surfaceY(), raw(x + 1, z).surfaceY()),
+                Math.max(raw(x, z - 1).surfaceY(), raw(x, z + 1).surfaceY()));
+        if (f.exact() - beside < SPIRE) return c;
+        double exact = Math.max(c.terrain().terrainY(), beside);
+        return new GeoColumn(c.terrain(), c.sample(), new LandformColumn(f.envelope(), exact, f.module(), f.water()),
+                c.continents(), c.erosion(), c.ridges());
+    }
+
+    /** The column as the landform module makes it, before spires are taken down (cached on its own). */
+    private GeoColumn raw(int x, int z) {
+        ColumnCache c = rawColumns.get();
+        GeoColumn col = c.get(x, z);
+        if (col == null) {
+            col = computeRaw(x, z);
+            c.put(x, z, col);
+        }
+        return col;
+    }
+
+    private GeoColumn computeRaw(int x, int z) {
         double cx = x + 0.5, cz = z + 0.5;
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region(x, z).column(cx, cz, s.y());
