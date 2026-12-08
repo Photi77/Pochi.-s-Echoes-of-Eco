@@ -115,7 +115,9 @@ public final class LandformViewer {
             VolcanoView.run(seed, pick, range, out);
             return;
         }
-        GeoWorld w = new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(id, Frequency.NORMAL)), List.of(),
+        Map<String, Frequency> on = id.equals("tower_karst") ? Map.of(id, Frequency.NORMAL, pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL)
+                : Map.of(id, Frequency.NORMAL);
+        GeoWorld w = new GeoWorld(seed, GeoConfig.of(Map.of(), on), List.of(),
                 pochimod.geo.landform.Landforms.modules(GeoConfig.defaults()));
         try (PrintStream log = new PrintStream(new File(out, "stats.txt"), "UTF-8")) {
             List<Site> sites = new ArrayList<>(w.landforms().sites(id, -range, -range, range, range));

@@ -49,7 +49,9 @@ final class WulingyuanChecks {
     }
 
     private static GeoWorld world(long seed, Frequency f) {
-        return new GeoWorld(seed, GeoConfig.of(Map.of(), Map.of(ID, f)), List.of(), Landforms.modules(GeoConfig.defaults()));
+        // the modules are made as for new worlds; the tower karst of new worlds stands only where the climate is wet
+        Map<String, Frequency> on = ID.equals("tower_karst") ? Map.of(ID, f, pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL) : Map.of(ID, f);
+        return new GeoWorld(seed, GeoConfig.of(Map.of(), on), List.of(), Landforms.modules(GeoConfig.defaults()));
     }
 
     private static int site(GeoWorld a, GeoWorld b, GeoWorld plain, Site s) {
