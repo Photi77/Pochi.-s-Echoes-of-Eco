@@ -1,0 +1,39 @@
+{
+  "parent": "pochimod:guide/juice",
+  "display": {
+    "icon": {
+      "id": "pochimod:bottle_of_red_wine",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.wine.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.wine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:bottle_of_red_wine",
+              "pochimod:wine_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

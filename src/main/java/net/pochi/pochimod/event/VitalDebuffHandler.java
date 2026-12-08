@@ -7,6 +7,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.advancement.Milestones;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.nutrition.NutritionType;
@@ -69,6 +70,28 @@ public class VitalDebuffHandler {
             if (VitalConfig.ENABLE_EXCESS_EFFECTS.get())
                 addEffects(player, VitalDeficiencyEffects.excess(type, vitalData.getNutrition(type)));
         }
+
+        awardGuideMilestones(player, vitalData);
+    }
+
+    /** ガイドの実績：不足や過剰で不調が出た */
+    private static void awardGuideMilestones(Player player, PlayerVitalData vitalData) {
+        boolean deficient = VitalConfig.ENABLE_HYDRATION_DEBUFFS.get()
+                && VitalDeficiencyEffects.Level.deficiency(vitalData.getHydration()) != VitalDeficiencyEffects.Level.NONE;
+        boolean excess = false;
+        for (NutritionType type : NutritionType.getAllTypes()) {
+            int value = vitalData.getNutrition(type);
+            if (VitalConfig.ENABLE_NUTRITION_DEBUFFS.get()
+                    && VitalDeficiencyEffects.Level.deficiency(value) != VitalDeficiencyEffects.Level.NONE) {
+                deficient = true;
+            }
+            if (VitalConfig.ENABLE_EXCESS_EFFECTS.get()
+                    && VitalDeficiencyEffects.Level.excess(value) != VitalDeficiencyEffects.Level.NONE) {
+                excess = true;
+            }
+        }
+        if (deficient) Milestones.award(player, Milestones.DEFICIENCY);
+        if (excess) Milestones.award(player, Milestones.EXCESS);
     }
 
     private static void addEffects(Player player, List<VitalDeficiencyEffects.EffectEntry> effects) {

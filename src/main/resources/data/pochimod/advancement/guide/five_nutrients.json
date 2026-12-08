@@ -1,0 +1,71 @@
+{
+  "parent": "pochimod:guide/ate_nutrition",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_carrot",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.five_nutrients.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.five_nutrients.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "carbohydrate": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "nutrient_carbohydrate"
+      }
+    },
+    "protein": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "nutrient_protein"
+      }
+    },
+    "lipid": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "nutrient_lipid"
+      }
+    },
+    "vitamin": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "nutrient_vitamin"
+      }
+    },
+    "mineral": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "nutrient_mineral"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "carbohydrate"
+    ],
+    [
+      "protein"
+    ],
+    [
+      "lipid"
+    ],
+    [
+      "vitamin"
+    ],
+    [
+      "mineral"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

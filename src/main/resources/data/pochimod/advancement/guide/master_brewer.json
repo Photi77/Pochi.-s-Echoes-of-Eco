@@ -1,0 +1,156 @@
+{
+  "parent": "pochimod:guide/sake",
+  "display": {
+    "icon": {
+      "id": "pochimod:sakedaru_block",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.master_brewer.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.master_brewer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bottle_of_sake": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:bottle_of_sake"
+          }
+        ]
+      }
+    },
+    "bottle_of_red_wine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:bottle_of_red_wine"
+          }
+        ]
+      }
+    },
+    "bottle_of_white_wine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:bottle_of_white_wine"
+          }
+        ]
+      }
+    },
+    "bottle_of_whiskey": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:bottle_of_whiskey"
+          }
+        ]
+      }
+    },
+    "bottle_of_white_liquor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:bottle_of_white_liquor"
+          }
+        ]
+      }
+    },
+    "peach_liqueur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:peach_liqueur"
+          }
+        ]
+      }
+    },
+    "plum_liqueur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:plum_liqueur"
+          }
+        ]
+      }
+    },
+    "lemon_liqueur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:lemon_liqueur"
+          }
+        ]
+      }
+    },
+    "apple_liqueur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:apple_liqueur"
+          }
+        ]
+      }
+    },
+    "habu_liqueur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:habu_liqueur"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bottle_of_sake"
+    ],
+    [
+      "bottle_of_red_wine"
+    ],
+    [
+      "bottle_of_white_wine"
+    ],
+    [
+      "bottle_of_whiskey"
+    ],
+    [
+      "bottle_of_white_liquor"
+    ],
+    [
+      "peach_liqueur"
+    ],
+    [
+      "plum_liqueur"
+    ],
+    [
+      "lemon_liqueur"
+    ],
+    [
+      "apple_liqueur"
+    ],
+    [
+      "habu_liqueur"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}

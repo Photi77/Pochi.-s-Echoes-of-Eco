@@ -1,0 +1,42 @@
+{
+  "parent": "pochimod:guide/root",
+  "display": {
+    "icon": {
+      "id": "pochimod:grape_juice",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.juice.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.juice.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:grape_juice",
+              "pochimod:apple_juice",
+              "pochimod:lemon_juice",
+              "pochimod:peach_juice",
+              "pochimod:plum_juice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

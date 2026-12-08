@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:guide/ate_nutrition",
+  "display": {
+    "icon": {
+      "id": "minecraft:smoker",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.smelted_food.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.smelted_food.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "smelted": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "smelted_food"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "smelted"
+    ]
+  ]
+}

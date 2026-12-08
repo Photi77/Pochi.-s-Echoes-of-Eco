@@ -1,0 +1,42 @@
+{
+  "parent": "pochimod:guide/moromi",
+  "display": {
+    "icon": {
+      "id": "pochimod:bottle_of_sake",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.sake.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.sake.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:bottle_of_sake",
+              "pochimod:sake_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

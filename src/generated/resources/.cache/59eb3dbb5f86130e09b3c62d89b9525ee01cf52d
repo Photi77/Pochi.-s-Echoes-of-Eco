@@ -1,4 +1,4 @@
-// 1.21.11	2026-11-30T08:55:40.2615998	Loot Tables
+// 1.21.11	2026-12-09T01:02:28.2401596	Loot Tables
 7f12e4644852e26cdb21766963effc06e8df7012 data/pochimod/loot_table/blocks/alexandrite_block.json
 02de2a05582128c23f60ac8377cf72c3de1f1836 data/pochimod/loot_table/blocks/alexandrite_cluster.json
 edea86e622bf97cb8fa8134f1c14e4ee362f95dd data/pochimod/loot_table/blocks/almond_door.json
@@ -268,6 +268,7 @@ d04d55b0a47116d856d25078f7a1635721cbba3e data/pochimod/loot_table/blocks/peach_s
 42b2e5b9b7aa4e24f7b0211aefb2439053a82e12 data/pochimod/loot_table/blocks/peach_trapdoor.json
 45529b09df3ab7eab589034f7f67cf27476f1447 data/pochimod/loot_table/blocks/peach_wood.json
 8021effa239fe5af8279bab8bd2762ad07c76f61 data/pochimod/loot_table/blocks/pepper_bush.json
+c52d3e7dc972658571a9d87831db5d97b0c43a54 data/pochimod/loot_table/blocks/petrified_log.json
 ee1b60aff7fae8e43cd8f510570f929f1a7554b4 data/pochimod/loot_table/blocks/phosphophylite_block.json
 1bc9b10f1fbec7904fb808c585a40d29a112c964 data/pochimod/loot_table/blocks/phosphophylite_cluster.json
 55a8866de9c7acbf95b81b1a40f73e7d8e882681 data/pochimod/loot_table/blocks/plum_block.json
@@ -299,6 +300,7 @@ e2bb86be0e90ba06345effcb832df1fb4ba89611 data/pochimod/loot_table/blocks/seed_ju
 000442ce84ad815b53b48345bdcf8fc5f25f0c90 data/pochimod/loot_table/blocks/seed_plain.json
 5a48dccf507a04774a098f36396b0b77bb88f267 data/pochimod/loot_table/blocks/seed_savanna.json
 ccd43bd325031afd1446866c57fd39fd524d92e0 data/pochimod/loot_table/blocks/seed_taiga.json
+a3b6c74caafce297897d4d3a0b2b1d368554d59c data/pochimod/loot_table/blocks/selenite.json
 207050a0b6712bea954268f41d9dd92413c4418b data/pochimod/loot_table/blocks/small_alexandrite_bud.json
 ab6da9f8e38cc856c128a3e8ed81bf2490fe713e data/pochimod/loot_table/blocks/small_black_diamond_bud.json
 d0df5895bbc623b183a492cbc18f2458ebf86ac8 data/pochimod/loot_table/blocks/small_cinnabar_bud.json

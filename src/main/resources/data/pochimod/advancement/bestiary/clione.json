@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:bestiary/first_entry",
+  "display": {
+    "icon": {
+      "id": "minecraft:blue_ice",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.clione.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.clione.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "clione": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:clione"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "clione"
+    ]
+  ]
+}

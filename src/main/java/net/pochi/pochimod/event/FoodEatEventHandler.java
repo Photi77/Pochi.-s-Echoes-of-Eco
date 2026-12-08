@@ -7,6 +7,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.advancement.Milestones;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.item.food.FoodQualityHelper;
 import net.pochi.pochimod.nutrition.*;
@@ -31,9 +32,13 @@ public class FoodEatEventHandler {
         if (finalData == null) return;
 
         PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
+        Milestones.award(player, Milestones.ATE_NUTRITION);
         for (NutritionType type : NutritionType.getAllTypes()) {
             int value = finalData.getNutrition(type);
-            if (value > 0) vitalData.addNutrition(type, value);
+            if (value > 0) {
+                vitalData.addNutrition(type, value);
+                Milestones.award(player, Milestones.nutrient(type));
+            }
         }
 
         int hydration = finalData.getHydration();

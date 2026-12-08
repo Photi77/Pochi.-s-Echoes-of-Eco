@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:bestiary/entries_10",
+  "display": {
+    "icon": {
+      "id": "pochimod:deer_spawn_egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.all_mammal.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.all_mammal.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "category": "mammal",
+        "complete": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

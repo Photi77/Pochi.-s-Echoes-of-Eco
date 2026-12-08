@@ -650,6 +650,11 @@ public class ModItems {
             VitalCheckItem::new,
             new Item.Properties().stacksTo(1)); // スタック不可
 
+    // 動物図鑑（オフハンドに持って望遠鏡で動物を見ると載る）
+    public static final DeferredHolder<Item, Item> BESTIARY = ITEMS.registerItem("bestiary",
+            net.pochi.pochimod.bestiary.BestiaryItem::new,
+            new Item.Properties().stacksTo(1));
+
     public static final DeferredHolder<Item, Item> FLAMINGO_FEATHER = ITEMS.registerSimpleItem("flamingo_feather");
 
     public static final DeferredHolder<Item, Item> GECKO_GRIP_BOOTS = ITEMS.registerItem("gecko_grip_boots",

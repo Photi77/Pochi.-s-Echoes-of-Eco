@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.pochi.pochimod.advancement.Milestones;
 import net.pochi.pochimod.client.VitalCheckClient;
 import net.pochi.pochimod.nutrition.NutritionDebug;
 
@@ -32,6 +33,8 @@ public class VitalCheckItem extends Item {
 
         if (level.isClientSide()) {
             VitalCheckClient.openScreen(player);
+        } else {
+            Milestones.award(player, Milestones.VITAL_CHECK);
         }
 
         return InteractionResult.SUCCESS;

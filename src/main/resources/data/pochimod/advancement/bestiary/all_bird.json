@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:bestiary/entries_10",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.all_bird.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.all_bird.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "category": "bird",
+        "complete": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "pochimod:guide/white_liquor",
+  "display": {
+    "icon": {
+      "id": "pochimod:plum_liqueur",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.liqueur.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.liqueur.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:peach_liqueur",
+              "pochimod:plum_liqueur",
+              "pochimod:lemon_liqueur",
+              "pochimod:apple_liqueur"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

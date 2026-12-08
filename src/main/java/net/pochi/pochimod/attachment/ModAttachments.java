@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.bestiary.BestiaryData;
 import net.pochi.pochimod.ferm.SoilData;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 
@@ -28,6 +29,17 @@ public class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<SoilData>> SOIL_DATA =
             ATTACHMENT_TYPES.register("soil_data",
                     () -> AttachmentType.serializable(SoilData::new).build());
+
+    /**
+     * プレイヤーの動物図鑑（登録した動物）
+     * 死んでも消えない。持ち主のクライアントにだけ同期する（変えたら player.syncData で送る）
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<BestiaryData>> BESTIARY =
+            ATTACHMENT_TYPES.register("bestiary",
+                    () -> AttachmentType.serializable(BestiaryData::new)
+                            .copyOnDeath()
+                            .sync((holder, to) -> holder == to, BestiaryData.STREAM_CODEC)
+                            .build());
 
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);

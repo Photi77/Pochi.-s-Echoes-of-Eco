@@ -9,6 +9,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.pochi.pochimod.advancement.ModCriteriaTriggers;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.block.entity.ModBlockEntities;
@@ -70,6 +71,7 @@ public class PochiMod {
         ModPotions.register(modEventBus);
         GeoRegistration.register(modEventBus, MOD_ID);
         ModAttachments.register(modEventBus);
+        ModCriteriaTriggers.register(modEventBus);
 
         container.registerConfig(ModConfig.Type.COMMON, VitalConfig.SPEC, "EchoesOfEco/vital.toml");
 

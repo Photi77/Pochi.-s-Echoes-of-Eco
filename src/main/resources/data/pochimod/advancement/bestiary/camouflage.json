@@ -1,0 +1,50 @@
+{
+  "parent": "pochimod:bestiary/first_entry",
+  "display": {
+    "icon": {
+      "id": "minecraft:ink_sac",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.camouflage.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.camouflage.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "octopus": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:octopus"
+      }
+    },
+    "wobbegong": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:wobbegong"
+      }
+    },
+    "chameleon": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:chameleon"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "octopus"
+    ],
+    [
+      "wobbegong"
+    ],
+    [
+      "chameleon"
+    ]
+  ]
+}

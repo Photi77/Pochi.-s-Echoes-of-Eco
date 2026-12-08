@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:guide/filtered_water",
+  "display": {
+    "icon": {
+      "id": "pochimod:rice_bucket",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.steamed_rice.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.steamed_rice.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:rice_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

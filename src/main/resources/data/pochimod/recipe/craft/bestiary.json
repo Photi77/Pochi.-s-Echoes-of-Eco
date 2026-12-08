@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:feather",
+    "minecraft:ink_sac",
+    "#minecraft:leaves"
+  ],
+  "result": {
+    "id": "pochimod:bestiary",
+    "count": 1
+  }
+}

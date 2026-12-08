@@ -617,6 +617,9 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModEntityTypes.PANGOLIN.get(), "センザンコウ");
             this.add(ModEntityTypes.PORCUPINE.get(), "ヤマアラシ");
             this.add(ModEntityTypes.TAPIR.get(), "バク");
+
+            // 動物図鑑とガイドの実績
+            BestiaryLang.addJapanese(this::add);
         }
     }
 
@@ -1148,6 +1151,9 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModEntityTypes.PANGOLIN.get(), "センザンコウ");
             this.add(ModEntityTypes.PORCUPINE.get(), "ヤマアラシ");
             this.add(ModEntityTypes.TAPIR.get(), "バク");
+
+            // 動物図鑑とガイドの実績
+            BestiaryLang.addEnglish(this::add);
         }
     }
 }

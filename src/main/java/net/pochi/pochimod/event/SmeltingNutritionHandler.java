@@ -10,6 +10,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.advancement.Milestones;
 import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
@@ -27,6 +28,10 @@ public class SmeltingNutritionHandler {
     public static void onItemSmelted(PlayerEvent.ItemSmeltedEvent event) {
         if (event.getEntity().level().isClientSide()) return;
         inherit((ServerLevel) event.getEntity().level(), event.getSmelting());
+        // ガイドの実績：加熱した食べ物を取り出した
+        if (event.getSmelting().has(DataComponents.FOOD)) {
+            Milestones.award(event.getEntity(), Milestones.SMELTED_FOOD);
+        }
     }
 
     /** 精錬品に栄養を書き込む。書き込んだら true */

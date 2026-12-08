@@ -328,5 +328,6 @@ public final class CreativeTabContents {
         event.accept(ModItems.CROCODILE_JAW_CHAIN.get());
         event.accept(ModItems.LUNAR_CLAW_BLADE.get());
         event.accept(ModItems.VITAL_CHECK.get());
+        event.accept(ModItems.BESTIARY.get());
     }
 }
