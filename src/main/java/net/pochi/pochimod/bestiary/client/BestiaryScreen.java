@@ -423,6 +423,8 @@ public class BestiaryScreen extends Screen {
         if (mc.level == null) return null;
         try {
             Entity entity = entry.type().get().create(mc.level, EntitySpawnReason.LOAD);
+            // 26.3 から ID の無いエンティティは描けない（getId が例外）。世界に出さない見本なので負の ID を付ける
+            if (entity != null) entity.setId(-1 - page);
             if (entity instanceof LivingEntity living) {
                 displayEntity = living;
             }
