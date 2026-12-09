@@ -5,6 +5,10 @@ import pochimod.geo.GeoSettings;
 import pochimod.geo.config.Frequency;
 import pochimod.geo.config.GeoConfig;
 import pochimod.geo.shape.Fault;
+import pochimod.geo.shape.Canyon;
+import pochimod.geo.shape.Ria;
+import pochimod.geo.shape.Shield;
+import pochimod.geo.climate.ClimateField;
 import pochimod.geo.shape.Craton;
 import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.HorstGraben;
@@ -26,18 +30,36 @@ public final class Landforms {
         // the fault first: it reads the plain ground again, and would wipe out what came before it
         if (config.landforms().getOrDefault(Fault.ID, Frequency.NONE) != Frequency.NONE) out.add(new Fault(new GeoMap(seeded), config.fault()));
         Frequency f = config.landforms().getOrDefault(Stratovolcano.ID, Frequency.NONE);
+        Stratovolcano strato = null;
         if (f != Frequency.NONE) {
             // calderas are a share of the volcanoes: about 6 / 15 / 25 % for rare / normal / common
             double calderas = 0.25 * config.landforms().getOrDefault(Stratovolcano.CALDERA, Frequency.NONE).chance;
-            out.add(new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
+            strato = new Stratovolcano(new GeoMap(seeded), config.stratovolcano(), f.chance, config.caldera(), calderas,
                     config.river()::breach,
-                    config.landforms().getOrDefault(Stratovolcano.RIM_PEAKS, Frequency.NONE) != Frequency.NONE));
+                    config.landforms().getOrDefault(Stratovolcano.RIM_PEAKS, Frequency.NONE) != Frequency.NONE);
+            out.add(strato);
         }
         // old continental interiors worn flat, before what stands on them
         if (config.landforms().getOrDefault(Craton.ID, Frequency.NONE) != Frequency.NONE) out.add(new Craton(new GeoMap(seeded), config.craton()));
         // continental rifts broken into fault blocks, on the worn interiors (the craton reads the plain hills)
         if (config.landforms().getOrDefault(HorstGraben.ID, Frequency.NONE) != Frequency.NONE) out.add(new HorstGraben(new GeoMap(seeded), config.horstGraben(),
                 config.landforms().getOrDefault(HorstGraben.LAKES, Frequency.NONE) != Frequency.NONE));
+        // canyons through raised dry plateaus
+        Frequency cn = config.landforms().getOrDefault(Canyon.ID, Frequency.NONE);
+        Canyon canyon = cn == Frequency.NONE ? null
+                : new Canyon(new GeoMap(seeded), config.canyon(), new ClimateField(new GeoMap(seeded), config.climate()), cn.chance);
+        if (canyon != null) out.add(canyon);
+        // ria coasts: drowned valleys cut into hilly coasts
+        Frequency ri = config.landforms().getOrDefault(Ria.ID, Frequency.NONE);
+        if (ri != Frequency.NONE) out.add(new Ria(new GeoMap(seeded), ri.chance));
+        // shield volcanoes on land
+        Frequency sv = config.landforms().getOrDefault(Shield.ID, Frequency.NONE);
+        if (sv != Frequency.NONE) {   // not on a canyon's plateau, nor beside a stratovolcano
+            Canyon cy = canyon;
+            Stratovolcano st = strato;
+            out.add(new Shield(new GeoMap(seeded), sv.chance, (x, z) -> (cy != null && cy.near(x, z, 2200))
+                    || (st != null && !st.cones(x - 4500, z - 4500, x + 4500, z + 4500).isEmpty())));
+        }
         // the hotspot under a continent, after the interiors are worn flat
         Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);
         if (ys != Frequency.NONE) out.add(new Yellowstone(new GeoMap(seeded), config.yellowstone(), ys.chance));

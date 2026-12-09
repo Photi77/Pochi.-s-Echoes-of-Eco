@@ -20,6 +20,9 @@ import pochimod.geo.river.RiverField;
 import pochimod.geo.river.RiverNetwork;
 import pochimod.geo.river.TerrainColumn;
 import pochimod.geo.shape.HorstGraben;
+import pochimod.geo.shape.Canyon;
+import pochimod.geo.shape.Ria;
+import pochimod.geo.shape.Shield;
 import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.Yellowstone;
 import pochimod.geo.shape.ShapeModule;
@@ -285,6 +288,42 @@ public final class GeoWorld {
         return found;
     }
 
+    /** The shapes before rivers (stage A), in the order they are applied. */
+    public List<ShapeModule> shapes() { return shapes; }
+
+    /** Canyon sites whose centre lies in the area: {x, z, half length along the canyon} each. */
+    public List<double[]> canyons(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Canyon c)
+                for (Canyon.Site s : c.sites(minX, minZ, maxX, maxZ)) found.add(new double[]{s.x(), s.z(), 1.4 * s.radius()});
+        return found;
+    }
+
+    /** Shield volcanoes on land whose centre lies in the area: {x, z, radius} each. */
+    public List<double[]> shields(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Shield sh)
+                for (Shield.Volcano v : sh.volcanoes(minX, minZ, maxX, maxZ)) found.add(new double[]{v.x(), v.z(), v.radius()});
+        return found;
+    }
+
+    /** Ria sites whose mouth lies in the area: {x, z, 0} each, the mouth. */
+    public List<double[]> rias(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Ria r)
+                for (Ria.Site s : r.sites(minX, minZ, maxX, maxZ)) found.add(new double[]{s.x(), s.z(), 0});
+        return found;
+    }
+
+    /** Whether (x, z) lies on the walls or floor of a canyon (Canyon.inCanyon), for their biome. */
+    public boolean canyonWall(double x, double z) {
+        for (ShapeModule m : shapes) if (m instanceof Canyon c && c.inCanyon(x, z)) return true;
+        return false;
+    }
+
     /** Whether the continental rifts of this world are broken into horsts and grabens. */
     public boolean hasHorstGraben() {
         for (ShapeModule m : shapes) if (m instanceof HorstGraben) return true;
@@ -385,6 +424,7 @@ public final class GeoWorld {
         if (away <= 0) return t;
         double y = dolines.lower(t.terrainY(), x, z);
         if (y >= t.terrainY()) return t;
+        for (ShapeModule m : shapes) if (m instanceof Shield sh && sh.covers(x, z)) return t;   // basalt: no dolines
         y = t.terrainY() - (t.terrainY() - y) * away;
         return new TerrainColumn(t.baseY(), y, t.waterY(), t.kind(), t.width(), t.gradient(), t.bank(), t.salt());
     }

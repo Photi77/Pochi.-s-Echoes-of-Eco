@@ -54,6 +54,7 @@ public final class GeoLandformPlacer {
     public static final String SALT_FLAT = "salt_flat";
     public static final String RAINBOW_FOREST = "rainbow_forest";
     public static final String MESA = Mesa.ID;
+    public static final String CANYON = net.pochi.pochimod.geo.shape.Canyon.ID;
     public static final String INSELBERG = net.pochi.pochimod.geo.landform.Inselberg.ID;
     private static final int CRUST = 3;                // blocks of salt under the surface of a salt flat
 
@@ -163,6 +164,8 @@ public final class GeoLandformPlacer {
             String id = c.terrain().salt() ? SALT_FLAT
                     : c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
             if (TOWER_KARST.equals(id) && world.karstWet() && !tower(c)) id = null;   // the plain: a wetland, vanilla's choice
+            // canyon walls: badlands, whose surface rules lay the coloured bands of terracotta
+            if (id == null && c.terrain().kind() == TerrainColumn.Kind.LAND && !c.terrain().salt() && world.canyonWall(x + 0.5, z + 0.5)) id = CANYON;
             which[i] = id == null ? null : byModule.get(id);
             boolean inside = which[i] != null;
             from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;

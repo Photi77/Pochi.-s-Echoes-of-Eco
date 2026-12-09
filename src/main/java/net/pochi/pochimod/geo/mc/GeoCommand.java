@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
  *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
- *                     yellowstone, horst_graben: the middle of a rift valley), like /locate
+ *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria: the mouth, shield_volcano), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
@@ -57,6 +57,9 @@ public final class GeoCommand {
     private static final double[] SEARCH_SALT = {2000, 4000, 8000, 16000};
     private static final double[] SEARCH_RIFT = {4000, 8000, 16000, 32000};
     private static final String RIFT = "horst_graben";
+    private static final String CANYON = "canyon";
+    private static final String RIA = "ria";
+    private static final String SHIELD = "shield_volcano";
     /** One search for salt flats at a time, beside the server thread. */
     private static final ExecutorService SLOW = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "PochiMod /geo locate");
@@ -107,6 +110,9 @@ public final class GeoCommand {
         if (w.hasReefs()) ids.add("atoll");
         if (w.hasSprings()) ids.add("yellowstone");
         if (w.hasHorstGraben()) ids.add(RIFT);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Canyon)) ids.add(CANYON);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Ria)) ids.add(RIA);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Shield)) ids.add(SHIELD);
         return ids;
     }
 
@@ -131,6 +137,9 @@ public final class GeoCommand {
             }
             case "yellowstone" -> out.addAll(w.yellowstones(minX, minZ, maxX, maxZ));
             case RIFT -> out.addAll(w.riftValleys(minX, minZ, maxX, maxZ));
+            case CANYON -> out.addAll(w.canyons(minX, minZ, maxX, maxZ));
+            case RIA -> out.addAll(w.rias(minX, minZ, maxX, maxZ));
+            case SHIELD -> out.addAll(w.shields(minX, minZ, maxX, maxZ));
             default -> {
                 for (Site s : w.landforms().sites(id, minX, minZ, maxX, maxZ)) out.add(new double[]{s.x(), s.z(), s.radius()});
             }
