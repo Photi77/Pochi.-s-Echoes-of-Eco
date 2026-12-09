@@ -1,0 +1,7 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import java.util.*;import java.io.*;
+/** args: out cx cz; plain ground checks on columns with a slope of at least 0.3, in a 96x96 box */
+public class LProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());int cx=Integer.parseInt(a[1]),cz=Integer.parseInt(a[2]);
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(3);o.println("forceload add "+(cx-48)+" "+(cz-48)+" "+(cx+47)+" "+(cz+47));o.println("#waitload "+cx+" 300 "+cz);int n=0;
+  for(int t=0;t<100000&&n<150;t++){int x=cx-47+r.nextInt(94),z=cz-47+r.nextInt(94);var c=w.column(x,z);if(c.landform()!=null||w.landforms().siteAt(x+.5,z+.5)!=null)continue;
+   double s=Math.hypot(w.column(x+1,z).terrainY()-w.column(x-1,z).terrainY(),w.column(x,z+1).terrainY()-w.column(x,z-1).terrainY())/2;if(s<0.3)continue;n++;int g=(int)Math.floor(c.terrainY());
+   o.println("#check far:top_solid execute unless block "+x+" "+g+" "+z+" #pochimod:probe_air");o.println("#check far:above_open execute if block "+x+" "+(g+1)+" "+z+" #pochimod:probe_air");}}}}

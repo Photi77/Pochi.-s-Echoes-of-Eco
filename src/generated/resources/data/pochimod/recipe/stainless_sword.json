@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:stainless",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "B",
+    "B",
+    "E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:stainless_sword"
+  }
+}

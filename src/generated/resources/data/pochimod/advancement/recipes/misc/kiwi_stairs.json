@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_kiwi_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:kiwi_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:kiwi_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_kiwi_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:kiwi_stairs"
+    ]
+  }
+}

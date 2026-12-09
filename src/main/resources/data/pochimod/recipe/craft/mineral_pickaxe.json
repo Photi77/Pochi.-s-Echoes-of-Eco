@@ -7,12 +7,8 @@
     " S "
   ],
   "key": {
-    "C": {
-      "item": "pochimod:mineral_chunk"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "C": "pochimod:mineral_chunk",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "pochimod:mineral_pickaxe",

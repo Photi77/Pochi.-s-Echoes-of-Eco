@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,14 +42,14 @@ public class ModFlammableRotatedPillarDropBlock extends RotatedPillarBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack itemstack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        if (itemstack.canPerformAction(ItemAbilities.AXE_DIG)) {
-            if (!pLevel.isClientSide) {
-                if(pState.is(ModBlocks.CINNAMON_LOG.get())) {
+    protected InteractionResult useItemOn(ItemStack itemstack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+        if (itemstack.canPerformAction(ItemAbilities.AXE_STRIP)) {
+            if (!pLevel.isClientSide()) {
+                if(pState.is(ModBlocks.CINNAMON.log().get())) {
                     Direction direction = pHit.getDirection();
                     Direction direction1 = direction.getAxis() == Direction.Axis.Y ? pPlayer.getDirection().getOpposite() : direction;
                     pLevel.playSound((Player) null, pPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    pLevel.setBlock(pPos, ModBlocks.STRIPPED_CINNAMON_LOG.get().defaultBlockState().setValue(AXIS, pState.getValue(AXIS)), 11);
+                    pLevel.setBlock(pPos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState().setValue(AXIS, pState.getValue(AXIS)), 11);
                     ItemEntity itementity = new ItemEntity(pLevel, (double) pPos.getX() + 0.5D + (double) direction1.getStepX() * 0.65D, (double) pPos.getY() + 0.1D, (double) pPos.getZ() + 0.5D + (double) direction1.getStepZ() * 0.65D, new ItemStack(ModItems.CINNAMON.get(), 4));
                     itementity.setDeltaMovement(0.05D * (double) direction1.getStepX() + pLevel.random.nextDouble() * 0.02D, 0.05D, 0.05D * (double) direction1.getStepZ() + pLevel.random.nextDouble() * 0.02D);
                     pLevel.addFreshEntity(itementity);
@@ -57,9 +57,9 @@ public class ModFlammableRotatedPillarDropBlock extends RotatedPillarBlock {
                 }
             }
 
-            return ItemInteractionResult.sidedSuccess(pLevel.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
     }
 }

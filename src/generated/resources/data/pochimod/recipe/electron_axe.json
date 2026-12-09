@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:electron",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BB",
+    "BE",
+    " E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:electron_axe"
+  }
+}

@@ -1,5 +1,6 @@
 package net.pochi.pochimod.event;
 
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -7,12 +8,9 @@ import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.entity.client.*;
 import net.pochi.pochimod.entity.layer.ModModelLayers;
 
-@EventBusSubscriber(modid = PochiMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+/** エンティティのモデルのレイヤー登録（クライアント専用） */
+@EventBusSubscriber(modid = PochiMod.MOD_ID, value = Dist.CLIENT)
 public class ModEventBusEvents {
-
-
-
-
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

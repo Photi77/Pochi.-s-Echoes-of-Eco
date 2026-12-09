@@ -1,0 +1,34 @@
+{
+  "parent": "pochimod:bestiary/entries_10",
+  "display": {
+    "icon": {
+      "id": "minecraft:book",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.entries_30.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.entries_30.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "count": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "count": {
+          "min": 30
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "count"
+    ]
+  ]
+}

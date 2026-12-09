@@ -47,10 +47,6 @@ public class Wombat extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     public Wombat(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
@@ -76,7 +72,7 @@ public class Wombat extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.WOMBAT.get().create(p_146743_);
+        return ModEntityTypes.WOMBAT.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     private void setupAnimationStates() {
@@ -96,7 +92,7 @@ public class Wombat extends Animal {
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -112,7 +108,7 @@ public class Wombat extends Animal {
 
         // クールダウン（tick単位、600 = 30秒）
         private int lastGrowTick = -600; // 初回はすぐ発動できるよう負値にしておく
-        private static final int COOLDOWN = 200;
+        private static final int COOLDOWN = 600;
 
         public WombatGrowCropGoal(Wombat wombat, int searchRadius) {
             this.wombat = wombat;

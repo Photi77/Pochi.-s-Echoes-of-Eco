@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 public class Porcupine extends Animal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Mongoose.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Porcupine.class, EntityDataSerializers.BOOLEAN);
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
     private int idleAnimationTimeout = 0;
@@ -53,10 +53,6 @@ public class Porcupine extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers());
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Creeper.class, false));
-    }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
     }
 
     public Porcupine(EntityType<? extends Animal> p_27557_, Level p_27558_) {
@@ -82,15 +78,12 @@ public class Porcupine extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.PORCUPINE.get().create(p_146743_);
+        return ModEntityTypes.PORCUPINE.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    public boolean doHurtTarget(Entity p_32257_) {
-        if (super.doHurtTarget(p_32257_)) {
+    public boolean doHurtTarget(net.minecraft.server.level.ServerLevel pLevel, net.minecraft.world.entity.Entity p_32257_) {
+        if (super.doHurtTarget(pLevel, p_32257_)) {
             if (p_32257_ instanceof LivingEntity livingEntity) {
-                if(random.nextInt(10) == 0) {
-                    this.spawnAtLocation(ModItems.CAVIAR.get());
-                }
                 this.addEffect(new MobEffectInstance(ModEffects.INV,20,0,true,false));
             }
             return true;
@@ -132,7 +125,7 @@ public class Porcupine extends Animal {
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     public void setAttacking(boolean attacking) {

@@ -11,16 +11,11 @@ public class FoodNutritionData {
 
     private final Map<NutritionType, Integer> nutritionValues;
     private final int hydrationValue;
-    private int carbohydrate;
-    private int protein;
-    private int lipid;
-    private int vitamin;
-    private int mineral;
-    private int hydration;
 
     private FoodNutritionData(Builder builder) {
         this.nutritionValues = new EnumMap<>(builder.nutritionValues);
-        this.hydrationValue = builder.hydrationValue;
+        this.nutritionValues.replaceAll((type, value) -> Math.min(100, value));
+        this.hydrationValue = Math.min(100, builder.hydrationValue);
     }
 
     /**
@@ -44,7 +39,14 @@ public class FoodNutritionData {
         return new EnumMap<>(nutritionValues);
     }
 
-    // FoodNutritionData.java に追加
+    /** 栄養と水分を、別々の倍率で変えた値（四捨五入） */
+    public FoodNutritionData scaled(float nutritionFactor, float hydrationFactor) {
+        Builder builder = FoodNutritionData.builder();
+        nutritionValues.forEach((type, value) -> builder.nutrition(type, Math.round(value * nutritionFactor)));
+        return builder.hydration(Math.round(hydrationValue * hydrationFactor)).build();
+    }
+
+    /** 全部を factor 倍した値（端数切り捨て） */
     public FoodNutritionData scaled(float factor) {
         Builder builder = FoodNutritionData.builder();
         for (Map.Entry<NutritionType, Integer> entry : nutritionValues.entrySet()) {
@@ -61,7 +63,7 @@ public class FoodNutritionData {
         private int hydrationValue = 0;
 
         public Builder nutrition(NutritionType type, int value) {
-            this.nutritionValues.put(type, Math.max(0, Math.min(100, value)));
+            this.nutritionValues.put(type, Math.max(0, value));      // 上限は build で付ける
             return this;
         }
 
@@ -87,7 +89,24 @@ public class FoodNutritionData {
         }
 
         public Builder hydration(int value) {
-            this.hydrationValue = Math.max(0, Math.min(100, value));
+            this.hydrationValue = Math.max(0, value);
+            return this;
+        }
+
+        /** ほかの食べ物の栄養と水分を足す */
+        public Builder plus(FoodNutritionData other) {
+            for (NutritionType type : NutritionType.values()) {
+                nutrition(type, nutritionValues.getOrDefault(type, 0) + other.getNutrition(type));
+            }
+            return hydration(hydrationValue + other.getHydration());
+        }
+
+        /** 合計を count 個で分けた、1個分（四捨五入） */
+        public Builder dividedBy(int count) {
+            if (count > 1) {
+                nutritionValues.replaceAll((type, value) -> Math.round((float) value / count));
+                hydrationValue = Math.round((float) hydrationValue / count);
+            }
             return this;
         }
 

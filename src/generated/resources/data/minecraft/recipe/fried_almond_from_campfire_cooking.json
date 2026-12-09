@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": "pochimod:almond",
+  "result": {
+    "count": 1,
+    "id": "pochimod:fried_almond"
+  }
+}

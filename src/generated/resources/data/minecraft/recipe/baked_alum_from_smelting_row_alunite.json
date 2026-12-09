@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "alunite",
+  "ingredient": "pochimod:row_alunite",
+  "result": {
+    "count": 1,
+    "id": "pochimod:baked_alum"
+  }
+}

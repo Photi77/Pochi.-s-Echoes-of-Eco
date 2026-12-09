@@ -1,0 +1,8 @@
+import java.io.*;import java.net.*;import java.nio.*;import java.util.*;
+public class Scan{static Socket s;static int id=1;
+ static String send(int type,String b)throws Exception{byte[] p=b.getBytes("UTF-8");ByteBuffer o=ByteBuffer.allocate(14+p.length).order(ByteOrder.LITTLE_ENDIAN);o.putInt(10+p.length).putInt(id++).putInt(type).put(p).put((byte)0).put((byte)0);s.getOutputStream().write(o.array());DataInputStream in=new DataInputStream(s.getInputStream());int len=Integer.reverseBytes(in.readInt());byte[] d=new byte[len];in.readFully(d);return new String(d,8,len-10,"UTF-8");}
+ public static void main(String[] a)throws Exception{s=new Socket("127.0.0.1",25998);send(3,"scratch");BufferedReader r=new BufferedReader(new InputStreamReader(new FileInputStream(a[0]),"UTF-8"));String l;
+  Map<String,TreeMap<Integer,List<String>>> col=new LinkedHashMap<>();
+  while((l=r.readLine())!=null){int sp=l.indexOf(' ',7);String[] k=l.substring(7,sp).split("@");String res=send(2,l.substring(sp+1));
+   if(res.startsWith("Test passed"))col.computeIfAbsent(k[0]+" "+k[1],q->new TreeMap<>(Comparator.reverseOrder())).computeIfAbsent(Integer.parseInt(k[2]),q->new ArrayList<>()).add(k[3].replace("minecraft:","").replace("#pochimod:probe_",""));}
+  col.forEach((k,v)->{StringBuilder sb=new StringBuilder(k+":");v.forEach((y,b)->sb.append(" ").append(y).append("=").append(String.join("/",b)));System.out.println(sb);});}}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#pochimod:cola_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "pochimod:cola_planks"
+  }
+}

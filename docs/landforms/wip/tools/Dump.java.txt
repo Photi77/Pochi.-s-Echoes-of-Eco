@@ -1,0 +1,14 @@
+import pochimod.geo.river.*; import pochimod.geo.world.*;
+import java.util.*; import java.io.*;
+/** args: mode seed outfile ; mode "default" uses the plain constructor, "legacy" uses GeoConfig.legacy() by reflection */
+public class Dump {
+  public static void main(String[] a) throws Exception {
+    long seed=Long.parseLong(a[1]); GeoWorld w;
+    if(a[0].equals("old")) w=null;
+    else { Class<?> c=Class.forName("pochimod.geo.config.GeoConfig"); Object cfg=pochimod.geo.config.GeoConfig.of(java.util.Map.of(),java.util.Map.of("wulingyuan",pochimod.geo.config.Frequency.NORMAL,"stratovolcano",pochimod.geo.config.Frequency.NORMAL,"caldera",pochimod.geo.config.Frequency.NORMAL,"tower_karst",pochimod.geo.config.Frequency.NORMAL)); w=(GeoWorld)GeoWorld.class.getMethod("of",long.class,c).invoke(null,seed,cfg); }
+    Random r=new Random(11);
+    try(DataOutputStream o=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(a[2])))){
+      for(int i=0;i<80000;i++){int x=r.nextInt(24576)-12288,z=r.nextInt(24576)-12288; GeoColumn c=w.column(x,z); TerrainColumn t=c.terrain();
+        o.writeDouble(t.terrainY());o.writeDouble(t.waterY());o.writeInt(t.kind().ordinal());o.writeDouble(t.width());o.writeDouble(c.continents());o.writeDouble(c.erosion());o.writeDouble(c.ridges());
+        WaterPlan p=WaterPlan.of(w,x,z); o.writeUTF(p==null?"":p.fillFrom()+","+p.fillTo()+","+p.clearTo()+","+p.sealFrom()+","+p.sealTo()+","+p.flow()+p.kind()); } }
+  } }

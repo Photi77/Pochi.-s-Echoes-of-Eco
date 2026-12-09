@@ -1,0 +1,35 @@
+{
+  "parent": "pochimod:bestiary/entries_30",
+  "display": {
+    "icon": {
+      "id": "pochimod:bestiary",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.complete.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.complete.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "complete": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

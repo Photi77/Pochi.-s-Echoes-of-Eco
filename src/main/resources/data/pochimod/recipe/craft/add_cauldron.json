@@ -6,11 +6,9 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "pochimod:chromite_ingot"
-    }
+    "#": "pochimod:chromite_ingot"
   },
   "result": {
-    "item": "minecraft:cauldron"
+    "id": "minecraft:cauldron"
   }
 }

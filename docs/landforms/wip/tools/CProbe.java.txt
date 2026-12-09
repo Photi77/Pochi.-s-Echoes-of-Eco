@@ -1,0 +1,15 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: id out [cx cz]; box at the given point or the nearest site's centre; checks top, open above, rock tag, biome. */
+public class CProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());String id=a[0];
+ int cx,cz;if(a.length>3){cx=Integer.parseInt(a[2]);cz=Integer.parseInt(a[3]);}else{var ss=w.landforms().sites(id,-40000,-40000,40000,40000);ss.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));Site s=ss.get(0);cx=(int)s.x();cz=(int)s.z();
+  // move to where most rock is within 60 blocks
+  double best=-1;int bx=cx,bz=cz;for(int dz=-(int)(s.radius()*0.6);dz<=s.radius()*0.6;dz+=24)for(int dx=-(int)(s.radius()*0.6);dx<=s.radius()*0.6;dx+=24){int n=0;for(int k=0;k<36;k++){var c=w.column(cx+dx+(k%6)*12-30,cz+dz+(k/6)*12-30);if(c.landform()!=null&&c.landform().exact()>c.terrain().terrainY()+3)n++;}if(n>best){best=n;bx=cx+dx;bz=cz+dz;}}cx=bx;cz=bz;}
+ System.err.println(id+" box at "+cx+","+cz);
+ try(PrintStream o=new PrintStream(a[1],"UTF-8")){Random r=new Random(6);o.println("forceload add "+(cx-48)+" "+(cz-48)+" "+(cx+47)+" "+(cz+47));o.println("#waitload "+cx+" 200 "+cz);
+  int n=0,t=0;while(n<120&&t++<100000){int x=cx-48+r.nextInt(96),z=cz-48+r.nextInt(96);var c=w.column(x,z);TerrainColumn tc=c.terrain();if(tc.kind()!=TerrainColumn.Kind.LAND)continue;var f=c.landform();
+   int g=(int)Math.floor(tc.terrainY());boolean rock=f!=null&&f.exact()>tc.terrainY()+1;if(!rock&&n%3!=0){n++;continue;}int top=rock?(int)Math.floor(f.exact()):g;String k=rock?"rock":"land";
+   o.println("#check "+id+":"+k+"_top_solid execute unless block "+x+" "+top+" "+z+" #pochimod:probe_air");
+   o.println("#check "+id+":"+k+"_above_open execute if block "+x+" "+(top+1)+" "+z+" #pochimod:probe_air");
+   if(rock&&f.exact()-tc.terrainY()>6)o.println("#check "+id+":rock_mid_beds execute if block "+x+" "+((g+top)/2)+" "+z+" #pochimod:probe_"+id);
+   if(rock&&id.equals("basalt_coast")&&f.exact()-tc.terrainY()<14)o.println("#check "+id+":low_column_bare_top execute if block "+x+" "+top+" "+z+" #pochimod:probe_"+id);
+   if(id.equals(w.landforms().siteAt(x+0.5,z+0.5)))o.println("#check "+id+":"+k+"_biome execute if biome "+x+" "+(top+1)+" "+z+" pochimod:"+id);n++;}}}}

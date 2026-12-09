@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_beef",
+    "pochimod:green_pepper",
+    "pochimod:green_pepper",
+    "pochimod:green_pepper"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:green_pepper_minced_meat"
+  }
+}

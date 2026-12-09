@@ -11,13 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.item.food.FoodQualityHelper;
-import net.pochi.pochimod.nutrition.FoodNutritionData;
 import net.pochi.pochimod.nutrition.FoodNutritionHelper;
 import net.pochi.pochimod.nutrition.FoodNutritionRegistry;
-import net.pochi.pochimod.nutrition.NutritionType;
 
 import java.util.List;
 
@@ -50,7 +47,6 @@ public class CropHarvestEventHandler {
         List<ItemStack> drops = Block.getDrops(state, (ServerLevel) level, pos,
                 null, event.getPlayer(), event.getPlayer().getMainHandItem());
 
-        PochiMod.LOGGER.info("[Harvest] ドロップ数={}", drops.size());
         for (ItemStack drop : drops) {
             // isEdible・FoodNutritionRegistry・ホワイトリストの3段階で判定
             boolean shouldApply =
@@ -59,34 +55,10 @@ public class CropHarvestEventHandler {
                             CropNutrientRegistry.shouldApplyQuality(drop.getItem());
 
             if (shouldApply) {
-                // 品質係数をNBTに付与した後、栄養値も付与
-                if (shouldApply) {
-                    // 品質係数付与の直後
-                    FoodQualityHelper.setQuality(drop, quality);  // ← これはある
-
-                    // 収穫時に追加
-                    FoodNutritionRegistry.getNutritionData(drop.getItem()).ifPresent(baseData -> {
-                        PochiMod.LOGGER.info("[Registry] C={} P={} L={} V={} M={} H={}",
-                                baseData.getNutrition(NutritionType.CARBOHYDRATE),
-                                baseData.getNutrition(NutritionType.PROTEIN),
-                                baseData.getNutrition(NutritionType.LIPID),
-                                baseData.getNutrition(NutritionType.VITAMIN),
-                                baseData.getNutrition(NutritionType.MINERAL),
-                                baseData.getHydration());
-
-                        FoodNutritionData scaledData = baseData.scaled(quality);
-
-                        PochiMod.LOGGER.info("[Scaled] C={} P={} L={} V={} M={} H={}",
-                                scaledData.getNutrition(NutritionType.CARBOHYDRATE),
-                                scaledData.getNutrition(NutritionType.PROTEIN),
-                                scaledData.getNutrition(NutritionType.LIPID),
-                                scaledData.getNutrition(NutritionType.VITAMIN),
-                                scaledData.getNutrition(NutritionType.MINERAL),
-                                scaledData.getHydration());
-
-                        FoodNutritionHelper.setNutrition(drop, scaledData);
-                    });
-                }
+                // 品質係数と、それを掛けた栄養値を付ける
+                FoodQualityHelper.setQuality(drop, quality);
+                FoodNutritionRegistry.getNutritionData(drop.getItem())
+                        .ifPresent(base -> FoodNutritionHelper.setNutrition(drop, base.scaled(quality)));
             }
 
             level.addFreshEntity(new ItemEntity(level,

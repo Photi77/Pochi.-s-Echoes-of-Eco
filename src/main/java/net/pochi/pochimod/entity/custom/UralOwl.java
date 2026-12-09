@@ -3,7 +3,6 @@ package net.pochi.pochimod.entity.custom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -30,8 +29,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
@@ -51,7 +48,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
 
     // 成長促進範囲
     private static final int GROWTH_RANGE = 8; // 8ブロック範囲
-    private static final int GROWTH_CHECK_INTERVAL = 100; // 5秒ごと
+    private static final int GROWTH_CHECK_INTERVAL = 600; // 30秒ごと
     private int growthTimer = 0;
 
     // 成長させた苗木の記録（同じ苗木を連続で成長させないため）
@@ -73,20 +70,11 @@ public class UralOwl extends Animal implements FlyingAnimal {
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0f)
-                .add(Attributes.ATTACK_SPEED, 2.0f)
-                .add(Attributes.FLYING_SPEED, (double)4.0F)
-                .add(Attributes.MOVEMENT_SPEED, 0.3f).build();
-    }
-
     protected PathNavigation createNavigation(Level pLevel) {
         FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(true);
-        flyingpathnavigation.setCanPassDoors(true);
+        //flyingpathnavigation.setCanPassDoors(true); // removed in 1.21.11
         return flyingpathnavigation;
     }
 
@@ -109,15 +97,15 @@ public class UralOwl extends Animal implements FlyingAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("GrowthTimer", this.growthTimer);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.growthTimer = tag.getInt("GrowthTimer");
+        this.growthTimer = tag.getIntOr("GrowthTimer", 0);
     }
 
     protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
@@ -129,7 +117,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
         this.calculateFlapping();
 
         // 通常時もたまに魔法的なパーティクルを出す
-        if (this.level().isClientSide && this.random.nextInt(20) == 0) {
+        if (this.level().isClientSide() && this.random.nextInt(20) == 0) {
             this.level().addParticle(
                     ParticleTypes.ENCHANT,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.5,
@@ -147,7 +135,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
             this.setupAnimationStates();
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             // タイマーの更新
             this.growthTimer++;
 
@@ -165,7 +153,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
         if (this.currentGrowthTarget != null) {
             this.growthAnimationTimer++;
 
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 spawnGrowthParticles();
             }
 
@@ -176,7 +164,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+
     private void spawnGrowthParticles() {
         if (this.currentGrowthTarget == null) {
             return;
@@ -547,7 +535,7 @@ public class UralOwl extends Animal implements FlyingAnimal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.URAL_OWL.get().create(p_146743_);
+        return ModEntityTypes.URAL_OWL.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
 

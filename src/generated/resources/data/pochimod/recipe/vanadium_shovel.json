@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:vanadium_ingot",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:vanadium_shovel"
+  }
+}

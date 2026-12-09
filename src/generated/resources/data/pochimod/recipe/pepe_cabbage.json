@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "pochimod:chili_pepper",
+    "pochimod:cabbage",
+    "pochimod:cabbage",
+    "pochimod:cabbage"
+  ],
+  "result": {
+    "count": 6,
+    "id": "pochimod:pepe_cabbage"
+  }
+}

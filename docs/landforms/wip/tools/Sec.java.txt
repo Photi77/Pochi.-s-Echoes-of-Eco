@@ -1,0 +1,5 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import java.util.*;
+public class Sec{public static void main(String[] a){long seed=Long.parseLong(a[0]);GeoConfig c=GeoConfig.of(Map.of(),Map.of("pamukkale",Frequency.NORMAL));GeoWorld w=new GeoWorld(seed,c,List.of(),Landforms.modules(GeoConfig.defaults()));
+ int z0=Integer.parseInt(a[1]);int x0=Integer.parseInt(a[2]),x1=Integer.parseInt(a[3]);boolean alongZ=a.length>4;
+ StringBuilder sb=new StringBuilder();for(int x=x0;x<=x1;x++){var g=alongZ?w.column(z0,x):w.column(x,z0);var f=g.landform();sb.append(x).append(':').append(Math.round(g.terrain().terrainY())).append('/').append(f==null?"-":(Math.round(f.exact())+(Double.isNaN(f.water())?"":"w"))).append(' ');}
+ System.out.println(sb);}}

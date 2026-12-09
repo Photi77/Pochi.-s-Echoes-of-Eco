@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,12 +26,17 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-public class Quokka extends Animal {
+public class Quokka extends WalkingAnimal {
+    private int healCooldown = 0;
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.healCooldown > 0) this.healCooldown--;
+    }
 
     public int eggTime = 600;
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -44,15 +50,9 @@ public class Quokka extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     public Quokka(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
-
-
 
     protected SoundEvent getAmbientSound() {
         return SoundEvents.PIG_AMBIENT;
@@ -73,50 +73,26 @@ public class Quokka extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.QUOKKA.get().create(p_146743_);
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
-
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
+        return ModEntityTypes.QUOKKA.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     @Override
     public InteractionResult mobInteract(Player p_27584_, InteractionHand p_27585_) {
-        if(p_27584_.getMainHandItem().is(Items.APPLE)) {
+        // リンゴをもらうと笑顔で周りを少し回復する（リンゴは1個減る。30秒に1回）
+        if (p_27584_.getMainHandItem().is(Items.APPLE) && this.healCooldown <= 0) {
+            if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+            p_27584_.getMainHandItem().consume(1, p_27584_);
+            this.healCooldown = 600;
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(p_27584_.level(), this.getX(), this.getY(), this.getZ());
             areaeffectcloud.setOwner(this);
-            areaeffectcloud.setParticle(ParticleTypes.HEART);
+            //areaeffectcloud.setParticle(ParticleTypes.HEART); // setParticle(SimpleParticleType) removed in 1.21.11
             areaeffectcloud.setRadius(3.0F);
-            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.HEAL, 40, 2));
+            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 40, 0));
             //areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 6));
-            areaeffectcloud.setDuration(200);
-            areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
+            areaeffectcloud.setDuration(20); // 1回だけ効く
             areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
             this.level().addFreshEntity(areaeffectcloud);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(p_27584_, p_27585_);
     }

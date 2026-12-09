@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bread",
+    "E": "pochimod:banana"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:banana_sand"
+  }
+}

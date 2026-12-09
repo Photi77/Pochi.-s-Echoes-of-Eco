@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:lemon_planks",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BEB",
+    "BEB"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:lemon_fence"
+  }
+}

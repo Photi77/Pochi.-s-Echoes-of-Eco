@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#pochimod:cabernet_sauvignon_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "pochimod:cabernet_sauvignon_planks"
+  }
+}

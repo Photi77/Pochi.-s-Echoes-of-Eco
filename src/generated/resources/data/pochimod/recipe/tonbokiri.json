@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:stainless",
+    "D": "pochimod:dragonfly_wings",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    " DB",
+    " ED",
+    "E  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:tonbokiri"
+  }
+}

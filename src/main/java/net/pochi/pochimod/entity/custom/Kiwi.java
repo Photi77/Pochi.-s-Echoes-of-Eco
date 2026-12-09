@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,11 +29,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class Kiwi extends Animal {
+public class Kiwi extends WalkingAnimal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -47,15 +46,9 @@ public class Kiwi extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     public Kiwi(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
-
-
 
     protected SoundEvent getAmbientSound() {
         return SoundEvents.PIG_AMBIENT;
@@ -76,35 +69,7 @@ public class Kiwi extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.KIWI.get().create(p_146743_);
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
-
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
+        return ModEntityTypes.KIWI.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     @Override
@@ -151,7 +116,7 @@ public class Kiwi extends Animal {
         }
 
         protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent(Kiwi.this.level(), Kiwi.this)).canGrief()) {
+            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)Kiwi.this.level(), Kiwi.this)).canGrief()) {
                 BlockState blockstate = Kiwi.this.level().getBlockState(this.blockPos);
                 if (blockstate.is(Blocks.GRASS_BLOCK)) {
                     this.stripped(blockstate, blockPos);
@@ -179,16 +144,18 @@ public class Kiwi extends Animal {
                     Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
                 }
             } else if(ran >=10){
-                Spider dirtGolem = EntityType.SPIDER.create(this.mob.level());
-                dirtGolem.moveTo(this.mob.getX(), this.mob.getY(), this.mob.getZ());
-                this.mob.level().addFreshEntity(dirtGolem);
+                Spider dirtGolem = EntityType.SPIDER.create((ServerLevel) this.mob.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (dirtGolem != null) {
+                    dirtGolem.setPos(this.mob.getX(), this.mob.getY(), this.mob.getZ());
+                    this.mob.level().addFreshEntity(dirtGolem);
+                }
             } else {
                 if (itemstack.isEmpty()) {
-                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, ModBlocks.KIWI_SAPLING.get().asItem().getDefaultInstance());
+                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, ModBlocks.KIWI.sapling().get().asItem().getDefaultInstance());
                     --j;
                 }
                 if (j > 0) {
-                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(ModBlocks.KIWI_SAPLING.get().asItem(), j));
+                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(ModBlocks.KIWI.sapling().get().asItem(), j));
                 }
             }
 

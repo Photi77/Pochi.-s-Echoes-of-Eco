@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:shield",
+    "E": "minecraft:book"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:shield_cast"
+  }
+}

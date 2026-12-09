@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_chicken",
+    "minecraft:egg",
+    "pochimod:rice",
+    "pochimod:onion"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:chicken_egg"
+  }
+}

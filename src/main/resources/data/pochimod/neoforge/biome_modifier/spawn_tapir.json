@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "pochimod:zhangjia_biome",
+  "biomes": ["pochimod:zhangjia_biome", "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"],
   "spawners": {
     "type": "pochimod:tapir",
     "weight": 30,

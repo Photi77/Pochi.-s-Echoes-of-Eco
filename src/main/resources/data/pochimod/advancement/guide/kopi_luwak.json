@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:guide/filtered_water",
+  "display": {
+    "icon": {
+      "id": "pochimod:musk_coffe",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.kopi_luwak.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.kopi_luwak.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:musk_coffe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

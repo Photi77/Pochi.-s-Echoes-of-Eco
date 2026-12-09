@@ -5,46 +5,41 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.item.ItemEntity;
 
 import java.util.List;
 
+/**
+ * シールドフィールド。周り（約3ブロック）に近づいたものを押し返す。
+ * 落ちているアイテムと経験値は押し返さない（拾えなくならないように）。
+ */
 public class Shield extends MobEffect {
+
+    private static final double RADIUS_SQR = 10.0D;
 
     protected Shield(MobEffectCategory p_19451_, int p_19452_) {
         super(p_19451_, p_19452_);
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
-        Level level = pLivingEntity.level();
-        Player player = (Player) pLivingEntity;
-        if (!level.isClientSide()) {
-
-
-
-            List<Entity> list = level.getEntitiesOfClass(Entity.class, pLivingEntity.getBoundingBox().inflate(10,10,10));
-            if (!list.isEmpty()) {
-                for (Entity entity : list) {
-                    double d0 = pLivingEntity.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-                    if(!(entity == player)) {
-                        if (d0 < 10.0D) {
-                            if(level instanceof ServerLevel serverLevel) {
-                                for (int t = 0; t < 360; t++) {
-                                    serverLevel.sendParticles(ParticleTypes.GLOW_SQUID_INK,
-                                            entity.getX() , entity.getY() , entity.getZ() ,3,
-                                            0, 0, 0,0);
-                                }
-                            }
-                            entity.setDeltaMovement((entity.getX() - pLivingEntity.getX()) * 0.1,(entity.getY() - pLivingEntity.getY()) * 0.1,(entity.getZ() - pLivingEntity.getZ()) * 0.1);
-                        }
-                    }
-                }
-            }
+    public boolean applyEffectTick(ServerLevel level, LivingEntity owner, int amplifier) {
+        List<Entity> list = level.getEntities(owner, owner.getBoundingBox().inflate(4.0D),
+                e -> !(e instanceof ItemEntity) && !(e instanceof ExperienceOrb)
+                        && !e.isPassengerOfSameVehicle(owner)
+                        && owner.distanceToSqr(e) < RADIUS_SQR);
+        for (Entity entity : list) {
+            level.sendParticles(ParticleTypes.GLOW_SQUID_INK,
+                    entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
+                    3, 0.2, 0.2, 0.2, 0);
+            entity.setDeltaMovement(
+                    (entity.getX() - owner.getX()) * 0.1,
+                    (entity.getY() - owner.getY()) * 0.1,
+                    (entity.getZ() - owner.getZ()) * 0.1);
+            entity.hurtMarked = true;
         }
-        return super.applyEffectTick(pLivingEntity, pAmplifier);
+        return true;
     }
 
     @Override

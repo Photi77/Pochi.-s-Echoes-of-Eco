@@ -1,0 +1,39 @@
+{
+  "parent": "pochimod:guide/wine",
+  "display": {
+    "icon": {
+      "id": "pochimod:bottle_of_white_wine",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.white_wine.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.white_wine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:bottle_of_white_wine",
+              "pochimod:white_wine_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

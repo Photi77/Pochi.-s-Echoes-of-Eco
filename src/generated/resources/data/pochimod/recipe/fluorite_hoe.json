@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:row_fluorite",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BB",
+    " E",
+    " E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:fluorite_hoe"
+  }
+}

@@ -1,0 +1,13 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import pochimod.geo.shape.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: out; boxes on the youngest island of the nearest hotspot chain of seed 777 (default settings): summit, mid flank, shore */
+public class HProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());GeoConfig cfg=GeoConfig.defaults();Hotspot hs=null;
+ for(ShapeModule m:Landforms.shapes(cfg,cfg.geo().withSeed(777)))if(m instanceof Hotspot h)hs=h;List<List<Hotspot.Island>> ch=new ArrayList<>();
+ for(long cz=-3;cz<=2;cz++)for(long cx=-3;cx<=2;cx++)if(!hs.chain(cx,cz).isEmpty())ch.add(hs.chain(cx,cz));
+ ch.sort((p,q)->Double.compare(Math.hypot(p.get(0).x(),p.get(0).z()),Math.hypot(q.get(0).x(),q.get(0).z())));Hotspot.Island i0=ch.get(0).get(0);
+ System.err.printf("island at %.0f, %.0f top %.0f radius %.0f%n",i0.x(),i0.z(),i0.top(),i0.radius());
+ double[] fr={0,0.45,0.85};String[] nm={"summit","flank","shore"};
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(1);
+  for(int b=0;b<3;b++){int cx=(int)(i0.x()+fr[b]*i0.radius()),cz=(int)i0.z();o.println("forceload add "+(cx-24)+" "+(cz-24)+" "+(cx+23)+" "+(cz+23));o.println("#waitload "+cx+" 300 "+cz);
+   for(int t=0;t<60;t++){int x=cx-23+r.nextInt(46),z=cz-23+r.nextInt(46);TerrainColumn tc=w.column(x,z).terrain();int g=(int)Math.floor(tc.terrainY());
+    if(tc.kind()==TerrainColumn.Kind.LAND){o.println("#check "+nm[b]+":top_solid execute unless block "+x+" "+g+" "+z+" #pochimod:probe_air");o.println("#check "+nm[b]+":above_open execute if block "+x+" "+(g+1)+" "+z+" #pochimod:probe_air");}
+    else{int wy=(int)Math.floor(tc.waterY());o.println("#check "+nm[b]+":water execute if block "+x+" "+wy+" "+z+" minecraft:water");}}}}}}

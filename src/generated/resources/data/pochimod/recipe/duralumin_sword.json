@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:duralumin",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "B",
+    "B",
+    "E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:duralumin_sword"
+  }
+}

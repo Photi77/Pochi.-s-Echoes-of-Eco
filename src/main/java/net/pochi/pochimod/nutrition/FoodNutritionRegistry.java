@@ -1,7 +1,11 @@
 package net.pochi.pochimod.nutrition;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -13,6 +17,8 @@ import java.util.Optional;
 public class FoodNutritionRegistry {
 
     private static final Map<Item, FoodNutritionData> NUTRITION_MAP = new HashMap<>();
+    private static final FoodNutritionData WATER_BOTTLE = FoodNutritionData.builder().hydration(25).build();
+    private static final FoodNutritionData MILK_BUCKET = FoodNutritionData.builder().protein(10).lipid(8).mineral(12).hydration(30).build();
 
     /**
      * 初期化（バニラアイテムの栄養値を登録）
@@ -245,12 +251,15 @@ public class FoodNutritionRegistry {
                 .build());
 
         registerVanillaFood(Items.WHEAT, FoodNutritionData.builder()
-                .carbohydrate(10)
-                .protein(18)
-                .lipid(8)
-                .vitamin(10)
-                .mineral(8)
-                .hydration(12)
+                .carbohydrate(7)
+                .protein(2)
+                .mineral(1)
+                .build());
+
+        // === 飲み物（水入り瓶とミルク入りバケツは、飲むときだけの値。下の getNutritionData(ItemStack)） ===
+        registerVanillaFood(Items.HONEY_BOTTLE, FoodNutritionData.builder()
+                .carbohydrate(20)
+                .hydration(5)
                 .build());
     }
 
@@ -260,6 +269,18 @@ public class FoodNutritionRegistry {
 
     public static void register(Item item, FoodNutritionData data) {
         NUTRITION_MAP.put(item, data);
+    }
+
+    /**
+     * 食べたり飲んだりするときの値。水入り瓶はポーションと同じアイテムなので、中身で見分ける。
+     * ミルク入りバケツは、クラフトの材料としては数えない（ミルク瓶の値が、バケツの値を個数で割ったものになるため）
+     */
+    public static Optional<FoodNutritionData> getNutritionData(ItemStack stack) {
+        if (stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
+            return Optional.of(WATER_BOTTLE);
+        }
+        if (stack.is(Items.MILK_BUCKET)) return Optional.of(MILK_BUCKET);
+        return getNutritionData(stack.getItem());
     }
 
     public static Optional<FoodNutritionData> getNutritionData(Item item) {

@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -30,11 +31,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class Possum extends Animal {
+public class Possum extends WalkingAnimal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -50,28 +49,35 @@ public class Possum extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
+        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.25D);
     }
 
     public Possum(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
 
-
-    public boolean hurt(DamageSource p_32820_, float p_32821_) {
-        AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-        areaeffectcloud.setOwner(this);
-        areaeffectcloud.setParticle(ParticleTypes.WITCH);
-        areaeffectcloud.setRadius(3.0F);
-        areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
-        //areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 6));
-        areaeffectcloud.setDuration(200);
-        areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
-        areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
-        this.level().addFreshEntity(areaeffectcloud);
-        return super.hurt(p_32820_, p_32821_);
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_32820_, float p_32821_) {
+        // 他の生き物に攻撃されたときだけ臭いを出す（毒や雲のダメージでは出さない）
+        if (p_32820_.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
+            AreaEffectCloud areaeffectcloud = new AreaEffectCloud(pLevel, this.getX(), this.getY(), this.getZ());
+            areaeffectcloud.setOwner(this);
+            //areaeffectcloud.setParticle(ParticleTypes.WITCH); // setParticle(SimpleParticleType) removed in 1.21.11
+            areaeffectcloud.setRadius(3.0F);
+            areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 2));
+            areaeffectcloud.setDuration(200);
+            areaeffectcloud.setRadiusPerTick((7.0F - areaeffectcloud.getRadius()) / (float) 200);
+            areaeffectcloud.setPos(this.getX(), this.getY(), this.getZ());
+            pLevel.addFreshEntity(areaeffectcloud);
+        }
+        return super.hurtServer(pLevel, p_32820_, p_32821_);
     }
 
+    // 自分の雲のウィザーで弱らないように
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return !effect.is(MobEffects.WITHER) && super.canBeAffected(effect);
+    }
 
     protected SoundEvent getAmbientSound() {
         return SoundEvents.PIG_AMBIENT;
@@ -92,36 +98,7 @@ public class Possum extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.RATEL.get().create(p_146743_);
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
-
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-
+        return ModEntityTypes.RATEL.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     @Override
@@ -177,7 +154,7 @@ public class Possum extends Animal {
         }
 
         protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent(Possum.this.level(), Possum.this)).canGrief()) {
+            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)Possum.this.level(), Possum.this)).canGrief()) {
                 BlockState blockstate = Possum.this.level().getBlockState(this.blockPos);
                 if (blockstate.is(Blocks.BEEHIVE) || blockstate.is(Blocks.BEE_NEST)) {
                     this.stripped(blockstate, blockPos);

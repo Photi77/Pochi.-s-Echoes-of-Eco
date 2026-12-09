@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#i#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:iron_ore",
+    "i": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "pochimod:river_brush"
+  }
+}

@@ -5,7 +5,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.tags.ModBlockTags;
@@ -13,8 +12,8 @@ import net.pochi.pochimod.tags.ModBlockTags;
 import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagsProvider extends BlockTagsProvider {
-    public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, PochiMod.MOD_ID, existingFileHelper);
+    public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, PochiMod.MOD_ID);
     }
 
     @Override
@@ -46,31 +45,31 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.ALUNITE_BLOCK.get(),
                         ModBlocks.SANITARY_BLOCK.get(),
                         ModBlocks.TITANIUM_ORE.get(), ModBlocks.DEEPSLATE_TITANIUM_ORE.get(), ModBlocks.NETHERRACK_TITANIUM_ORE.get(),
-                        ModBlocks.PAMMUKALE_BLOCK.get(),
-                        ModBlocks.CINNABAR_BLOCK.get(), ModBlocks.BLACK_DIAMOND_BLOCK.get(), ModBlocks.YELLOW_DIAMOND_BLOCK.get(),
-                        ModBlocks.GOSHENITE_BLOCK.get(), ModBlocks.RUTILE_BLOCK.get(), ModBlocks.JADE_BLOCK.get(),
-                        ModBlocks.EUCLASE_BLOCK.get(), ModBlocks.ALEXANDRITE_BLOCK.get(), ModBlocks.PHOSPHOPHYLITE_BLOCK.get(),
-                        ModBlocks.MORGANITE_BLOCK.get(),
-                        ModBlocks.BUDDING_CINNABAR.get(), ModBlocks.BUDDING_BLACK_DIAMOND.get(), ModBlocks.BUDDING_YELLOW_DIAMOND.get(),
-                        ModBlocks.BUDDING_MORGANITE.get(), ModBlocks.BUDDING_GOSHENITE.get(), ModBlocks.BUDDING_RUTILE.get(),
-                        ModBlocks.BUDDING_JADE.get(), ModBlocks.BUDDING_EUCLASE.get(), ModBlocks.BUDDING_ALEXANDRITE.get(),
-                        ModBlocks.BUDDING_PHOSPHOPHYLITE.get(),
-                        ModBlocks.CINNABAR_CLUSTER.get(), ModBlocks.BLACK_DIAMOND_CLUSTER.get(), ModBlocks.YELLOW_DIAMOND_CLUSTER.get(),
-                        ModBlocks.MORGANITE_CLUSTER.get(), ModBlocks.GOSHENITE_CLUSTER.get(), ModBlocks.RUTILE_CLUSTER.get(),
-                        ModBlocks.JADE_CLUSTER.get(), ModBlocks.EUCLASE_CLUSTER.get(), ModBlocks.ALEXANDRITE_CLUSTER.get(),
-                        ModBlocks.PHOSPHOPHYLITE_CLUSTER.get(),
-                        ModBlocks.LARGE_CINNABAR_BUD.get(), ModBlocks.LARGE_BLACK_DIAMOND_BUD.get(), ModBlocks.LARGE_YELLOW_DIAMOND_BUD.get(),
-                        ModBlocks.LARGE_MORGANITE_BUD.get(), ModBlocks.LARGE_GOSHENITE_BUD.get(), ModBlocks.LARGE_RUTILE_BUD.get(),
-                        ModBlocks.LARGE_JADE_BUD.get(), ModBlocks.LARGE_EUCLASE_BUD.get(), ModBlocks.LARGE_ALEXANDRITE_BUD.get(),
-                        ModBlocks.LARGE_PHOSPHOPHYLITE_BUD.get(),
-                        ModBlocks.MEDIUM_CINNABAR_BUD.get(), ModBlocks.MEDIUM_BLACK_DIAMOND_BUD.get(), ModBlocks.MEDIUM_YELLOW_DIAMOND_BUD.get(),
-                        ModBlocks.MEDIUM_MORGANITE_BUD.get(), ModBlocks.MEDIUM_GOSHENITE_BUD.get(), ModBlocks.MEDIUM_RUTILE_BUD.get(),
-                        ModBlocks.MEDIUM_JADE_BUD.get(), ModBlocks.MEDIUM_EUCLASE_BUD.get(), ModBlocks.MEDIUM_ALEXANDRITE_BUD.get(),
-                        ModBlocks.MEDIUM_PHOSPHOPHYLITE_BUD.get(),
-                        ModBlocks.SMALL_CINNABAR_BUD.get(), ModBlocks.SMALL_BLACK_DIAMOND_BUD.get(), ModBlocks.SMALL_YELLOW_DIAMOND_BUD.get(),
-                        ModBlocks.SMALL_MORGANITE_BUD.get(), ModBlocks.SMALL_GOSHENITE_BUD.get(), ModBlocks.SMALL_RUTILE_BUD.get(),
-                        ModBlocks.SMALL_JADE_BUD.get(), ModBlocks.SMALL_EUCLASE_BUD.get(), ModBlocks.SMALL_ALEXANDRITE_BUD.get(),
-                        ModBlocks.SMALL_PHOSPHOPHYLITE_BUD.get()
+                        ModBlocks.PAMMUKALE_BLOCK.get(), ModBlocks.PETRIFIED_LOG.get(), ModBlocks.SELENITE.get(),
+                        ModBlocks.CINNABAR.block().get(), ModBlocks.BLACK_DIAMOND.block().get(), ModBlocks.YELLOW_DIAMOND.block().get(),
+                        ModBlocks.GOSHENITE.block().get(), ModBlocks.RUTILE.block().get(), ModBlocks.JADE.block().get(),
+                        ModBlocks.EUCLASE.block().get(), ModBlocks.ALEXANDRITE.block().get(), ModBlocks.PHOSPHOPHYLITE.block().get(),
+                        ModBlocks.MORGANITE.block().get(),
+                        ModBlocks.CINNABAR.budding().get(), ModBlocks.BLACK_DIAMOND.budding().get(), ModBlocks.YELLOW_DIAMOND.budding().get(),
+                        ModBlocks.MORGANITE.budding().get(), ModBlocks.GOSHENITE.budding().get(), ModBlocks.RUTILE.budding().get(),
+                        ModBlocks.JADE.budding().get(), ModBlocks.EUCLASE.budding().get(), ModBlocks.ALEXANDRITE.budding().get(),
+                        ModBlocks.PHOSPHOPHYLITE.budding().get(),
+                        ModBlocks.CINNABAR.cluster().get(), ModBlocks.BLACK_DIAMOND.cluster().get(), ModBlocks.YELLOW_DIAMOND.cluster().get(),
+                        ModBlocks.MORGANITE.cluster().get(), ModBlocks.GOSHENITE.cluster().get(), ModBlocks.RUTILE.cluster().get(),
+                        ModBlocks.JADE.cluster().get(), ModBlocks.EUCLASE.cluster().get(), ModBlocks.ALEXANDRITE.cluster().get(),
+                        ModBlocks.PHOSPHOPHYLITE.cluster().get(),
+                        ModBlocks.CINNABAR.largeBud().get(), ModBlocks.BLACK_DIAMOND.largeBud().get(), ModBlocks.YELLOW_DIAMOND.largeBud().get(),
+                        ModBlocks.MORGANITE.largeBud().get(), ModBlocks.GOSHENITE.largeBud().get(), ModBlocks.RUTILE.largeBud().get(),
+                        ModBlocks.JADE.largeBud().get(), ModBlocks.EUCLASE.largeBud().get(), ModBlocks.ALEXANDRITE.largeBud().get(),
+                        ModBlocks.PHOSPHOPHYLITE.largeBud().get(),
+                        ModBlocks.CINNABAR.mediumBud().get(), ModBlocks.BLACK_DIAMOND.mediumBud().get(), ModBlocks.YELLOW_DIAMOND.mediumBud().get(),
+                        ModBlocks.MORGANITE.mediumBud().get(), ModBlocks.GOSHENITE.mediumBud().get(), ModBlocks.RUTILE.mediumBud().get(),
+                        ModBlocks.JADE.mediumBud().get(), ModBlocks.EUCLASE.mediumBud().get(), ModBlocks.ALEXANDRITE.mediumBud().get(),
+                        ModBlocks.PHOSPHOPHYLITE.mediumBud().get(),
+                        ModBlocks.CINNABAR.smallBud().get(), ModBlocks.BLACK_DIAMOND.smallBud().get(), ModBlocks.YELLOW_DIAMOND.smallBud().get(),
+                        ModBlocks.MORGANITE.smallBud().get(), ModBlocks.GOSHENITE.smallBud().get(), ModBlocks.RUTILE.smallBud().get(),
+                        ModBlocks.JADE.smallBud().get(), ModBlocks.EUCLASE.smallBud().get(), ModBlocks.ALEXANDRITE.smallBud().get(),
+                        ModBlocks.PHOSPHOPHYLITE.smallBud().get()
                 );
 
         // minecraft:needs_stone_tool
@@ -102,105 +101,105 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // minecraft:logs
         tag(BlockTags.LOGS)
                 .add(
-                        ModBlocks.CABERNET_SAUVIGNON_LOG.get(), ModBlocks.CABERNET_SAUVIGNON_WOOD.get(),
-                        ModBlocks.STRIPPED_CABERNET_SAUVIGNON_LOG.get(), ModBlocks.STRIPPED_CABERNET_SAUVIGNON_WOOD.get(),
-                        ModBlocks.MAPLE_LOG.get(), ModBlocks.MAPLE_WOOD.get(),
-                        ModBlocks.STRIPPED_MAPLE_LOG.get(), ModBlocks.STRIPPED_MAPLE_WOOD.get(),
-                        ModBlocks.CINNAMON_LOG.get(), ModBlocks.CINNAMON_WOOD.get(),
-                        ModBlocks.STRIPPED_CINNAMON_LOG.get(), ModBlocks.STRIPPED_CINNAMON_WOOD.get(),
-                        ModBlocks.COLA_LOG.get(), ModBlocks.COLA_WOOD.get(),
-                        ModBlocks.STRIPPED_COLA_LOG.get(), ModBlocks.STRIPPED_COLA_WOOD.get(),
-                        ModBlocks.LEMON_LOG.get(), ModBlocks.LEMON_WOOD.get(),
-                        ModBlocks.STRIPPED_LEMON_LOG.get(), ModBlocks.STRIPPED_LEMON_WOOD.get(),
-                        ModBlocks.PLUM_LOG.get(), ModBlocks.PLUM_WOOD.get(),
-                        ModBlocks.STRIPPED_PLUM_LOG.get(), ModBlocks.STRIPPED_PLUM_WOOD.get(),
-                        ModBlocks.CHERRY_LOG.get(), ModBlocks.CHERRY_WOOD.get(),
-                        ModBlocks.STRIPPED_CHERRY_LOG.get(), ModBlocks.STRIPPED_CHERRY_WOOD.get(),
-                        ModBlocks.BANANA_LOG.get(), ModBlocks.BANANA_WOOD.get(),
-                        ModBlocks.STRIPPED_BANANA_LOG.get(), ModBlocks.STRIPPED_BANANA_WOOD.get(),
-                        ModBlocks.COCONUT_LOG.get(), ModBlocks.COCONUT_WOOD.get(),
-                        ModBlocks.STRIPPED_COCONUT_LOG.get(), ModBlocks.STRIPPED_COCONUT_WOOD.get(),
-                        ModBlocks.PEACH_LOG.get(), ModBlocks.PEACH_WOOD.get(),
-                        ModBlocks.STRIPPED_PEACH_LOG.get(), ModBlocks.STRIPPED_PEACH_WOOD.get(),
-                        ModBlocks.ALMOND_LOG.get(), ModBlocks.ALMOND_WOOD.get(),
-                        ModBlocks.STRIPPED_ALMOND_LOG.get(), ModBlocks.STRIPPED_ALMOND_WOOD.get(),
-                        ModBlocks.DURIAN_LOG.get(), ModBlocks.DURIAN_WOOD.get(),
-                        ModBlocks.STRIPPED_DURIAN_LOG.get(), ModBlocks.STRIPPED_DURIAN_WOOD.get(),
-                        ModBlocks.COFFEE_LOG.get(), ModBlocks.COFFEE_WOOD.get(),
-                        ModBlocks.STRIPPED_COFFEE_LOG.get(), ModBlocks.STRIPPED_COFFEE_WOOD.get(),
-                        ModBlocks.KIWI_LOG.get(), ModBlocks.KIWI_WOOD.get(),
-                        ModBlocks.STRIPPED_KIWI_LOG.get(), ModBlocks.STRIPPED_KIWI_WOOD.get()
+                        ModBlocks.CABERNET_SAUVIGNON.log().get(), ModBlocks.CABERNET_SAUVIGNON.wood().get(),
+                        ModBlocks.CABERNET_SAUVIGNON.strippedLog().get(), ModBlocks.CABERNET_SAUVIGNON.strippedWood().get(),
+                        ModBlocks.MAPLE.log().get(), ModBlocks.MAPLE.wood().get(),
+                        ModBlocks.MAPLE.strippedLog().get(), ModBlocks.MAPLE.strippedWood().get(),
+                        ModBlocks.CINNAMON.log().get(), ModBlocks.CINNAMON.wood().get(),
+                        ModBlocks.CINNAMON.strippedLog().get(), ModBlocks.CINNAMON.strippedWood().get(),
+                        ModBlocks.COLA.log().get(), ModBlocks.COLA.wood().get(),
+                        ModBlocks.COLA.strippedLog().get(), ModBlocks.COLA.strippedWood().get(),
+                        ModBlocks.LEMON.log().get(), ModBlocks.LEMON.wood().get(),
+                        ModBlocks.LEMON.strippedLog().get(), ModBlocks.LEMON.strippedWood().get(),
+                        ModBlocks.PLUM.log().get(), ModBlocks.PLUM.wood().get(),
+                        ModBlocks.PLUM.strippedLog().get(), ModBlocks.PLUM.strippedWood().get(),
+                        ModBlocks.CHERRY.log().get(), ModBlocks.CHERRY.wood().get(),
+                        ModBlocks.CHERRY.strippedLog().get(), ModBlocks.CHERRY.strippedWood().get(),
+                        ModBlocks.BANANA.log().get(), ModBlocks.BANANA.wood().get(),
+                        ModBlocks.BANANA.strippedLog().get(), ModBlocks.BANANA.strippedWood().get(),
+                        ModBlocks.COCONUT.log().get(), ModBlocks.COCONUT.wood().get(),
+                        ModBlocks.COCONUT.strippedLog().get(), ModBlocks.COCONUT.strippedWood().get(),
+                        ModBlocks.PEACH.log().get(), ModBlocks.PEACH.wood().get(),
+                        ModBlocks.PEACH.strippedLog().get(), ModBlocks.PEACH.strippedWood().get(),
+                        ModBlocks.ALMOND.log().get(), ModBlocks.ALMOND.wood().get(),
+                        ModBlocks.ALMOND.strippedLog().get(), ModBlocks.ALMOND.strippedWood().get(),
+                        ModBlocks.DURIAN.log().get(), ModBlocks.DURIAN.wood().get(),
+                        ModBlocks.DURIAN.strippedLog().get(), ModBlocks.DURIAN.strippedWood().get(),
+                        ModBlocks.COFFEE.log().get(), ModBlocks.COFFEE.wood().get(),
+                        ModBlocks.COFFEE.strippedLog().get(), ModBlocks.COFFEE.strippedWood().get(),
+                        ModBlocks.KIWI.log().get(), ModBlocks.KIWI.wood().get(),
+                        ModBlocks.KIWI.strippedLog().get(), ModBlocks.KIWI.strippedWood().get()
                 );
 
         // minecraft:logs_that_burn (same as logs for our mod)
         tag(BlockTags.LOGS_THAT_BURN)
                 .add(
-                        ModBlocks.CABERNET_SAUVIGNON_LOG.get(), ModBlocks.CABERNET_SAUVIGNON_WOOD.get(),
-                        ModBlocks.STRIPPED_CABERNET_SAUVIGNON_LOG.get(), ModBlocks.STRIPPED_CABERNET_SAUVIGNON_WOOD.get(),
-                        ModBlocks.MAPLE_LOG.get(), ModBlocks.MAPLE_WOOD.get(),
-                        ModBlocks.STRIPPED_MAPLE_LOG.get(), ModBlocks.STRIPPED_MAPLE_WOOD.get(),
-                        ModBlocks.CINNAMON_LOG.get(), ModBlocks.CINNAMON_WOOD.get(),
-                        ModBlocks.STRIPPED_CINNAMON_LOG.get(), ModBlocks.STRIPPED_CINNAMON_WOOD.get(),
-                        ModBlocks.COLA_LOG.get(), ModBlocks.COLA_WOOD.get(),
-                        ModBlocks.STRIPPED_COLA_LOG.get(), ModBlocks.STRIPPED_COLA_WOOD.get(),
-                        ModBlocks.LEMON_LOG.get(), ModBlocks.LEMON_WOOD.get(),
-                        ModBlocks.STRIPPED_LEMON_LOG.get(), ModBlocks.STRIPPED_LEMON_WOOD.get(),
-                        ModBlocks.PLUM_LOG.get(), ModBlocks.PLUM_WOOD.get(),
-                        ModBlocks.STRIPPED_PLUM_LOG.get(), ModBlocks.STRIPPED_PLUM_WOOD.get(),
-                        ModBlocks.CHERRY_LOG.get(), ModBlocks.CHERRY_WOOD.get(),
-                        ModBlocks.STRIPPED_CHERRY_LOG.get(), ModBlocks.STRIPPED_CHERRY_WOOD.get(),
-                        ModBlocks.BANANA_LOG.get(), ModBlocks.BANANA_WOOD.get(),
-                        ModBlocks.STRIPPED_BANANA_LOG.get(), ModBlocks.STRIPPED_BANANA_WOOD.get(),
-                        ModBlocks.COCONUT_LOG.get(), ModBlocks.COCONUT_WOOD.get(),
-                        ModBlocks.STRIPPED_COCONUT_LOG.get(), ModBlocks.STRIPPED_COCONUT_WOOD.get(),
-                        ModBlocks.PEACH_LOG.get(), ModBlocks.PEACH_WOOD.get(),
-                        ModBlocks.STRIPPED_PEACH_LOG.get(), ModBlocks.STRIPPED_PEACH_WOOD.get(),
-                        ModBlocks.ALMOND_LOG.get(), ModBlocks.ALMOND_WOOD.get(),
-                        ModBlocks.STRIPPED_ALMOND_LOG.get(), ModBlocks.STRIPPED_ALMOND_WOOD.get(),
-                        ModBlocks.DURIAN_LOG.get(), ModBlocks.DURIAN_WOOD.get(),
-                        ModBlocks.STRIPPED_DURIAN_LOG.get(), ModBlocks.STRIPPED_DURIAN_WOOD.get(),
-                        ModBlocks.COFFEE_LOG.get(), ModBlocks.COFFEE_WOOD.get(),
-                        ModBlocks.STRIPPED_COFFEE_LOG.get(), ModBlocks.STRIPPED_COFFEE_WOOD.get(),
-                        ModBlocks.KIWI_LOG.get(), ModBlocks.KIWI_WOOD.get(),
-                        ModBlocks.STRIPPED_KIWI_LOG.get(), ModBlocks.STRIPPED_KIWI_WOOD.get()
+                        ModBlocks.CABERNET_SAUVIGNON.log().get(), ModBlocks.CABERNET_SAUVIGNON.wood().get(),
+                        ModBlocks.CABERNET_SAUVIGNON.strippedLog().get(), ModBlocks.CABERNET_SAUVIGNON.strippedWood().get(),
+                        ModBlocks.MAPLE.log().get(), ModBlocks.MAPLE.wood().get(),
+                        ModBlocks.MAPLE.strippedLog().get(), ModBlocks.MAPLE.strippedWood().get(),
+                        ModBlocks.CINNAMON.log().get(), ModBlocks.CINNAMON.wood().get(),
+                        ModBlocks.CINNAMON.strippedLog().get(), ModBlocks.CINNAMON.strippedWood().get(),
+                        ModBlocks.COLA.log().get(), ModBlocks.COLA.wood().get(),
+                        ModBlocks.COLA.strippedLog().get(), ModBlocks.COLA.strippedWood().get(),
+                        ModBlocks.LEMON.log().get(), ModBlocks.LEMON.wood().get(),
+                        ModBlocks.LEMON.strippedLog().get(), ModBlocks.LEMON.strippedWood().get(),
+                        ModBlocks.PLUM.log().get(), ModBlocks.PLUM.wood().get(),
+                        ModBlocks.PLUM.strippedLog().get(), ModBlocks.PLUM.strippedWood().get(),
+                        ModBlocks.CHERRY.log().get(), ModBlocks.CHERRY.wood().get(),
+                        ModBlocks.CHERRY.strippedLog().get(), ModBlocks.CHERRY.strippedWood().get(),
+                        ModBlocks.BANANA.log().get(), ModBlocks.BANANA.wood().get(),
+                        ModBlocks.BANANA.strippedLog().get(), ModBlocks.BANANA.strippedWood().get(),
+                        ModBlocks.COCONUT.log().get(), ModBlocks.COCONUT.wood().get(),
+                        ModBlocks.COCONUT.strippedLog().get(), ModBlocks.COCONUT.strippedWood().get(),
+                        ModBlocks.PEACH.log().get(), ModBlocks.PEACH.wood().get(),
+                        ModBlocks.PEACH.strippedLog().get(), ModBlocks.PEACH.strippedWood().get(),
+                        ModBlocks.ALMOND.log().get(), ModBlocks.ALMOND.wood().get(),
+                        ModBlocks.ALMOND.strippedLog().get(), ModBlocks.ALMOND.strippedWood().get(),
+                        ModBlocks.DURIAN.log().get(), ModBlocks.DURIAN.wood().get(),
+                        ModBlocks.DURIAN.strippedLog().get(), ModBlocks.DURIAN.strippedWood().get(),
+                        ModBlocks.COFFEE.log().get(), ModBlocks.COFFEE.wood().get(),
+                        ModBlocks.COFFEE.strippedLog().get(), ModBlocks.COFFEE.strippedWood().get(),
+                        ModBlocks.KIWI.log().get(), ModBlocks.KIWI.wood().get(),
+                        ModBlocks.KIWI.strippedLog().get(), ModBlocks.KIWI.strippedWood().get()
                 );
 
         // minecraft:planks
         tag(BlockTags.PLANKS)
                 .add(
-                        ModBlocks.CABERNET_SAUVIGNON_PLANKS.get(),
-                        ModBlocks.MAPLE_PLANKS.get(),
-                        ModBlocks.CINNAMON_PLANKS.get(),
-                        ModBlocks.COLA_PLANKS.get(),
-                        ModBlocks.LEMON_PLANKS.get(),
-                        ModBlocks.PLUM_PLANKS.get(),
-                        ModBlocks.CHERRY_PLANKS.get(),
-                        ModBlocks.BANANA_PLANKS.get(),
-                        ModBlocks.COCONUT_PLANKS.get(),
-                        ModBlocks.PEACH_PLANKS.get(),
-                        ModBlocks.ALMOND_PLANKS.get(),
-                        ModBlocks.DURIAN_PLANKS.get(),
-                        ModBlocks.COFFEE_PLANKS.get(),
-                        ModBlocks.KIWI_PLANKS.get()
+                        ModBlocks.CABERNET_SAUVIGNON.planks().get(),
+                        ModBlocks.MAPLE.planks().get(),
+                        ModBlocks.CINNAMON.planks().get(),
+                        ModBlocks.COLA.planks().get(),
+                        ModBlocks.LEMON.planks().get(),
+                        ModBlocks.PLUM.planks().get(),
+                        ModBlocks.CHERRY.planks().get(),
+                        ModBlocks.BANANA.planks().get(),
+                        ModBlocks.COCONUT.planks().get(),
+                        ModBlocks.PEACH.planks().get(),
+                        ModBlocks.ALMOND.planks().get(),
+                        ModBlocks.DURIAN.planks().get(),
+                        ModBlocks.COFFEE.planks().get(),
+                        ModBlocks.KIWI.planks().get()
                 );
 
         // minecraft:fences
         tag(BlockTags.FENCES)
                 .add(
-                        ModBlocks.CABERNET_SAUVIGNON_FENCE.get(),
-                        ModBlocks.MAPLE_FENCE.get(),
-                        ModBlocks.CINNAMON_FENCE.get(),
-                        ModBlocks.COLA_FENCE.get(),
-                        ModBlocks.LEMON_FENCE.get(),
-                        ModBlocks.PLUM_FENCE.get(),
-                        ModBlocks.CHERRY_FENCE.get(),
-                        ModBlocks.BANANA_FENCE.get(),
-                        ModBlocks.COCONUT_FENCE.get(),
-                        ModBlocks.PEACH_FENCE.get(),
-                        ModBlocks.ALMOND_FENCE.get(),
-                        ModBlocks.DURIAN_FENCE.get(),
-                        ModBlocks.COFFEE_FENCE.get(),
-                        ModBlocks.KIWI_FENCE.get()
+                        ModBlocks.CABERNET_SAUVIGNON.fence().get(),
+                        ModBlocks.MAPLE.fence().get(),
+                        ModBlocks.CINNAMON.fence().get(),
+                        ModBlocks.COLA.fence().get(),
+                        ModBlocks.LEMON.fence().get(),
+                        ModBlocks.PLUM.fence().get(),
+                        ModBlocks.CHERRY.fence().get(),
+                        ModBlocks.BANANA.fence().get(),
+                        ModBlocks.COCONUT.fence().get(),
+                        ModBlocks.PEACH.fence().get(),
+                        ModBlocks.ALMOND.fence().get(),
+                        ModBlocks.DURIAN.fence().get(),
+                        ModBlocks.COFFEE.fence().get(),
+                        ModBlocks.KIWI.fence().get()
                 );
     }
 }

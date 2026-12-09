@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -47,13 +47,6 @@ public class DeerEntity extends AbstractHorse{
         if (this.canPerformRearing()) {
             this.goalSelector.addGoal(9, new RandomStandGoal(this));
         }
-    }
-
-    public static AttributeSupplier setAttributes() {
-        return Animal.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 15D)
-                .add(Attributes.JUMP_STRENGTH, 0.9F)
-                .add(Attributes.MOVEMENT_SPEED, 0.30F).build();
     }
 
 
@@ -93,7 +86,7 @@ public class DeerEntity extends AbstractHorse{
 
                 if (!this.isTamed()) {
                     this.makeMad();
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    return InteractionResult.SUCCESS;
                 }
             }
 
@@ -117,9 +110,9 @@ public class DeerEntity extends AbstractHorse{
     public AgeableMob getBreedOffspring(ServerLevel p_149533_, AgeableMob p_149534_) {
         if (p_149534_ instanceof DoeEntity) {
             if (this.random.nextInt(1) == 0) {
-                return ModEntityTypes.DOE.get().create(p_149533_);
+                return ModEntityTypes.DOE.get().create(p_149533_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             }
-            return ModEntityTypes.DEER.get().create(p_149533_);
+            return ModEntityTypes.DEER.get().create(p_149533_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         } else {
             return null;
         }
@@ -142,7 +135,7 @@ public class DeerEntity extends AbstractHorse{
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -175,7 +168,7 @@ public class DeerEntity extends AbstractHorse{
          */
         protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
             BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(ModBlocks.CINNAMON_LOG.get());
+            return blockstate.is(ModBlocks.CINNAMON.log().get());
         }
 
         /**
@@ -196,9 +189,9 @@ public class DeerEntity extends AbstractHorse{
         }
 
         protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent(DeerEntity.this.level(), DeerEntity.this)).canGrief()) {
+            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)DeerEntity.this.level(), DeerEntity.this)).canGrief()) {
                 BlockState blockstate = DeerEntity.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(ModBlocks.CINNAMON_LOG.get())) {
+                if (blockstate.is(ModBlocks.CINNAMON.log().get())) {
                     this.stripped(blockstate, blockPos);
                     ticksWaited = 0;
                 }
@@ -218,7 +211,7 @@ public class DeerEntity extends AbstractHorse{
             }
 
             DeerEntity.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
-            DeerEntity.this.level().setBlock(pos, ModBlocks.STRIPPED_CINNAMON_LOG.get().defaultBlockState(),11);
+            DeerEntity.this.level().setBlock(pos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState(),11);
         }
 
         public boolean canUse() {

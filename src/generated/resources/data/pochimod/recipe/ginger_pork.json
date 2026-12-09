@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_porkchop",
+    "pochimod:ginger"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:ginger_pork"
+  }
+}

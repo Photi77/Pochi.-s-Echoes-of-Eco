@@ -1,15 +1,12 @@
 package net.pochi.pochimod.world.biome;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.CavePlacements;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.Musics;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.*;
@@ -37,6 +34,38 @@ public class ModBiomes {
     public static final ResourceKey<Biome> GIANT_CAUSEWAY_BIOME = register("giant_causeway_biome");
     public static final ResourceKey<Biome> TABLE_MOUNTAIN_BIOME = register("table_mountain_biome");
 
+    public static final ResourceKey<Biome> NATRON_LAKE_BIOME = register("natron_lake_biome");
+
+    /**
+     * Sandstone pillars (geo/landform/Wulingyuan). Written by hand in src/main/resources, not by datagen:
+     * a copy of vanilla taiga, warmer. It is never chosen by climate; GeoLandformPlacer sets it inside the sites.
+     */
+    public static final ResourceKey<Biome> WULINGYUAN = register("wulingyuan");
+
+    /** Limestone towers (geo/landform/TowerKarst). Written by hand like WULINGYUAN: warm and wet, never chosen by climate. */
+    public static final ResourceKey<Biome> TOWER_KARST = register("tower_karst");
+
+    /** Tepuis (geo/landform/Tepui). Written by hand like WULINGYUAN: wet and mild, never chosen by climate. */
+    public static final ResourceKey<Biome> TEPUI = register("tepui");
+
+    /** Fairy chimneys (geo/landform/Cappadocia). Written by hand like WULINGYUAN: dry, never chosen by climate. */
+    public static final ResourceKey<Biome> CAPPADOCIA = register("cappadocia");
+
+    /** The Giant's Causeway (geo/landform/BasaltCoast). Written by hand like WULINGYUAN: cool and wet, never chosen by climate. */
+    public static final ResourceKey<Biome> BASALT_COAST = register("basalt_coast");
+
+    /** Travertine terraces (geo/landform/Pamukkale). Written by hand like WULINGYUAN: mild, never chosen by climate. */
+    public static final ResourceKey<Biome> PAMUKKALE = register("pamukkale");
+
+    /** Salt flats: dry lakes (geo/river/RiverField, TerrainColumn.salt). Written by hand like WULINGYUAN: dry, never chosen by climate. */
+    public static final ResourceKey<Biome> SALT_FLAT = register("salt_flat");
+
+    /** The Rainbow Forest: petrified wood on painted badlands (geo/landform/RainbowForest). Written by hand like WULINGYUAN: dry, never chosen by climate. */
+    public static final ResourceKey<Biome> RAINBOW_FOREST = register("rainbow_forest");
+
+    /** The limestone crystal caves under volcanoes (geo/cave/CrystalCave). Written by hand: no features, never chosen by climate. The old CRYSTAL_CAVE stays for TerraBlender. */
+    public static final ResourceKey<Biome> CRYSTAL_CAVERN = register("crystal_cavern");
+
 
     public static void bootstrap(BootstrapContext<Biome> context){
         context.register(RAINBOW_WOOD_BIOME,rainbowWoodBiome(context));
@@ -48,6 +77,7 @@ public class ModBiomes {
         context.register(TENSHI_BIOME,tenshiBiome(context));
         context.register(CRYSTAL_CAVE,crystalCaveBiome(context));
         context.register(ZHANGJAI_BIOME,zhangjiaBiome(context));
+        context.register(NATRON_LAKE_BIOME,natronLakeBiome(context));
         //context.register(CALDERA_BIOME,calderBiome(context));
     }
 
@@ -96,12 +126,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomegenerationsettings$builder.build())
                 .mobSpawnSettings(mobspawnsettings$builder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .skyColor(0x6EB1FF)
-                        .fogColor(0xC0D8FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -109,7 +135,7 @@ public class ModBiomes {
     public static Biome saltFieldBiome(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
 
-        spawnBuilder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 5, 4, 4));
+        spawnBuilder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4));
 
         BiomeDefaultFeatures.farmAnimals(spawnBuilder);
         BiomeDefaultFeatures.commonSpawns(spawnBuilder);
@@ -125,7 +151,7 @@ public class ModBiomes {
         biomeBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.TREES_PLAINS);
 
         BiomeDefaultFeatures.addDefaultMushrooms(biomeBuilder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder, false);
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(true)
@@ -133,12 +159,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -146,7 +168,7 @@ public class ModBiomes {
     public static Biome cappadociaBiome(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
 
-        spawnBuilder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 5, 4, 4));
+        spawnBuilder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4));
 
         BiomeDefaultFeatures.farmAnimals(spawnBuilder);
         BiomeDefaultFeatures.commonSpawns(spawnBuilder);
@@ -162,7 +184,7 @@ public class ModBiomes {
         BiomeDefaultFeatures.addExtraGold(biomeBuilder);
         biomeBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.TREES_PLAINS);
         BiomeDefaultFeatures.addDefaultMushrooms(biomeBuilder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder, false);
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(true)
@@ -170,12 +192,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0xFFFFFF)
-                        .waterFogColor(0xFFFFFF)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -183,7 +201,7 @@ public class ModBiomes {
     public static Biome zhangjiaBiome(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
 
-        spawnBuilder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 5, 4, 4));
+        spawnBuilder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4));
 
         BiomeDefaultFeatures.farmAnimals(spawnBuilder);
         BiomeDefaultFeatures.commonSpawns(spawnBuilder);
@@ -205,12 +223,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -229,6 +243,7 @@ public class ModBiomes {
         BiomeDefaultFeatures.addSwampVegetation(biomeBuilder);
         BiomeDefaultFeatures.addLushCavesVegetationFeatures(biomeBuilder);
         BiomeDefaultFeatures.addFossilDecoration(biomeBuilder);
+        BiomeDefaultFeatures.addSurfaceFreezing(biomeBuilder);
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(false)
@@ -236,12 +251,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -260,6 +271,7 @@ public class ModBiomes {
         BiomeDefaultFeatures.addSwampVegetation(biomeBuilder);
         BiomeDefaultFeatures.addLushCavesVegetationFeatures(biomeBuilder);
         BiomeDefaultFeatures.addFossilDecoration(biomeBuilder);
+        BiomeDefaultFeatures.addSurfaceFreezing(biomeBuilder);
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(false)
@@ -267,12 +279,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -280,7 +288,7 @@ public class ModBiomes {
     public static Biome pamukaleBiome(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
 
-        spawnBuilder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 5, 4, 4));
+        spawnBuilder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4));
 
         BiomeDefaultFeatures.farmAnimals(spawnBuilder);
         BiomeDefaultFeatures.commonSpawns(spawnBuilder);
@@ -297,7 +305,7 @@ public class ModBiomes {
         biomeBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.TREES_PLAINS);
 
         BiomeDefaultFeatures.addDefaultMushrooms(biomeBuilder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(biomeBuilder, false);
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(true)
@@ -305,12 +313,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomeBuilder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -335,15 +339,10 @@ public class ModBiomes {
                 .hasPrecipitation(true)
                 .downfall(0.8f)
                 .temperature(0.7f)
-
                 .generationSettings(biomegenerationsettings$builder.build())
                 .mobSpawnSettings(mobspawnsettings$builder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .skyColor(0x6EB1FF)
-                        .fogColor(0xC0D8FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -359,12 +358,8 @@ public class ModBiomes {
                 .temperature(0.7f)
                 .generationSettings(biomegenerationsettings$builder.build())
                 .mobSpawnSettings(spawnBuilder.build())
-                .specialEffects((new BiomeSpecialEffects.Builder())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x50533)
-                        .fogColor(0xC0D8FF)
-                        .skyColor(0x6EB1FF)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .build())
                 .build();
     }
@@ -385,8 +380,8 @@ public class ModBiomes {
 
         // スポーン設定
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
-        spawnBuilder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.MAGMA_CUBE, 100, 2, 5));
-        spawnBuilder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.BLAZE, 10, 1, 2));
+        spawnBuilder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.MAGMA_CUBE, 2, 5));
+        spawnBuilder.addSpawn(MobCategory.MONSTER, 10, new MobSpawnSettings.SpawnerData(EntityType.BLAZE, 1, 2));
 
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(false)
@@ -394,22 +389,34 @@ public class ModBiomes {
                 .downfall(0.0F)
                 .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(0x3F76E4)
-                        .waterFogColor(0x050533)
-                        .skyColor(0x7BA4FF)
                         .grassColorOverride(0x8B6914)
                         .foliageColorOverride(0x8B6914)
-                        .fogColor(0xC0D8FF)
-                        .ambientParticle(new AmbientParticleSettings(ParticleTypes.ASH, 0.01F))
-                        .ambientLoopSound(SoundEvents.AMBIENT_BASALT_DELTAS_LOOP)
-                        .ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_BASALT_DELTAS_MOOD, 6000, 8, 2.0D))
-                        .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BASALT_DELTAS))
                         .build())
                 .mobSpawnSettings(spawnBuilder.build())
                 .generationSettings(biomeBuilder.build())
                 .build();
     }
 
+    public static Biome natronLakeBiome(BootstrapContext<Biome> context) {
+        MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.commonSpawns(spawnBuilder);
+        BiomeGenerationSettings.Builder biomeBuilder =
+                new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE), context.lookup(Registries.CONFIGURED_CARVER));
+        globalOverworldGeneration(biomeBuilder);
+        BiomeDefaultFeatures.addDefaultOres(biomeBuilder);
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .downfall(0.0f)
+                .temperature(1.5f)
+                .generationSettings(biomeBuilder.build())
+                .mobSpawnSettings(spawnBuilder.build())
+                .specialEffects(new BiomeSpecialEffects.Builder()
+                        .waterColor(0xD4C870)
+                        .build())
+                .build();
+    }
+
     public static ResourceKey<Biome> register(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(PochiMod.MOD_ID, name));
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name));
     }
 }

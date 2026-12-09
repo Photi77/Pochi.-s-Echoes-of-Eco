@@ -1,0 +1,39 @@
+{
+  "parent": "pochimod:guide/root",
+  "display": {
+    "icon": {
+      "id": "pochimod:filtered_water",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.filtered_water.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.filtered_water.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:filtered_water",
+              "pochimod:filtered_water_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

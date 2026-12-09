@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:guide/steamed_rice",
+  "display": {
+    "icon": {
+      "id": "pochimod:j_malt_bucket",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.koji.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.koji.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:j_malt_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

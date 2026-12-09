@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_coffee_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:coffee_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:coffee_fence"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_coffee_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:coffee_fence"
+    ]
+  }
+}

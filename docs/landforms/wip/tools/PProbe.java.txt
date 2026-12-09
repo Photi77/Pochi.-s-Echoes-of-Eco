@@ -1,0 +1,26 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: out [pick]; a 96x96 box on the wettest part of the pick-th nearest Pamukkale fan of seed 777 (default settings). */
+public class PProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());int pick=a.length>1?Integer.parseInt(a[1]):0;
+ var ss=w.landforms().sites("pamukkale",-40000,-40000,40000,40000);ss.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));Site s=ss.get(pick);
+ int best=-1,cx=0,cz=0;for(int dz=-(int)s.radius();dz<s.radius();dz+=16)for(int dx=-(int)s.radius();dx<s.radius();dx+=16){int n=0;for(int k=0;k<64;k++){var f=w.column((int)s.x()+dx+(k%8)*12-48,(int)s.z()+dz+(k/8)*12-48).landform();if(f!=null&&!Double.isNaN(f.water()))n++;}if(n>best){best=n;cx=(int)s.x()+dx;cz=(int)s.z()+dz;}}
+ System.err.println("site "+s+" box at "+cx+","+cz);
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(8);o.println("forceload add "+(cx-48)+" "+(cz-48)+" "+(cx+47)+" "+(cz+47));o.println("#waitload "+cx+" 300 "+cz);
+  int pools=0,dry=0,land=0;
+  for(int t=0;t<200000&&(pools<120||dry<80||land<30);t++){int x=cx-47+r.nextInt(94),z=cz-47+r.nextInt(94);var c=w.column(x,z);TerrainColumn tc=c.terrain();if(tc.kind()!=TerrainColumn.Kind.LAND)continue;var f=c.landform();
+   int g=(int)Math.floor(tc.terrainY());
+   if(f!=null&&!Double.isNaN(f.water())){if(pools>=120)continue;pools++;int W=(int)Math.floor(f.water()),fl=(int)Math.floor(f.exact());
+    o.println("#check pool:water execute if block "+x+" "+W+" "+z+" minecraft:water");
+    o.println("#check pool:floor_white execute if block "+x+" "+fl+" "+z+" #pochimod:probe_pamukkale");
+    o.println("#check pool:above_open execute if block "+x+" "+(W+1)+" "+z+" #pochimod:probe_air");
+    o.println("#check pool:biome execute if biome "+x+" "+(W+1)+" "+z+" pochimod:pamukkale");
+    for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){var n=w.column(x+d[0],z+d[1]).landform();if(n!=null&&!Double.isNaN(n.water()))continue;
+     o.println("#check pool:side_solid execute unless block "+(x+d[0])+" "+W+" "+(z+d[1])+" #pochimod:probe_air");
+     o.println("#check pool:side_not_water execute unless block "+(x+d[0])+" "+W+" "+(z+d[1])+" minecraft:water");}
+    continue;}
+   if(f!=null&&Math.floor(f.exact())>Math.floor(tc.terrainY())){if(dry>=80)continue;dry++;int top=(int)Math.floor(f.exact());
+    o.println("#check dry:top_white execute if block "+x+" "+top+" "+z+" #pochimod:probe_pamukkale");
+    o.println("#check dry:above_open execute if block "+x+" "+(top+1)+" "+z+" #pochimod:probe_air");continue;}
+   if(land>=30)continue;land++;
+   o.println("#check land:top_solid execute unless block "+x+" "+g+" "+z+" #pochimod:probe_air");
+   o.println("#check land:above_open execute if block "+x+" "+(g+1)+" "+z+" #pochimod:probe_air");}
+  System.err.println(pools+" pools, "+dry+" dry, "+land+" land");}}}

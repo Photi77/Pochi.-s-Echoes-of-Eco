@@ -1,0 +1,9 @@
+package pochimod.tool;
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import java.util.*;
+/** A close view of the pools of a Pamukkale fan: centre on the wettest 64x64 block, look from above and downhill. */
+public class PView{public static void main(String[] a)throws Exception{long seed=Long.parseLong(a[0]);int pick=Integer.parseInt(a[2]);GeoConfig c=GeoConfig.of(Map.of(),Map.of("pamukkale",Frequency.NORMAL));GeoWorld w=new GeoWorld(seed,c,List.of(),Landforms.modules(GeoConfig.defaults()));
+ var ss=w.landforms().sites("pamukkale",-40000,-40000,40000,40000);ss.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));Site s=ss.get(pick);
+ int best=-1,bx=0,bz=0;for(int dz=-(int)s.radius();dz<s.radius();dz+=16)for(int dx=-(int)s.radius();dx<s.radius();dx+=16){int n=0;for(int k=0;k<64;k++){var f=w.column((int)s.x()+dx+(k%8)*8-32,(int)s.z()+dz+(k/8)*8-32).landform();if(f!=null&&!Double.isNaN(f.water()))n++;}if(n>best){best=n;bx=(int)s.x()+dx;bz=(int)s.z()+dz;}}
+ int n=260;LandformViewer v=new LandformViewer(w,bx-n/2,bz-n/2,n,true);double m=n/2.0;
+ double gx=w.column(bx+20,bz).terrain().terrainY()-w.column(bx-20,bz).terrain().terrainY(),gz=w.column(bx,bz+20).terrain().terrainY()-w.column(bx,bz-20).terrain().terrainY();double L=Math.hypot(gx,gz);double ux=-gx/L,uz=-gz/L;
+ double ey=v.top((int)m,(int)m);v.view(a[1],"pools.png",1400,900,m+ux*70,ey+45,m+uz*70,m-ux*10,ey-5,m-uz*10,70);System.out.println("pools around "+bx+","+bz);}}

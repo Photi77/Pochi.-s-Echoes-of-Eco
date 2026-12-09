@@ -1,7 +1,5 @@
 package net.pochi.pochimod.event;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -9,6 +7,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.advancement.Milestones;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
 import net.pochi.pochimod.nutrition.NutritionType;
@@ -16,6 +15,7 @@ import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.vital.VitalDeficiencyEffects;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,14 +26,12 @@ import java.util.UUID;
 public class VitalDebuffHandler {
 
     private static final Map<UUID, Integer> EFFECT_CHECK_COUNTERS = new HashMap<>();
-    private static final int EFFECT_CHECK_INTERVAL = 100; // 5秒ごと
-    private static final int EFFECT_DURATION = 120; // 6秒間
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return;
         }
 
@@ -45,7 +43,7 @@ public class VitalDebuffHandler {
         int counter = EFFECT_CHECK_COUNTERS.getOrDefault(playerId, 0);
         counter++;
 
-        if (counter >= EFFECT_CHECK_INTERVAL) {
+        if (counter >= VitalConfig.EFFECT_CHECK_INTERVAL.get()) {
             counter = 0;
             applyDeficiencyEffects(player);
         }
@@ -61,90 +59,50 @@ public class VitalDebuffHandler {
         PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
 
         if (VitalConfig.ENABLE_HYDRATION_DEBUFFS.get()) {
-            applyHydrationEffects(player, vitalData);
+            VitalDeficiencyEffects.Level level = VitalDeficiencyEffects.Level.deficiency(vitalData.getHydration());
+            addEffects(player, VitalDeficiencyEffects.DEHYDRATION.at(level));
         }
-
-        if (VitalConfig.ENABLE_NUTRITION_DEBUFFS.get()) {
-            applyNutritionEffects(player, vitalData);
-        }
-
-        if (VitalConfig.ENABLE_EXCESS_EFFECTS.get()) {
-            applyExcessEffects(player, vitalData);
-        }
-    }
-
-    private static void applyHydrationEffects(Player player, PlayerVitalData vitalData) {
-        int hydration = vitalData.getHydration();
-        VitalDeficiencyEffects.DeficiencyLevel level = VitalDeficiencyEffects.DeficiencyLevel.fromValue(hydration);
-
-        switch (level) {
-            case MILD:
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getMildEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getMildAmplifier());
-                break;
-            case MODERATE:
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getMildEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getMildAmplifier());
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getModerateEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getModerateAmplifier());
-                break;
-            case SEVERE:
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getMildEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getMildAmplifier());
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getModerateEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getModerateAmplifier());
-                addEffect(player, VitalDeficiencyEffects.HydrationEffects.getSevereEffect(),
-                        VitalDeficiencyEffects.HydrationEffects.getSevereAmplifier());
-                break;
-            default:
-                break;
-        }
-    }
-
-    private static void applyNutritionEffects(Player player, PlayerVitalData vitalData) {
         for (NutritionType type : NutritionType.getAllTypes()) {
-            int nutritionValue = vitalData.getNutrition(type);
-            VitalDeficiencyEffects.DeficiencyLevel level = VitalDeficiencyEffects.DeficiencyLevel.fromValue(nutritionValue);
+            if (VitalConfig.ENABLE_NUTRITION_DEBUFFS.get())
+                addEffects(player, VitalDeficiencyEffects.deficiency(type, vitalData.getNutrition(type)));
+        }
+        for (NutritionType type : NutritionType.getAllTypes()) {
+            if (VitalConfig.ENABLE_EXCESS_EFFECTS.get())
+                addEffects(player, VitalDeficiencyEffects.excess(type, vitalData.getNutrition(type)));
+        }
 
-            if (level != VitalDeficiencyEffects.DeficiencyLevel.NONE) {
-                VitalDeficiencyEffects.NutritionDeficiencyEffect deficiency =
-                        VitalDeficiencyEffects.getNutritionEffect(type);
+        awardGuideMilestones(player, vitalData);
+    }
 
-                if (deficiency != null) {
-                    Holder<MobEffect> effect = deficiency.getEffect(level);
-                    int amplifier = deficiency.getAmplifier(level);
-
-                    if (effect != null) {
-                        addEffect(player, effect, amplifier);
-                    }
-                }
+    /** ガイドの実績：不足や過剰で不調が出た */
+    private static void awardGuideMilestones(Player player, PlayerVitalData vitalData) {
+        boolean deficient = VitalConfig.ENABLE_HYDRATION_DEBUFFS.get()
+                && VitalDeficiencyEffects.Level.deficiency(vitalData.getHydration()) != VitalDeficiencyEffects.Level.NONE;
+        boolean excess = false;
+        for (NutritionType type : NutritionType.getAllTypes()) {
+            int value = vitalData.getNutrition(type);
+            if (VitalConfig.ENABLE_NUTRITION_DEBUFFS.get()
+                    && VitalDeficiencyEffects.Level.deficiency(value) != VitalDeficiencyEffects.Level.NONE) {
+                deficient = true;
+            }
+            if (VitalConfig.ENABLE_EXCESS_EFFECTS.get()
+                    && VitalDeficiencyEffects.Level.excess(value) != VitalDeficiencyEffects.Level.NONE) {
+                excess = true;
             }
         }
+        if (deficient) Milestones.award(player, Milestones.DEFICIENCY);
+        if (excess) Milestones.award(player, Milestones.EXCESS);
     }
 
-    private static void applyExcessEffects(Player player, PlayerVitalData vitalData) {
-        for (NutritionType type : NutritionType.getAllTypes()) {
-            int nutritionValue = vitalData.getNutrition(type);
-            VitalDeficiencyEffects.ExcessLevel level =
-                    VitalDeficiencyEffects.ExcessLevel.fromValue(nutritionValue);
-
-            if (level != VitalDeficiencyEffects.ExcessLevel.NONE) {
-                VitalDeficiencyEffects.NutritionExcessEffect excess =
-                        VitalDeficiencyEffects.getNutritionExcessEffect(type);
-
-                if (excess != null) {
-                    for (VitalDeficiencyEffects.EffectEntry entry : excess.getEffects(level)) {
-                        addEffect(player, entry.effect(), entry.amplifier());
-                    }
-                }
+    private static void addEffects(Player player, List<VitalDeficiencyEffects.EffectEntry> effects) {
+        for (VitalDeficiencyEffects.EffectEntry entry : effects) {
+            MobEffectInstance existing = player.getEffect(entry.effect());
+            // 同じ強さなら、切れる前に延ばす
+            if (existing == null || existing.getAmplifier() < entry.amplifier()
+                    || existing.getAmplifier() == entry.amplifier() && existing.endsWithin(VitalConfig.EFFECT_DURATION.get())) {
+                player.addEffect(new MobEffectInstance(entry.effect(), VitalConfig.EFFECT_DURATION.get(),
+                        entry.amplifier(), false, true, true));
             }
-        }
-    }
-
-    private static void addEffect(Player player, net.minecraft.core.Holder<MobEffect> effect, int amplifier) {
-        MobEffectInstance existingEffect = player.getEffect(effect);
-        if (existingEffect == null || existingEffect.getAmplifier() < amplifier) {
-            player.addEffect(new MobEffectInstance(effect, EFFECT_DURATION, amplifier, false, true, true));
         }
     }
 

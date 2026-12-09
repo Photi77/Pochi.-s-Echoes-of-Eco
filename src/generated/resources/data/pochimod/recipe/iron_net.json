@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:string",
+    "C": "minecraft:iron_ingot",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BB",
+    "C ",
+    "E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:iron_net"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "parent": "pochimod:bestiary/first_entry",
+  "display": {
+    "icon": {
+      "id": "minecraft:moss_block",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.yakushima.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.yakushima.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "deer": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:yakushima_deer"
+      }
+    },
+    "mouse": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:yakushima_mouse"
+      }
+    },
+    "akakokko": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:yakushima_akakokko"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "deer"
+    ],
+    [
+      "mouse"
+    ],
+    [
+      "akakokko"
+    ]
+  ]
+}

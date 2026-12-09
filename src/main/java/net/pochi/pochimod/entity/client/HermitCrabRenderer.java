@@ -1,45 +1,51 @@
 package net.pochi.pochimod.entity.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.entity.custom.HermitCrab;
+import net.pochi.pochimod.entity.custom.HermitCrabVariant;
 import net.pochi.pochimod.entity.layer.HermitCrabBlockLayer;
 import net.pochi.pochimod.entity.layer.ModModelLayers;
 
-public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabModel<HermitCrab>> {
-    private static final ResourceLocation HERMIT_CRAB_LOCATION = ResourceLocation.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/hermit_crab_textures.png");
+public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRenderState, HermitCrabModel> {
+    private static final float SCALE = 0.35F;
+    /** 種類ごとのテクスチャ（殻の色で背負えるブロックが分かる） */
+    private static final java.util.Map<HermitCrabVariant, Identifier> TEXTURES = new java.util.EnumMap<>(HermitCrabVariant.class);
+    static {
+        for (HermitCrabVariant v : HermitCrabVariant.values()) {
+            TEXTURES.put(v, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/" + v.texture() + ".png"));
+        }
+    }
 
     public HermitCrabRenderer(EntityRendererProvider.Context pContext) {
-        super(pContext, new HermitCrabModel<>(pContext.bakeLayer(ModModelLayers.HERMIT_CRAB_LAYER)), 2f);
+        super(pContext, new HermitCrabModel(pContext.bakeLayer(ModModelLayers.HERMIT_CRAB_LAYER)), 0.2F);
         this.addLayer(new HermitCrabBlockLayer(this, pContext.getBlockRenderDispatcher()));
-        this.shadowRadius = 0.5F;
+    }
+
+    /** モデルが大きく作ってあるので、バニラの小動物に合わせて縮める。背負ったブロックも一緒に縮む。子供はさらに半分 */
+    @Override
+    protected void scale(HermitCrabRenderState state, PoseStack poseStack) {
+        float s = SCALE * state.ageScale;
+        poseStack.scale(s, s, s);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(HermitCrab pEntity) {
-        return HERMIT_CRAB_LOCATION;
+    public HermitCrabRenderState createRenderState() {
+        return new HermitCrabRenderState();
     }
 
     @Override
-    public void render(HermitCrab pEntity, float pEntityYaw, float pPartialTicks,
-                       PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
-        BlockState blockstate = pEntity.getCarriedBlock();
-        HermitCrabModel<HermitCrab> endermanmodel = this.getModel();
-        endermanmodel.carrying = blockstate != null;
-        if(pEntity.isBaby()) {
-            pMatrixStack.scale(0.45f, 0.45f, 0.45f);
-        }
+    public void extractRenderState(HermitCrab entity, HermitCrabRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.carriedBlock = entity.getCarriedBlock();
+        state.variant = entity.getVariant();
+    }
 
-        //BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderer();
-        //TextureAtlasSprite sprite = blockRenderDispatcher.getBlockModelShaper().getParticleIcon(blockstate);
-        //VertexConsumer vertexConsumer = pBuffer.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation()));
-        //this.model.renderToBuffer(pMatrixStack, vertexConsumer, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-
-        super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
+    @Override
+    public Identifier getTextureLocation(HermitCrabRenderState pState) {
+        return TEXTURES.get(pState.variant);
     }
 }

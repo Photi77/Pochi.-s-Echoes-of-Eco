@@ -1,0 +1,6 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.landform.*;import java.util.*;
+public class Pools{public static void main(String[] a){for(String sd:a){long seed=Long.parseLong(sd);GeoConfig c=GeoConfig.of(Map.of(),Map.of("pamukkale",Frequency.NORMAL));GeoWorld w=new GeoWorld(seed,c,List.of(),Landforms.modules(GeoConfig.defaults()));
+ var ss=w.landforms().sites("pamukkale",-40000,-40000,40000,40000);ss.sort(Comparator.comparingDouble(q->Math.hypot(q.x(),q.z())));int pools=0,leak=0,sites=0;
+ for(Site s:ss.subList(0,Math.min(5,ss.size()))){sites++;int R=(int)s.radius();for(int z=(int)s.z()-R;z<s.z()+R;z++)for(int x=(int)s.x()-R;x<s.x()+R;x++){var f=w.column(x,z).landform();if(f==null||Double.isNaN(f.water()))continue;pools++;int W=(int)Math.floor(f.water());
+  for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){var g=w.column(x+d[0],z+d[1]);var n=g.landform();boolean ok=n!=null&&(!Double.isNaN(n.water())&&(int)Math.floor(n.water())==W||(int)Math.floor(n.exact())>=W);if(!ok){leak++;if(leak<=3)System.out.println("leak at "+x+","+z+" water "+W+" neighbour "+(n==null?"none, ground "+g.terrain().terrainY():"exact "+n.exact()));break;}}}}
+ System.out.println("seed "+seed+": "+sites+" sites, "+pools+" pool columns, "+leak+" open to a side");}}}

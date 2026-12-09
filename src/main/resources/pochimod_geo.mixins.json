@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.pochi.pochimod.geo.mc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MultiNoiseBiomeSourceMixin",
+    "NoiseBasedChunkGeneratorMixin",
+    "RandomStateMixin",
+    "ServerLevelMixin",
+    "StructureMixin"
+  ],
+  "client": [
+    "client.WorldListEntryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

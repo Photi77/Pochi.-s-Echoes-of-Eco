@@ -1,15 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "pochimod:stainless"
-    }
+    "#": "pochimod:stainless"
   },
   "pattern": [
     "# #",
     "###"
   ],
   "result": {
-    "item": "pochimod:frypan_block"
+    "id": "pochimod:frypan_block"
   }
 }

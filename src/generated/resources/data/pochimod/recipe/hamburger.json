@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:bread",
+    "pochimod:green_pepper",
+    "pochimod:tomato",
+    "pochimod:cabbage",
+    "minecraft:cooked_beef"
+  ],
+  "result": {
+    "count": 5,
+    "id": "pochimod:hamburger"
+  }
+}

@@ -1,6 +1,7 @@
 package net.pochi.pochimod.effect;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
-import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.nutrition.SyncVitalDataPacket;
 
@@ -21,8 +21,8 @@ public class WaterFlow extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
-        Level level = pLivingEntity.level();
+    public boolean applyEffectTick(ServerLevel pLevel, LivingEntity pLivingEntity, int pAmplifier) {
+        ServerLevel level = pLevel;
         if (!level.isClientSide()) {
             if (pLivingEntity instanceof Player player) {
                 PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
@@ -33,11 +33,11 @@ public class WaterFlow extends MobEffect {
 
                 // クライアントに同期
                 if (player instanceof ServerPlayer serverPlayer) {
-                    ModMessages.sendToPlayer(new SyncVitalDataPacket(vitalData), serverPlayer);
+                    SyncVitalDataPacket.send(serverPlayer);
                 }
             }
         }
-        return super.applyEffectTick(pLivingEntity, pAmplifier);
+        return super.applyEffectTick(pLevel, pLivingEntity, pAmplifier);
     }
 
     @Override

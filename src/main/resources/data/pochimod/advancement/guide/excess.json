@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:guide/vital_check",
+  "display": {
+    "icon": {
+      "id": "minecraft:cake",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.excess.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.excess.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "excess": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "excess"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "excess"
+    ]
+  ]
+}

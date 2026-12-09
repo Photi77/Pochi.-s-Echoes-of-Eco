@@ -1,0 +1,11 @@
+import java.io.*;import java.net.*;import java.nio.*;import java.util.*;
+public class Rcon2{static Socket s;static int id=1;
+ static String send(int type,String b)throws Exception{byte[] p=b.getBytes("UTF-8");ByteBuffer o=ByteBuffer.allocate(14+p.length).order(ByteOrder.LITTLE_ENDIAN);o.putInt(10+p.length).putInt(id++).putInt(type).put(p).put((byte)0).put((byte)0);s.getOutputStream().write(o.array());DataInputStream in=new DataInputStream(s.getInputStream());int len=Integer.reverseBytes(in.readInt());byte[] d=new byte[len];in.readFully(d);return new String(d,8,len-10,"UTF-8");}
+ public static void main(String[] a)throws Exception{s=new Socket("127.0.0.1",25998);s.setSoTimeout(0);send(3,"scratch");BufferedReader r=new BufferedReader(new InputStreamReader(new FileInputStream(a[0]),"UTF-8"));String l;
+  Map<String,int[]> tally=new TreeMap<>();List<String> fails=new ArrayList<>();
+  while((l=r.readLine())!=null){
+   if(l.startsWith("#waitload ")){String[] q=l.split(" ");long t0=System.currentTimeMillis();while(true){String res=send(2,"execute if block "+q[1]+" "+q[2]+" "+q[3]+" minecraft:bedrock");if(!res.contains("not loaded"))break;Thread.sleep(3000);}System.out.println("loaded after "+(System.currentTimeMillis()-t0)/1000+" s");continue;}
+   if(l.startsWith("#check ")){int sp=l.indexOf(' ',7);String label=l.substring(7,sp),cmd=l.substring(sp+1);String res=send(2,cmd);boolean ok=res.startsWith("Test passed");int[] t=tally.computeIfAbsent(label,k->new int[2]);t[ok?0:1]++;if(!ok)fails.add(label+" | "+cmd+" => "+res.trim());continue;}
+   System.out.println(l+" => "+send(2,l).trim());}
+  tally.forEach((k,v)->System.out.println(k+": "+v[0]+" ok, "+v[1]+" not"));
+  System.out.println("--- not ok (first 40)");fails.stream().limit(40).forEach(System.out::println);}}

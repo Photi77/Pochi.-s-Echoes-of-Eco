@@ -1,47 +1,36 @@
 package net.pochi.pochimod.item.custom.armor;
 
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.world.item.Item;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.pochi.pochimod.item.client.GeoArmorProvider;
 import net.pochi.pochimod.item.client.PerissoArmorRenderer;
-import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-
+import software.bernie.geckolib.animation.state.AnimationTest;
+import software.bernie.geckolib.animation.object.PlayState;
 import java.util.function.Consumer;
 
-public class PerissoArmor extends ArmorItem implements GeoItem {
+public class PerissoArmor extends Item implements GeoItem, ArmorEffect {
 
     private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
-    int effectTime = 0;
-
-    private int count = 0;
-
-    public PerissoArmor(Holder<ArmorMaterial> p_40386_, Type p_266831_, Properties p_40388_) {
-        super(p_40386_, p_266831_, p_40388_);
+    public PerissoArmor(Properties p_40388_) {
+        super(p_40388_);
     }
-    private PlayState predicate(AnimationState animationState) {
+    private PlayState predicate(AnimationTest animationState) {
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController("controller", 0, this::predicate));
     }
 
     @Override
@@ -49,32 +38,19 @@ public class PerissoArmor extends ArmorItem implements GeoItem {
         return cache;
     }
 
-    public void onArmorTick(ItemStack stack, Level level, Player player) {
-        if(!level.isClientSide()) {
-            for (MobEffectInstance effectInstance : player.getActiveEffects()) {
-                // MobEffectCategoryがHARMFULに該当する場吁E
-                if (effectInstance.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
-                    player.removeEffect(effectInstance.getEffect());
-                }
+    /** 悪い効果をすべて取り除く */
+    @Override
+    public void tick(ServerPlayer player, State state) {
+        for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
+            if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+                player.removeEffect(effect.getEffect());
             }
         }
     }
 
-
+    /** クライアントでだけ呼ばれる */
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private PerissoArmorRenderer renderer;
-
-            @Override
-            public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack,
-                                                                   EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-                if (this.renderer == null)
-                    this.renderer = new PerissoArmorRenderer();
-
-                this.renderer.prepForRender(livingEntity, itemStack, equipmentSlot, original);
-                return this.renderer;
-            }
-        });
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoArmorProvider(PerissoArmorRenderer::new));
     }
 }

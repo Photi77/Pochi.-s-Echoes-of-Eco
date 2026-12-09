@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stainless": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:stainless"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pochimod:stainless_helmet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stainless"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:stainless_helmet"
+    ]
+  }
+}

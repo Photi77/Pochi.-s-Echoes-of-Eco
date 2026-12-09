@@ -1,0 +1,13 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.shape.*;import pochimod.geo.landform.*;import java.util.*;import java.io.*;
+/** args: out seed; the nearest plume: one hot spring and one geyser (blocks along a line through each), the lake, and the plain (ground) */
+public class YsProbe{public static void main(String[] a)throws Exception{long seed=Long.parseLong(a[1]);GeoConfig c=GeoConfig.defaults();GeoWorld w=GeoWorld.of(seed,c);Yellowstone ys=null;
+for(ShapeModule m:Landforms.shapes(c,c.geo().withSeed(seed)))if(m instanceof Yellowstone y)ys=y;Yellowstone.Plume best=null;
+for(long cz=-4;cz<=3;cz++)for(long cx=-4;cx<=3;cx++){var p=ys.plume(cx,cz);if(p!=null&&(best==null||Math.hypot(p.x(),p.z())<Math.hypot(best.x(),best.z())))best=p;}
+Yellowstone.Spring hs=null,gy=null;for(var s:ys.springs(best)){if(s.geyser()&&gy==null)gy=s;if(!s.geyser()&&(hs==null||s.radius()>hs.radius()))hs=s;}
+List<String> cmd=new ArrayList<>();List<int[]> load=new ArrayList<>();
+String[] B={"water","calcite","cyan_terracotta","yellow_terracotta","orange_terracotta","brown_terracotta","grass_block","dirt","stone","air"};
+for(var s:new Yellowstone.Spring[]{hs,gy}){int sx=(int)Math.floor(s.x()),sz=(int)Math.floor(s.z());var col=w.column(sx,sz);int g=(int)Math.floor(col.terrain().terrainY());
+ System.out.println((s.geyser()?"geyser":"spring")+" at "+sx+" "+sz+" radius "+s.radius()+" ground "+col.terrain().terrainY());load.add(new int[]{sx,sz});
+ for(int d=0;d<=(int)(s.radius()*2.4);d++)for(int y=g-3;y<=g+4;y++)for(String b:B)cmd.add("execute if block "+(sx+d)+" "+y+" "+sz+" minecraft:"+b+" run say Y "+(s.geyser()?"g":"s")+" "+d+" "+y+" "+b);}
+System.out.printf("plume %.0f %.0f ground %.0f%n",best.x(),best.z(),best.ground());
+try(PrintStream o=new PrintStream(a[0],"UTF-8")){for(int[] l:load){o.println("forceload add "+(l[0]-8)+" "+(l[1]-8)+" "+(l[0]+40)+" "+(l[1]+8));o.println("#waitload "+l[0]+" 0 "+l[1]);}for(String s:cmd)o.println(s);}}}

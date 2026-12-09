@@ -1,0 +1,2 @@
+package pochimod.tool;
+public class Check9{public static void main(String[] a){int f=0;for(String s:a)f+=WulingyuanChecks.run(Long.parseLong(s));System.out.println(f==0?"CHECK 9 PASSED":"CHECK 9 FAILED: "+f);}}

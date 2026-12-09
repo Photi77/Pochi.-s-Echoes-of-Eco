@@ -57,12 +57,6 @@ public class Capybara extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.25D);
-    }
-
     public Capybara(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
@@ -73,13 +67,13 @@ public class Capybara extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         // 必要に応じてentitiesInHotSpringも保存可能
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
     }
 
@@ -102,7 +96,7 @@ public class Capybara extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.CAPYBARA.get().create(p_146743_);
+        return ModEntityTypes.CAPYBARA.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     private void setupAnimationStates() {
@@ -121,7 +115,7 @@ public class Capybara extends Animal {
         } else {
             f = 0.0F;
         }
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -488,7 +482,7 @@ public class Capybara extends Animal {
     @Override
     public void remove(RemovalReason reason) {
         // エンティティ削除時に全ての効果を除去
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (UUID uuid : entitiesInHotSpring.keySet()) {
                 LivingEntity entity = findEntityByUUID(uuid);
                 if (entity != null) {
@@ -506,7 +500,7 @@ public class Capybara extends Animal {
         super.tickDeath();
 
         // 死亡時も効果を除去
-        if (!this.level().isClientSide && this.deathTime == 1) {
+        if (!this.level().isClientSide() && this.deathTime == 1) {
             for (UUID uuid : entitiesInHotSpring.keySet()) {
                 LivingEntity entity = findEntityByUUID(uuid);
                 if (entity != null) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:string",
+    "C": "minecraft:diamond",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BB",
+    "C ",
+    "E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:diamond_net"
+  }
+}

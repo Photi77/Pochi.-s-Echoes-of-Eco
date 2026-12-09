@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:titanium_ingot",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:titanium_shovel"
+  }
+}

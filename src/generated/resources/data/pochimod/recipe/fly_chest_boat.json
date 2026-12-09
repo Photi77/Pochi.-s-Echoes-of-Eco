@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:white_wool",
+    "D": "minecraft:oak_chest_boat",
+    "E": "minecraft:campfire"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "D"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:fly_chest_boat"
+  }
+}

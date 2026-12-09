@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:guide/vital_check",
+  "display": {
+    "icon": {
+      "id": "minecraft:rotten_flesh",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.deficiency.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.deficiency.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "deficiency": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "deficiency"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "deficiency"
+    ]
+  ]
+}

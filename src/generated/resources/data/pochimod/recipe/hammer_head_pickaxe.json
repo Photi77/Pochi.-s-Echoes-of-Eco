@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:hammer_head",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "B",
+    "E",
+    "E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:hammer_head_pickaxe"
+  }
+}

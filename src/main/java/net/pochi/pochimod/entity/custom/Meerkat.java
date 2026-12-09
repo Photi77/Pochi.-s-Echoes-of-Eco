@@ -43,12 +43,12 @@ public class Meerkat extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.MEERKAT.get().create(p_146743_);
+        return ModEntityTypes.MEERKAT.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_AMBIENT;
+        return SoundEvents.FOX_AMBIENT;
     }
 
     private void setupAnimationStates() {
@@ -72,7 +72,7 @@ public class Meerkat extends Animal {
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -85,32 +85,26 @@ public class Meerkat extends Animal {
 
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+            // 見張り：近くのモンスター（半径24）だけを10秒光らせて知らせる
             List<LivingEntity> list = this.level().getEntitiesOfClass(
                     LivingEntity.class,
-                    this.getBoundingBox().inflate(50, 50, 50)  // 100 → 30
-            );
-
-            if (!list.isEmpty()) {
-                for (LivingEntity entity : list) {
-                    double d0 = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-                    if (d0 < 2500.0D) {  // 30² = 900 ✅
-                        if (!entity.is(this)) {
-                            entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300));
-                        }
-                    }
-                }
+                    this.getBoundingBox().inflate(24.0D),
+                    entity -> entity instanceof net.minecraft.world.entity.monster.Enemy
+                            && this.distanceToSqr(entity) < 24.0D * 24.0D);
+            for (LivingEntity entity : list) {
+                entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
             }
             this.eggTime = this.random.nextInt(600) + 600;
         }
     }
 
     protected SoundEvent getHurtSound(DamageSource p_30424_) {
-        return SoundEvents.WOLF_HURT;
+        return SoundEvents.FOX_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return SoundEvents.FOX_DEATH;
     }
 
     protected float getSoundVolume() {

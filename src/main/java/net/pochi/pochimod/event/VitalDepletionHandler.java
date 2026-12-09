@@ -1,7 +1,6 @@
 package net.pochi.pochimod.event;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -10,7 +9,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
-import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.nutrition.NutritionType;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.nutrition.SyncVitalDataPacket;
@@ -26,12 +24,18 @@ import java.util.UUID;
 public class VitalDepletionHandler {
 
     private static final Map<UUID, Integer> PLAYER_TICK_COUNTERS = new HashMap<>();
+    /** 1 に満たず、次に持ち越す量（難易度の倍率で出る端数） */
+    private static final Map<UUID, Remainder> REMAINDERS = new HashMap<>();
+
+    private static final class Remainder {
+        private double hydration, nutrition;
+    }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return;
         }
 
@@ -58,18 +62,23 @@ public class VitalDepletionHandler {
         float difficultyMultiplier = getDifficultyMultiplier(player);
 
         // 水分減少
-        int hydrationDepletion = (int) (VitalConfig.HYDRATION_DEPLETION_RATE.get() * difficultyMultiplier);
+        Remainder remainder = REMAINDERS.computeIfAbsent(player.getUUID(), id -> new Remainder());
+        remainder.hydration += VitalConfig.HYDRATION_DEPLETION_RATE.get() * difficultyMultiplier;
+        int hydrationDepletion = (int) remainder.hydration;
+        remainder.hydration -= hydrationDepletion;
         vitalData.consumeHydration(hydrationDepletion);
 
         // 全栄養素を均等に減少
-        int nutritionDepletion = (int) (VitalConfig.NUTRITION_DEPLETION_RATE.get() * difficultyMultiplier);
+        remainder.nutrition += VitalConfig.NUTRITION_DEPLETION_RATE.get() * difficultyMultiplier;
+        int nutritionDepletion = (int) remainder.nutrition;
+        remainder.nutrition -= nutritionDepletion;
         for (NutritionType type : NutritionType.getAllTypes()) {
             vitalData.consumeNutrition(type, nutritionDepletion);
         }
 
         // クライアントに同期
         if (player instanceof ServerPlayer serverPlayer) {
-            ModMessages.sendToPlayer(new SyncVitalDataPacket(vitalData), serverPlayer);
+            SyncVitalDataPacket.send(serverPlayer);
         }
     }
 
@@ -78,17 +87,12 @@ public class VitalDepletionHandler {
             return 1.0f;
         }
 
-        Difficulty difficulty = player.level().getDifficulty();
-        return switch (difficulty) {
-            case PEACEFUL -> 0.5f;
-            case EASY -> 1.0f;
-            case NORMAL -> 1.5f;
-            case HARD -> 2.0f;
-        };
+        return VitalConfig.DIFFICULTY_MULTIPLIERS.get(player.level().getDifficulty()).get().floatValue();
     }
 
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PLAYER_TICK_COUNTERS.remove(event.getEntity().getUUID());
+        REMAINDERS.remove(event.getEntity().getUUID());
     }
 }

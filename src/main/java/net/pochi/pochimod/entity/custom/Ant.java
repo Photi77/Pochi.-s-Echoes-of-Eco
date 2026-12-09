@@ -11,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -32,7 +31,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.pochi.pochimod.entity.ModEntityTypes;
@@ -46,6 +47,9 @@ import java.util.Optional;
 import java.util.Set;
 
 public class Ant extends Animal implements InventoryCarrier {
+
+    /** プレイヤーが死んで落とした物に付ける印（AntEventHandler） */
+    public static final String PLAYER_DEATH_DROP = "pochimod.player_death_drop";
 
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private final SimpleContainer inventory = new SimpleContainer(1);
@@ -80,17 +84,19 @@ public class Ant extends Animal implements InventoryCarrier {
         builder.define(DATA_GOAL_POS, Optional.empty());
     }
 
-    public void addAdditionalSaveData(CompoundTag p_32520_) {
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput p_32520_) {
         super.addAdditionalSaveData(p_32520_);
+        this.writeInventoryToTag(p_32520_);
         BlockPos pos = this.getChestPos();
         if (pos != null) {
-            p_32520_.put("pos", NbtUtils.writeBlockPos(pos));
+            p_32520_.store("pos", net.minecraft.core.BlockPos.CODEC, pos);
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag p_32511_) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput p_32511_) {
         super.readAdditionalSaveData(p_32511_);
-        NbtUtils.readBlockPos(p_32511_, "pos").ifPresent(this::setChestPos);
+        this.readInventoryFromTag(p_32511_);
+        p_32511_.read("pos", net.minecraft.core.BlockPos.CODEC).ifPresent(this::setChestPos);
     }
 
     protected SoundEvent getAmbientSound() {
@@ -112,7 +118,7 @@ public class Ant extends Animal implements InventoryCarrier {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.ANT.get().create(p_146743_);
+        return ModEntityTypes.ANT.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     private void setupAnimationStates() {
@@ -132,7 +138,7 @@ public class Ant extends Animal implements InventoryCarrier {
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
 
@@ -156,29 +162,24 @@ public class Ant extends Animal implements InventoryCarrier {
         return this.inventory;
     }
 
-    @Override
+    /** 拾えるか。プレイヤーが死んで落とした物と、拾えない状態の物は拾わない */
+    public boolean canTake(ItemEntity itemEntity) {
+        return itemEntity.isAlive() && !itemEntity.hasPickUpDelay() && !itemEntity.getTags().contains(PLAYER_DEATH_DROP)
+                && this.inventory.canAddItem(itemEntity.getItem());
+    }
+
+    /** 持てるだけ拾い、残りはその場に置いておく */
     public void pickUpItem(ItemEntity itemEntity) {
-        SimpleContainer inventory = this.getInventory();
-        ItemStack itemStack = itemEntity.getItem();
+        ItemStack rest = this.inventory.addItem(itemEntity.getItem());
+        if (rest.isEmpty()) itemEntity.discard();
+        else itemEntity.setItem(rest);
+    }
 
-        // インベントリにアイテムを追加
-        boolean added = false;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slotStack = inventory.getItem(i);
-
-            // 空きスロットか、同じアイテムでスタックできる場合
-            if (slotStack.isEmpty() || (slotStack.is(itemStack.getItem()) && slotStack.getCount() < slotStack.getMaxStackSize())) {
-                inventory.addItem(itemStack);
-                itemEntity.discard(); // アイテムエンティティを消去
-                added = true;
-            }
-        }
-
-        if (!added) {
-            System.out.println("No room in inventory for item: " + itemStack);
-        } else {
-            System.out.println("Picked up item: " + itemStack);
-        }
+    /** 死んだら、持っている物を落とす */
+    @Override
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
+        this.inventory.removeAllItems().forEach(stack -> this.spawnAtLocation(level, stack));
     }
 
     public boolean wantsToPickUp(ItemStack p_35543_) {
@@ -186,33 +187,12 @@ public class Ant extends Animal implements InventoryCarrier {
         return WANTED_ITEMS.contains(item) && this.getInventory().canAddItem(p_35543_);
     }
 
+    /** 入るだけチェストに入れ、残りは持っておく */
     public void moveItemsToChest(BlockEntity blockEntity) {
         if (blockEntity instanceof ChestBlockEntity chest) {
-            Container chestInventory = chest;
-
-            // エンティティのインベントリを取得
-            SimpleContainer entityInventory = this.getInventory();
-
-            // エンティティのインベントリ内のアイテムをチェストに移動
-            for (int i = 0; i < entityInventory.getContainerSize(); i++) {
-                ItemStack itemStack = entityInventory.getItem(i);
-
-                if (!itemStack.isEmpty()) {
-                    // チェストにアイテムを移動するロジック
-                    for (int j = 0; j < chestInventory.getContainerSize(); j++) {
-                        ItemStack chestStack = chestInventory.getItem(j);
-                        if (chestStack.isEmpty()) {
-                            chestInventory.setItem(j, itemStack);
-                            entityInventory.setItem(i, ItemStack.EMPTY); // エンティティのスロットを空に
-                            break;
-                        } else if(chestStack.is(itemStack.getItem()) && chestStack.isStackable() && !(chestStack.getCount() == itemStack.getMaxStackSize())){
-                            ItemStack newStack = new ItemStack(chestStack.getItem(), chestStack.getCount()+itemStack.getCount());
-                            chestInventory.setItem(j, newStack);
-                            entityInventory.setItem(i, ItemStack.EMPTY); // エンティティのスロットを空に
-                            break;
-                        }
-                    }
-                }
+            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+                ItemStack stack = this.inventory.getItem(i);
+                if (!stack.isEmpty()) this.inventory.setItem(i, HopperBlockEntity.addItem(null, chest, stack.copy(), null));
             }
         }
     }
@@ -222,30 +202,37 @@ public class Ant extends Animal implements InventoryCarrier {
         super.tick();
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
+            return;
         }
+        if (!this.isAlive()) return;     // 死ぬときに落とした物を拾い直さない
         this.pickupNearbyItems();
-        // チェストが近くにあるかどうかチェック
-        BlockPos entityPos = this.blockPosition();
-        BlockPos chestPos = findNearestChest(entityPos);
-        if (chestPos != null && this.distanceToSqr(chestPos.getX(), chestPos.getY(), chestPos.getZ()) < 4.0D) {
-            // チェストにアイテムを移動する処理
-            BlockEntity blockEntity = level().getBlockEntity(chestPos);
-            if (blockEntity != null) {
-                moveItemsToChest(blockEntity);
+        // 運んでいるときだけ、すぐ近くのチェストに入れる
+        if (!this.inventory.isEmpty()) {
+            BlockPos chestPos = findNearestChest(this.blockPosition(), 2);
+            if (chestPos != null && this.distanceToSqr(chestPos.getX(), chestPos.getY(), chestPos.getZ()) < 4.0D) {
+                moveItemsToChest(level().getBlockEntity(chestPos));
             }
         }
     }
 
-    // チェストを探すメソッド
-    public BlockPos findNearestChest(BlockPos entityPos) {
-        int searchRadius = 30; // 探索範囲
-        for (BlockPos pos : BlockPos.betweenClosed(entityPos.offset(-searchRadius, -searchRadius, -searchRadius), entityPos.offset(searchRadius, searchRadius, searchRadius))) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getBlock() instanceof ChestBlock) {
-                return pos;
+    /** 上下左右 radius ブロックまでで、いちばん近いチェスト。ブロックではなく、読み込み済みチャンクのブロックエンティティから探す */
+    @Nullable
+    private BlockPos findNearestChest(BlockPos center, int radius) {
+        BlockPos nearest = null;
+        for (int x = center.getX() - radius >> 4; x <= center.getX() + radius >> 4; x++) {
+            for (int z = center.getZ() - radius >> 4; z <= center.getZ() + radius >> 4; z++) {
+                LevelChunk chunk = this.level().getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    BlockPos pos = blockEntity.getBlockPos();
+                    if (blockEntity.getBlockState().getBlock() instanceof ChestBlock && pos.distChessboard(center) <= radius
+                            && (nearest == null || pos.distSqr(center) < nearest.distSqr(center))) {
+                        nearest = pos;
+                    }
+                }
             }
         }
-        return null;
+        return nearest;
     }
 
     public void pickupNearbyItems() {
@@ -255,7 +242,7 @@ public class Ant extends Animal implements InventoryCarrier {
 
         // 見つけたItemEntityを拾う
         for (ItemEntity itemEntity : itemsNearby) {
-            if (!itemEntity.isRemoved() && !itemEntity.getItem().isEmpty()) {
+            if (canTake(itemEntity)) {
                 // エンティティがアイテムを拾う処理
                 pickUpItem(itemEntity);
             }
@@ -265,14 +252,13 @@ public class Ant extends Animal implements InventoryCarrier {
     @Override
     public InteractionResult mobInteract(Player p_27584_, InteractionHand p_27585_) {
         if(p_27584_.getMainHandItem().is(Items.STICK)) {
-            BlockPos pos = findNearestChest(this.getOnPos());
+            if (this.level().isClientSide()) return InteractionResult.SUCCESS;
+            BlockPos pos = findNearestChest(this.getOnPos(), 30);
             if(pos != null){
                 setChestPos(pos);
                 return InteractionResult.SUCCESS;
             } else {
-                if(!this.level().isClientSide) {
-                    p_27584_.sendSystemMessage(Component.literal("近くにチェストがない！"));
-                }
+                p_27584_.displayClientMessage(Component.literal("近くにチェストがない！"), false);
             }
         }
         return super.mobInteract(p_27584_, p_27585_);

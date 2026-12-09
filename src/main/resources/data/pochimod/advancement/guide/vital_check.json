@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:guide/ate_nutrition",
+  "display": {
+    "icon": {
+      "id": "pochimod:vital_check",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.vital_check.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.vital_check.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "used": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "vital_check"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "used"
+    ]
+  ]
+}

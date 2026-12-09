@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:guide/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bread",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.ate_nutrition.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.ate_nutrition.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ate": {
+      "trigger": "pochimod:milestone",
+      "conditions": {
+        "id": "ate_nutrition"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ate"
+    ]
+  ]
+}

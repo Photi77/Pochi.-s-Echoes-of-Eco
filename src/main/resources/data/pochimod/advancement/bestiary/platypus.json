@@ -1,0 +1,32 @@
+{
+  "parent": "pochimod:bestiary/first_entry",
+  "display": {
+    "icon": {
+      "id": "minecraft:egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.bestiary.platypus.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.bestiary.platypus.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "platypus": {
+      "trigger": "pochimod:bestiary",
+      "conditions": {
+        "entity": "pochimod:platypus"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "platypus"
+    ]
+  ]
+}

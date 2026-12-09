@@ -6,17 +6,11 @@
     "###"
   ],
   "key": {
-    "#": {
-      "tag": "minecraft:planks"
-    },
-    "i": {
-      "item": "pochimod:baked_alum"
-    },
-    "A": {
-      "item": "pochimod:stainless"
-    }
+    "#": "#minecraft:planks",
+    "i": "pochimod:baked_alum",
+    "A": "pochimod:stainless"
   },
   "result": {
-    "item": "pochimod:sakedaru_block"
+    "id": "pochimod:sakedaru_block"
   }
 }

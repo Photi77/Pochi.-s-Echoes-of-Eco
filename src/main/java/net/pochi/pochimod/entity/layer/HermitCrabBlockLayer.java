@@ -1,35 +1,43 @@
 package net.pochi.pochimod.entity.layer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.pochi.pochimod.entity.client.HermitCrabModel;
-import net.pochi.pochimod.entity.custom.HermitCrab;
+import net.pochi.pochimod.entity.client.HermitCrabRenderState;
 
-public class HermitCrabBlockLayer extends RenderLayer<HermitCrab, HermitCrabModel<HermitCrab>> {
+public class HermitCrabBlockLayer extends RenderLayer<HermitCrabRenderState, HermitCrabModel> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public HermitCrabBlockLayer(RenderLayerParent<HermitCrab, HermitCrabModel<HermitCrab>> p_234814_, BlockRenderDispatcher p_234815_) {
-        super(p_234814_);
-        this.blockRenderer = p_234815_;
+    public HermitCrabBlockLayer(RenderLayerParent<HermitCrabRenderState, HermitCrabModel> parent, BlockRenderDispatcher blockRenderer) {
+        super(parent);
+        this.blockRenderer = blockRenderer;
     }
 
-    public void render(PoseStack p_116639_, MultiBufferSource p_116640_, int p_116641_, HermitCrab p_116642_, float p_116643_, float p_116644_, float p_116645_, float p_116646_, float p_116647_, float p_116648_) {
-        BlockState blockstate = p_116642_.getCarriedBlock();
-        if (blockstate != null) {
-            p_116639_.pushPose();
-            p_116639_.mulPose(Axis.XP.rotationDegrees(135.0F));
-            p_116639_.translate(0.7F, -0.7F, -0.6F);
-            float f = 0.5F;
-            p_116639_.scale(-1.2F, 1.2F, -1.2F);
-            p_116639_.mulPose(Axis.YP.rotationDegrees(30.0F));
-            this.blockRenderer.renderSingleBlock(blockstate, p_116639_, p_116640_, p_116641_, OverlayTexture.NO_OVERLAY);
-            p_116639_.popPose();
-        }
+    @Override
+    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, HermitCrabRenderState state, float yRot, float xRot) {
+        BlockState carriedBlock = state.carriedBlock;
+        if (carriedBlock == null || carriedBlock.is(Blocks.AIR)) return;
+
+        // RenderLayer.submit() では MultiBufferSource が使えないため
+        // Minecraft の共有バッファを直接利用してブロックを描画する
+        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+
+        poseStack.pushPose();
+        // ブロックをヤドカリの背中（貝殻の位置）に配置する
+        // x: -0.5 でブロックを横方向に中央寄せ（ブロックは 1x1 なので）
+        // y: 0.25 で背中の上に乗せる
+        // z: -0.5 でブロックを横方向に中央寄せ（奥行き）
+        poseStack.translate(-0.5, 0.25, -0.5);
+        blockRenderer.renderSingleBlock(carriedBlock, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+        bufferSource.endBatch();
+        poseStack.popPose();
     }
 }

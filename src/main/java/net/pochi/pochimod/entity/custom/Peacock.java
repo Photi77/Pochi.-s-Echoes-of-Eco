@@ -36,7 +36,7 @@ public class Peacock extends Animal implements FlyingAnimal {
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
 
-    public int eggTime = 600;
+    public int eggTime = this.random.nextInt(6000) + 6000; // 羽を広げて経験値を出すまで（5〜10分）
 
     private int idleAnimationTimeout = 0;
     public float flap;
@@ -54,20 +54,11 @@ public class Peacock extends Animal implements FlyingAnimal {
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    public static AttributeSupplier setAttributes() {
-        return Animal.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0f)
-                .add(Attributes.ATTACK_SPEED, 2.0f)
-                .add(Attributes.FLYING_SPEED, (double)4.0F)
-                .add(Attributes.MOVEMENT_SPEED, 0.3f).build();
-    }
-
     protected PathNavigation createNavigation(Level pLevel) {
         FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(true);
-        flyingpathnavigation.setCanPassDoors(true);
+        //flyingpathnavigation.setCanPassDoors(true); // removed in 1.21.11
         return flyingpathnavigation;
     }
 
@@ -97,11 +88,11 @@ public class Peacock extends Animal implements FlyingAnimal {
             this.setupAnimationStates();
         }
 
-        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
             this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.gameEvent(GameEvent.ENTITY_PLACE);
-            this.eggTime = 600;
-            ExperienceOrb.award((ServerLevel) this.level(), this.position(), this.random.nextInt(3000));
+            this.eggTime = this.random.nextInt(6000) + 6000;
+            ExperienceOrb.award((ServerLevel) this.level(), this.position(), 3 + this.random.nextInt(5));
         }
     }
 
@@ -142,7 +133,7 @@ public class Peacock extends Animal implements FlyingAnimal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return ModEntityTypes.PEACOCK.get().create(p_146743_);
+        return ModEntityTypes.PEACOCK.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
 

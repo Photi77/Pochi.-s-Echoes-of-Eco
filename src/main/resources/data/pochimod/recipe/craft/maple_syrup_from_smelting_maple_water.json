@@ -3,8 +3,8 @@
   "cookingtime": 450,
   "experience": 0.9,
   "group": "copper_ingot",
-  "ingredient": {
-    "item": "pochimod:maple_water"
-  },
-  "result": "pochimod:maple_syrup"
+  "ingredient": "pochimod:maple_water",
+  "result": {
+    "id": "pochimod:maple_syrup"
+  }
 }

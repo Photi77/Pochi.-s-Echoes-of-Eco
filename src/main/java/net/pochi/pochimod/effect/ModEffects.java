@@ -54,6 +54,12 @@ public class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> DREAMER = MOB_EFFECTS.register("dreamer",
             () -> new Dreamer(MobEffectCategory.NEUTRAL, 4151977));
 
+    public static final DeferredHolder<MobEffect, MobEffect> GECKO_GRIP = MOB_EFFECTS.register("gecko_grip",
+            () -> new net.pochi.pochimod.effect.GeckoGripEffect());
+
+    public static final DeferredHolder<MobEffect, MobEffect> PETRIFICATION = MOB_EFFECTS.register("petrification",
+            () -> new net.pochi.pochimod.effect.PetrificationEffect());
+
 
     public static void register(IEventBus modEventBus) {
         MOB_EFFECTS.register(modEventBus);

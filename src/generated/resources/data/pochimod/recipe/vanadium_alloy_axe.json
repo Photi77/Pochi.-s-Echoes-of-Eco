@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:vanadium_alloy",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BB",
+    "BE",
+    " E"
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:vanadium_alloy_axe"
+  }
+}

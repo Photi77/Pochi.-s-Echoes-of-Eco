@@ -1,0 +1,13 @@
+import pochimod.geo.world.*;import pochimod.geo.config.*;import pochimod.geo.*;import pochimod.geo.river.*;import java.util.*;import java.io.*;
+/** args: out x z; boxes on a transform fault of seed 777 (default settings): on the fault line near (x, z), and 150 blocks off it */
+public class FtProbe{public static void main(String[] a)throws Exception{GeoWorld w=GeoWorld.of(777,GeoConfig.defaults());double x0=Double.parseDouble(a[1]),z0=Double.parseDouble(a[2]);
+ // walk to the fault line: the nearest point with |side| < 2
+ double bx=x0,bz=z0,bd=1e9;for(int dz=-300;dz<=300;dz+=4)for(int dx=-300;dx<=300;dx+=4){GeoSample s=w.network().geo().sample(x0+dx,z0+dz);if(s.fault()>0.3&&Math.abs(s.faultSide())<2&&Math.hypot(dx,dz)<bd){bd=Math.hypot(dx,dz);bx=x0+dx;bz=z0+dz;}}
+ GeoSample at=w.network().geo().sample(bx,bz);double nx=-Math.sin(at.faultAngle()),nz=Math.cos(at.faultAngle());
+ System.err.printf("fault line at %.0f, %.0f strength %.2f%n",bx,bz,at.fault());
+ double[][] boxes={{bx,bz},{bx+nx*150,bz+nz*150}};String[] nm={"line","side"};
+ try(PrintStream o=new PrintStream(a[0],"UTF-8")){Random r=new Random(6);
+  for(int b=0;b<2;b++){int cx=(int)boxes[b][0],cz=(int)boxes[b][1];o.println("forceload add "+(cx-24)+" "+(cz-24)+" "+(cx+23)+" "+(cz+23));o.println("#waitload "+cx+" 300 "+cz);
+   for(int t=0;t<80;t++){int x=cx-23+r.nextInt(46),z=cz-23+r.nextInt(46);TerrainColumn tc=w.column(x,z).terrain();int g=(int)Math.floor(tc.terrainY());
+    if(tc.kind()==TerrainColumn.Kind.LAND){o.println("#check "+nm[b]+":top_solid execute unless block "+x+" "+g+" "+z+" #pochimod:probe_air");o.println("#check "+nm[b]+":above_open execute if block "+x+" "+(g+1)+" "+z+" #pochimod:probe_air");}
+    else{int wy=(int)Math.floor(tc.waterY());if(wy>g)o.println("#check "+nm[b]+":water execute if block "+x+" "+wy+" "+z+" minecraft:water");}}}}}}

@@ -1,0 +1,39 @@
+{
+  "parent": "pochimod:guide/filtered_water",
+  "display": {
+    "icon": {
+      "id": "pochimod:bottle_of_whiskey",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.whiskey.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.whiskey.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pochimod:bottle_of_whiskey",
+              "pochimod:whiskey_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

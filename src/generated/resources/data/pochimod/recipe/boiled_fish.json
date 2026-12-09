@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_cod",
+    "pochimod:ginger"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:boiled_fish"
+  }
+}

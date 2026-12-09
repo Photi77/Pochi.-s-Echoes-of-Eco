@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:banana_planks",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BEB",
+    "BEB"
+  ],
+  "result": {
+    "count": 3,
+    "id": "pochimod:banana_fence"
+  }
+}

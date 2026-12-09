@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "pochimod:magunesium_ingot",
+    "E": "minecraft:stick"
+  },
+  "pattern": [
+    "BBB",
+    " E ",
+    " E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "pochimod:magunesium_pickaxe"
+  }
+}

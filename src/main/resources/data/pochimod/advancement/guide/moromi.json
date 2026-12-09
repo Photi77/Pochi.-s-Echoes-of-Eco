@@ -1,0 +1,36 @@
+{
+  "parent": "pochimod:guide/yeast_starter",
+  "display": {
+    "icon": {
+      "id": "pochimod:mash_bucket",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.pochimod.guide.moromi.title"
+    },
+    "description": {
+      "translate": "advancements.pochimod.guide.moromi.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:mash_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

@@ -7,9 +7,7 @@
     " C "
   ],
   "key": {
-    "C": {
-      "item": "pochimod:mineral_chunk"
-    }
+    "C": "pochimod:mineral_chunk"
   },
   "result": {
     "id": "pochimod:mineral_ring",

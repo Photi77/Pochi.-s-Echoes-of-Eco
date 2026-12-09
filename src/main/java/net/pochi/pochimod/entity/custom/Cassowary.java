@@ -1,7 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,13 +21,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.pochi.pochimod.block.ModBlocks;
 
 import javax.annotation.Nullable;
 
 public class Cassowary extends Animal{
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
-            SynchedEntityData.defineId(Emu.class, EntityDataSerializers.BOOLEAN);
+            SynchedEntityData.defineId(Cassowary.class, EntityDataSerializers.BOOLEAN);
 
     public Cassowary(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -57,7 +55,7 @@ public class Cassowary extends Animal{
     @Nullable
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         // 適切なエンティティタイプに置き換えてください
-        return null; // return ModEntities.EMU.get().create(level);
+        return null; // return ModEntities.EMU.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
     @Override
@@ -67,26 +65,20 @@ public class Cassowary extends Animal{
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
-    }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.ATTACK_DAMAGE, 3.0D);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.solidifyLavaAround();
         }
 
@@ -101,15 +93,11 @@ public class Cassowary extends Animal{
                 for (int z = -1; z <= 1; z++) {
                     BlockPos checkPos = mobPos.offset(x, y, z);
                     BlockState state = this.level().getBlockState(checkPos);
-
-                    // 溶岩ブロックの場合のみ固める
-                    if (state.is(Blocks.LAVA)) {
-                        double distance = Math.sqrt(x * x + z * z);
-                        if (distance <= 1.5) {
-                            this.level().setBlock(checkPos,
-                                    ModBlocks.SOLIDIFIED_LAVA.get().defaultBlockState(),
-                                    3);
-                        }
+                    // 源の溶岩だけ固める（固めた溶岩は5秒後に源の溶岩に戻るので、流れている溶岩を固めると溶岩が増える）
+                    if (state.is(Blocks.LAVA) && state.getFluidState().isSource()) {
+                        this.level().setBlock(checkPos,
+                                net.pochi.pochimod.block.ModBlocks.SOLIDIFIED_LAVA.get().defaultBlockState(),
+                                3);
                     }
                 }
             }

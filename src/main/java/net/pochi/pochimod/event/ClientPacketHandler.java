@@ -3,6 +3,7 @@ package net.pochi.pochimod.event;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.pochi.pochimod.attachment.ModAttachments;
+import net.pochi.pochimod.nutrition.NutritionDebug;
 import net.pochi.pochimod.nutrition.NutritionType;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 import net.pochi.pochimod.nutrition.SyncVitalDataPacket;
@@ -22,6 +23,9 @@ public class ClientPacketHandler {
             for (int i = 0; i < types.length && i < nutritionValues.length; i++) {
                 vitalData.setNutrition(types[i], nutritionValues[i]);
             }
+            NutritionDebug.log("[SYNC] クライアントで受信: {}", vitalData);
+        } else {
+            NutritionDebug.log("[SYNC] 受信したがプレイヤーがまだ null（値は捨てる）");
         }
     }
 }
