@@ -92,6 +92,7 @@ public class BFurnaceBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
-        return createTickerHelper(pBlockEntityType, ModBlockEntities.BFURNACE_BLOCK_ENTITY.get(), BFurnaceBlockEntity::tick);
+        // 機械の処理はサーバーだけ（クライアントでは recipeAccess() がサーバーのレシピ一覧ではなく、キャストで落ちる）
+        return pLevel.isClientSide() ? null : createTickerHelper(pBlockEntityType, ModBlockEntities.BFURNACE_BLOCK_ENTITY.get(), BFurnaceBlockEntity::tick);
     }
 }
