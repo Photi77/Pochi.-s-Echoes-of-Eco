@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:cinnamon_planks"
   },
@@ -8,7 +7,6 @@
     "BB"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:cinnamon_pressure_plate"
   }
 }

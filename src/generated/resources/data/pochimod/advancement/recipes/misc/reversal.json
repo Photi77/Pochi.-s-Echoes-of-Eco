@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:reversal"
+        "recipes": "pochimod:reversal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -83,7 +83,7 @@ public class HermitCrab extends Animal {
             // 背負えるブロックは種類（殻の色）で決まる
             if (!getVariant().canCarry(blockItem.getBlock().defaultBlockState())) {
                 if (!this.level().isClientSide()) {
-                    p_28298_.displayClientMessage(net.minecraft.network.chat.Component.translatable("entity.pochimod.hermit_crab.cannot_carry"), true);
+                    p_28298_.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("entity.pochimod.hermit_crab.cannot_carry"));
                 }
                 return InteractionResult.FAIL;
             }

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:coconut_planks",
     "E": "minecraft:stick"
@@ -10,7 +9,6 @@
     "EBE"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:coconut_fence_gate"
   }
 }

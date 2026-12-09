@@ -199,7 +199,7 @@ public class DeerEntity extends AbstractHorse{
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + DeerEntity.this.level().random.nextInt(2);
+            int j = 1 + DeerEntity.this.level().getRandom().nextInt(2);
             ItemStack itemstack = DeerEntity.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 DeerEntity.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.CINNAMON.get()));
@@ -210,7 +210,7 @@ public class DeerEntity extends AbstractHorse{
                 Block.popResource(DeerEntity.this.level(), this.blockPos, new ItemStack(ModItems.CINNAMON.get(), j));
             }
 
-            DeerEntity.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
+            DeerEntity.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
             DeerEntity.this.level().setBlock(pos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState(),11);
         }
 

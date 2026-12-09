@@ -38,7 +38,7 @@ public class AgeableaterAnimal extends Animal {
     }
 
     public int getExperienceReward() {
-        return 1 + this.level().random.nextInt(3);
+        return 1 + this.level().getRandom().nextInt(3);
     }
 
     protected void handleAirSupply(int p_30344_) {

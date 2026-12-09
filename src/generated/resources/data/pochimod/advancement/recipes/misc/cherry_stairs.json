@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cherry_stairs"
+        "recipes": "pochimod:cherry_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

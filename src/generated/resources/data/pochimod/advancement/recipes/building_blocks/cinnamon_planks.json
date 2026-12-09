@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cinnamon_planks"
+        "recipes": "pochimod:cinnamon_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chicken_egg"
+        "recipes": "pochimod:chicken_egg"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

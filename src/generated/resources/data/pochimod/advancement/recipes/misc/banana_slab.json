@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:banana_slab"
+        "recipes": "pochimod:banana_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

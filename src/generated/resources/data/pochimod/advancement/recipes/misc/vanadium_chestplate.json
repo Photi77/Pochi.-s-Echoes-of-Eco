@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:vanadium_chestplate"
+        "recipes": "pochimod:vanadium_chestplate"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

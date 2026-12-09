@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CraftingMenuMixin {
 
     @ModifyExpressionValue(method = "slotChangedCraftingGrid", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/crafting/CraftingRecipe;assemble(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;"))
+            target = "Lnet/minecraft/world/item/crafting/CraftingRecipe;assemble(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/world/item/ItemStack;"))
     private static ItemStack pochimod$inheritNutrition(ItemStack result, @Local(argsOnly = true) CraftingContainer ingredients) {
         CraftingNutritionInheritanceHandler.inherit(ingredients, result);
         return result;

@@ -7,17 +7,18 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
-    private final ItemStack output;
+    private final ItemStackTemplate output;   // 26.1 からレシピの結果はテンプレート（読み込み時にはアイテムのコンポーネントがまだ無い）
     private final NonNullList<Ingredient> recipeItems;
 
     // Static singleton RecipeBookCategory for custom recipe
     private static final RecipeBookCategory BOOK_CATEGORY = new RecipeBookCategory();
 
-    public BFurnaceRecipe(ItemStack output, NonNullList<Ingredient> recipeItems) {
+    public BFurnaceRecipe(ItemStackTemplate output, NonNullList<Ingredient> recipeItems) {
         this.output = output;
         this.recipeItems = recipeItems;
     }
@@ -31,8 +32,8 @@ public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainerRecipeInput input, HolderLookup.Provider registries) {
-        return output.copy();
+    public ItemStack assemble(SimpleContainerRecipeInput input) {
+        return output.create();
     }
 
     // Not in Recipe interface in 1.21.11, but kept for internal use
@@ -42,12 +43,22 @@ public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
 
     // Not in Recipe interface in 1.21.11, but kept for JEI/display use
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return output.copy();
+        return output.create();
     }
 
     // Not in Recipe interface in 1.21.11, but kept for ingredient access
     public NonNullList<Ingredient> getIngredients() {
         return recipeItems;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
     }
 
     @Override
@@ -77,14 +88,13 @@ public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     public ItemStack getOutput() {
-        return output;
+        return output.create();
     }
 
-    public static class Serializer implements RecipeSerializer<BFurnaceRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
+    public static final class Serializer {
 
         public static final MapCodec<BFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                ItemStack.STRICT_CODEC.fieldOf("output").forGetter(r -> r.output),
+                ItemStackTemplate.CODEC.fieldOf("output").forGetter(r -> r.output),
                 Ingredient.CODEC.listOf().xmap(
                         list -> {
                             NonNullList<Ingredient> nl = NonNullList.create();
@@ -99,10 +109,11 @@ public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
                 StreamCodec.of(
                         (buf, recipe) -> {
                             buf.writeVarInt(recipe.recipeItems.size());
+
                             for (Ingredient ing : recipe.recipeItems) {
                                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ing);
                             }
-                            ItemStack.STREAM_CODEC.encode(buf, recipe.output);
+                            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.output);
                         },
                         buf -> {
                             int size = buf.readVarInt();
@@ -110,22 +121,13 @@ public class BFurnaceRecipe implements Recipe<SimpleContainerRecipeInput> {
                             for (int i = 0; i < size; i++) {
                                 inputs.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
                             }
-                            ItemStack output = ItemStack.STREAM_CODEC.decode(buf);
+                            ItemStackTemplate output = ItemStackTemplate.STREAM_CODEC.decode(buf);
                             return new BFurnaceRecipe(output, inputs);
                         }
                 );
 
-        @Override
-        public MapCodec<BFurnaceRecipe> codec() {
-            return CODEC;
-        }
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, BFurnaceRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-
+        public static final RecipeSerializer<BFurnaceRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 
 

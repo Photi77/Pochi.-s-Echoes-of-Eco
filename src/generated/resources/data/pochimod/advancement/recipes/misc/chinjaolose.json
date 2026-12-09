@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chinjaolose"
+        "recipes": "pochimod:chinjaolose"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

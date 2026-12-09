@@ -17,7 +17,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +33,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-public class Albatross extends Animal implements FlyingAnimal {
+public class Albatross extends Animal {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     private static final int INVENTORY_SIZE = 9; // 3x3のインベントリ
     private SimpleContainer inventory;
 
@@ -49,7 +54,6 @@ public class Albatross extends Animal implements FlyingAnimal {
     private boolean isOnDeliveryMission = false;
     private static final int MAX_DELIVERY_TIME = 12000; // 10分でタイムアウト
 
-    @Override
     public boolean isFlying() {
         return false;
     }
@@ -64,8 +68,8 @@ public class Albatross extends Animal implements FlyingAnimal {
     public Albatross(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -172,16 +176,10 @@ public class Albatross extends Animal implements FlyingAnimal {
                 if (!this.level().isClientSide() && this.deliveryState == DeliveryState.IDLE) {
                     if (hasItemsInInventory()) {
                         startDeliveryMission(player);
-                        player.displayClientMessage(
-                                Component.translatable("entity.albatross.delivery_start"),
-                                true
-                        );
+                        player.sendOverlayMessage(Component.translatable("entity.albatross.delivery_start"));
                         return InteractionResult.SUCCESS;
                     } else {
-                        player.displayClientMessage(
-                                Component.translatable("entity.albatross.no_items"),
-                                true
-                        );
+                        player.sendOverlayMessage(Component.translatable("entity.albatross.no_items"));
                         return InteractionResult.FAIL;
                     }
                 }
@@ -302,8 +300,8 @@ public class Albatross extends Animal implements FlyingAnimal {
 
         // チャンク強制ロード
         ServerLevel serverLevel = (ServerLevel) this.level();
-        ChunkPos chunkPos = new ChunkPos(this.targetRespawnPoint);
-        serverLevel.setChunkForced(chunkPos.x, chunkPos.z, true);
+        ChunkPos chunkPos = ChunkPos.containing(this.targetRespawnPoint);
+        serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), true);
 
         // 目的地へのナビゲーション
         if (this.navigation.isDone()) {
@@ -335,8 +333,8 @@ public class Albatross extends Animal implements FlyingAnimal {
 
                 // リスポーン地点のチャンク強制ロード解除
                 ServerLevel serverLevel = (ServerLevel) this.level();
-                ChunkPos chunkPos = new ChunkPos(this.targetRespawnPoint);
-                serverLevel.setChunkForced(chunkPos.x, chunkPos.z, false);
+                ChunkPos chunkPos = ChunkPos.containing(this.targetRespawnPoint);
+                serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), false);
             }
         } else {
             // チェストが見つからない場合、地面にドロップ
@@ -345,8 +343,8 @@ public class Albatross extends Animal implements FlyingAnimal {
             this.deliveryTimer = 0;
 
             ServerLevel serverLevel = (ServerLevel) this.level();
-            ChunkPos chunkPos = new ChunkPos(this.targetRespawnPoint);
-            serverLevel.setChunkForced(chunkPos.x, chunkPos.z, false);
+            ChunkPos chunkPos = ChunkPos.containing(this.targetRespawnPoint);
+            serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), false);
         }
     }
 
@@ -369,8 +367,8 @@ public class Albatross extends Animal implements FlyingAnimal {
 
         // プレイヤー位置のチャンク強制ロード
         ServerLevel serverLevel = (ServerLevel) this.level();
-        ChunkPos chunkPos = new ChunkPos(returnPos);
-        serverLevel.setChunkForced(chunkPos.x, chunkPos.z, true);
+        ChunkPos chunkPos = ChunkPos.containing(returnPos);
+        serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), true);
 
         // プレイヤーの元へナビゲーション
         if (this.navigation.isDone()) {
@@ -483,8 +481,8 @@ public class Albatross extends Animal implements FlyingAnimal {
         // チャンク強制ロード解除
         ServerLevel serverLevel = (ServerLevel) this.level();
         if (this.playerLastPos != null) {
-            ChunkPos chunkPos = new ChunkPos(this.playerLastPos);
-            serverLevel.setChunkForced(chunkPos.x, chunkPos.z, false);
+            ChunkPos chunkPos = ChunkPos.containing(this.playerLastPos);
+            serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), false);
         }
 
         // 飛行速度を元に戻す
@@ -493,10 +491,7 @@ public class Albatross extends Animal implements FlyingAnimal {
         // プレイヤーに通知
         Player owner = this.level().getPlayerByUUID(this.ownerUUID);
         if (owner != null) {
-            owner.displayClientMessage(
-                    Component.translatable("entity.albatross.delivery_complete"),
-                    true
-            );
+            owner.sendOverlayMessage(Component.translatable("entity.albatross.delivery_complete"));
         }
 
         // 永続化解除
@@ -510,12 +505,12 @@ public class Albatross extends Animal implements FlyingAnimal {
         // 全てのチャンク強制ロード解除
         ServerLevel serverLevel = (ServerLevel) this.level();
         if (this.targetRespawnPoint != null) {
-            ChunkPos chunkPos = new ChunkPos(this.targetRespawnPoint);
-            serverLevel.setChunkForced(chunkPos.x, chunkPos.z, false);
+            ChunkPos chunkPos = ChunkPos.containing(this.targetRespawnPoint);
+            serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), false);
         }
         if (this.playerLastPos != null) {
-            ChunkPos chunkPos = new ChunkPos(this.playerLastPos);
-            serverLevel.setChunkForced(chunkPos.x, chunkPos.z, false);
+            ChunkPos chunkPos = ChunkPos.containing(this.playerLastPos);
+            serverLevel.setChunkForced(chunkPos.x(), chunkPos.z(), false);
         }
 
         this.isOnDeliveryMission = false;

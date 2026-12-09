@@ -1,5 +1,7 @@
 package net.pochi.pochimod.entity.custom;
 
+import java.util.List;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
@@ -39,7 +41,6 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.parrot.ShoulderRidingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.spider.Spider;
@@ -70,7 +71,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-public class LongTailTit extends ShoulderRidingEntity implements FlyingAnimal, InventoryCarrier, VibrationSystem {
+public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrier, VibrationSystem {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -111,17 +118,20 @@ public class LongTailTit extends ShoulderRidingEntity implements FlyingAnimal, I
         this.vibrationUser = new LongTailTit.VibrationUser();
         this.vibrationData = new VibrationSystem.Data();
         this.dynamicVibrationListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    protected Brain.Provider<LongTailTit> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-    }
+    // 26.1 から脳は Provider を定数に持ち、保存した記憶（Brain.Packed）から作る（バニラのアレイと同じ）
+    private static final Brain.Provider<LongTailTit> BRAIN_PROVIDER = Brain.<LongTailTit>provider(
+            List.of(MemoryModuleType.LIKED_PLAYER, MemoryModuleType.LIKED_NOTEBLOCK_POSITION, MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS),
+            SENSOR_TYPES,
+            bird -> LongTailTitAi.getActivities());
 
-    protected Brain<?> makeBrain(Dynamic<?> p_218344_) {
-        return LongTailTitAi.makeBrain(this.brainProvider().makeBrain(p_218344_));
+    @Override
+    protected Brain<LongTailTit> makeBrain(Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     public Brain<LongTailTit> getBrain() {
@@ -283,7 +293,6 @@ public class LongTailTit extends ShoulderRidingEntity implements FlyingAnimal, I
         return 0.2F;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }
@@ -368,7 +377,7 @@ public class LongTailTit extends ShoulderRidingEntity implements FlyingAnimal, I
         } else if (!itemstack1.isEmpty() && p_218362_ == InteractionHand.MAIN_HAND && itemstack.isEmpty()) {
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             this.level().playSound(p_218361_, this, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.NEUTRAL, 2.0F, 1.0F);
-            this.swing(InteractionHand.MAIN_HAND);
+            this.swing(InteractionHand.MAIN_HAND, itemstack.getInteractAnimation());
 
             for(ItemStack itemstack2 : this.getInventory().removeAllItems()) {
                 BehaviorUtils.throwItem(this, itemstack2, this.position());
@@ -483,7 +492,7 @@ public class LongTailTit extends ShoulderRidingEntity implements FlyingAnimal, I
 
         public void onReceiveVibration(ServerLevel p_281422_, BlockPos p_281449_, net.minecraft.core.Holder<GameEvent> p_281488_, @org.jetbrains.annotations.Nullable Entity p_281794_, @org.jetbrains.annotations.Nullable Entity p_281864_, float p_281642_) {
             if (p_281488_.is(GameEvent.NOTE_BLOCK_PLAY)) {
-                LongTailTitAi.hearNoteblock(LongTailTit.this, new BlockPos(p_281449_));
+                LongTailTitAi.hearNoteblock(LongTailTit.this, p_281449_);
             }
 
         }

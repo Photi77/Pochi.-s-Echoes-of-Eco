@@ -1,5 +1,5 @@
 {
   "type": "minecraft:mul",
-  "argument1": 0.1,
-  "argument2": "pochimod:blocks_below_surface"
+  "left": 0.1,
+  "right": "pochimod:blocks_below_surface"
 }

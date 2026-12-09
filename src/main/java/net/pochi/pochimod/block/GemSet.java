@@ -53,7 +53,7 @@ public final class GemSet {
 
     private static DeferredHolder<Block, Block> bud(String name, int height, int width, int light) {
         return ModBlocks.registryBlock(name, props -> new AmethystClusterBlock(height, width, props),
-                () -> base().lightLevel(state -> light).pushReaction(PushReaction.DESTROY));
+                () -> base().lightLevel(state -> light).pushReaction(PushReaction.POPPED));
     }
 
     /** 登録したすべての宝石（登録した順） */

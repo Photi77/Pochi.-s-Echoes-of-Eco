@@ -1,4 +1,5 @@
 package net.pochi.pochimod.world.biome.chunkgen;
+import net.minecraft.world.item.DyeColor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -210,7 +211,7 @@ public class CalderaSurfaceBuilder {
             chunk.setBlockState(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 0);
         } else if (random.nextFloat() < 0.2f) {
             // 硫黄鉱床
-            chunk.setBlockState(pos, Blocks.YELLOW_TERRACOTTA.defaultBlockState(), 0);
+            chunk.setBlockState(pos, Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState(), 0);
         } else if (random.nextFloat() < 0.1f) {
             // 鉄鉱床（火山性）
             chunk.setBlockState(pos, Blocks.IRON_ORE.defaultBlockState(), 0);

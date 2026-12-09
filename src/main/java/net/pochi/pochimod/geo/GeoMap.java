@@ -95,6 +95,8 @@ public final class GeoMap implements HeightSource {
         double riftLandKeep = 1.0;                         // continental rifts only, same soft union
         double riftMax = 0, riftSide = 0, riftAngle = 0;   // the strongest continental rift near here
         double rift2 = 0, riftSide2 = 0, riftAngle2 = 0;    // and the second strongest
+        double beltMax = 0, beltSide = 0, beltAngle = 0;   // the strongest convergent boundary near here
+        double belt2 = 0, beltSide2 = 0, beltAngle2 = 0;    // and the second strongest
         double arcKeep = 1.0;      // volcanic arcs, same soft union
         double trenchKeep = 1.0;   // ocean trenches, same soft union
         double fault = 0, faultSide = 0, faultAngle = 0;   // the strongest transform fault near here
@@ -171,6 +173,16 @@ public final class GeoMap implements HeightSource {
                     double prof = Math.exp(-sq((t - offset) / width));
                     double v = Math.min(1.0, c01 * strength * strengthVar * prof * mask);
                     upliftKeep *= (1.0 - v);
+                    if (v > belt2) {
+                        boolean lo = pi.id < pj.id;
+                        double side = lo ? sd : -sd, angle = lo ? Math.atan2(nz, nx) : Math.atan2(-nz, -nx);
+                        if (v > beltMax) {
+                            belt2 = beltMax; beltSide2 = beltSide; beltAngle2 = beltAngle;
+                            beltMax = v; beltSide = side; beltAngle = angle;
+                        } else {
+                            belt2 = v; beltSide2 = side; beltAngle2 = angle;
+                        }
+                    }
 
                     // volcanic arc: on the plate that is not subducted, a strip parallel to the boundary
                     if (pi.continental != pj.continental) {
@@ -269,7 +281,8 @@ public final class GeoMap implements HeightSource {
 
         double y = e >= 0 ? s.landBase() + e * s.landRelief() : s.landBase() + e * s.oceanDepth();
         return new GeoSample(y, e, c, a.id, a.continental, minEdge, uplift, rift, ridge, arc, a.vx, a.vz, trench, fault, faultSide, faultAngle, age, hillPart, lowPart, 1.0 - riftLandKeep, riftSide, riftAngle,
-                riftSide2, riftAngle2, 0.5 * (1 - Noise.smoothstep(0, 0.15, riftMax - rift2)));
+                riftSide2, riftAngle2, 0.5 * (1 - Noise.smoothstep(0, 0.15, riftMax - rift2)), beltSide, beltAngle,
+                beltSide2, beltAngle2, 0.5 * (1 - Noise.smoothstep(0, 0.15, beltMax - belt2)));
     }
 
     /** How far an age blends in from each side of an edge that is not a ridge, in plate sizes. */

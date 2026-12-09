@@ -33,7 +33,7 @@ public class DirtGolemRenderer extends MobRenderer<DirtGolem, LivingEntityRender
             float f = 13.0F;
             float f1 = state.walkAnimationPos + 6.0F;
             float f2 = (Math.abs(f1 % 13.0F - 6.5F) - 3.25F) / 3.25F;
-            p_115015_.mulPose(Axis.ZP.rotationDegrees(6.5F * f2));
+            p_115015_.rotate(Axis.ZP.rotationDegrees(6.5F * f2));
         }
     }
 }

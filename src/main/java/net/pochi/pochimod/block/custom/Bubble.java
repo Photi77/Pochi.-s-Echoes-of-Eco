@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -18,10 +17,7 @@ import net.pochi.pochimod.block.entity.custom.BubbleEntity;
 import org.jetbrains.annotations.Nullable;
 
 public class Bubble extends BaseEntityBlock {
-    public static final MapCodec<Bubble> CODEC = simpleCodec(Bubble::new);
 
-    @Override
-    public MapCodec<Bubble> codec() { return CODEC; }
 
     private static final VoxelShape SHAPE = Bubble.box(0, 0, 0, 16, 16, 16);
 

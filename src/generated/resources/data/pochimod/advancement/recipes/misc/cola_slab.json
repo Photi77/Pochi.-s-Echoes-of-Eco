@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cola_slab"
+        "recipes": "pochimod:cola_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

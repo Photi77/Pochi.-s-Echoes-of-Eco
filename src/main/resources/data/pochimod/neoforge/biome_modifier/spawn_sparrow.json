@@ -4,7 +4,10 @@
   "spawners": {
     "type": "pochimod:sparrow",
     "weight": 30,
-    "minCount": 2,
-    "maxCount": 5
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 5
+    }
   }
 }

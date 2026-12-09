@@ -1,0 +1,5 @@
+{
+  "type": "pochimod:geo_climate",
+  "field": "temperature",
+  "vanilla": "minecraft:overworld/temperature"
+}

@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,10 +26,7 @@ import net.pochi.pochimod.block.entity.custom.SakeDaruBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public class SakeDaruBlock extends BaseEntityBlock {
-    public static final MapCodec<SakeDaruBlock> CODEC = simpleCodec(SakeDaruBlock::new);
 
-    @Override
-    public MapCodec<SakeDaruBlock> codec() { return CODEC; }
 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;

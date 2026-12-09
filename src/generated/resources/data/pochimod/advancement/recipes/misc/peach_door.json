@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:peach_door"
+        "recipes": "pochimod:peach_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

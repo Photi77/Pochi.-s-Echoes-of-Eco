@@ -56,7 +56,7 @@ public final class GeoReefPlacer {
             any |= zone[i] != 0;
         }
         if (!any) return;
-        BiomeResolver swap = (qx, qy, qz, sampler) -> {
+        BiomeResolver swap = (qx, qy, qz) -> {
             Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, qx, qy, qz);
             int k = zone[(qx - qx0) + 4 * (qz - qz0)];
             if (k == 0 || !b.is(BiomeTags.IS_OCEAN) || b.is(Biomes.WARM_OCEAN)) return b;
@@ -64,7 +64,7 @@ public final class GeoReefPlacer {
             if (b.is(Biomes.LUKEWARM_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN)) return b;
             return b.is(BiomeTags.IS_DEEP_OCEAN) ? deepLukewarm : lukewarm;
         };
-        chunk.fillBiomesFromNoise(swap, null);
+        chunk.fillBiomesFromNoise(swap);
     }
 
     public static void paint(ChunkAccess chunk, GeoWorld world) {

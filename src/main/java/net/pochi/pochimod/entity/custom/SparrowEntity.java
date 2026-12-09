@@ -22,7 +22,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,21 +41,27 @@ import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
-import software.bernie.geckolib.animation.state.AnimationTest;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.object.LoopType;
-import software.bernie.geckolib.animation.object.PlayState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animation.object.PlayState;
 
 import javax.annotation.Nullable;
 import java.util.Set;
 
 import static net.minecraft.world.entity.animal.parrot.Parrot.imitateNearbyMobs;
 
-public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
+public class SparrowEntity extends Animal implements GeoEntity {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     private AnimatableInstanceCache factory = new SingletonAnimatableInstanceCache(this);
 
     private static final Item POISONOUS_FOOD = Items.COOKIE;
@@ -80,8 +85,8 @@ public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
     public SparrowEntity(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -109,7 +114,7 @@ public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
     }
 
     public void aiStep() {
-        if (this.level().random.nextInt(400) == 0) {
+        if (this.level().getRandom().nextInt(400) == 0) {
             imitateNearbyMobs(this.level(), this);
         }
         super.aiStep();
@@ -238,7 +243,6 @@ public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
         return 0.2F;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }
@@ -345,7 +349,7 @@ public class SparrowEntity extends Animal implements GeoEntity, FlyingAnimal {
         private void pickWheat(BlockState pState) {
             int i = pState.getValue(CropBlock.AGE);
             pState.setValue(CropBlock.AGE, Integer.valueOf(1));
-            int j = 5 + SparrowEntity.this.level().random.nextInt(10);
+            int j = 5 + SparrowEntity.this.level().getRandom().nextInt(10);
             ItemStack itemstack = SparrowEntity.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 SparrowEntity.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WHEAT));

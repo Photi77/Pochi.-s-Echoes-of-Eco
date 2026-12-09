@@ -1,35 +1,30 @@
 package net.pochi.pochimod.entity.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.pochi.pochimod.entity.projectile.BlockArrowEntity;
 
+/**
+ * 飛んでいるブロックを、バニラの落下ブロック（FallingBlockRenderer）と同じ方法で描く。
+ * 1.21.11 までの render(..., MultiBufferSource, ...) は描画の仕組みが変わって呼ばれなくなっていたので、
+ * 26.3 の submit で描き直した。
+ */
 public class BlockArrowEntityRenderer extends EntityRenderer<BlockArrowEntity, BlockArrowEntityRenderer.BlockArrowRenderState> {
-    private final BlockRenderDispatcher dispatcher;
 
-    public BlockArrowEntityRenderer(EntityRendererProvider.Context p_174112_) {
-        super(p_174112_);
+    public BlockArrowEntityRenderer(EntityRendererProvider.Context context) {
+        super(context);
         this.shadowRadius = 0.5F;
-        this.dispatcher = p_174112_.getBlockRenderDispatcher();
     }
 
-    public static class BlockArrowRenderState extends EntityRenderState {
-        public BlockState blockState = Blocks.AIR.defaultBlockState();
-        public BlockPos startPos = BlockPos.ZERO;
-        public Level level = null;
+    public static class BlockArrowRenderState extends FallingBlockRenderState {
     }
 
     @Override
@@ -38,30 +33,28 @@ public class BlockArrowEntityRenderer extends EntityRenderer<BlockArrowEntity, B
     }
 
     @Override
-    public void extractRenderState(BlockArrowEntity entity, BlockArrowRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.blockState = entity.getBlockState();
-        reusedState.startPos = entity.getStartPos();
-        reusedState.level = entity.level();
-    }
-
-    public void render(BlockArrowRenderState state, PoseStack p_114637_, MultiBufferSource p_114638_, int p_114639_) {
-        BlockState blockstate = state.blockState;
-        if (blockstate.getRenderShape() == RenderShape.MODEL) {
-            Level level = state.level;
-            if (level != null && blockstate != level.getBlockState(BlockPos.containing(state.x, state.y, state.z)) && blockstate.getRenderShape() != RenderShape.INVISIBLE) {
-                p_114637_.pushPose();
-                BlockPos blockpos = BlockPos.containing(state.x, state.y, state.z);
-                p_114637_.translate(-0.5D, 0.0D, -0.5D);
-                var model = this.dispatcher.getBlockModel(blockstate);
-                net.minecraft.client.renderer.block.ModelBlockRenderer.renderModel(p_114637_.last(), p_114638_, model, 1.0F, 1.0F, 1.0F, p_114639_, OverlayTexture.NO_OVERLAY, level, blockpos, blockstate);
-                p_114637_.popPose();
-                // super.render call removed: EntityRenderer.render signature changed in 1.21.11
-            }
+    public void extractRenderState(BlockArrowEntity entity, BlockArrowRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        BlockPos pos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
+        state.movingBlockRenderState.randomSeedPos = entity.getStartPos();
+        state.movingBlockRenderState.blockPos = pos;
+        state.movingBlockRenderState.blockState = entity.getBlockState();
+        if (entity.level() instanceof ClientLevel clientLevel) {
+            state.movingBlockRenderState.biome = clientLevel.getBiome(pos);
+            state.movingBlockRenderState.cardinalLighting = clientLevel.cardinalLighting();
+            state.movingBlockRenderState.lightEngine = clientLevel.getLightEngine();
         }
     }
 
-    public Identifier getTextureLocation(BlockArrowRenderState state) {
-        return TextureAtlas.LOCATION_BLOCKS;
+    @Override
+    public void submit(BlockArrowRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        BlockState blockState = state.movingBlockRenderState.blockState;
+        if (blockState.getRenderShape() == RenderShape.MODEL) {
+            poseStack.pushPose();
+            poseStack.translate(-0.5, 0.0, -0.5);
+            collector.submitMovingBlock(poseStack, state.movingBlockRenderState, state.outlineColor);
+            poseStack.popPose();
+            super.submit(state, poseStack, collector, camera);
+        }
     }
 }

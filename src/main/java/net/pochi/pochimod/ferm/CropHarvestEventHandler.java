@@ -1,4 +1,5 @@
 package net.pochi.pochimod.ferm;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,7 @@ import java.util.List;
 public class CropHarvestEventHandler {
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BreakBlockEvent event) {
         Level level = (Level) event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);

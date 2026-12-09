@@ -60,6 +60,7 @@ public final class GeoCommand {
     private static final String CANYON = "canyon";
     private static final String RIA = "ria";
     private static final String SHIELD = "shield_volcano";
+    private static final String BASIN = "intermontane_basin";
     /** One search for salt flats at a time, beside the server thread. */
     private static final ExecutorService SLOW = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "PochiMod /geo locate");
@@ -113,6 +114,7 @@ public final class GeoCommand {
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Canyon)) ids.add(CANYON);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Ria)) ids.add(RIA);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Shield)) ids.add(SHIELD);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Basin)) ids.add(BASIN);
         return ids;
     }
 
@@ -140,6 +142,7 @@ public final class GeoCommand {
             case CANYON -> out.addAll(w.canyons(minX, minZ, maxX, maxZ));
             case RIA -> out.addAll(w.rias(minX, minZ, maxX, maxZ));
             case SHIELD -> out.addAll(w.shields(minX, minZ, maxX, maxZ));
+            case BASIN -> out.addAll(w.basins(minX, minZ, maxX, maxZ));
             default -> {
                 out.addAll(w.sites(id, minX, minZ, maxX, maxZ));
             }

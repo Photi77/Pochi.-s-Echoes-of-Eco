@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_row_coffee_beans": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:row_coffee_beans"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "pochimod:coffee_beans_from_campfire_cooking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_row_coffee_beans"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:coffee_beans_from_campfire_cooking"
+    ]
+  }
+}

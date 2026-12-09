@@ -1,0 +1,19 @@
+{
+  "type": "pochimod:pointy_rock",
+  "block_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:sandstone",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:smooth_basalt",
+        "weight": 2
+      }
+    ]
+  },
+  "height_multiplier": 1.0,
+  "post_features": [],
+  "seed": 85
+}

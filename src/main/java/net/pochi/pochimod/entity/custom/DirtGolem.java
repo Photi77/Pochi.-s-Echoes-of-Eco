@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.entity.EntityTypes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -223,12 +224,12 @@ public class DirtGolem extends TamableAnimal implements NeutralMob {
             for(int i = 1; i < 3; ++i) {
                 BlockPos blockpos2 = blockpos.above(i);
                 BlockState blockstate1 = p_28853_.getBlockState(blockpos2);
-                if (!NaturalSpawner.isValidEmptySpawnBlock(p_28853_, blockpos2, blockstate1, blockstate1.getFluidState(), EntityType.IRON_GOLEM)) {
+                if (!NaturalSpawner.isValidEmptySpawnBlock(p_28853_, blockpos2, blockstate1, blockstate1.getFluidState(), EntityTypes.IRON_GOLEM)) {
                     return false;
                 }
             }
 
-            return NaturalSpawner.isValidEmptySpawnBlock(p_28853_, blockpos, p_28853_.getBlockState(blockpos), Fluids.EMPTY.defaultFluidState(), EntityType.IRON_GOLEM) && p_28853_.isUnobstructed(this);
+            return NaturalSpawner.isValidEmptySpawnBlock(p_28853_, blockpos, p_28853_.getBlockState(blockpos), Fluids.EMPTY.defaultFluidState(), EntityTypes.IRON_GOLEM) && p_28853_.isUnobstructed(this);
         }
     }
 

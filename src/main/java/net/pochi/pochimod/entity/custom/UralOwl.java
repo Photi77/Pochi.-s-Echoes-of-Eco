@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.level.block.BonemealSource;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +34,13 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class UralOwl extends Animal implements FlyingAnimal {
+public class UralOwl extends Animal {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
 
     public final AnimationState idleAnimationState = new AnimationState();
 
@@ -65,8 +71,8 @@ public class UralOwl extends Animal implements FlyingAnimal {
     public UralOwl(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -420,8 +426,8 @@ public class UralOwl extends Animal implements FlyingAnimal {
 
     private boolean growSapling(BlockPos pos, BlockState state, SaplingBlock saplingBlock, ServerLevel serverLevel) {
         // 骨粉と同じ効果で成長
-        if (saplingBlock.isValidBonemealTarget(serverLevel, pos, state)) {
-            saplingBlock.performBonemeal(serverLevel, serverLevel.random, pos, state);
+        if (saplingBlock.isValidBonemealTarget(serverLevel, pos, state, BonemealSource.MOB)) {
+            saplingBlock.performBonemeal(serverLevel, serverLevel.getRandom(), pos, state, BonemealSource.MOB);
             return true;
         }
 
@@ -456,8 +462,8 @@ public class UralOwl extends Animal implements FlyingAnimal {
     }
 
     private boolean growBonemealablePlant(BlockPos pos, BlockState state, BonemealableBlock bonemealable, ServerLevel serverLevel) {
-        if (bonemealable.isValidBonemealTarget(serverLevel, pos, state)) {
-            bonemealable.performBonemeal(serverLevel, serverLevel.random, pos, state);
+        if (bonemealable.isValidBonemealTarget(serverLevel, pos, state, BonemealSource.MOB)) {
+            bonemealable.performBonemeal(serverLevel, serverLevel.getRandom(), pos, state, BonemealSource.MOB);
             return true;
         }
 
@@ -560,7 +566,6 @@ public class UralOwl extends Animal implements FlyingAnimal {
         return 0.2F;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }

@@ -75,7 +75,7 @@ public class ClioneStaffItem extends Item {
         // サウンド再生
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.SNOW_GOLEM_SHOOT, SoundSource.PLAYERS,
-                0.8F, 0.8F + level.random.nextFloat() * 0.4F);
+                0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F);
 
         return InteractionResult.SUCCESS;
     }
@@ -175,9 +175,9 @@ public class ClioneStaffItem extends Item {
         for (int i = 0; i < 30; i++) {
             level.sendParticles(
                     ParticleTypes.ENCHANT,
-                    player.getX() + (level.random.nextDouble() - 0.5) * 2,
+                    player.getX() + (level.getRandom().nextDouble() - 0.5) * 2,
                     player.getY(),
-                    player.getZ() + (level.random.nextDouble() - 0.5) * 2,
+                    player.getZ() + (level.getRandom().nextDouble() - 0.5) * 2,
                     1,
                     0, 0.5, 0,
                     0.1

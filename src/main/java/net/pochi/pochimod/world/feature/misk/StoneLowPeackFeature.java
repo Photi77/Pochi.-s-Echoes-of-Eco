@@ -1,6 +1,10 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+import net.pochi.pochimod.world.feature.config.StateConfig;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -10,15 +14,27 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
-public class StoneLowPeackFeature extends Feature<BlockStateConfiguration> {
-    public StoneLowPeackFeature(Codec<BlockStateConfiguration> p_66017_) {
-        super(p_66017_);
+public class StoneLowPeackFeature implements Feature {
+    public static final MapCodec<StoneLowPeackFeature> CODEC = StateConfig.CODEC.xmap(StoneLowPeackFeature::new, f -> f.config);
+
+    private final StateConfig config;
+
+    public StoneLowPeackFeature(StateConfig config) {
+        this.config = config;
     }
 
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> p_159884_) {
+    @Override
+    public MapCodec<StoneLowPeackFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<>(level, chunkGenerator, random, origin, this.config));
+    }
+
+    public boolean place(PlaceContext<StateConfig> p_159884_) {
         BlockPos blockpos = p_159884_.origin();
         WorldGenLevel worldgenlevel = p_159884_.level();
         blockpos = new BlockPos(blockpos.getX(), p_159884_.chunkGenerator().getSeaLevel(), blockpos.getZ());

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:gaprao"
+        "recipes": "pochimod:gaprao"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

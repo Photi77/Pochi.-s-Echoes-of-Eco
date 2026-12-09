@@ -7,13 +7,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** 羽ばたいて飛ぶ鳥。落下のダメージを受けない */
-public abstract class FlappingBird extends IdleAnimal implements FlyingAnimal {
+public abstract class FlappingBird extends IdleAnimal {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
@@ -83,7 +88,6 @@ public abstract class FlappingBird extends IdleAnimal implements FlyingAnimal {
         return new Vec3(0.0D, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }

@@ -1,7 +1,11 @@
 package net.pochi.pochimod.world.feature.misk;
+import net.minecraft.world.item.DyeColor;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -10,21 +14,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
+import net.minecraft.world.level.levelgen.synth.Noise;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 import java.util.Random;
 
-public class HighPlatformFeature extends Feature<NoneFeatureConfiguration> {
+public class HighPlatformFeature implements Feature {
 
-    private final PerlinSimplexNoise noiseGenerator;
+    // 旧 PerlinSimplexNoise(rand, [0]) と同じ（バニラの BIOME_INFO_NOISE と同じ置き換え）
+    private final Noise noiseGenerator = new SimplexNoise(new WorldgenRandom(new LegacyRandomSource(0L)), true);
     Random random = new Random();
 
     BlockState[] baseBlocks = new BlockState[] {
             Blocks.MOSSY_COBBLESTONE.defaultBlockState(),
-            Blocks.RED_TERRACOTTA.defaultBlockState(),
-            Blocks.ORANGE_TERRACOTTA.defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(),
             Blocks.SANDSTONE.defaultBlockState(),
             Blocks.RED_SANDSTONE.defaultBlockState(),
             Blocks.DRIPSTONE_BLOCK.defaultBlockState(),
@@ -45,15 +49,24 @@ public class HighPlatformFeature extends Feature<NoneFeatureConfiguration> {
     BlockState[] surfaceBlocks = new BlockState[] {
             Blocks.GRASS_BLOCK.defaultBlockState(),
     };
+    public static final HighPlatformFeature INSTANCE = new HighPlatformFeature();
+    public static final MapCodec<HighPlatformFeature> CODEC = MapCodec.unit(INSTANCE);
 
-    public HighPlatformFeature(Codec<NoneFeatureConfiguration> configCodec) {
-        super(configCodec);
-        this.noiseGenerator = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(0L)), ImmutableList.of(0));
+    public HighPlatformFeature() {
+    }
+
+    @Override
+    public MapCodec<HighPlatformFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<Void>(level, chunkGenerator, random, origin, null));
     }
 
     //少しリアルになった
-    @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public boolean place(PlaceContext<Void> context) {
         // ワールド情報と乱数の取得
         WorldGenLevel world = context.level();
         RandomSource random = context.random();
@@ -80,7 +93,7 @@ public class HighPlatformFeature extends Feature<NoneFeatureConfiguration> {
                     // 外周にノイズを適用
                     if (dx * dx + dz * dz <= currentRadius * currentRadius) {
                         // ノイズで外周の位置をわずかに変動
-                        double noiseValue = noiseGenerator.getValue((origin.getX() + dx) * noiseScale, (origin.getZ() + dz)  * noiseScale,false);
+                        double noiseValue = noiseGenerator.get((origin.getX() + dx) * noiseScale, (origin.getZ() + dz)  * noiseScale);
                         int heightVariation = (int)(maxHeightVariation * noiseValue);
                         BlockPos newPos = origin.offset(dx, y + heightVariation, dz);
                         if(world.getBlockState(newPos).is(Blocks.AIR) || world.getBlockState(newPos).is(Blocks.GRASS_BLOCK)) {

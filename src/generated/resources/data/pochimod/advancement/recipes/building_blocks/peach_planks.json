@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:peach_planks"
+        "recipes": "pochimod:peach_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -63,7 +63,7 @@ public class SoilFallowHandler {
 
         for (ChunkPos chunkPos : chunks) {
             LevelChunk chunk = serverLevel.getChunkSource()
-                    .getChunkNow(chunkPos.x, chunkPos.z);
+                    .getChunkNow(chunkPos.x(), chunkPos.z());
             if (chunk == null) continue;
 
             {
@@ -72,7 +72,7 @@ public class SoilFallowHandler {
                     BlockPos pos = BlockPos.of(posLong);
                     BlockState state = serverLevel.getBlockState(pos);
 
-                    if (!(state.getBlock() instanceof FarmBlock)) continue;
+                    if (!(state.getBlock() instanceof FarmlandBlock)) continue;
 
                     BlockState cropState = serverLevel.getBlockState(pos.above());
                     if (cropState.isAir() || !(cropState.getBlock() instanceof CropBlock)) {

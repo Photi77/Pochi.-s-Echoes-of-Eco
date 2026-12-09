@@ -23,6 +23,8 @@ import pochimod.geo.shape.HorstGraben;
 import pochimod.geo.shape.Canyon;
 import pochimod.geo.shape.Ria;
 import pochimod.geo.shape.Shield;
+import pochimod.geo.shape.SeaCliff;
+import pochimod.geo.shape.Basin;
 import pochimod.geo.landform.Site;
 import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.Yellowstone;
@@ -100,6 +102,8 @@ public final class GeoWorld {
     private final boolean karstPaddies;
     private final boolean swampPonds;
     private final Doline dolines;       // null unless dolines are on
+    private final SeaCliff seaCliffs;   // null unless sea cliffs are on
+    private final ConcurrentHashMap<Long, Float> seaFar = new ConcurrentHashMap<>();   // routing cell -> distance to the sea
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
@@ -150,6 +154,8 @@ public final class GeoWorld {
         this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
         this.karstPaddies = karstWet && config.landforms().getOrDefault(TowerKarst.PADDIES, Frequency.NONE) != Frequency.NONE;
         this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
+        Frequency sc = config.landforms().getOrDefault(SeaCliff.ID, Frequency.NONE);
+        this.seaCliffs = sc == Frequency.NONE ? null : new SeaCliff(map, 0.5 * sc.chance);
         this.dolines = config.landforms().getOrDefault(Doline.ID, Frequency.NONE) == Frequency.NONE ? null
                 : new Doline(map, config.doline());
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
@@ -359,6 +365,15 @@ public final class GeoWorld {
         return found;
     }
 
+    /** Intermontane basins whose centre lies in the area: {x, z, half length} each. */
+    public List<double[]> basins(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Basin b)
+                for (Basin.Site s : b.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, s.a() * k});
+        return found;
+    }
+
     /** Ria sites whose mouth lies in the area: {x, z, 0} each, the mouth. */
     public List<double[]> rias(double minX, double minZ, double maxX, double maxZ) {
         List<double[]> found = new java.util.ArrayList<>();
@@ -520,7 +535,8 @@ public final class GeoWorld {
         GeoSample s = c.sample();
         GeoSample us = new GeoSample(heightUp(s.y()), s.elevation(), s.crust(), s.plateId(), s.continental(), s.edgeDist() * k,
                 s.uplift(), s.rift(), s.ridge(), s.arc(), s.vx(), s.vz(), s.trench(), s.fault(), s.faultSide() * k, s.faultAngle(),
-                s.age(), s.hills(), s.lowland(), s.riftLand(), s.riftSide() * k, s.riftAngle(), s.riftSide2() * k, s.riftAngle2(), s.riftMix());
+                s.age(), s.hills(), s.lowland(), s.riftLand(), s.riftSide() * k, s.riftAngle(), s.riftSide2() * k, s.riftAngle2(), s.riftMix(),
+                s.beltSide() * k, s.beltAngle(), s.beltSide2() * k, s.beltAngle2(), s.beltMix());
         LandformColumn f = c.landform();
         LandformColumn uf = f == null ? null : new LandformColumn(heightUp(f.envelope()), heightUp(f.exact()), f.module(), heightUp(f.water()));
         return new GeoColumn(ut, us, uf, c.continents(), c.erosion(), c.ridges());
@@ -558,6 +574,53 @@ public final class GeoWorld {
 
     private static final double DOLINE_CLEAR = 4;
 
+    /**
+     * Sea cliffs and stacks (docs/landforms/sea_cliff.md): dry ground near the sea raised to the plateau, so that
+     * the shore is a cliff; a stack standing in the shallow sea is dry ground.
+     */
+    private TerrainColumn seaCliffs(TerrainColumn t, double x, double z) {
+        if (t.salt()) return t;
+        if (t.kind() == TerrainColumn.Kind.OCEAN) {
+            double top = seaCliffs.stack(x, z);
+            if (Double.isNaN(top) || top <= gs.seaLevel() + 1) return t;
+            return new TerrainColumn(t.baseY(), top, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, TerrainColumn.MAX_BANK);
+        }
+        if (t.kind() != TerrainColumn.Kind.LAND || seaCliffs.province(x, z) <= 0) return t;
+        double d = seaDistanceFar(x, z);
+        if (d >= SeaCliff.REACH) return t;
+        double y = seaCliffs.raise(t.terrainY(), x, z, d, t.bank());
+        return y <= t.terrainY() ? t : new TerrainColumn(t.baseY(), y, t.waterY(), t.kind(), t.width(), t.gradient(), t.bank(), t.salt());
+    }
+
+    /**
+     * Distance to the nearest ocean routing cell, up to a little past SeaCliff.REACH: worked out once for each
+     * routing cell and interpolated between their centres, so that it changes smoothly.
+     */
+    private double seaDistanceFar(double x, double z) {
+        int C = net.settings().cellSize();
+        double gx = x / C - 0.5, gz = z / C - 0.5;
+        int ix = (int) Math.floor(gx), iz = (int) Math.floor(gz);
+        double fx = gx - ix, fz = gz - iz;
+        double a = cellSea(ix, iz), b = cellSea(ix + 1, iz), c = cellSea(ix, iz + 1), e = cellSea(ix + 1, iz + 1);
+        return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + e * fx) * fz;
+    }
+
+    private double cellSea(int gx, int gz) {
+        long key = ((long) gx << 32) ^ (gz & 0xffffffffL);
+        Float v = seaFar.get(key);
+        if (v != null) return v;
+        int C = net.settings().cellSize(), r = (int) Math.ceil(SeaCliff.REACH / C) + 1;
+        double best = (r + 1) * C;
+        for (int dz = -r; dz <= r; dz++)
+            for (int dx = -r; dx <= r; dx++) {
+                if (dx * dx + dz * dz > r * r || !net.isOcean(gx + dx, gz + dz)) continue;
+                best = Math.min(best, Math.hypot(dx, dz) * C);
+            }
+        if (seaFar.size() > 1 << 18) seaFar.clear();
+        seaFar.put(key, (float) best);
+        return best;
+    }
+
     /** The column as the landform module makes it, before spires are taken down (cached on its own). */
     private GeoColumn raw(int x, int z) {
         ColumnCache c = rawColumns.get();
@@ -576,6 +639,7 @@ public final class GeoWorld {
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region((int) Math.floor(cx), (int) Math.floor(cz)).column(cx, cz, s.y());
         if (dolines != null && t.kind() == TerrainColumn.Kind.LAND && !t.salt()) t = dolines(t, cx, cz);
+        if (seaCliffs != null) t = seaCliffs(t, cx, cz);
         return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
     }
 

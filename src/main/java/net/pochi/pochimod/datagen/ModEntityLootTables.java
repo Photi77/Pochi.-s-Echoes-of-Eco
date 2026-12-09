@@ -9,23 +9,25 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.item.ModItems;
 
 import java.util.function.BiConsumer;
 
-public class ModEntityLootTables implements net.minecraft.data.loot.LootTableSubProvider {
-    private final HolderLookup.Provider registries;
+public class ModEntityLootTables implements LootTableSubProvider {
+    // 26.3 から LootTableSubProvider は Context を持って run() で書き出す
+    private final LootTableSubProvider.Context exporter;
 
-    public ModEntityLootTables(HolderLookup.Provider registries) {
-        this.registries = registries;
+    public ModEntityLootTables(LootTableSubProvider.Context output) {
+        this.exporter = output;
     }
 
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> exporter) {
+    public void run() {
         exporter.accept(entityKey("snake"), dropItem(ModItems.HABU.get()));
         exporter.accept(entityKey("ancient_lizard"), dropItem(ModItems.ANCIENT_LIZARD_HELMET.get()));
         exporter.accept(entityKey("asian_bear"), dropItem(ModItems.LUNAR_CLAW_BLADE.get()));
@@ -47,9 +49,9 @@ public class ModEntityLootTables implements net.minecraft.data.loot.LootTableSub
     private static LootTable.Builder dropItem(net.minecraft.world.item.Item item) {
         return LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .setBonusRolls(ConstantValue.exactly(0))
+                        .setRolls(ContextIntProviders.exactly(1))
+                        .setBonusRolls(ContextFloatProviders.exactly(0.0F))
                         .add(LootItem.lootTableItem(item)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1)))));
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 1)))));
     }
 }

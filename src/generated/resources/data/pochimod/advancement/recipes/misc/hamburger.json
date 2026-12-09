@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:hamburger"
+        "recipes": "pochimod:hamburger"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,6 @@
 package net.pochi.pochimod.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -22,7 +22,8 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics p_283065_, float p_97788_, int p_97789_, int p_97790_) {
+    public void extractBackground(GuiGraphicsExtractor p_283065_, int p_97789_, int p_97790_, float p_97788_) {
+        super.extractBackground(p_283065_, p_97789_, p_97790_, p_97788_);
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 

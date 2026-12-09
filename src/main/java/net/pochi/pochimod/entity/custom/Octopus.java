@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,7 +105,7 @@ public class Octopus extends AgeableaterAnimal {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new BreathAirGoal(this));
-        this.goalSelector.addGoal(0, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(0, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.8D));
         // 定義書: 擬態中は静止、発見時（isPanicking）または非擬態時のみ逃走
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.2D, 1.8D) {

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:almond_planks"
+        "recipes": "pochimod:almond_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

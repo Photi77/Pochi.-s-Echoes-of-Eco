@@ -1,4 +1,5 @@
 package net.pochi.pochimod.block.custom.fruits;
+import net.minecraft.world.level.block.BonemealSource;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -124,19 +125,19 @@ public class HangingFruitBlock extends SaplingBlock {
     /**
      * @return whether bonemeal can be used on this block
      */
-    public boolean isValidBonemealTarget(BlockGetter p_221458_, BlockPos p_221459_, BlockState p_221460_) {
+    public boolean isValidBonemealTarget(BlockGetter p_221458_, BlockPos p_221459_, BlockState p_221460_, BonemealSource source) {
         return !isHanging(p_221460_) || !isFullyGrown(p_221460_);
     }
 
-    public boolean isBonemealSuccess(Level p_221463_, RandomSource p_221464_, BlockPos p_221465_, BlockState p_221466_) {
-        return isHanging(p_221466_) ? !isFullyGrown(p_221466_) : super.isBonemealSuccess(p_221463_, p_221464_, p_221465_, p_221466_);
+    public boolean isBonemealSuccess(Level p_221463_, RandomSource p_221464_, BlockPos p_221465_, BlockState p_221466_, BonemealSource source) {
+        return isHanging(p_221466_) ? !isFullyGrown(p_221466_) : super.isBonemealSuccess(p_221463_, p_221464_, p_221465_, p_221466_, source);
     }
 
-    public void performBonemeal(ServerLevel p_221451_, RandomSource p_221452_, BlockPos p_221453_, BlockState p_221454_) {
+    public void performBonemeal(ServerLevel p_221451_, RandomSource p_221452_, BlockPos p_221453_, BlockState p_221454_, BonemealSource source) {
         if (isHanging(p_221454_) && !isFullyGrown(p_221454_)) {
             p_221451_.setBlock(p_221453_, p_221454_.cycle(AGE), 2);
         } else {
-            super.performBonemeal(p_221451_, p_221452_, p_221453_, p_221454_);
+            super.performBonemeal(p_221451_, p_221452_, p_221453_, p_221454_, source);
         }
 
     }
@@ -157,9 +158,9 @@ public class HangingFruitBlock extends SaplingBlock {
     protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
         int i = pState.getValue(AGE);
         boolean flag = i == 3; if (i > 3) {
-            int j = 1 + pLevel.random.nextInt(1);
+            int j = 1 + pLevel.getRandom().nextInt(1);
             popResource(pLevel, pPos, new ItemStack(this.fruit.get(), j + (flag ? 1 : 0)));
-            pLevel.playSound((Player)null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
+            pLevel.playSound((Player)null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.getRandom().nextFloat() * 0.4F);
             BlockState blockstate = pState.setValue(AGE, Integer.valueOf(0));
             pLevel.setBlock(pPos, blockstate, 2);
             pLevel.gameEvent(GameEvent.BLOCK_CHANGE, pPos, GameEvent.Context.of(pPlayer, blockstate));

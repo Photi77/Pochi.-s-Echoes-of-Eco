@@ -4,7 +4,6 @@
   "spawners": {
     "type": "pochimod:long_tit",
     "weight": 30,
-    "minCount": 2,
-    "maxCount": 2
+    "count": 2
   }
 }

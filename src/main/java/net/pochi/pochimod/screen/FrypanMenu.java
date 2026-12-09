@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.pochi.pochimod.util.inventory.SlotItemHandler;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.block.entity.custom.FrypanBlockEntity;
 import net.pochi.pochimod.screen.slot.ModResultSlot;

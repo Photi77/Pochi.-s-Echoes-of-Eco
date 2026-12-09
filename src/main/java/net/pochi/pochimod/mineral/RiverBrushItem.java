@@ -168,7 +168,7 @@ public class RiverBrushItem extends BrushItem {
                 ModItems.MINERAL_CHUNK.get(), data);
 
         if (!player.getInventory().add(mineralStack)) {
-            player.drop(mineralStack, false);
+            player.drop(mineralStack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
 
         // 9. ブロック破壊（ドロップなし、完了音あり）

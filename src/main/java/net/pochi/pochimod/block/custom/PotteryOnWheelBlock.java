@@ -1,4 +1,5 @@
 package net.pochi.pochimod.block.custom;
+import net.minecraft.world.item.DyeColor;
 
 
 import net.minecraft.ChatFormatting;
@@ -76,12 +77,9 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
                 int firingTime = cd != null ? cd.copyTag().getIntOr("FiringTime", 0) : 0;
                 float seconds = firingTime / 20f;
 
-                player.displayClientMessage(
-                        Component.translatable("message.yourmod.pottery.retrieved",
+                player.sendOverlayMessage(Component.translatable("message.yourmod.pottery.retrieved",
                                         String.format("%.1f", seconds))
-                                .withStyle(ChatFormatting.GOLD),
-                        true
-                );
+                                .withStyle(ChatFormatting.GOLD));
 
                 // ブロックを削除
                 level.removeBlock(pos, false);
@@ -103,7 +101,7 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
                 potteryBE.adjustHeight(player.isCrouching() ? -1 : 1);
                 playShapingSound(level, pos);
                 return InteractionResult.SUCCESS;
-            } else if (heldItem.getItem() instanceof ShovelItem) {
+            } else if (heldItem.is(ItemTags.SHOVELS)) {
                 potteryBE.adjustDiameter(player.isCrouching() ? -1 : 1);
                 playShapingSound(level, pos);
                 return InteractionResult.SUCCESS;
@@ -111,29 +109,27 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
                 potteryBE.adjustThickness(player.isCrouching() ? -1 : 1);
                 playShapingSound(level, pos);
                 return InteractionResult.SUCCESS;
-            } else if (heldItem.getItem() instanceof AxeItem) {
+            } else if (heldItem.is(ItemTags.AXES)) {
                 potteryBE.adjustMouth(player.isCrouching() ? -1 : 1);
                 playShapingSound(level, pos);
                 return InteractionResult.SUCCESS;
-            } else if (heldItem.getItem() instanceof HoeItem) {
+            } else if (heldItem.is(ItemTags.HOES)) {
                 potteryBE.cycleShape();
                 playShapingSound(level, pos);
                 return InteractionResult.SUCCESS;
             } else if (heldItem.isEmpty()) {
                 potteryBE.finishShaping();
                 level.playSound(null, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                player.displayClientMessage(
-                        Component.translatable("message.yourmod.pottery.drying_started"),
-                        true
-                );
+                player.sendOverlayMessage(Component.translatable("message.yourmod.pottery.drying_started"));
                 return InteractionResult.SUCCESS;
             }
         }
 
         // 釉薬塗布可能状態で染料を使用
         if (currentState == PotteryState.GLAZEABLE) {
-            if (heldItem.getItem() instanceof DyeItem dyeItem) {
-                int color = dyeItem.getDyeColor().getFireworkColor();
+            DyeColor dye = heldItem.get(DataComponents.DYE);   // 26.1 から染料の色は DYE コンポーネント
+            if (dye != null) {
+                int color = dye.getFireworkColor();
                 potteryBE.setGlazeColor(color);
                 level.playSound(null, pos, SoundEvents.HONEY_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
                 if (!player.getAbilities().instabuild) {
@@ -142,10 +138,7 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
                 return InteractionResult.SUCCESS;
             } else if (heldItem.isEmpty()) {
                 potteryBE.startFiring();
-                player.displayClientMessage(
-                        Component.translatable("message.yourmod.pottery.firing_started"),
-                        true
-                );
+                player.sendOverlayMessage(Component.translatable("message.yourmod.pottery.firing_started"));
                 return InteractionResult.SUCCESS;
             }
         }
@@ -158,38 +151,20 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
     }
 
     private void displayDetailedInfo(Player player, PotteryOnWheelBlockEntity be) {
-        player.displayClientMessage(
-                Component.literal("=== Pottery Details ===").withStyle(ChatFormatting.GOLD),
-                false
-        );
-        player.displayClientMessage(
-                Component.literal("State: " + be.getState().getName()),
-                false
-        );
-        player.displayClientMessage(
-                Component.literal(String.format("Height: %d, Diameter: %d, Thickness: %d, Mouth: %d",
-                        be.getHeight(), be.getDiameter(), be.getWallThickness(), be.getMouthWidth())),
-                false
-        );
-        player.displayClientMessage(
-                Component.literal("Shape: " + be.getShape().getName()),
-                false
-        );
+        player.sendSystemMessage(Component.literal("=== Pottery Details ===").withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.literal("State: " + be.getState().getName()));
+        player.sendSystemMessage(Component.literal(String.format("Height: %d, Diameter: %d, Thickness: %d, Mouth: %d",
+                        be.getHeight(), be.getDiameter(), be.getWallThickness(), be.getMouthWidth())));
+        player.sendSystemMessage(Component.literal("Shape: " + be.getShape().getName()));
 
         if (be.getState() == PotteryState.FIRING) {
             float seconds = be.getFiringTime() / 20f;
-            player.displayClientMessage(
-                    Component.literal(String.format("Firing Time: %.1fs (%d ticks)", seconds, be.getFiringTime()))
-                            .withStyle(ChatFormatting.AQUA),
-                    false
-            );
+            player.sendSystemMessage(Component.literal(String.format("Firing Time: %.1fs (%d ticks)", seconds, be.getFiringTime()))
+                            .withStyle(ChatFormatting.AQUA));
         }
 
         if (be.getGlazeColor() != 0xFFFFFF) {
-            player.displayClientMessage(
-                    Component.literal(String.format("Glaze Color: #%06X", be.getGlazeColor())),
-                    false
-            );
+            player.sendSystemMessage(Component.literal(String.format("Glaze Color: #%06X", be.getGlazeColor())));
         }
     }
 

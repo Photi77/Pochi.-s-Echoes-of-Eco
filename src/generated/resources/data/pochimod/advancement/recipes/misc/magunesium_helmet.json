@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_helmet"
+        "recipes": "pochimod:magunesium_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

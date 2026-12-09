@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +37,13 @@ import net.pochi.pochimod.entity.ai.SwimmingFlyingControl;
 import javax.annotation.Nullable;
 
 
-public class Etupirka extends Turtle implements FlyingAnimal {
+public class Etupirka extends Turtle {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
 

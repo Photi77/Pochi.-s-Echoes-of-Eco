@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:vanadium_boots"
+        "recipes": "pochimod:vanadium_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -40,6 +40,7 @@ public final class ShapedTerrain implements HeightSource {
         double e = h >= 0 ? h / g.landRelief() : h / g.oceanDepth();
         return new GeoSample(y, e, s.crust(), s.plateId(), s.continental(), s.edgeDist(), s.uplift(), s.rift(), s.ridge(), s.arc(), s.vx(), s.vz(), s.trench(),
                 s.fault(), s.faultSide(), s.faultAngle(), s.age(), s.hills(), s.lowland(), s.riftLand(), s.riftSide(), s.riftAngle(),
-                s.riftSide2(), s.riftAngle2(), s.riftMix());
+                s.riftSide2(), s.riftAngle2(), s.riftMix(), s.beltSide(), s.beltAngle(),
+                s.beltSide2(), s.beltAngle2(), s.beltMix());
     }
 }

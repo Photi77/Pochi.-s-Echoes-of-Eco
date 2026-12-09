@@ -1,10 +1,7 @@
 {
-  "type": "minecraft:flat_cache",
-  "argument": {
-    "type": "minecraft:cache_2d",
-    "argument": {
-      "type": "pochimod:geo_field",
-      "field": "ridges"
-    }
+  "type": "minecraft:cache",
+  "input": {
+    "type": "pochimod:geo_field",
+    "field": "ridges"
   }
 }

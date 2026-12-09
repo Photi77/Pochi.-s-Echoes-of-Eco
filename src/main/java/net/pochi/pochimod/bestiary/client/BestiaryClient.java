@@ -14,6 +14,6 @@ public final class BestiaryClient {
     private BestiaryClient() {}
 
     public static void openScreen() {
-        Minecraft.getInstance().setScreen(new BestiaryScreen(lastPage));
+        Minecraft.getInstance().gui.setScreen(new BestiaryScreen(lastPage));
     }
 }

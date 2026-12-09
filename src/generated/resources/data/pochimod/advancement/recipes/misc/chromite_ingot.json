@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chromite_ingot"
+        "recipes": "pochimod:chromite_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

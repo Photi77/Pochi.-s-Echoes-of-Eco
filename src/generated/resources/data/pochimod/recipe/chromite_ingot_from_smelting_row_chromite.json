@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "chromite",
+  "ingredient": "pochimod:row_chromite",
+  "result": {
+    "id": "pochimod:chromite_ingot"
+  }
+}

@@ -16,8 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.HolderLookup;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
 import net.pochi.pochimod.block.entity.ModBlockEntities;
 import net.pochi.pochimod.recipe.SakeDaruRecipe;
 import net.pochi.pochimod.recipe.SimpleContainerRecipeInput;
@@ -74,7 +74,7 @@ public class SakeDaruBlockEntity extends BlockEntity implements MenuProvider {
         return new SakeDaruMenu(pContainerId, pInventory, this, this.data);
     }
 
-    public IItemHandler getItemHandler() {
+    public ItemStackHandler getItemHandler() {
         return itemHandler;
     }
 

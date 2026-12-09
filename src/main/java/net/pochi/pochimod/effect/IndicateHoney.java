@@ -40,7 +40,7 @@ public class IndicateHoney extends MobEffect {
             if (len < 1.0E-3) return;
             for (int i = 1; i <= 8 && i < len; i++) {
                 double t = i / len;
-                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.HONEYCOMB.getDefaultInstance()),
+                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.HONEYCOMB),
                         entity.getX() + dx * t, entity.getY() + 0.5 + dy * t, entity.getZ() + dz * t,
                         1, 0, 0, 0, 0);
             }

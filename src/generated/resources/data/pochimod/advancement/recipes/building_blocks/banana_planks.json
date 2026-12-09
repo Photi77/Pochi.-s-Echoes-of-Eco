@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:banana_planks"
+        "recipes": "pochimod:banana_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

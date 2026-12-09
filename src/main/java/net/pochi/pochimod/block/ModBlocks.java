@@ -72,7 +72,7 @@ public class ModBlocks {
             TransparentBlock::new,
             () -> BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
                     .noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor((s, l, p) -> false)
-                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, box) -> false));
 
     public static final DeferredHolder<Block, Block> RAINBOW_WOOD = registryBlock("rainbow_wood",
             Block::new,
@@ -533,7 +533,7 @@ public class ModBlocks {
     private static DeferredHolder<Block, Block> hangingFruit(String name, Supplier<TreeGrower> grower, Supplier<? extends ItemLike> fruit, WoodSet wood) {
         return BLOCKS.registerBlock(name, props -> new HangingFruitBlock(props, grower.get(), fruit, wood.leaves()),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak()
-                        .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                        .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
     }
 
     /** 幹の横に付く実 */
@@ -543,7 +543,7 @@ public class ModBlocks {
     }
 
     /** 中身の入った大釜 */
-    private static DeferredHolder<Block, Block> cauldron(String name, CauldronInteraction.InteractionMap interactions) {
+    private static DeferredHolder<Block, Block> cauldron(String name, CauldronInteraction.Dispatcher interactions) {
         return BLOCKS.registerBlock(name, props -> new ModCauldronBlock(props, interactions),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noLootTable());
     }

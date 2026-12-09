@@ -1,7 +1,7 @@
 package net.pochi.pochimod.datagen;
 
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlags;
@@ -14,10 +14,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.pochi.pochimod.block.GemSet;
 import net.pochi.pochimod.block.ModBlocks;
@@ -34,8 +35,17 @@ import net.pochi.pochimod.PochiMod;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ModBlockLootTables extends BlockLootSubProvider {
-    public ModBlockLootTables(HolderLookup.Provider registries) {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+    /** 定義したルートテーブル（26.3 は親の map が private なので自分で数える） */
+    private final Set<Block> defined = new java.util.HashSet<>();
+
+    public ModBlockLootTables(LootTableSubProvider.Context output) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), output);
+    }
+
+    @Override
+    protected void add(Block block, LootTable.Builder builder) {
+        defined.add(block);
+        super.add(block, builder);
     }
 
     @Override
@@ -192,7 +202,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         hangingFruit(ModBlocks.GRAPE_BLOCK.get(), ModItems.GRAPE.get());
 
         add(ModBlocks.COLA_FRUIT.get(), (p_250228_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.COLA.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_250228_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
+            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.COLA.get()).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(3)).when(MatchBlock.blockMatches(this.blocks, p_250228_, StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
         });
 
         hangingFruit(ModBlocks.LEMON_BLOCK.get(), ModItems.LEMON.get());
@@ -208,15 +218,15 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         hangingFruit(ModBlocks.PEACH_BLOCK.get(), ModItems.PEACH.get());
 
         add(ModBlocks.ALMOND_FRUIT.get(), (p_250228_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.ALMOND.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_250228_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
+            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.ALMOND.get()).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(3)).when(MatchBlock.blockMatches(this.blocks, p_250228_, StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
         });
 
         add(ModBlocks.DURIAN_FRUIT.get(), (p_250228_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.DURIAN.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_250228_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
+            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.DURIAN.get()).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(3)).when(MatchBlock.blockMatches(this.blocks, p_250228_, StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
         });
 
         add(ModBlocks.COFFEE_FRUIT.get(), (p_250228_) -> {
-            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.ROW_COFFEE_BEANS.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_250228_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
+            return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(this.applyExplosionDecay(p_250228_, LootItem.lootTableItem(ModItems.ROW_COFFEE_BEANS.get()).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(3)).when(MatchBlock.blockMatches(this.blocks, p_250228_, StatePropertiesPredicate.Builder.properties().hasProperty(WallFruitBlock.AGE, 2)))))));
         });
 
         hangingFruit(ModBlocks.KIWI_BLOCK.get(), ModItems.KIWI.get());
@@ -257,21 +267,19 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         dropWhenSilkTouch(gem.mediumBud().get());
         dropWhenSilkTouch(gem.largeBud().get());
         add(gem.cluster().get(), p_252201_ -> {
-            return createSilkTouchDispatchTable(p_252201_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))).apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))).when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(this.registries.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), ItemTags.CLUSTER_MAX_HARVESTABLES))).otherwise(applyExplosionDecay(p_252201_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))));
+            return createSilkTouchDispatchTable(p_252201_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(4))).apply(ApplyBonusCount.addOreBonusCount(this.enchantments.getOrThrow(Enchantments.FORTUNE))).when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(this.items, ItemTags.CLUSTER_MAX_HARVESTABLES))).otherwise(applyExplosionDecay(p_252201_, LootItem.lootTableItem(Items.AMETHYST_SHARD).apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(2))))));
         });
     }
 
     /** 育ちきると作物と種を落とす */
     private void crop(Block block, Item crop, Item seed) {
-        LootItemCondition.Builder grown = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeedCropBlock.AGE, 3));
+        LootItemCondition.Builder grown = MatchBlock.blockMatches(this.blocks, block, StatePropertiesPredicate.Builder.properties().hasProperty(SeedCropBlock.AGE, 3));
         add(block, createCropDrops(block, crop, seed, grown));
     }
 
     /** 熟すと実を1つ落とす */
     private void hangingFruit(Block block, Item fruit) {
-        LootItemCondition.Builder ripe = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(HangingFruitBlock.AGE, 4));
+        LootItemCondition.Builder ripe = MatchBlock.blockMatches(this.blocks, block, StatePropertiesPredicate.Builder.properties().hasProperty(HangingFruitBlock.AGE, 4));
         add(block, applyExplosionDecay(block, LootTable.lootTable()
                 .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(fruit)))));
     }
@@ -282,7 +290,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         return ModBlocks.BLOCKS.getEntries().stream()
                 .map(holder -> (Block) holder.value())
                 .filter(block -> {
-                    boolean defined = block.getLootTable().map(this.map::containsKey).orElse(false);
+                    boolean defined = this.defined.contains(block);
                     if (!defined && block.getLootTable().isPresent()) {
                         PochiMod.LOGGER.warn("ルートテーブルが未定義: {}", BuiltInRegistries.BLOCK.getKey(block));
                     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cola_door"
+        "recipes": "pochimod:cola_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

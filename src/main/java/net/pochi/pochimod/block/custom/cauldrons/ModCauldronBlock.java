@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom.cauldrons;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -36,15 +35,11 @@ public class ModCauldronBlock extends AbstractCauldronBlock {
     public static final int BUCKET_LEVELS = 4;
     public static final IntegerProperty LEVEL_CAULDRON = IntegerProperty.create("level", 1, MAX_LEVEL);
 
-    public ModCauldronBlock(Properties properties, CauldronInteraction.InteractionMap interactions) {
+    public ModCauldronBlock(Properties properties, CauldronInteraction.Dispatcher interactions) {
         super(properties, interactions);
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL_CAULDRON, MAX_LEVEL));
     }
 
-    @Override
-    protected MapCodec<? extends ModCauldronBlock> codec() {
-        return simpleCodec(properties -> new ModCauldronBlock(properties, this.interactions));
-    }
 
     @Override
     public boolean isFull(BlockState state) {

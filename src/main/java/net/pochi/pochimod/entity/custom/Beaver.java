@@ -298,7 +298,7 @@ public class Beaver extends Turtle{
                     }
                 }
             }
-            Beaver.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
+            Beaver.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
             //Beaver.this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),11);
         }
 

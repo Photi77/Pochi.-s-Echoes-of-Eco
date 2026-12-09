@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:banana_stairs"
+        "recipes": "pochimod:banana_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

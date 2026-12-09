@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:musk_coffee_block"
+        "recipes": "pochimod:musk_coffee_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:row_fluorite"
   },
@@ -9,7 +8,6 @@
     "B B"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:fluorite_helmet"
   }
 }

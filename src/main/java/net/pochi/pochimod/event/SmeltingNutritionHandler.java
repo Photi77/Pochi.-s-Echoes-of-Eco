@@ -67,7 +67,7 @@ public class SmeltingNutritionHandler {
             RecipeManager rm, Item target, HolderLookup.Provider registries) {
         for (RecipeHolder<?> holder : rm.getRecipes()) {
             if (holder.value() instanceof AbstractCookingRecipe recipe) {
-                ItemStack out = recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY), registries);
+                ItemStack out = recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY));
                 if (out.getItem() == target) {
                     return recipe.input();
                 }

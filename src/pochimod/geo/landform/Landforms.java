@@ -8,6 +8,8 @@ import pochimod.geo.shape.Fault;
 import pochimod.geo.shape.Canyon;
 import pochimod.geo.shape.Ria;
 import pochimod.geo.shape.Shield;
+import pochimod.geo.shape.FoldBelt;
+import pochimod.geo.shape.Basin;
 import pochimod.geo.climate.ClimateField;
 import pochimod.geo.shape.Craton;
 import pochimod.geo.shape.Hotspot;
@@ -29,6 +31,10 @@ public final class Landforms {
         List<ShapeModule> out = new java.util.ArrayList<>();
         // the fault first: it reads the plain ground again, and would wipe out what came before it
         if (config.landforms().getOrDefault(Fault.ID, Frequency.NONE) != Frequency.NONE) out.add(new Fault(new GeoMap(seeded), config.fault()));
+        // fold mountains (chosen on the creation screen) and intermontane basins, before the volcanoes that stand on the ranges
+        if (config.landforms().getOrDefault(FoldBelt.ID, Frequency.NONE) != Frequency.NONE) out.add(new FoldBelt(new GeoMap(seeded)));
+        Frequency bs = config.landforms().getOrDefault(Basin.ID, Frequency.NONE);
+        if (bs != Frequency.NONE) out.add(new Basin(new GeoMap(seeded), bs.chance));
         Frequency f = config.landforms().getOrDefault(Stratovolcano.ID, Frequency.NONE);
         Stratovolcano strato = null;
         if (f != Frequency.NONE) {

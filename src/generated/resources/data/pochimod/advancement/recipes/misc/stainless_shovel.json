@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:stainless_shovel"
+        "recipes": "pochimod:stainless_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cola_planks"
+        "recipes": "pochimod:cola_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

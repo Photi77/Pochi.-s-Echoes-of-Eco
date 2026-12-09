@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:vanadium_helmet"
+        "recipes": "pochimod:vanadium_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

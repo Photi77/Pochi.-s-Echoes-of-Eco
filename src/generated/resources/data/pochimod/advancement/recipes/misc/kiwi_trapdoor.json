@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_trapdoor"
+        "recipes": "pochimod:kiwi_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

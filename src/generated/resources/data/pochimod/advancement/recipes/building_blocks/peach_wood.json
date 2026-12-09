@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:peach_wood"
+        "recipes": "pochimod:peach_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

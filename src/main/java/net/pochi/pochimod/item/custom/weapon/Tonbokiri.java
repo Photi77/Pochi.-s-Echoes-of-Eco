@@ -51,18 +51,18 @@ public class Tonbokiri extends Item {
                 time = 0;
                 fall = 80;
                 p_41433_.playSound(SoundEvents.AMBIENT_UNDERWATER_ENTER, 1, 1);
-                p_41433_.hurtMarked = true;
+                p_41433_.syncVelocity = true;
                 p_41433_.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10, 0, true, false));
                 p_41433_.setDeltaMovement(p_41433_.getLookAngle().x * 5, p_41433_.getLookAngle().y * 5, p_41433_.getLookAngle().z * 5);
                 p_41432_.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL,
-                        p_41433_.getLookAngle(), Vec2.ZERO, (ServerLevel) p_41432_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), p_41432_.getServer(), null).withSuppressedOutput(), "/gamerule fallDamage false");
+                        p_41433_.getLookAngle(), Vec2.ZERO, (ServerLevel) p_41432_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, Component.literal(""), p_41432_.getServer()).withSuppressedOutput(), "/gamerule fallDamage false");
             } else {
                 tataki = true;
                 jump = 0;
                 fall = 80;
                 p_41433_.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10, 50, true, false));
                 p_41432_.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL,
-                        p_41433_.getLookAngle(), Vec2.ZERO, (ServerLevel) p_41432_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), p_41432_.getServer(), null).withSuppressedOutput(), "/gamerule fallDamage false");
+                        p_41433_.getLookAngle(), Vec2.ZERO, (ServerLevel) p_41432_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, Component.literal(""), p_41432_.getServer()).withSuppressedOutput(), "/gamerule fallDamage false");
             }
         }
         return InteractionResult.FAIL;
@@ -75,7 +75,7 @@ public class Tonbokiri extends Item {
         {
             if (fall-- <= 0) {
                 p_41405_.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL,
-                        p_41406_.getLookAngle(), Vec2.ZERO, p_41405_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, "", Component.literal(""), p_41405_.getServer(), null).withSuppressedOutput(), "/gamerule fallDamage true");
+                        p_41406_.getLookAngle(), Vec2.ZERO, p_41405_, net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, Component.literal(""), p_41405_.getServer()).withSuppressedOutput(), "/gamerule fallDamage true");
             }
         }
 
@@ -90,7 +90,7 @@ public class Tonbokiri extends Item {
             if (jump++ >= 60) {
                 if (p_41406_ instanceof Player player) {
                     if(!player.onGround()) {
-                        player.hurtMarked = true;
+                        player.syncVelocity = true;
                         player.setDeltaMovement(player.getLookAngle().x * 0.5, -3, player.getLookAngle().z * 0.5);
                     } else {
                         player.playSound(SoundEvents.AMBIENT_UNDERWATER_ENTER, 1, 1);

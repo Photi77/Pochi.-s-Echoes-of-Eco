@@ -1,6 +1,7 @@
 package net.pochi.pochimod.geo.mc;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +23,7 @@ public final class GeoBiomes {
             ModBiomes.CRYSTAL_CAVERN);
 
     private static volatile List<Holder<Biome>> extra = List.of();
+    private static volatile HolderLookup.RegistryLookup<Biome> registry;
 
     private GeoBiomes() {}
 
@@ -31,7 +33,12 @@ public final class GeoBiomes {
         List<Holder<Biome>> found = new ArrayList<>();
         for (ResourceKey<Biome> k : KEYS) registry.get(k).ifPresent(found::add);
         extra = List.copyOf(found);
+        GeoBiomes.registry = registry;
     }
 
     public static List<Holder<Biome>> extra() { return extra; }
+
+    /** The biome registry of the running server (set on ServerAboutToStartEvent). 26.3 no longer hands the chunk
+     *  generator's terrain step a WorldGenRegion to look it up from. */
+    public static HolderLookup.RegistryLookup<Biome> registry() { return registry; }
 }

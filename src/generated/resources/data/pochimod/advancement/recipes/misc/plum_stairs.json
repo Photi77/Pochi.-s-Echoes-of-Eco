@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:plum_stairs"
+        "recipes": "pochimod:plum_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

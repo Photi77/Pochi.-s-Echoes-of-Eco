@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -144,7 +145,7 @@ public class YakushimaAkakokko extends Animal {
 
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-        this.playSound(SoundEvents.CHICKEN_STEP, 0.1F, 1.0F);
+        this.playSound(VanillaSounds.CHICKEN_STEP, 0.1F, 1.0F);
     }
 
     private static int countNearby(ServerLevel level, BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {

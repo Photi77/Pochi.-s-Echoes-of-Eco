@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_row_titanium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:row_titanium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "pochimod:titanium_ingot_from_smelting_row_titanium"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_row_titanium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:titanium_ingot_from_smelting_row_titanium"
+    ]
+  }
+}

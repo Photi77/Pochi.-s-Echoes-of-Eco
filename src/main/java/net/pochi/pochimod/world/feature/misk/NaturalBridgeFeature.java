@@ -1,6 +1,9 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -8,25 +11,33 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class NaturalBridgeFeature extends Feature<NoneFeatureConfiguration> {
+public class NaturalBridgeFeature implements Feature {
 
     private static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultBlockState();
     private static final BlockState SMOOTH_SANDSTONE = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
     private static final BlockState COBBLESTONE = Blocks.COBBLESTONE.defaultBlockState();
+    public static final NaturalBridgeFeature INSTANCE = new NaturalBridgeFeature();
+    public static final MapCodec<NaturalBridgeFeature> CODEC = MapCodec.unit(INSTANCE);
 
-    public NaturalBridgeFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    public NaturalBridgeFeature() {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public MapCodec<NaturalBridgeFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<Void>(level, chunkGenerator, random, origin, null));
+    }
+
+    public boolean place(PlaceContext<Void> context) {
         WorldGenLevel level = context.level();
         BlockPos pos = context.origin();
         RandomSource random = context.random();

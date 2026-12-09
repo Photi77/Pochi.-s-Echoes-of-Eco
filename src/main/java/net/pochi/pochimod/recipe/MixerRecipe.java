@@ -7,14 +7,15 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
-    final ItemStack result;
+    final ItemStackTemplate result;   // 26.1 からレシピの結果はテンプレート（読み込み時にはアイテムのコンポーネントがまだ無い）
     final NonNullList<Ingredient> ingredients;
 
-    public MixerRecipe(ItemStack pResult, NonNullList<Ingredient> pIngredients) {
+    public MixerRecipe(ItemStackTemplate pResult, NonNullList<Ingredient> pIngredients) {
         this.result = pResult;
         this.ingredients = pIngredients;
     }
@@ -53,8 +54,8 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainerRecipeInput input, HolderLookup.Provider registries) {
-        return this.result.copy();
+    public ItemStack assemble(SimpleContainerRecipeInput input) {
+        return this.result.create();
     }
 
     public boolean canCraftInDimensions(int pWidth, int pHeight) {
@@ -62,7 +63,17 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return this.result;
+        return this.result.create();
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
     }
 
     @Override
@@ -77,11 +88,10 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
 
     private static final RecipeBookCategory CATEGORY = new RecipeBookCategory();
 
-    public static class Serializer implements RecipeSerializer<MixerRecipe> {
-        public static final MixerRecipe.Serializer INSTANCE = new MixerRecipe.Serializer();
+    public static final class Serializer {
 
         public static final MapCodec<MixerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                ItemStack.STRICT_CODEC.fieldOf("output").forGetter(r -> r.result),
+                ItemStackTemplate.CODEC.fieldOf("output").forGetter(r -> r.result),
                 Ingredient.CODEC.listOf().xmap(
                         list -> {
                             NonNullList<Ingredient> nl = NonNullList.create();
@@ -96,10 +106,11 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
                 StreamCodec.of(
                         (buf, recipe) -> {
                             buf.writeVarInt(recipe.ingredients.size());
+
                             for (Ingredient ing : recipe.ingredients) {
                                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ing);
                             }
-                            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
+                            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result);
                         },
                         buf -> {
                             int size = buf.readVarInt();
@@ -107,19 +118,10 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
                             for (int i = 0; i < size; i++) {
                                 inputs.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
                             }
-                            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
+                            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
                             return new MixerRecipe(result, inputs);
                         }
                 );
-
-        @Override
-        public MapCodec<MixerRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MixerRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<MixerRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

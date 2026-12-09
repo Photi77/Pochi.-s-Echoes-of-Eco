@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:stripped_cola_wood"
+        "recipes": "pochimod:stripped_cola_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

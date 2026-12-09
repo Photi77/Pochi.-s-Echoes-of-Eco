@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cherry_wood"
+        "recipes": "pochimod:cherry_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

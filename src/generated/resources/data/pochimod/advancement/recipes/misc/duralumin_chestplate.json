@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:duralumin_chestplate"
+        "recipes": "pochimod:duralumin_chestplate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

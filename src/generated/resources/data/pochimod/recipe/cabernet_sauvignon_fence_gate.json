@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:cabernet_sauvignon_planks",
     "E": "minecraft:stick"
@@ -10,7 +9,6 @@
     "EBE"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:cabernet_sauvignon_fence_gate"
   }
 }

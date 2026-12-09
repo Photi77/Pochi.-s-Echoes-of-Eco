@@ -294,7 +294,7 @@ public class VitalConfig {
     }
 
     private static void difficulty(Difficulty difficulty, double value) {
-        String key = difficulty.getKey();
+        String key = difficulty.getSerializedName();
         DIFFICULTY_MULTIPLIERS.put(difficulty, BUILDER
                 .defineInRange("difficulty" + Character.toUpperCase(key.charAt(0)) + key.substring(1), value, 0.0, 100.0));
     }

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:maple_planks",
     "E": "minecraft:stick"
@@ -10,7 +9,6 @@
     "EBE"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:maple_fence_gate"
   }
 }

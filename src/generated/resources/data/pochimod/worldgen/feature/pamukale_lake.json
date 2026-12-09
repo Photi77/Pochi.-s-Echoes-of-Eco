@@ -1,0 +1,12 @@
+{
+  "type": "pochimod:pamukale_lake",
+  "barrier": {
+    "id": "pochimod:pammukale_block"
+  },
+  "fluid": {
+    "id": "minecraft:water",
+    "properties": {
+      "level": "0"
+    }
+  }
+}

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:aluminium_helmet"
+        "recipes": "pochimod:aluminium_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

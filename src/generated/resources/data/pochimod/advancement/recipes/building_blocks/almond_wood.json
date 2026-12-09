@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:almond_wood"
+        "recipes": "pochimod:almond_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

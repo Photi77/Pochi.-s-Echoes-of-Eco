@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:titan_alloy_pickaxe"
+        "recipes": "pochimod:titan_alloy_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

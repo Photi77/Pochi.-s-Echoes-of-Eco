@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chromite_shovel"
+        "recipes": "pochimod:chromite_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

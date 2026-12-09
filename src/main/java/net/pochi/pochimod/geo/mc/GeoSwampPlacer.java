@@ -11,7 +11,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import net.minecraft.world.level.levelgen.synth.Noise;
 import net.pochi.pochimod.geo.river.TerrainColumn;
 import net.pochi.pochimod.geo.world.GeoColumn;
 import net.pochi.pochimod.geo.world.GeoWorld;
@@ -42,7 +42,7 @@ public final class GeoSwampPlacer {
         if (!world.swampPonds()) return;
         ChunkPos cp = chunk.getPos();
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
-        NormalNoise noise = random.getOrCreateNoise(Noises.SWAMP);
+        Noise noise = random.getOrCreateNoise(Noises.SWAMP);
         int n = 16 + 2 * M;
         int[] plan = new int[n * n];
         boolean[] cand = new boolean[n * n], land = new boolean[n * n];
@@ -55,7 +55,7 @@ public final class GeoSwampPlacer {
                 plan[j * n + i] = (int) Math.floor(c.surfaceY());
                 land[j * n + i] = c.terrain().kind() == TerrainColumn.Kind.LAND;
                 cand[j * n + i] = c.erosion() >= WET && c.surfaceY() <= c.terrain().terrainY() + 0.01 && c.terrain().kind() == TerrainColumn.Kind.LAND
-                        && noise.getValue(x, 0.0, z) >= 0
+                        && noise.get(x, 0.0, z) >= 0
                         && !GeoPaddyPlacer.claims(world, x, z, paddies);   // paddy fields and their banks
                 any |= cand[j * n + i];
             }

@@ -66,11 +66,8 @@ public class FiredPotteryItem extends Item {
                             SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
 
                     // メッセージ表示
-                    player.displayClientMessage(
-                            Component.translatable("item.yourmod.pottery.shattered")
-                                    .withStyle(ChatFormatting.GOLD),
-                            true
-                    );
+                    player.sendOverlayMessage(Component.translatable("item.yourmod.pottery.shattered")
+                                    .withStyle(ChatFormatting.GOLD));
 
                     // アイテムを消費
                     stack.shrink(1);
@@ -88,16 +85,10 @@ public class FiredPotteryItem extends Item {
 
                     switch (shape) {
                         case "CUP":
-                            player.displayClientMessage(
-                                    Component.translatable("item.yourmod.pottery.use.cup"),
-                                    true
-                            );
+                            player.sendOverlayMessage(Component.translatable("item.yourmod.pottery.use.cup"));
                             break;
                         case "BOWL":
-                            player.displayClientMessage(
-                                    Component.translatable("item.yourmod.pottery.use.bowl"),
-                                    true
-                            );
+                            player.sendOverlayMessage(Component.translatable("item.yourmod.pottery.use.bowl"));
                             break;
                     }
                 }
@@ -121,9 +112,9 @@ public class FiredPotteryItem extends Item {
         int particleCount = (height + diameter) * 3;
 
         for (int i = 0; i < particleCount; i++) {
-            double xOffset = (level.random.nextDouble() - 0.5) * 1.5;
-            double yOffset = level.random.nextDouble() * 1.5;
-            double zOffset = (level.random.nextDouble() - 0.5) * 1.5;
+            double xOffset = (level.getRandom().nextDouble() - 0.5) * 1.5;
+            double yOffset = level.getRandom().nextDouble() * 1.5;
+            double zOffset = (level.getRandom().nextDouble() - 0.5) * 1.5;
 
             // 色付きパーティクル（dust）
             level.sendParticles(

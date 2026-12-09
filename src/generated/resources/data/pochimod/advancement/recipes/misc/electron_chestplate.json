@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:electron_chestplate"
+        "recipes": "pochimod:electron_chestplate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

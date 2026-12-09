@@ -2,14 +2,17 @@ package net.pochi.pochimod.geo.mc.mixin;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseChunk;
+import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
+import net.pochi.pochimod.geo.mc.GeoBiomes;
+import net.pochi.pochimod.geo.mc.GeoSurfaceBiomes;
+import java.util.Set;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,79 +32,39 @@ import net.pochi.pochimod.geo.world.GeoWorld;
 import net.pochi.pochimod.world.biome.ModBiomes;
 
 /**
- * Right before the surface rules of each chunk: cuts landforms to their exact shape, then places water.
+ * Right before the surface (material) rules of each chunk: cuts landforms to their exact shape, then places water.
  * After the surface rules: colours the rock of landforms. After the carvers: repairs beds and banks.
  *
- * VERIFY on 1.21.11: the 4-argument public buildSurface(WorldGenRegion, StructureManager, RandomState, ChunkAccess)
- * still exists (there is also a 7-argument overload; the descriptor below picks the 4-argument one).
+ * 26.3 does noise, surface and carvers in one step (buildTerrain); the hooks are on its private buildSurface and
+ * generateCarvers, which run in the same order as the old statuses. The biomes-first hook is in ChunkGeneratorMixin.
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
 
     @Inject(
-            method = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+            method = "buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
             at = @At("HEAD"),
             require = 1
     )
-    private void pochimod$placeRiverWater(WorldGenRegion region, StructureManager structures, RandomState random,
-                                          ChunkAccess chunk, CallbackInfo ci) {
+    private void pochimod$placeRiverWater(ChunkAccess chunk, NoiseChunk noiseChunk, RandomState random, BiomeManager biomes,
+                                          Set<Holder<Biome>> possibleBiomes, MaterialRule materialRule, CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
         if (world == null) return;
         GeoLandformPlacer.trim(chunk, world);
-        var registry = region.registryAccess().lookupOrThrow(Registries.BIOME);
-        if (!world.biomesFirst()) surfaceBiomes(registry, chunk, world);
+        var registry = GeoBiomes.registry();
+        if (registry == null) return;
+        if (!world.biomesFirst()) GeoSurfaceBiomes.apply(registry, chunk, world);
         registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));   // needs the caves' blocks
         GeoWaterPlacer.place(chunk, world);
     }
 
-    /**
-     * New worlds (landforms "biomes_first"): the biomes of landforms, reefs and the retired zhangjia biome are
-     * set as soon as the chunk has its biomes. The surface rules of a chunk also read the biomes of its
-     * neighbours; set only before each chunk's own surface, those were still the vanilla ones at chunk borders.
-     */
-    @Inject(method = "doCreateBiomes", at = @At("RETURN"), require = 1)
-    private void pochimod$biomesFirst(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk,
-                                      CallbackInfo ci) {
-        GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world == null || !world.biomesFirst()) return;
-        surfaceBiomes(structures.registryAccess().lookupOrThrow(Registries.BIOME), chunk, world);
-    }
-
-    /** The biomes that follow the terrain at the surface: landforms, reef seas, the retired zhangjia biome. */
-    private static void surfaceBiomes(HolderLookup.RegistryLookup<Biome> registry, ChunkAccess chunk, GeoWorld world) {
-        java.util.Map<String, Holder<Biome>> byModule = new java.util.HashMap<>();
-        registry.get(ModBiomes.WULINGYUAN).ifPresent(b -> byModule.put(GeoLandformPlacer.WULINGYUAN, b));
-        registry.get(ModBiomes.TOWER_KARST).ifPresent(b -> byModule.put(GeoLandformPlacer.TOWER_KARST, b));
-        registry.get(ModBiomes.TEPUI).ifPresent(b -> byModule.put(GeoLandformPlacer.TEPUI, b));
-        registry.get(ModBiomes.CAPPADOCIA).ifPresent(b -> byModule.put(GeoLandformPlacer.CAPPADOCIA, b));
-        registry.get(ModBiomes.BASALT_COAST).ifPresent(b -> byModule.put(GeoLandformPlacer.BASALT_COAST, b));
-        registry.get(ModBiomes.PAMUKKALE).ifPresent(b -> byModule.put(GeoLandformPlacer.PAMUKKALE, b));
-        registry.get(ModBiomes.SALT_FLAT).ifPresent(b -> byModule.put(GeoLandformPlacer.SALT_FLAT, b));
-        registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
-        registry.get(Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.MESA, b));
-        registry.get(Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.CANYON, b));
-        if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
-        if (world.reefSea()) {
-            var warm = registry.get(Biomes.WARM_OCEAN);
-            var luke = registry.get(Biomes.LUKEWARM_OCEAN);
-            var deep = registry.get(Biomes.DEEP_LUKEWARM_OCEAN);
-            if (warm.isPresent() && luke.isPresent() && deep.isPresent())
-                GeoReefPlacer.biomes(chunk, world, warm.get(), luke.get(), deep.get());
-        }
-        if (world.noZhangjia()) {
-            var old = registry.get(ModBiomes.ZHANGJAI_BIOME);
-            var jungle = registry.get(Biomes.JUNGLE);
-            if (old.isPresent() && jungle.isPresent()) GeoLandformPlacer.retire(chunk, old.get(), jungle.get());
-        }
-    }
-
     @Inject(
-            method = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+            method = "buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
             at = @At("RETURN"),
             require = 1
     )
-    private void pochimod$paintLandforms(WorldGenRegion region, StructureManager structures, RandomState random,
-                                         ChunkAccess chunk, CallbackInfo ci) {
+    private void pochimod$paintLandforms(ChunkAccess chunk, NoiseChunk noiseChunk, RandomState random, BiomeManager biomes,
+                                         Set<Holder<Biome>> possibleBiomes, MaterialRule materialRule, CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
         if (world == null) return;
         GeoLandformPlacer.paint(chunk, world);
@@ -110,12 +73,13 @@ public abstract class NoiseBasedChunkGeneratorMixin {
     }
 
     @Inject(
-            method = "applyCarvers(Lnet/minecraft/server/level/WorldGenRegion;JLnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+            method = "generateCarvers(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
             at = @At("RETURN"),
             require = 1
     )
-    private void pochimod$repairWater(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
-                                      StructureManager structures, ChunkAccess chunk, CallbackInfo ci) {
+    private void pochimod$repairWater(ChunkAccess chunk, Blender blender, NoiseChunk noiseChunk, RandomState random,
+                                      BiomeManager biomes, WorldGenRegion carverBiomeRegion, MaterialRule materialRule,
+                                      CallbackInfo ci) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
         if (world == null) return;
         GeoWaterPlacer.repair(chunk, world);

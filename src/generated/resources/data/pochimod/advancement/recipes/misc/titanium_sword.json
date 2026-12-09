@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:titanium_sword"
+        "recipes": "pochimod:titanium_sword"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

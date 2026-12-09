@@ -53,16 +53,16 @@ public class ModItems {
     //特殊アイテム
     public static final DeferredHolder<Item, Item> MINERAL_CHUNK = ITEMS.registerItem("mineral_chunk",
             MineralChunkItem::new,
-            new Item.Properties()
+            () -> new Item.Properties()
                             .stacksTo(64));
 
     public static final DeferredHolder<Item, Item> RIVER_BRUSH = ITEMS.registerItem("river_brush",
             RiverBrushItem::new,
-            new Item.Properties().durability(64)); // バニラブラシと同耐久
+            () -> new Item.Properties().durability(64)); // バニラブラシと同耐久
 
     public static final DeferredHolder<Item, Item> COMPOST = ITEMS.registerItem("compost",
             CompostItem::new,
-            new Item.Properties().stacksTo(64));
+            () -> new Item.Properties().stacksTo(64));
     public static final DeferredHolder<Item, Item> BAKED_ALUM = ITEMS.registerItem("baked_alum",
             Item::new);
 
@@ -152,13 +152,13 @@ public class ModItems {
     //呪文系
    public static final DeferredHolder<Item, Item> CROCODILE_JAW_CHAIN = ITEMS.registerItem("crocodile_jaw_chain",
             CrocodileJawChainItem::new,
-            new Item.Properties()
+            () -> new Item.Properties()
                             .stacksTo(1)
                             .rarity(Rarity.RARE));
 
     public static final DeferredHolder<Item, Item> LUNAR_CLAW_BLADE = ITEMS.registerItem("lunar_claw_blade",
             LunarClawBladeItem::new,
-            new Item.Properties()
+            () -> new Item.Properties()
                             .stacksTo(1)
                             .rarity(Rarity.RARE));
 
@@ -191,7 +191,7 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> MANTIS_GRAB = ITEMS.registerItem("mantis_grab",
             MantisGrab::new,
-            new Item.Properties().durability(125));
+            () -> new Item.Properties().durability(125));
 
     public static final DeferredHolder<Item, Item> PICKAXE_ROD = ITEMS.registerItem("pickaxe_rod",
             PickaxeRod::new);
@@ -201,15 +201,15 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> WOODEN_NET = ITEMS.registerItem("wooden_net",
             CaptureNet::new,
-            new Item.Properties().durability(10));
+            () -> new Item.Properties().durability(10));
 
     public static final DeferredHolder<Item, Item> IRON_NET = ITEMS.registerItem("iron_net",
             CaptureNet::new,
-            new Item.Properties().durability(20));
+            () -> new Item.Properties().durability(20));
 
     public static final DeferredHolder<Item, Item> DIAMOND_NET = ITEMS.registerItem("diamond_net",
             CaptureNet::new,
-            new Item.Properties().durability(30));
+            () -> new Item.Properties().durability(30));
 
     //防具
     public static final ArmorSet CHROMITE_ARMOR = ArmorSet.register("chromite", ModArmorMaterials.CHROMITE, () -> ModItems.CHROMITE_INGOT.get());
@@ -260,7 +260,7 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> COLA = ITEMS.registerItem("cola",
             props -> withNutrition(new BlockItem(ModBlocks.COLA_FRUIT.get(), props), data -> data.carbohydrate(20).vitamin(10)),
-            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
+            () -> new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> TOMATO = food("tomato", 2, 0.3f, data -> data.vitamin(30).carbohydrate(10).hydration(15)); // トマト
     public static final DeferredHolder<Item, Item> CORN = food("corn", 4, 0.5f, data -> data.carbohydrate(30).vitamin(15)); // コーン
@@ -279,11 +279,11 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> ALMOND = ITEMS.registerItem("almond",
             props -> withNutrition(new BlockItem(ModBlocks.ALMOND_FRUIT.get(), props), data -> data.lipid(30).protein(25).vitamin(20).mineral(15)),
-            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
+            () -> new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> DURIAN = ITEMS.registerItem("durian",
             props -> withNutrition(new BlockItem(ModBlocks.DURIAN_FRUIT.get(), props), data -> data.carbohydrate(25).lipid(10).vitamin(15)),
-            new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
+            () -> new Item.Properties().food(ModFoods.VEGETABLE1, ModFoods.FAST));
 
     public static final DeferredHolder<Item, Item> OLIVE = food("olive", 2, 0.5f, data -> data.lipid(35).vitamin(10).mineral(10)); // オリーブ: 良質な脂質
     public static final DeferredHolder<Item, Item> BLUE_BERRY = food("blue_berry", 2, 0.5f, data -> data.vitamin(35).carbohydrate(15)); // ブルーベリー: アントシアニン
@@ -426,43 +426,43 @@ public class ModItems {
     //飲み物バケツ
     public static final DeferredHolder<Item, Item> FILTERED_WATER_BUCKET = ITEMS.registerItem("filtered_water_bucket",
             props -> new BucketItem(ModFluids.SOURCE_CLEAN.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> WHISKEY_BUCKET = ITEMS.registerItem("whiskey_bucket",
             props -> new BucketItem(ModFluids.SOURCE_WHISKEY.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> MAPLE_BUCKET = ITEMS.registerItem("maple_bucket",
             props -> new BucketItem(ModFluids.SOURCE_MAPLE.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> SAKE_BUCKET = ITEMS.registerItem("sake_bucket",
             props -> new BucketItem(ModFluids.SOURCE_SAKE.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> WINE_BUCKET = ITEMS.registerItem("wine_bucket",
             props -> new BucketItem(ModFluids.SOURCE_WINE.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> WHITE_WINE_BUCKET = ITEMS.registerItem("white_wine_bucket",
             props -> new BucketItem(ModFluids.SOURCE_WHITE_WINE.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> J_MALT_BUCKET = ITEMS.registerItem("j_malt_bucket",
             props -> new SolidBucketItem(ModBlocks.JAPANESE_MALT_P.get(), SoundEvents.BUCKET_EMPTY_POWDER_SNOW, props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> RICE_BUCKET = ITEMS.registerItem("rice_bucket",
             props -> new SolidBucketItem(ModBlocks.BOILED_RICE_BLOCK.get(), SoundEvents.BUCKET_EMPTY_POWDER_SNOW, props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> MASH_BUCKET = ITEMS.registerItem("mash_bucket",
             props -> new BucketItem(ModFluids.SOURCE_MASH.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     public static final DeferredHolder<Item, Item> YEAST_BUCKET = ITEMS.registerItem("yeast_bucket",
             props -> new BucketItem(ModFluids.SOURCE_YEAST.get(), props),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
     //卵
     public static final DeferredHolder<Item, Item> SPARROW_SPAWN_EGG = ITEMS.registerItem("sparrow_spawn_egg",
@@ -648,12 +648,12 @@ public class ModItems {
     // バイタルチェックマシン
     public static final DeferredHolder<Item, Item> VITAL_CHECK = ITEMS.registerItem("vital_check",
             VitalCheckItem::new,
-            new Item.Properties().stacksTo(1)); // スタック不可
+            () -> new Item.Properties().stacksTo(1)); // スタック不可
 
     // 動物図鑑（オフハンドに持って望遠鏡で動物を見ると載る）
     public static final DeferredHolder<Item, Item> BESTIARY = ITEMS.registerItem("bestiary",
             net.pochi.pochimod.bestiary.BestiaryItem::new,
-            new Item.Properties().stacksTo(1));
+            () -> new Item.Properties().stacksTo(1));
 
     public static final DeferredHolder<Item, Item> FLAMINGO_FEATHER = ITEMS.registerSimpleItem("flamingo_feather");
 

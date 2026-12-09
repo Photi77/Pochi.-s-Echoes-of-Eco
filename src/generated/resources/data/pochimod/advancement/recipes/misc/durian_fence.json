@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:durian_fence"
+        "recipes": "pochimod:durian_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

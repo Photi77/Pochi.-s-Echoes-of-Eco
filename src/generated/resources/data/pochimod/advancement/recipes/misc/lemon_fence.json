@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:lemon_fence"
+        "recipes": "pochimod:lemon_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

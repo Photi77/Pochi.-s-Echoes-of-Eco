@@ -27,15 +27,15 @@ public class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MixerRecipe>> MIXER_SERIALIZER =
             SERIALIZERS.register("mixer", () -> MixerRecipe.Serializer.INSTANCE);
 
-    public static final DeferredHolder<RecipeSerializer<?>, QualityShapelessRecipe.Serializer> QUALITY_SHAPELESS =
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<QualityShapelessRecipe>> QUALITY_SHAPELESS =
             SERIALIZERS.register("quality_shapeless",
-                    QualityShapelessRecipe.Serializer::new);
+                    () -> QualityShapelessRecipe.SERIALIZER);
 
 
 
-    public static final DeferredHolder<RecipeSerializer<?>, MineralCraftingRecipe.Serializer> MINERAL_SHAPED =
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MineralCraftingRecipe>> MINERAL_SHAPED =
             SERIALIZERS.register("mineral_shaped",
-                    MineralCraftingRecipe.Serializer::new);
+                    () -> MineralCraftingRecipe.SERIALIZER);
 
 
 

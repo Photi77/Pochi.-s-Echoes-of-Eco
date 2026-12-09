@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:vanadium_alloy_hoe"
+        "recipes": "pochimod:vanadium_alloy_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

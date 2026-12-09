@@ -1,6 +1,6 @@
 package net.pochi.pochimod.nutrition;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -61,7 +61,7 @@ public class VitalCheckScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // 背景（暗くする・ぼかす）は 1.21.6 以降 Screen#renderWithTooltipAndSubtitles が
         // render の前に描く。ここで renderBackground を呼ぶとぼかしが二重になり、
         // "Can only blur once per frame" で落ちる。
@@ -83,7 +83,7 @@ public class VitalCheckScreen extends Screen {
         renderNutritionBars(guiGraphics);
 
         // ボタンなどのウィジェット
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         // ホバーテキスト（ツールチップ）
         renderTooltips(guiGraphics, mouseX, mouseY);
@@ -92,7 +92,7 @@ public class VitalCheckScreen extends Screen {
     /**
      * ウィンドウ背景を描画
      */
-    private void renderWindow(GuiGraphics guiGraphics) {
+    private void renderWindow(GuiGraphicsExtractor guiGraphics) {
         // 背景
         guiGraphics.fill(leftPos, topPos, leftPos + WINDOW_WIDTH, topPos + WINDOW_HEIGHT, BACKGROUND_COLOR);
 
@@ -106,25 +106,25 @@ public class VitalCheckScreen extends Screen {
     /**
      * タイトルを描画
      */
-    private void renderTitle(GuiGraphics guiGraphics) {
+    private void renderTitle(GuiGraphicsExtractor guiGraphics) {
         Component title = Component.translatable("gui.pochimod.vital_check.title");
         int titleWidth = this.font.width(title);
         int titleX = leftPos + (WINDOW_WIDTH - titleWidth) / 2;
         int titleY = topPos + 15;
 
-        guiGraphics.drawString(this.font, title, titleX, titleY, TEXT_COLOR, true);
+        guiGraphics.text(this.font, title, titleX, titleY, TEXT_COLOR, true);
     }
 
     /**
      * 水分ゲージを描画
      */
-    private void renderHydrationBar(GuiGraphics guiGraphics) {
+    private void renderHydrationBar(GuiGraphicsExtractor guiGraphics) {
         int barX = leftPos + (WINDOW_WIDTH - BAR_WIDTH) / 2;
         int barY = topPos + BAR_START_Y;
 
         // ラベル
         Component label = Component.translatable("gui.pochimod.vital_check.hydration");
-        guiGraphics.drawString(this.font, label, barX, barY - 12, TEXT_COLOR, false);
+        guiGraphics.text(this.font, label, barX, barY - 12, TEXT_COLOR, false);
 
         // バー背景
         guiGraphics.fill(barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_BACKGROUND_COLOR);
@@ -139,13 +139,13 @@ public class VitalCheckScreen extends Screen {
         int textWidth = this.font.width(valueText);
         int textX = barX + (BAR_WIDTH - textWidth) / 2;
         int textY = barY + (BAR_HEIGHT - 8) / 2;
-        guiGraphics.drawString(this.font, valueText, textX, textY, TEXT_COLOR, true);
+        guiGraphics.text(this.font, valueText, textX, textY, TEXT_COLOR, true);
     }
 
     /**
      * 栄養素バーを描画
      */
-    private void renderNutritionBars(GuiGraphics guiGraphics) {
+    private void renderNutritionBars(GuiGraphicsExtractor guiGraphics) {
         int barX = leftPos + (WINDOW_WIDTH - BAR_WIDTH) / 2;
         int startY = topPos + BAR_START_Y + BAR_SPACING;
 
@@ -161,10 +161,10 @@ public class VitalCheckScreen extends Screen {
     /**
      * 個別の栄養素バーを描画
      */
-    private void renderNutritionBar(GuiGraphics guiGraphics, NutritionType type, int x, int y) {
+    private void renderNutritionBar(GuiGraphicsExtractor guiGraphics, NutritionType type, int x, int y) {
         // ラベル（栄養素名）
         Component label = type.getDisplayName();
-        guiGraphics.drawString(this.font, label, x, y - 12, TEXT_COLOR, false);
+        guiGraphics.text(this.font, label, x, y - 12, TEXT_COLOR, false);
 
         // バー背景
         guiGraphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, BAR_BACKGROUND_COLOR);
@@ -180,13 +180,13 @@ public class VitalCheckScreen extends Screen {
         int textWidth = this.font.width(valueText);
         int textX = x + (BAR_WIDTH - textWidth) / 2;
         int textY = y + (BAR_HEIGHT - 8) / 2;
-        guiGraphics.drawString(this.font, valueText, textX, textY, TEXT_COLOR, true);
+        guiGraphics.text(this.font, valueText, textX, textY, TEXT_COLOR, true);
     }
 
     /**
      * ホバー時のツールチップを描画
      */
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         int barX = leftPos + (WINDOW_WIDTH - BAR_WIDTH) / 2;
 
         // 水分ゲージのツールチップ

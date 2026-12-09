@@ -19,6 +19,6 @@ public final class VitalCheckClient {
     public static void openScreen(Player player) {
         PlayerVitalData vitalData = player.getData(ModAttachments.PLAYER_VITAL);
         NutritionDebug.log("[GUI 3/5] VitalCheckScreen を開く: {}", vitalData);
-        Minecraft.getInstance().setScreen(new VitalCheckScreen(vitalData));
+        Minecraft.getInstance().gui.setScreen(new VitalCheckScreen(vitalData));
     }
 }

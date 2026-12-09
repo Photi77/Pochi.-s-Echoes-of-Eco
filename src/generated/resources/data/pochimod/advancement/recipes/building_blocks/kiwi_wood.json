@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_wood"
+        "recipes": "pochimod:kiwi_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

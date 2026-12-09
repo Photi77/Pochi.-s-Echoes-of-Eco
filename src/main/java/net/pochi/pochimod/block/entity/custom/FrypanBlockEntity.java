@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.HolderLookup;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
 import net.pochi.pochimod.block.entity.ModBlockEntities;
 import net.pochi.pochimod.recipe.FrypanRecipe;
 import net.pochi.pochimod.recipe.SimpleContainerRecipeInput;
@@ -76,7 +76,7 @@ public class FrypanBlockEntity extends BlockEntity implements MenuProvider {
         return new FrypanMenu(pContainerId, pInventory, this, this.data);
     }
 
-    public IItemHandler getItemHandler() {
+    public ItemStackHandler getItemHandler() {
         return itemHandler;
     }
 

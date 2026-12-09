@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:green_carry"
+        "recipes": "pochimod:green_carry"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

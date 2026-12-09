@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:electron_shovel"
+        "recipes": "pochimod:electron_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,8 @@
 package net.pochi.pochimod.datagen;
+import net.minecraft.core.registries.MultiRegistryBootstrap;
+import net.minecraft.world.item.DyeColor;
 
-import net.minecraft.advancements.criterion.ItemPredicate;
+
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -18,10 +20,19 @@ import net.pochi.pochimod.item.ModItems;
 import net.pochi.pochimod.item.ToolSet;
 
 import java.util.List;
+import java.util.Set;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.Recipe;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, net.minecraft.data.recipes.RecipeOutput output) {
-        super(registries, output);
+    // 26.3 からレシピと進捗はデータパックレジストリ。RecipeProvider は両方の BootstrapContext を受け取る
+    public ModRecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput, PochiMod.MOD_ID);
     }
 
     @Override
@@ -33,11 +44,11 @@ public class ModRecipeProvider extends RecipeProvider {
         ArmorSet.all().forEach(this::armorRecipes);
 
         //食事
-        simpleCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600, ModItems.CORN.get(), ModItems.BAKED_CORN.get(), 0.35F);
-        simpleCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600, ModItems.EGGPLANT.get(), ModItems.FRIED_EGGPLANT.get(), 0.35F);
-        simpleCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600, ModItems.ALMOND.get(), ModItems.FRIED_ALMOND.get(), 0.35F);
-        simpleCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600, ModItems.LOTUS_ROOT.get(), ModItems.FRIED_LOTUS_ROOT.get(), 0.35F);
-        simpleCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600, ModItems.ROW_COFFEE_BEANS.get(), ModItems.COFFEE_BEANS.get(), 0.35F);
+        simpleCookingRecipe("campfire_cooking", CampfireCookingRecipe::new, 600, ModItems.CORN.get(), ModItems.BAKED_CORN.get(), 0.35F);
+        simpleCookingRecipe("campfire_cooking", CampfireCookingRecipe::new, 600, ModItems.EGGPLANT.get(), ModItems.FRIED_EGGPLANT.get(), 0.35F);
+        simpleCookingRecipe("campfire_cooking", CampfireCookingRecipe::new, 600, ModItems.ALMOND.get(), ModItems.FRIED_ALMOND.get(), 0.35F);
+        simpleCookingRecipe("campfire_cooking", CampfireCookingRecipe::new, 600, ModItems.LOTUS_ROOT.get(), ModItems.FRIED_LOTUS_ROOT.get(), 0.35F);
+        simpleCookingRecipe("campfire_cooking", CampfireCookingRecipe::new, 600, ModItems.ROW_COFFEE_BEANS.get(), ModItems.COFFEE_BEANS.get(), 0.35F);
 
         ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModItems.ASPARAGUS_BACON.get(),3)
                 .requires(Items.COOKED_PORKCHOP,3)
@@ -161,22 +172,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer);
 
         //鉱石かまど
-        oreSmelting(List.of(ModItems.ROW_CHROMITE.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_CHROMITE.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.CHROMITE_INGOT.get(), 0.7f, 200, "chromite");
 
-        oreSmelting(List.of(ModItems.ROW_ALUNITE.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_ALUNITE.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.BAKED_ALUM.get(), 0.7f, 200, "alunite");
 
-        oreSmelting(List.of(ModItems.ROW_BAUXITE.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_BAUXITE.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.ALUMINIUM_INGOT.get(), 0.7f, 200, "bauxite");
 
-        oreSmelting(List.of(ModItems.ROW_TITANIUM.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_TITANIUM.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.TITANIUM_INGOT.get(), 0.7f, 200, "titanium");
 
-        oreSmelting(List.of(ModItems.ROW_MAGUNESIUM.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_MAGUNESIUM.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.MAGUNESIUM_INGOT.get(), 0.7f, 200, "magunesium");
 
-        oreSmelting(List.of(ModItems.ROW_VANADIUM.get()), RecipeCategory.MISC,
+        oreSmelting(List.of(ModItems.ROW_VANADIUM.get()), RecipeCategory.MISC, CookingBookCategory.MISC,
                 ModItems.VANADIUM_INGOT.get(), 0.7f, 200, "vanadium");
 
         //鉱石ブロック
@@ -493,7 +504,7 @@ public class ModRecipeProvider extends RecipeProvider {
        //        .save(consumer);
 
         ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLY_BOAT.get())
-                .define('B', Blocks.WHITE_WOOL)
+                .define('B', Blocks.WOOL.pick(DyeColor.WHITE))
                 .define('E', Blocks.CAMPFIRE)
                 .define('D', Items.OAK_BOAT)
                 .pattern("B")
@@ -503,7 +514,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer);
 
         ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, ModItems.FLY_CHEST_BOAT.get())
-                .define('B', Blocks.WHITE_WOOL)
+                .define('B', Blocks.WOOL.pick(DyeColor.WHITE))
                 .define('E', Blocks.CAMPFIRE)
                 .define('D', Items.OAK_CHEST_BOAT)
                 .pattern("B")
@@ -556,20 +567,18 @@ public class ModRecipeProvider extends RecipeProvider {
         return builder.unlockedBy(getHasName(material), has(material));
     }
 
-    /** データ生成での実行用 */
-    public static class Runner extends RecipeProvider.Runner {
-        public Runner(net.minecraft.data.PackOutput output, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
+    /** データ生成での実行用（26.3 から RecipeProvider.Runner の代わりに MultiRegistryBootstrap） */
+    public static MultiRegistryBootstrap create() {
+        return new MultiRegistryBootstrap() {
+            @Override
+            public Set<ResourceKey<? extends Registry<?>>> requestedRegistries() {
+                return Set.of(Registries.RECIPE, Registries.ADVANCEMENT);
+            }
 
-        @Override
-        protected RecipeProvider createRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
-            return new ModRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "PochiMod Recipes";
-        }
+            @Override
+            public void run(MultiRegistryBootstrap.BootstrapGetter registries) {
+                new ModRecipeProvider(registries.get(Registries.RECIPE), registries.get(Registries.ADVANCEMENT)).buildRecipes();
+            }
+        };
     }
 }

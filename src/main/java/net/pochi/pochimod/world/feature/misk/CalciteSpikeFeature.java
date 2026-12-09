@@ -1,6 +1,9 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -8,15 +11,25 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class CalciteSpikeFeature extends Feature<NoneFeatureConfiguration> {
-    public CalciteSpikeFeature(Codec<NoneFeatureConfiguration> p_66003_) {
-        super(p_66003_);
+public class CalciteSpikeFeature implements Feature {
+    public static final CalciteSpikeFeature INSTANCE = new CalciteSpikeFeature();
+    public static final MapCodec<CalciteSpikeFeature> CODEC = MapCodec.unit(INSTANCE);
+
+    public CalciteSpikeFeature() {
     }
 
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> p_159882_) {
+    @Override
+    public MapCodec<CalciteSpikeFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<Void>(level, chunkGenerator, random, origin, null));
+    }
+
+    public boolean place(PlaceContext<Void> p_159882_) {
         BlockPos blockpos = p_159882_.origin();
         RandomSource randomsource = p_159882_.random();
 
@@ -43,13 +56,13 @@ public class CalciteSpikeFeature extends Feature<NoneFeatureConfiguration> {
                         float f2 = (float)Mth.abs(j1) - 0.25F;
                         if ((i1 == 0 && j1 == 0 || !(f1 * f1 + f2 * f2 > f * f)) && (i1 != -l && i1 != l && j1 != -l && j1 != l || !(randomsource.nextFloat() > 0.75F))) {
                             BlockState blockstate = worldgenlevel.getBlockState(blockpos.offset(i1, k, j1));
-                            if (blockstate.isAir() || isDirt(blockstate) || blockstate.is(Blocks.CALCITE)) {
+                            if (blockstate.isAir() || isDirtBlock(blockstate) || blockstate.is(Blocks.CALCITE)) {
                                 this.setBlock(worldgenlevel, blockpos.offset(i1, k, j1), Blocks.CALCITE.defaultBlockState());
                             }
 
                             if (k != 0 && l > 1) {
                                 blockstate = worldgenlevel.getBlockState(blockpos.offset(i1, -k, j1));
-                                if (blockstate.isAir() || isDirt(blockstate) || blockstate.is(Blocks.CALCITE)) {
+                                if (blockstate.isAir() || isDirtBlock(blockstate) || blockstate.is(Blocks.CALCITE)) {
                                     this.setBlock(worldgenlevel, blockpos.offset(i1, -k, j1), Blocks.CALCITE.defaultBlockState());
                                 }
                             }
@@ -87,5 +100,9 @@ public class CalciteSpikeFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
             return true;
+    }
+
+    private static boolean isDirtBlock(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.DIRT);
     }
 }

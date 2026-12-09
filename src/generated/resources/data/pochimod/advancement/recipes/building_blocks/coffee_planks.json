@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coffee_planks"
+        "recipes": "pochimod:coffee_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

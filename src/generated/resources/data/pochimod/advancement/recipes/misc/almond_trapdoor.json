@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:almond_trapdoor"
+        "recipes": "pochimod:almond_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

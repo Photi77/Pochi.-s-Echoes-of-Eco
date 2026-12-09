@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:alunite_shovel"
+        "recipes": "pochimod:alunite_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

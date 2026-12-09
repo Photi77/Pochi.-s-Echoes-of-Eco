@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cabernet_sauvignon_slab"
+        "recipes": "pochimod:cabernet_sauvignon_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

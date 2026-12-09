@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:cabernet_sauvignon_planks",
     "E": "minecraft:stick"

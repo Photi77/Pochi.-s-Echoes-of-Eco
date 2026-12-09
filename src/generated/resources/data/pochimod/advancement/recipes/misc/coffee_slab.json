@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coffee_slab"
+        "recipes": "pochimod:coffee_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

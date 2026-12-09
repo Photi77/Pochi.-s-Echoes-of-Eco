@@ -1,0 +1,5 @@
+{
+  "type": "pochimod:geo_climate",
+  "field": "vegetation",
+  "vanilla": "minecraft:overworld/vegetation"
+}

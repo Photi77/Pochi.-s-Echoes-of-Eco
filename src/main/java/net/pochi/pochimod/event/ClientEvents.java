@@ -19,7 +19,7 @@ import net.pochi.pochimod.networking.packet.RhinoChargePacket;
 import net.pochi.pochimod.nutrition.VitalHudOverlay;
 import net.pochi.pochimod.screen.*;
 import net.pochi.pochimod.util.KeyBinding;
-import org.lwjgl.glfw.GLFW;
+
 
 public class ClientEvents {
     @EventBusSubscriber(modid = PochiMod.MOD_ID, value = Dist.CLIENT)
@@ -41,13 +41,7 @@ public class ClientEvents {
 
             if (player.getVehicle() instanceof Rhino rhino) {
                 // Ctrl繧ｭ繝ｼ縺ｮ迥ｶ諷九ｒ蜿門ｾ・
-                boolean controlPressed = InputConstants.isKeyDown(
-                        mc.getWindow(),
-                        GLFW.GLFW_KEY_LEFT_CONTROL
-                ) || InputConstants.isKeyDown(
-                        mc.getWindow(),
-                        GLFW.GLFW_KEY_RIGHT_CONTROL
-                );
+                boolean controlPressed = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
 
                 // Ctrl繧ｭ繝ｼ縺梧款縺輔ｌ縺溽椪髢薙ｒ讀懃衍
                 if (controlPressed && !wasControlPressed) {
@@ -153,11 +147,9 @@ public class ClientEvents {
          * 花の咲く木（cherry, peach, plum, almond）と maple は色付きのテクスチャなので入れない。
          */
         @SubscribeEvent
-        public static void registerBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
-            event.register(
-                (state, level, pos, tintIndex) -> level != null && pos != null
-                    ? net.minecraft.client.renderer.BiomeColors.getAverageFoliageColor(level, pos)
-                    : -12012264,
+        public static void registerBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
+            // 26.1 から BlockTintSource。foliage() はバニラのオークの葉と同じ（世界ではバイオームの葉の色、手持ちは -12012264）
+            event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.foliage()),
                 net.pochi.pochimod.block.ModBlocks.BANANA.leaves().get(),
                 net.pochi.pochimod.block.ModBlocks.CABERNET_SAUVIGNON.leaves().get(),
                 net.pochi.pochimod.block.ModBlocks.CINNAMON.leaves().get(),

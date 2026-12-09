@@ -3,8 +3,8 @@ package net.pochi.pochimod.item.client;
 import net.minecraft.resources.Identifier;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.item.custom.armor.PerissoArmor;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class PerissoArmorModel extends GeoModel<PerissoArmor> {
     @Override

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:electron_boots"
+        "recipes": "pochimod:electron_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:almond_fence"
+        "recipes": "pochimod:almond_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

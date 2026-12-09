@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -92,17 +93,17 @@ public class Rhino extends Animal implements PlayerRideable {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.COW_AMBIENT; // サイ用の音に置き換え推奨
+        return VanillaSounds.COW_AMBIENT; // サイ用の音に置き換え推奨
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.COW_HURT;
+        return VanillaSounds.COW_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.COW_DEATH;
+        return VanillaSounds.COW_DEATH;
     }
 
     @Override

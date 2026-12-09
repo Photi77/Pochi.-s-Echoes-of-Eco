@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:pizza_bread"
+        "recipes": "pochimod:pizza_bread"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

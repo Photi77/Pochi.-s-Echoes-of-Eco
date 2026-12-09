@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:vanadium_sword"
+        "recipes": "pochimod:vanadium_sword"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

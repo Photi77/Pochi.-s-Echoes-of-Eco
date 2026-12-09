@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:tonbokiri"
+        "recipes": "pochimod:tonbokiri"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

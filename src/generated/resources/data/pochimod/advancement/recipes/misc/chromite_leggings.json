@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:chromite_leggings"
+        "recipes": "pochimod:chromite_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

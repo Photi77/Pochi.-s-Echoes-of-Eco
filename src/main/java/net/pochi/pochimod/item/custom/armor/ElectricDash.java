@@ -15,7 +15,7 @@ final class ElectricDash {
         ServerLevel level = player.level();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(), player.getZ(), 20, 0, 0, 0, 0.5);
 
-        player.hurtMarked = true;
+        player.syncVelocity = true;
         player.setDeltaMovement(player.getLookAngle());
 
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(10))) {

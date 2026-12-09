@@ -9,7 +9,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
@@ -46,10 +47,10 @@ public class YakusugiTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedReader level,
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level,
                                                             BiConsumer<BlockPos, BlockState> blockSetter,
                                                             RandomSource random, int height,
-                                                            BlockPos startPos, TreeConfiguration config) {
+                                                            BlockPos startPos, TreeFeature config) {
         List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
         int driftX = 0;
         int driftZ = 0;

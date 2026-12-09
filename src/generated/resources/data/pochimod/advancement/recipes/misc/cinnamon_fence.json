@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cinnamon_fence"
+        "recipes": "pochimod:cinnamon_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
