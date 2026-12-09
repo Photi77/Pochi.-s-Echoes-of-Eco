@@ -31,7 +31,7 @@ public final class Landforms {
         List<ShapeModule> out = new java.util.ArrayList<>();
         // the fault first: it reads the plain ground again, and would wipe out what came before it
         if (config.landforms().getOrDefault(Fault.ID, Frequency.NONE) != Frequency.NONE) out.add(new Fault(new GeoMap(seeded), config.fault()));
-        // fold mountains and intermontane basins (before the volcanoes that stand on the ranges; trial: not in the defaults, docs/landforms/fold.md, basin.md)
+        // fold mountains (chosen on the creation screen) and intermontane basins, before the volcanoes that stand on the ranges
         if (config.landforms().getOrDefault(FoldBelt.ID, Frequency.NONE) != Frequency.NONE) out.add(new FoldBelt(new GeoMap(seeded)));
         Frequency bs = config.landforms().getOrDefault(Basin.ID, Frequency.NONE);
         if (bs != Frequency.NONE) out.add(new Basin(new GeoMap(seeded), bs.chance));

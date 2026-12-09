@@ -24,6 +24,7 @@ import pochimod.geo.shape.Canyon;
 import pochimod.geo.shape.Ria;
 import pochimod.geo.shape.Shield;
 import pochimod.geo.shape.SeaCliff;
+import pochimod.geo.shape.Basin;
 import pochimod.geo.landform.Site;
 import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.Yellowstone;
@@ -361,6 +362,15 @@ public final class GeoWorld {
         for (ShapeModule m : shapes)
             if (m instanceof Shield sh)
                 for (Shield.Volcano v : sh.volcanoes(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{v.x() * k, v.z() * k, v.radius() * k});
+        return found;
+    }
+
+    /** Intermontane basins whose centre lies in the area: {x, z, half length} each. */
+    public List<double[]> basins(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof Basin b)
+                for (Basin.Site s : b.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, s.a() * k});
         return found;
     }
 
