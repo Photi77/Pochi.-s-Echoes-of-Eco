@@ -79,6 +79,7 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         registry.get(ModBiomes.SALT_FLAT).ifPresent(b -> byModule.put(GeoLandformPlacer.SALT_FLAT, b));
         registry.get(ModBiomes.RAINBOW_FOREST).ifPresent(b -> byModule.put(GeoLandformPlacer.RAINBOW_FOREST, b));
         registry.get(Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.MESA, b));
+        registry.get(Biomes.BADLANDS).ifPresent(b -> byModule.put(GeoLandformPlacer.CANYON, b));
         if (!byModule.isEmpty()) GeoLandformPlacer.biomes(chunk, world, byModule);
         if (world.reefSea()) {
             var warm = registry.get(Biomes.WARM_OCEAN);

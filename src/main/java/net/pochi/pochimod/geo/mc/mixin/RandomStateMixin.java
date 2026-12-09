@@ -42,13 +42,13 @@ public abstract class RandomStateMixin implements GeoRandomStateAccess {
             @Override
             public DensityFunction apply(DensityFunction function) {
                 if (function instanceof GeoFieldFunction.Marker marker) {
-                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current());
+                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current(), top(settings));
                     RandomStateMixin.this.pochimod$geoWorld = world;
                     return new GeoFieldFunction.Bound(world, marker.field());
                 }
                 if (function instanceof GeoClimateFunction.Marker marker) {
                     // the vanilla part is already wired (Marker.mapAll); other worlds keep it alone
-                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current());
+                    GeoWorld world = GeoWorld.of(seed, GeoConfigStore.current(), top(settings));
                     return world.climateBiomes() ? new GeoClimateFunction.Bound(world, marker.field(), marker.vanilla()) : marker.vanilla();
                 }
                 return visitor.apply(function);
@@ -60,6 +60,12 @@ public abstract class RandomStateMixin implements GeoRandomStateAccess {
             }
         };
         return router.mapAll(wrapped);
+    }
+
+    /** The top of the world these noise settings make: the size of the world (GeoWorld's scale). */
+    @Unique
+    private static int top(NoiseGeneratorSettings settings) {
+        return settings.noiseSettings().minY() + settings.noiseSettings().height();
     }
 
     @Override

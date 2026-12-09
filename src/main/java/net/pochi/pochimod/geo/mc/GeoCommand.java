@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
  *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
- *                     yellowstone, horst_graben: the middle of a rift valley), like /locate
+ *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria: the mouth, shield_volcano), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
@@ -57,6 +57,9 @@ public final class GeoCommand {
     private static final double[] SEARCH_SALT = {2000, 4000, 8000, 16000};
     private static final double[] SEARCH_RIFT = {4000, 8000, 16000, 32000};
     private static final String RIFT = "horst_graben";
+    private static final String CANYON = "canyon";
+    private static final String RIA = "ria";
+    private static final String SHIELD = "shield_volcano";
     /** One search for salt flats at a time, beside the server thread. */
     private static final ExecutorService SLOW = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "PochiMod /geo locate");
@@ -107,6 +110,9 @@ public final class GeoCommand {
         if (w.hasReefs()) ids.add("atoll");
         if (w.hasSprings()) ids.add("yellowstone");
         if (w.hasHorstGraben()) ids.add(RIFT);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Canyon)) ids.add(CANYON);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Ria)) ids.add(RIA);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Shield)) ids.add(SHIELD);
         return ids;
     }
 
@@ -131,8 +137,11 @@ public final class GeoCommand {
             }
             case "yellowstone" -> out.addAll(w.yellowstones(minX, minZ, maxX, maxZ));
             case RIFT -> out.addAll(w.riftValleys(minX, minZ, maxX, maxZ));
+            case CANYON -> out.addAll(w.canyons(minX, minZ, maxX, maxZ));
+            case RIA -> out.addAll(w.rias(minX, minZ, maxX, maxZ));
+            case SHIELD -> out.addAll(w.shields(minX, minZ, maxX, maxZ));
             default -> {
-                for (Site s : w.landforms().sites(id, minX, minZ, maxX, maxZ)) out.add(new double[]{s.x(), s.z(), s.radius()});
+                out.addAll(w.sites(id, minX, minZ, maxX, maxZ));
             }
         }
         return out;
@@ -159,7 +168,7 @@ public final class GeoCommand {
 
         RiverSettings rs = w.network().settings();
         int cell = rs.cellSize();
-        double km2 = w.network().area(Math.floorDiv(x, cell), Math.floorDiv(z, cell)) * cell * cell / 1e6;
+        double km2 = w.drainageKm2(x + 0.5, z + 0.5);
         String water = switch (t.kind()) {
             case LAND -> t.salt() ? "塩原" : "陸";
             case RIVER -> f("川（幅 %.1f、水面 %.1f）", t.width(), t.waterY());
@@ -169,12 +178,14 @@ public final class GeoCommand {
         lines.add(line("川", water + f("、地面 %.1f（削る前 %.1f）、集水面積 %.3f km²", t.terrainY(), t.baseY(), km2)
                 + (t.kind() == TerrainColumn.Kind.LAND && t.bank() < TerrainColumn.MAX_BANK ? f("、川・湖まで約 %.0f", t.bank()) : "")));
 
-        String site = w.landforms().siteAt(x + 0.5, z + 0.5);
+        String site = w.siteAt(x + 0.5, z + 0.5);
         LandformColumn lf = c.landform();
         if (site == null) lines.add(line("ランドフォーム", "なし"));
         else {
-            Site st = w.landforms().siteOf(site, x + 0.5, z + 0.5);
-            String where = st == null ? "" : f("（中心 %.0f, %.0f、半径 %.0f、中心から %.0f）", st.x(), st.z(), st.radius(), st.distance(x + 0.5, z + 0.5));
+            Site st = w.siteOf(site, x + 0.5, z + 0.5);
+            double k = w.scale();
+            String where = st == null ? "" : f("（中心 %.0f, %.0f、半径 %.0f、中心から %.0f）", st.x() * k, st.z() * k, st.radius() * k,
+                    st.distance(w.model(x + 0.5), w.model(z + 0.5)) * k);
             lines.add(line("ランドフォーム", site + where + (lf == null ? "、この列は地面のまま" : f("、高さ %.1f", lf.exact()))));
         }
         Stratovolcano.Cone v = w.volcano(x + 0.5, z + 0.5);
@@ -186,12 +197,10 @@ public final class GeoCommand {
             lines.add(line("サンゴ礁", reef == Hotspot.REEF ? "礁" : reef == Hotspot.LAGOON ? "礁湖" : "州島（モツ）"));
         if (w.crystalCave(x + 0.5, z + 0.5) != null) lines.add(line("地下", "水晶洞窟の範囲"));
 
-        ClimateField cl = w.climate();
+        double[] cl = w.climateAt(x + 0.5, z + 0.5);
         if (cl == null) lines.add(line("気候", "このワールドには気候の場がない"));
         else {
-            double[] wind = cl.wind(x + 0.5, z + 0.5);
-            lines.add(line("気候", f("乾燥 %.2f、暖かさ %.2f、風の向き（%+.2f, %+.2f）", cl.aridity(x + 0.5, z + 0.5),
-                    cl.warmth(x + 0.5, z + 0.5), wind[0], wind[1])
+            lines.add(line("気候", f("乾燥 %.2f、暖かさ %.2f、風の向き（%+.2f, %+.2f）", cl[0], cl[1], cl[2], cl[3])
                     + (w.climateBiomes() ? "、バイオームはこの気候で選ぶ" : "")));
         }
         for (Component l : lines) ctx.getSource().sendSuccess(() -> l, false);

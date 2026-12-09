@@ -10,6 +10,7 @@ import net.pochi.pochimod.geo.landform.MesaSettings;
 import net.pochi.pochimod.geo.landform.InselbergSettings;
 import net.pochi.pochimod.geo.shape.DolineSettings;
 import net.pochi.pochimod.geo.shape.HorstGrabenSettings;
+import net.pochi.pochimod.geo.shape.CanyonSettings;
 import net.pochi.pochimod.geo.landform.RainbowForestSettings;
 import net.pochi.pochimod.geo.landform.TepuiSettings;
 import net.pochi.pochimod.geo.landform.TowerKarstSettings;
@@ -62,6 +63,7 @@ import java.util.function.Function;
  * @param inselberg size of the inselbergs (Uluru, Kata Tjuta)
  * @param doline    the dolines (sinkholes) of karst plateaus
  * @param horstGraben the fault blocks of continental rifts
+ * @param canyon    canyons cut through raised dry plateaus (Grand Canyon)
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
  *                  by a later version do not appear in the middle of an existing world. One entry is not a
  *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
@@ -76,7 +78,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         HotspotSettings hotspot, TrenchSettings trench, FaultSettings fault,
                         PlateAgeSettings plateAge, CratonSettings craton, YellowstoneSettings yellowstone,
                         MesaSettings mesa, InselbergSettings inselberg, DolineSettings doline,
-                        HorstGrabenSettings horstGraben,
+                        HorstGrabenSettings horstGraben, CanyonSettings canyon,
                         SortedMap<String, Frequency> landforms) {
 
     public GeoConfig {
@@ -178,6 +180,10 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
 
     private static Param horstGraben(String name, double min, double max, Function<HorstGrabenSettings, Number> get) {
         return new Param("horst_graben." + name, min, max, c -> get.apply(c.horstGraben).doubleValue());
+    }
+
+    private static Param canyon(String name, double min, double max, Function<CanyonSettings, Number> get) {
+        return new Param("canyon." + name, min, max, c -> get.apply(c.canyon).doubleValue());
     }
 
     private static Param pamukkale(String name, double min, double max, Function<PamukkaleSettings, Number> get) {
@@ -307,7 +313,11 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             horstGraben("width", 80, 400, HorstGrabenSettings::width),
             horstGraben("height", 0, 120, HorstGrabenSettings::height),
             horstGraben("depth", 0, 60, HorstGrabenSettings::depth),
-            horstGraben("uplift", 0, 80, HorstGrabenSettings::uplift));
+            horstGraben("uplift", 0, 80, HorstGrabenSettings::uplift),
+            canyon("radius", 1200, 5000, CanyonSettings::radius),
+            canyon("height", 40, 250, CanyonSettings::height),
+            canyon("width", 200, 1200, CanyonSettings::width),
+            canyon("aridity", 0.3, 0.95, CanyonSettings::aridity));
 
     /** See landforms. */
     public static final String NO_ZHANGJIA = "no_zhangjia";
@@ -357,7 +367,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 PamukkaleSettings.defaults(), ClimateSettings.defaults(), RainbowForestSettings.defaults(),
                 CrystalCaveSettings.defaults(), HotspotSettings.defaults(), TrenchSettings.defaults(), FaultSettings.defaults(),
                 PlateAgeSettings.defaults(), CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(),
+                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(), CanyonSettings.defaults(),
                 new TreeMap<>(Map.ofEntries(Map.entry("wulingyuan", Frequency.NORMAL), Map.entry("stratovolcano", Frequency.NORMAL),
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
@@ -380,7 +390,9 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("horst_graben", Frequency.NORMAL),
                         Map.entry(net.pochi.pochimod.geo.landform.TowerKarst.PADDIES, Frequency.NORMAL),
                         Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL),
-                        Map.entry(net.pochi.pochimod.geo.shape.HorstGraben.LAKES, Frequency.NORMAL))));
+                        Map.entry(net.pochi.pochimod.geo.shape.HorstGraben.LAKES, Frequency.NORMAL),
+                        Map.entry("canyon", Frequency.NORMAL), Map.entry("ria", Frequency.NORMAL),
+                        Map.entry("shield_volcano", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */
@@ -395,7 +407,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                 RainbowForestSettings.defaults(), CrystalCaveSettings.defaults(), HotspotSettings.defaults(),
                 TrenchSettings.defaults(), FaultSettings.defaults(), PlateAgeSettings.defaults(),
                 CratonSettings.defaults(), YellowstoneSettings.defaults(), MesaSettings.defaults(),
-                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(), new TreeMap<>());
+                InselbergSettings.defaults(), DolineSettings.defaults(), HorstGrabenSettings.defaults(), CanyonSettings.defaults(), new TreeMap<>());
     }
 
     public Map<String, Double> values() {
@@ -462,6 +474,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         v.get("doline.depth"), v.get("doline.collapse")),
                 new HorstGrabenSettings(v.get("horst_graben.width"), v.get("horst_graben.height"), v.get("horst_graben.depth"),
                         v.get("horst_graben.uplift")),
+                new CanyonSettings(v.get("canyon.radius"), v.get("canyon.height"), v.get("canyon.width"), v.get("canyon.aridity")),
                 new TreeMap<>(landforms));
     }
 

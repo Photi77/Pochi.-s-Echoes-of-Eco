@@ -16,6 +16,7 @@ import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
 import net.pochi.pochimod.geo.config.GeoPresets;
 import net.pochi.pochimod.geo.mc.GeoConfigStore;
+import net.pochi.pochimod.geo.mc.GeoWorldSize;
 import net.pochi.pochimod.geo.world.GeoPreview;
 
 import java.util.HashMap;
@@ -50,6 +51,7 @@ public class GeoSettingsScreen extends Screen {
     private final Map<String, Frequency> landforms = new HashMap<>();
     private int preset;                                        // index in PRESETS, -1 once a slider moved
     private int page;                                          // 0 numbers, 1 landforms
+    private GeoWorldSize size;                                 // the size of the world (its height and scale)
 
     private DynamicTexture texture;
     private Future<?> job;
@@ -60,6 +62,7 @@ public class GeoSettingsScreen extends Screen {
     public GeoSettingsScreen(CreateWorldScreen parent) {
         super(Component.literal("地形の設定"));
         this.parent = parent;
+        this.size = GeoWorldSize.of(parent.getUiState().getSettings().selectedDimensions());
         GeoConfigStore.Pending p = GeoConfigStore.pending();
         if (p != null) {
             values.putAll(GeoPresets.values(GeoPresets.PRESETS.get(0)));
@@ -106,9 +109,20 @@ public class GeoSettingsScreen extends Screen {
     }
 
     private void numbers(int left, int y0, int rows) {
-        int items = 1 + GeoPresets.SLIDERS.size();
+        int items = 2 + GeoPresets.SLIDERS.size();
         int cols = (items + rows - 1) / rows, w = (leftWidth() - 4 * (cols - 1)) / cols;
         int k = 0;
+        // the size of the world: its top, with the terrain scaled to it across as much as up
+        CycleButton<GeoWorldSize> sizes = CycleButton.<GeoWorldSize>builder(s -> Component.literal(switch (s) {
+                    case STANDARD -> "標準（上限 Y640）";
+                    case LARGE -> "大（上限 Y1024）";
+                    case HUGE -> "特大（上限 Y2032）";
+                }), () -> GeoWorldSize.STANDARD)
+                .withValues(GeoWorldSize.values())
+                .create(x(left, k, rows, w), y(y0, k, rows), w, 20, Component.literal("ワールドの大きさ"), (b, s) -> size = s);
+        sizes.setValue(size);
+        addRenderableWidget(sizes);
+        k++;
         List<String> names = GeoPresets.PRESETS.stream().map(GeoPresets.Preset::name).toList();
         CycleButton<Integer> presets = CycleButton.<Integer>builder(i -> Component.literal(i < 0 ? "カスタム" : names.get(i)), () -> 0)
                 .withValues(java.util.stream.IntStream.range(-1, names.size()).boxed().toList())
@@ -174,6 +188,8 @@ public class GeoSettingsScreen extends Screen {
 
     private void done() {
         GeoConfigStore.setPending(new GeoConfigStore.Pending(values, landforms));
+        GeoWorldSize chosen = size;
+        parent.getUiState().updateDimensions((access, dims) -> chosen.apply(access, dims));
         minecraft.setScreen(parent);
     }
 

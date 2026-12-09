@@ -33,6 +33,6 @@ public abstract class StructureMixin {
         GeoWorld world = ((GeoRandomStateAccess) (Object) context.randomState()).pochimod$geo();
         if (world == null || !world.noSiteStructures()) return;
         BlockPos p = stub.get().position();
-        if (world.landforms().siteAt(p.getX() + 0.5, p.getZ() + 0.5) != null) cir.setReturnValue(Optional.empty());
+        if (world.siteAt(p.getX() + 0.5, p.getZ() + 0.5) != null) cir.setReturnValue(Optional.empty());
     }
 }
