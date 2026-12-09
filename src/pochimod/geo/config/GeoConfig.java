@@ -392,7 +392,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL),
                         Map.entry(pochimod.geo.shape.HorstGraben.LAKES, Frequency.NORMAL),
                         Map.entry("canyon", Frequency.NORMAL), Map.entry("ria", Frequency.NORMAL),
-                        Map.entry("shield_volcano", Frequency.NORMAL))));
+                        Map.entry("shield_volcano", Frequency.NORMAL), Map.entry("sea_cliff", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

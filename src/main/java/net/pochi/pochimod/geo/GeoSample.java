@@ -28,6 +28,12 @@ package net.pochi.pochimod.geo;
  * @param riftAngle  direction (radians) across that boundary, toward the + side; not part of y
  * @param riftSide2  the same for the second strongest (where two meet)
  * @param riftAngle2 ... and its direction
+ * @param beltSide   signed distance (blocks) to the strongest convergent boundary near here (mountain belt), its sign
+ *                   the same all along it; not part of y
+ * @param beltAngle  direction (radians) across that boundary, toward the + side; not part of y
+ * @param beltSide2  the same for the second strongest convergent boundary (where two meet)
+ * @param beltAngle2 ... and its direction
+ * @param beltMix    0..0.5, how much the second counts (as riftMix)
  * @param riftMix    0..0.5, how much the second counts: 0.5 where the two are as strong, so that nothing
  *                   jumps where the strongest changes; not part of y
  */
@@ -56,7 +62,12 @@ public record GeoSample(
         double riftAngle,
         double riftSide2,
         double riftAngle2,
-        double riftMix
+        double riftMix,
+        double beltSide,
+        double beltAngle,
+        double beltSide2,
+        double beltAngle2,
+        double beltMix
 ) {
     /** Above sea level. (Island arcs can be land on oceanic crust.) */
     public boolean isLand() { return elevation > 0; }
