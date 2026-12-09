@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_chestplate"
+        "recipes": "pochimod:magunesium_chestplate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

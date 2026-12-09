@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:plum_door"
+        "recipes": "pochimod:plum_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

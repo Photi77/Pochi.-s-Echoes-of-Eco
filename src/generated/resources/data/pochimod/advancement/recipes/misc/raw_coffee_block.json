@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:raw_coffee_block"
+        "recipes": "pochimod:raw_coffee_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

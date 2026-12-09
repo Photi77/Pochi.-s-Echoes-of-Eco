@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:lemon_door"
+        "recipes": "pochimod:lemon_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

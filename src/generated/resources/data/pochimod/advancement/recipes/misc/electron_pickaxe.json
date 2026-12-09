@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:electron_pickaxe"
+        "recipes": "pochimod:electron_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

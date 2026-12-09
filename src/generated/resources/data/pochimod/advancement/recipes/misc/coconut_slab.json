@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coconut_slab"
+        "recipes": "pochimod:coconut_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

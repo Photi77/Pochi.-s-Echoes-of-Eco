@@ -4,7 +4,10 @@
   "spawners": {
     "type": "pochimod:mini_hipo",
     "weight": 30,
-    "minCount": 1,
-    "maxCount": 2
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    }
   }
 }

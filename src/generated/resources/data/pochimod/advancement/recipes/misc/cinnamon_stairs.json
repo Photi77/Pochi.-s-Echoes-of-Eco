@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cinnamon_stairs"
+        "recipes": "pochimod:cinnamon_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

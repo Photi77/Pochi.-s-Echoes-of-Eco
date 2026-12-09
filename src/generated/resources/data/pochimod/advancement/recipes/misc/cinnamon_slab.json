@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cinnamon_slab"
+        "recipes": "pochimod:cinnamon_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

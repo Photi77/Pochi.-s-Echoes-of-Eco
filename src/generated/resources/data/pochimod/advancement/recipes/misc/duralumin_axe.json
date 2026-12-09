@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:duralumin_axe"
+        "recipes": "pochimod:duralumin_axe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

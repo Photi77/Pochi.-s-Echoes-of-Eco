@@ -4,7 +4,10 @@
   "spawners": {
     "type": "pochimod:musk_cat",
     "weight": 30,
-    "minCount": 2,
-    "maxCount": 3
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    }
   }
 }

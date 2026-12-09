@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:ginger_pork"
+        "recipes": "pochimod:ginger_pork"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

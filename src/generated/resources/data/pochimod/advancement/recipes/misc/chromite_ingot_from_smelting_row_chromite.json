@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_row_chromite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:row_chromite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "pochimod:chromite_ingot_from_smelting_row_chromite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_row_chromite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:chromite_ingot_from_smelting_row_chromite"
+    ]
+  }
+}

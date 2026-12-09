@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:plum_slab"
+        "recipes": "pochimod:plum_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

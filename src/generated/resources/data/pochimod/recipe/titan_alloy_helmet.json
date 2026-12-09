@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:titan_alloy"
   },
@@ -9,7 +8,6 @@
     "B B"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:titan_alloy_helmet"
   }
 }

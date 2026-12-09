@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_stairs"
+        "recipes": "pochimod:kiwi_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

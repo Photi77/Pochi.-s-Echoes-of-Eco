@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:ender_spell"
+        "recipes": "pochimod:ender_spell"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

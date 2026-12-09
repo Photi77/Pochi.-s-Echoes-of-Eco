@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:tomato_sand"
+        "recipes": "pochimod:tomato_sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

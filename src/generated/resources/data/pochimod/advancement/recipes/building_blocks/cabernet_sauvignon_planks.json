@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cabernet_sauvignon_planks"
+        "recipes": "pochimod:cabernet_sauvignon_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

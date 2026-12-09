@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_sword"
+        "recipes": "pochimod:magunesium_sword"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

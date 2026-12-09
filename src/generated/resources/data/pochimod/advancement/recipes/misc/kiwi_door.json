@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_door"
+        "recipes": "pochimod:kiwi_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cinnamon_door"
+        "recipes": "pochimod:cinnamon_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

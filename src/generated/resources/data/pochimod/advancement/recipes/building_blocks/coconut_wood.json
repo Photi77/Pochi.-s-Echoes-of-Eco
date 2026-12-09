@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coconut_wood"
+        "recipes": "pochimod:coconut_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

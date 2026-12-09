@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_slab"
+        "recipes": "pochimod:kiwi_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:durian_door"
+        "recipes": "pochimod:durian_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

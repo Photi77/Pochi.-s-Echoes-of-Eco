@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_eggplant": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pochimod:eggplant"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "pochimod:fried_eggplant_from_campfire_cooking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_eggplant"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pochimod:fried_eggplant_from_campfire_cooking"
+    ]
+  }
+}

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:stripped_coffee_wood"
+        "recipes": "pochimod:stripped_coffee_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

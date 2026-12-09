@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:titanium_ingot"
   },
@@ -10,7 +9,6 @@
     "BBB"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:titanium_chestplate"
   }
 }

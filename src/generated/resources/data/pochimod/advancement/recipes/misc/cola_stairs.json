@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cola_stairs"
+        "recipes": "pochimod:cola_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

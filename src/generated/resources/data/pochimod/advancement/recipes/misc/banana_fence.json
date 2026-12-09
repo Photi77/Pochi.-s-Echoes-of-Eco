@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:banana_fence"
+        "recipes": "pochimod:banana_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

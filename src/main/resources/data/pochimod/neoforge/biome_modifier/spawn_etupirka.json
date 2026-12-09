@@ -7,7 +7,10 @@
   "spawners": {
     "type": "pochimod:etupirka",
     "weight": 30,
-    "minCount": 3,
-    "maxCount": 5
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 5
+    }
   }
 }

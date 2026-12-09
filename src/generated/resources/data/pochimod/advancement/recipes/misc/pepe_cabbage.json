@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:pepe_cabbage"
+        "recipes": "pochimod:pepe_cabbage"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

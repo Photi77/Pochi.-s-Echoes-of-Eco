@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "pochimod:coffee_beans"
   },
@@ -10,7 +9,6 @@
     "BBB"
   ],
   "result": {
-    "count": 1,
     "id": "pochimod:coffee_block"
   }
 }

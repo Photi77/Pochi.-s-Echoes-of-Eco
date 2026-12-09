@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:shield_cast"
+        "recipes": "pochimod:shield_cast"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

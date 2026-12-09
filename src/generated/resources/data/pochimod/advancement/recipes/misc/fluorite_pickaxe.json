@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:fluorite_pickaxe"
+        "recipes": "pochimod:fluorite_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

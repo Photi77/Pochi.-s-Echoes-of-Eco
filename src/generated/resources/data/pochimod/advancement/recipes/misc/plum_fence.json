@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:plum_fence"
+        "recipes": "pochimod:plum_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": "pochimod:lotus_root",
+  "result": {
+    "id": "pochimod:fried_lotus_root"
+  }
+}

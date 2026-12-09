@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:banana_door"
+        "recipes": "pochimod:banana_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

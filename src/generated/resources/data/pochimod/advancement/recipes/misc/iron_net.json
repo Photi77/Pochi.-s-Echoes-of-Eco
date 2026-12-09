@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:iron_net"
+        "recipes": "pochimod:iron_net"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

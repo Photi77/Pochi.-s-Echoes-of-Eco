@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:green_pepper_minced_meat"
+        "recipes": "pochimod:green_pepper_minced_meat"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

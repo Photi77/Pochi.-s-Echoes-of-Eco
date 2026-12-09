@@ -4,7 +4,6 @@
   "spawners": {
     "type": "pochimod:iberian_pig",
     "weight": 30,
-    "minCount": 1,
-    "maxCount": 1
+    "count": 1
   }
 }

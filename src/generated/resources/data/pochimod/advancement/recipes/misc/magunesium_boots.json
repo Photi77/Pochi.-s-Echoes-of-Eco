@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_boots"
+        "recipes": "pochimod:magunesium_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

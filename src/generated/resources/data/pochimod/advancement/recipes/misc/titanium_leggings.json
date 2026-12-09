@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:titanium_leggings"
+        "recipes": "pochimod:titanium_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

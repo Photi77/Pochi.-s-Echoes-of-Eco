@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:peach_trapdoor"
+        "recipes": "pochimod:peach_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

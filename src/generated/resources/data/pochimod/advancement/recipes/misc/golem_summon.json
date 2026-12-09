@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:golem_summon"
+        "recipes": "pochimod:golem_summon"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

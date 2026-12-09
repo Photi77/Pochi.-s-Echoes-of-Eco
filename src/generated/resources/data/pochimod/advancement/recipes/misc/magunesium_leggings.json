@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_leggings"
+        "recipes": "pochimod:magunesium_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

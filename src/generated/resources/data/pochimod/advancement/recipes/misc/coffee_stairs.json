@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coffee_stairs"
+        "recipes": "pochimod:coffee_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

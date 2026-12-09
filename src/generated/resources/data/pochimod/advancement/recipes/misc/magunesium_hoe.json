@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:magunesium_hoe"
+        "recipes": "pochimod:magunesium_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

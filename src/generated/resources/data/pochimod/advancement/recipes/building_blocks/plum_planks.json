@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:plum_planks"
+        "recipes": "pochimod:plum_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

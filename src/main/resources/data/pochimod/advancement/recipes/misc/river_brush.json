@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:river_brush"
+        "recipes": "pochimod:river_brush"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

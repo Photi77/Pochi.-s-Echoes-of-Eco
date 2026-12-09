@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:diamond_net"
+        "recipes": "pochimod:diamond_net"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

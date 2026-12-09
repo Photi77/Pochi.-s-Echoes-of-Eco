@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:hammer_head_pickaxe"
+        "recipes": "pochimod:hammer_head_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

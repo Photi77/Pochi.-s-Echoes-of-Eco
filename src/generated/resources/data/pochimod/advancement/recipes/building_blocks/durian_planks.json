@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:durian_planks"
+        "recipes": "pochimod:durian_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

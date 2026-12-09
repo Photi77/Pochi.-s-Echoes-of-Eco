@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:mabo_nasu"
+        "recipes": "pochimod:mabo_nasu"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

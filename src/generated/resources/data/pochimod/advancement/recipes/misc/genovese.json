@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:genovese"
+        "recipes": "pochimod:genovese"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

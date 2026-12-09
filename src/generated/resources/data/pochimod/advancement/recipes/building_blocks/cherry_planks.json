@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:cherry_planks"
+        "recipes": "pochimod:cherry_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

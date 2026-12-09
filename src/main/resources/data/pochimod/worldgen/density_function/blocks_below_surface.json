@@ -1,11 +1,12 @@
 {
   "type": "minecraft:add",
-  "argument1": "pochimod:terrain_y",
-  "argument2": {
-    "type": "minecraft:y_clamped_gradient",
-    "from_y": -2048,
-    "to_y": 2048,
+  "left": "pochimod:terrain_y",
+  "right": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": -2048,
     "from_value": 2048.0,
+    "to_coordinate": 2048,
     "to_value": -2048.0
   }
 }

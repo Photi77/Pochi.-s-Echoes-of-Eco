@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:kiwi_fence"
+        "recipes": "pochimod:kiwi_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

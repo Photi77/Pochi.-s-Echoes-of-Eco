@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:wooden_net"
+        "recipes": "pochimod:wooden_net"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

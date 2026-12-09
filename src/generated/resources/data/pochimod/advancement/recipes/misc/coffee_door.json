@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:coffee_door"
+        "recipes": "pochimod:coffee_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

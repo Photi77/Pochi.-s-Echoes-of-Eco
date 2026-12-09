@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:fluorite_shovel"
+        "recipes": "pochimod:fluorite_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

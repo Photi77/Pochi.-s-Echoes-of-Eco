@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:duralumin_helmet"
+        "recipes": "pochimod:duralumin_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

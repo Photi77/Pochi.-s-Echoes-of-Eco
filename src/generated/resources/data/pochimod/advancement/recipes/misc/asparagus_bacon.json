@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:asparagus_bacon"
+        "recipes": "pochimod:asparagus_bacon"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

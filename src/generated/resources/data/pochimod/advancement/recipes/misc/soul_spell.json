@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:soul_spell"
+        "recipes": "pochimod:soul_spell"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

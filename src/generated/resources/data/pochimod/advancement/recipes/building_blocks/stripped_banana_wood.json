@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:stripped_banana_wood"
+        "recipes": "pochimod:stripped_banana_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

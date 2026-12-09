@@ -4,7 +4,10 @@
   "spawners": {
     "type": "pochimod:cicada",
     "weight": 20,
-    "minCount": 4,
-    "maxCount": 5
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 4,
+      "max_inclusive": 5
+    }
   }
 }

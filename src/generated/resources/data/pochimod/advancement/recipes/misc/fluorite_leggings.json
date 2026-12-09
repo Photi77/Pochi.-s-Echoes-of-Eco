@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "pochimod:fluorite_leggings"
+        "recipes": "pochimod:fluorite_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
