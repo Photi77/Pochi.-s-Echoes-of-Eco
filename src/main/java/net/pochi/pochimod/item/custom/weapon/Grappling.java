@@ -86,7 +86,7 @@ public class Grappling extends Item {
 
                     if (p_41406_.isShiftKeyDown()) {
                         player.addEffect(new MobEffectInstance(MobEffects.LEVITATION,3,1,true,false));
-                        p_41406_.hurtMarked = true;
+                        p_41406_.syncVelocity = true;
                         p_41406_.setDeltaMovement((getView().x - player.position().x) * (player.position().x + getView().x) / getView().x/20,
                                 (getView().y - player.position().y) * (player.position().y + getView().y) / getView().y /20,
                                 (getView().z - player.position().z) * (player.position().z + getView().z) / getView().z/20);

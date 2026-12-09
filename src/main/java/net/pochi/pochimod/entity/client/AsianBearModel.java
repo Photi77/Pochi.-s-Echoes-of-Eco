@@ -13,6 +13,6 @@ public class AsianBearModel extends PolarBearModel {
 	}
 
 	public static net.minecraft.client.model.geom.builders.LayerDefinition createBodyLayer() {
-		return PolarBearModel.createBodyLayer(false);
+		return PolarBearModel.createBodyLayer();
 	}
 }

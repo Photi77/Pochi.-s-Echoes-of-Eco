@@ -53,7 +53,6 @@ public class EveryEgg extends Item{
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
         if (!capture(stack, interactionTarget, player))
             return InteractionResult.FAIL;
-        player.swing(usedHand);
         player.setItemInHand(usedHand, stack);
         return InteractionResult.SUCCESS;
     }

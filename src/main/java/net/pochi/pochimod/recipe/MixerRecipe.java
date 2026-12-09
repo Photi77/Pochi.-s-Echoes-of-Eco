@@ -53,7 +53,7 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainerRecipeInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(SimpleContainerRecipeInput input) {
         return this.result.copy();
     }
 
@@ -63,6 +63,16 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
 
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
     }
 
     @Override
@@ -77,11 +87,10 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
 
     private static final RecipeBookCategory CATEGORY = new RecipeBookCategory();
 
-    public static class Serializer implements RecipeSerializer<MixerRecipe> {
-        public static final MixerRecipe.Serializer INSTANCE = new MixerRecipe.Serializer();
+    public static final class Serializer {
 
         public static final MapCodec<MixerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                ItemStack.STRICT_CODEC.fieldOf("output").forGetter(r -> r.result),
+                ItemStack.CODEC.fieldOf("output").forGetter(r -> r.result),
                 Ingredient.CODEC.listOf().xmap(
                         list -> {
                             NonNullList<Ingredient> nl = NonNullList.create();
@@ -96,6 +105,7 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
                 StreamCodec.of(
                         (buf, recipe) -> {
                             buf.writeVarInt(recipe.ingredients.size());
+
                             for (Ingredient ing : recipe.ingredients) {
                                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ing);
                             }
@@ -111,15 +121,6 @@ public class MixerRecipe implements Recipe<SimpleContainerRecipeInput> {
                             return new MixerRecipe(result, inputs);
                         }
                 );
-
-        @Override
-        public MapCodec<MixerRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MixerRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<MixerRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

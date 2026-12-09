@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.server.level.ServerLevel;
@@ -46,15 +47,15 @@ public class Felis extends WalkingAnimal {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.CAT_AMBIENT;
+        return VanillaSounds.CAT_AMBIENT;
     }
 
     protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return SoundEvents.CAT_HURT;
+        return VanillaSounds.CAT_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CAT_DEATH;
+        return VanillaSounds.CAT_DEATH;
     }
 
     @Nullable
@@ -110,7 +111,7 @@ public class Felis extends WalkingAnimal {
                 this.dolphin.getNavigation().moveTo(this.player, this.speedModifier);
             }
 
-            if (this.player.level().random.nextInt(6) == 0) {
+            if (this.player.level().getRandom().nextInt(6) == 0) {
                 this.player.addEffect(new MobEffectInstance(ModEffects.WATER_FLOW, 100), this.dolphin);
             }
 

@@ -7,9 +7,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.pochi.pochimod.ferm.CropNutrientRegistry;
 import net.pochi.pochimod.item.food.FoodQualityHelper;
@@ -22,19 +24,19 @@ import java.util.List;
 public class QualityShapelessRecipe extends ShapelessRecipe {
 
     // Store locally so the serializer codec can access them
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final List<Ingredient> ingredients;
 
-    public QualityShapelessRecipe(String group, CraftingBookCategory category,
-                                  ItemStack result, List<Ingredient> ingredients) {
-        super(group, category, result, ingredients);
+    public QualityShapelessRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo,
+                                  ItemStackTemplate result, List<Ingredient> ingredients) {
+        super(commonInfo, bookInfo, result, ingredients);
         this.result = result;
         this.ingredients = ingredients;
     }
 
     @Override
-    public ItemStack assemble(CraftingInput container, HolderLookup.Provider access) {
-        ItemStack result = super.assemble(container, access);
+    public ItemStack assemble(CraftingInput container) {
+        ItemStack result = super.assemble(container);
 
         float totalQuality = 0f;
         int foodCount = 0;
@@ -86,49 +88,20 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
     }
 
 
-    // --- Serializer ---
-    public static class Serializer implements RecipeSerializer<QualityShapelessRecipe> {
+    // --- Serializer ---（26.1 から RecipeSerializer は MapCodec と StreamCodec の record。JSON はバニラの shapeless と同じ）
+    public static final MapCodec<QualityShapelessRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+            Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+            CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
+            Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(r -> r.ingredients)
+    ).apply(inst, QualityShapelessRecipe::new));
 
-        private static final MapCodec<QualityShapelessRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                Codec.STRING.optionalFieldOf("group", "").forGetter(ShapelessRecipe::group),
-                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapelessRecipe::category),
-                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
-                Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(r -> r.ingredients)
-        ).apply(inst, QualityShapelessRecipe::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, QualityShapelessRecipe> STREAM_CODEC = StreamCodec.composite(
+            Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+            CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
+            ItemStackTemplate.STREAM_CODEC, r -> r.result,
+            Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.ingredients,
+            QualityShapelessRecipe::new);
 
-        private static final StreamCodec<RegistryFriendlyByteBuf, QualityShapelessRecipe> STREAM_CODEC =
-                StreamCodec.of(
-                        (buf, recipe) -> {
-                            buf.writeUtf(recipe.group());
-                            buf.writeEnum(recipe.category());
-                            buf.writeVarInt(recipe.ingredients.size());
-                            for (Ingredient ing : recipe.ingredients) {
-                                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ing);
-                            }
-                            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
-                        },
-                        buf -> {
-                            String group = buf.readUtf();
-                            CraftingBookCategory category = buf.readEnum(CraftingBookCategory.class);
-                            int size = buf.readVarInt();
-                            NonNullList<Ingredient> ingredients = NonNullList.create();
-                            for (int i = 0; i < size; i++) {
-                                ingredients.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
-                            }
-                            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
-                            return new QualityShapelessRecipe(group, category, result, ingredients);
-                        }
-                );
-
-        @Override
-        public MapCodec<QualityShapelessRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, QualityShapelessRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-    }
-
+    public static final RecipeSerializer<QualityShapelessRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 }

@@ -2,10 +2,11 @@ package net.pochi.pochimod.advancement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.pochi.pochimod.bestiary.BestiaryCategory;
@@ -37,12 +38,12 @@ public class BestiaryTrigger extends SimpleCriterionTrigger<BestiaryTrigger.Trig
         this.trigger(player, instance -> instance.matches(data));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Identifier> entity,
+    public record TriggerInstance(Optional<Holder<LootItemCondition>> player, Optional<Identifier> entity,
                                   Optional<String> category, MinMaxBounds.Ints count, boolean complete)
             implements SimpleCriterionTrigger.SimpleInstance {
 
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+                LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
                 Identifier.CODEC.optionalFieldOf("entity").forGetter(TriggerInstance::entity),
                 Codec.STRING.optionalFieldOf("category").forGetter(TriggerInstance::category),
                 MinMaxBounds.Ints.CODEC.optionalFieldOf("count", MinMaxBounds.Ints.ANY).forGetter(TriggerInstance::count),

@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.pochi.pochimod.PochiMod;
@@ -60,7 +60,7 @@ public class CompostItem extends Item {
         BlockState targetState = level.getBlockState(targetPos);
 
         // Farmlandブロックのみ対象
-        if (!(targetState.getBlock() instanceof FarmBlock)) {
+        if (!(targetState.getBlock() instanceof FarmlandBlock)) {
             return InteractionResult.PASS;
         }
 

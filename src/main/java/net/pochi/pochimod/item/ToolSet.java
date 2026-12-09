@@ -1,9 +1,6 @@
 package net.pochi.pochimod.item;
 
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -32,9 +29,9 @@ public final class ToolSet {
         this.ingredient = ingredient;
         this.sword = ModItems.ITEMS.registerItem(name + "_sword", props -> new Item(props.sword(material, 3.0F, -2.4F)));
         this.pickaxe = ModItems.ITEMS.registerItem(name + "_pickaxe", props -> new Item(props.pickaxe(material, 1.0F, -2.8F)));
-        this.shovel = ModItems.ITEMS.registerItem(name + "_shovel", props -> new ShovelItem(material, 1.5F, -3.0F, props));
-        this.axe = ModItems.ITEMS.registerItem(name + "_axe", props -> new AxeItem(material, 6.0F, -3.1F, props));
-        this.hoe = ModItems.ITEMS.registerItem(name + "_hoe", props -> new HoeItem(material, -2.0F, -1.0F, props));
+        this.shovel = ModItems.ITEMS.registerItem(name + "_shovel", props -> new Item(props.shovel(material, 1.5F, -3.0F)));
+        this.axe = ModItems.ITEMS.registerItem(name + "_axe", props -> new Item(props.axe(material, 6.0F, -3.1F)));
+        this.hoe = ModItems.ITEMS.registerItem(name + "_hoe", props -> new Item(props.hoe(material, -2.0F, -1.0F)));
         ALL.add(this);
     }
 

@@ -37,8 +37,8 @@ public class GuyanaRupicola extends FlappingBird {
     public GuyanaRupicola(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -180,7 +180,7 @@ public class GuyanaRupicola extends FlappingBird {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + GuyanaRupicola.this.level().random.nextInt(2);
+            int j = 1 + GuyanaRupicola.this.level().getRandom().nextInt(2);
             ItemStack itemstack = GuyanaRupicola.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 GuyanaRupicola.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.APPLE));

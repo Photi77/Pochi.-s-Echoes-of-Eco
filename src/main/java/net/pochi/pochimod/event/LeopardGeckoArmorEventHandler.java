@@ -69,15 +69,12 @@ public class LeopardGeckoArmorEventHandler {
             float foodValue = foodProps != null ? (float) foodProps.nutrition() : 0;
             LeopardGeckoArmor.addNutrition(leggings, foodValue);
 
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal(
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
                             String.format("尻尾に栄養蓄積: +%.1f (合計: %.1f/%.1f)",
                                     foodValue,
                                     LeopardGeckoArmor.getNutrition(leggings),
                                     LeopardGeckoArmor.maxNutrition())
-                    ).withStyle(net.minecraft.ChatFormatting.YELLOW),
-                    true
-            );
+                    ).withStyle(net.minecraft.ChatFormatting.YELLOW));
         }
     }
 
@@ -172,12 +169,9 @@ public class LeopardGeckoArmorEventHandler {
 
             // 0.5秒ごとに残り時間を出す
             if (ticks % 10 == 0 && ticks < VitalConfig.TAIL_MANUAL_TICKS.get()) {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal(
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
                                 String.format("自切準備中... %.1f秒", (VitalConfig.TAIL_MANUAL_TICKS.get() - ticks) / 20.0)
-                        ).withStyle(net.minecraft.ChatFormatting.GOLD),
-                        true
-                );
+                        ).withStyle(net.minecraft.ChatFormatting.GOLD));
             }
 
             // 長押しが終わったら自切する
@@ -198,11 +192,8 @@ public class LeopardGeckoArmorEventHandler {
         // 再生中は使えない
         if (LeopardGeckoArmor.isRegenerating(belt)) {
             if (isManual) {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("尻尾の再生中は使用できません")
-                                .withStyle(net.minecraft.ChatFormatting.RED),
-                        true
-                );
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("尻尾の再生中は使用できません")
+                                .withStyle(net.minecraft.ChatFormatting.RED));
             }
             return false;
         }
@@ -210,11 +201,8 @@ public class LeopardGeckoArmorEventHandler {
         // 耐久値が足りるか
         if (belt.getDamageValue() + VitalConfig.TAIL_AUTOTOMY_DURABILITY.get() > belt.getMaxDamage()) {
             if (isManual) {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("耐久値が不足しています")
-                                .withStyle(net.minecraft.ChatFormatting.RED),
-                        true
-                );
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("耐久値が不足しています")
+                                .withStyle(net.minecraft.ChatFormatting.RED));
             }
             return false;
         }
@@ -267,12 +255,9 @@ public class LeopardGeckoArmorEventHandler {
         spawnAutotomyEffects(level, player);
 
         // メッセージ
-        player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal(
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
                         String.format("尻尾自切発動！ 栄養%.1fを消費して体力全回復", nutrition)
-                ).withStyle(net.minecraft.ChatFormatting.GREEN),
-                true
-        );
+                ).withStyle(net.minecraft.ChatFormatting.GREEN));
 
         return true;
     }

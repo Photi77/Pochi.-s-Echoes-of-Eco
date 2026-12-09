@@ -1,4 +1,8 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.ai.goal.FollowPlayerRiddenEntityGoal;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -94,13 +98,13 @@ public class KiwahiruStadium extends Animal {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new BreathAirGoal(this));
-        this.goalSelector.addGoal(0, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(0, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(4, new RandomSwimmingGoal(this, 1.0D, 10));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(5, new MantisShrimpAttackGoal(this, 1.0D, true));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(6, new MeleeAttackGoal(this, (double)1.2F, true));
-        this.goalSelector.addGoal(8, new FollowBoatGoal(this));
+        this.goalSelector.addGoal(8, new FollowPlayerRiddenEntityGoal(this, AbstractBoat.class));
         this.targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers());
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Drowned.class, false));
     }

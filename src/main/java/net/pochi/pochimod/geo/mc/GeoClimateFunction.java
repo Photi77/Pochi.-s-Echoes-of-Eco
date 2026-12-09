@@ -3,18 +3,23 @@ package net.pochi.pochimod.geo.mc;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.util.Interval;
+import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.pochi.pochimod.geo.world.GeoWorld;
 
 /**
  * Density function type {@code pochimod:geo_climate}: the multi-noise temperature or vegetation of the noise router.
  *
- * JSON: {"type": "pochimod:geo_climate", "field": "temperature", "vanilla": <the vanilla shifted_noise>}
+ * JSON: {"type": "pochimod:geo_climate", "field": "temperature", "vanilla": <the vanilla temperature function>}
  *
  * In worlds with the landforms key climate_biomes (GeoConfig.CLIMATE_BIOMES, new worlds) the value is the vanilla
- * one mixed with the climate field (ClimateBiomes). In all other worlds RandomStateMixin replaces it by the vanilla
- * function itself, so their biomes are exactly as before.
+ * one mixed with the climate field (ClimateBiomes). In all other worlds it compiles to the vanilla function itself,
+ * so their biomes are exactly as vanilla makes them.
  */
 public final class GeoClimateFunction {
     private GeoClimateFunction() {}
@@ -32,36 +37,59 @@ public final class GeoClimateFunction {
         }
     }
 
-    public static final MapCodec<Marker> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+    public static final MapCodec<Marker> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.xmap(Field::byId, f -> f.id).fieldOf("field").forGetter(Marker::field),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("vanilla").forGetter(Marker::vanilla)
+            DensityFunction.CODEC.fieldOf("vanilla").forGetter(Marker::vanilla)
     ).apply(i, Marker::new));
-    public static final KeyDispatchDataCodec<Marker> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
 
-    /** As loaded from JSON, before a seed is known: the vanilla value. */
+    /** The function as loaded from JSON. */
     public record Marker(Field field, DensityFunction vanilla) implements DensityFunction {
-        @Override public double compute(FunctionContext ctx) { return vanilla.compute(ctx); }
-        @Override public void fillArray(double[] out, ContextProvider ctx) { vanilla.fillArray(out, ctx); }
-        @Override public DensityFunction mapAll(Visitor visitor) { return visitor.apply(new Marker(field, vanilla.mapAll(visitor))); }
-        @Override public double minValue() { return vanilla.minValue(); }
-        @Override public double maxValue() { return vanilla.maxValue(); }
-        @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return GeoClimateFunction.CODEC; }
-    }
-
-    /** Seeded instance for a world whose biomes follow the climate field. */
-    public record Bound(GeoWorld world, Field field, DensityFunction vanilla) implements DensityFunction {
         @Override
-        public double compute(FunctionContext ctx) {
-            double v = vanilla.compute(ctx);
-            int x = ctx.blockX(), z = ctx.blockZ();
-            return field == Field.TEMPERATURE ? world.biomeTemperature(x, z, v) : world.biomeVegetation(x, z, v);
+        public DensitySampler compileSampler(DensityFunction.CompileContext context) {
+            DensitySampler v = vanilla.compileSampler(context);
+            GeoWorld world = RandomStateCompiling.current();
+            return world != null && world.climateBiomes() ? new Sampler(world, field, v) : v;
         }
 
-        @Override public void fillArray(double[] out, ContextProvider ctx) { ctx.fillAllDirectly(out, this); }
-        @Override public DensityFunction mapAll(Visitor visitor) { return visitor.apply(new Bound(world, field, vanilla.mapAll(visitor))); }
+        @Override
+        public DensityFunction rewriteChildren(DfRewriteRule rule) {
+            DensityFunction v = rule.rewrite(vanilla);
+            return v == vanilla ? this : new Marker(field, v);
+        }
+
         // the mix stays within the vanilla range plus the dry term (ClimateBiomes)
-        @Override public double minValue() { return Math.min(-1, vanilla.minValue()) - 1; }
-        @Override public double maxValue() { return Math.max(1, vanilla.maxValue()) + 1; }
-        @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return GeoClimateFunction.CODEC; }
+        @Override
+        public Interval range() {
+            Interval r = vanilla.range();
+            return Interval.of(Math.min(-1f, r.min()) - 1f, Math.max(1f, r.max()) + 1f);
+        }
+
+        @Override public int domainAxes() { return vanilla.domainAxes() | GeoFieldFunction.XZ; }
+        @Override public MapCodec<Marker> codec() { return GeoClimateFunction.CODEC; }
+    }
+
+    /** Compiled for a world whose biomes follow the climate field. */
+    public record Sampler(GeoWorld world, Field field, DensitySampler vanilla) implements DensitySampler {
+        private float mix(int x, int z, float v) {
+            return (float) (field == Field.TEMPERATURE ? world.biomeTemperature(x, z, v) : world.biomeVegetation(x, z, v));
+        }
+
+        @Override
+        public float sampleValue(SamplerContext context, int blockX, int blockY, int blockZ) {
+            return mix(blockX, blockZ, vanilla.sampleValue(context, blockX, blockY, blockZ));
+        }
+
+        @Override
+        public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume volume) {
+            vanilla.sampleVolume(context, out, volume);
+            int index = 0;
+            for (int z = 0; z < volume.sizeZ(); z++) {
+                int blockZ = volume.blockZ(z);
+                for (int x = 0; x < volume.sizeX(); x++) {
+                    int blockX = volume.blockX(x);
+                    for (int y = 0; y < volume.sizeY(); y++, index++) out.set(index, mix(blockX, blockZ, out.get(index)));
+                }
+            }
+        }
     }
 }

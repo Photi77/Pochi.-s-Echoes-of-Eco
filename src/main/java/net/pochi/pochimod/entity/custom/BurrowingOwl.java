@@ -39,8 +39,8 @@ public class BurrowingOwl extends FlappingBird {
     public BurrowingOwl(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -181,7 +181,7 @@ public class BurrowingOwl extends FlappingBird {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + BurrowingOwl.this.level().random.nextInt(2);
+            int j = 1 + BurrowingOwl.this.level().getRandom().nextInt(2);
             ItemStack itemstack = BurrowingOwl.this.getItemBySlot(EquipmentSlot.MAINHAND);
             List<Item> white = List.of(
                     Items.ANGLER_POTTERY_SHERD,
@@ -213,7 +213,7 @@ public class BurrowingOwl extends FlappingBird {
                 Block.popResource(BurrowingOwl.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
             }
 
-            BurrowingOwl.this.playSound(SoundEvents.SHOVEL_FLATTEN, 1.0F, 1.0F);
+            BurrowingOwl.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
             BurrowingOwl.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
         }
 

@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
@@ -49,19 +50,19 @@ public class IberianPig extends WalkingAnimal {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIG_AMBIENT;
+        return VanillaSounds.PIG_AMBIENT;
     }
 
     protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return SoundEvents.PIG_HURT;
+        return VanillaSounds.PIG_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIG_DEATH;
+        return VanillaSounds.PIG_DEATH;
     }
 
     protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
+        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Nullable
@@ -124,7 +125,7 @@ public class IberianPig extends WalkingAnimal {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + IberianPig.this.level().random.nextInt(2);
+            int j = 1 + IberianPig.this.level().getRandom().nextInt(2);
             ItemStack itemstack = IberianPig.this.getItemBySlot(EquipmentSlot.MAINHAND);
             List<Item> white = List.of(
                     Items.BROWN_MUSHROOM,
@@ -149,7 +150,7 @@ public class IberianPig extends WalkingAnimal {
                 }
             }
 
-            IberianPig.this.playSound(SoundEvents.SHOVEL_FLATTEN, 1.0F, 1.0F);
+            IberianPig.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
             IberianPig.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
         }
 

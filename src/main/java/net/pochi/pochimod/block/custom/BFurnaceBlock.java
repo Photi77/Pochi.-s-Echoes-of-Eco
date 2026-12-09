@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,10 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 
 public class BFurnaceBlock extends BaseEntityBlock {
-    public static final MapCodec<BFurnaceBlock> CODEC = simpleCodec(BFurnaceBlock::new);
 
-    @Override
-    public MapCodec<BFurnaceBlock> codec() { return CODEC; }
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 

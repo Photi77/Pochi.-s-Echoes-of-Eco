@@ -1,4 +1,5 @@
 package net.pochi.pochimod.event;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -64,7 +65,7 @@ public class ActionBasedConsumptionHandler {
     }
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BreakBlockEvent event) {
         actAndSync(event.getPlayer(), VitalConfig.BLOCK_BREAK);
     }
 

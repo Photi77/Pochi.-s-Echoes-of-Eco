@@ -1,6 +1,6 @@
 package net.pochi.pochimod.block.custom.fruits;
+import net.minecraft.world.level.block.BonemealSource;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,10 +45,6 @@ public class WallFruitBlock extends HorizontalDirectionalBlock implements Boneme
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AGE, Integer.valueOf(0)));
     }
 
-    @Override
-    public MapCodec<WallFruitBlock> codec() {
-        return simpleCodec(properties -> new WallFruitBlock(properties, this.support));
-    }
 
     public boolean isRandomlyTicking(BlockState pState) {
         return pState.getValue(AGE) < 2;
@@ -56,7 +52,7 @@ public class WallFruitBlock extends HorizontalDirectionalBlock implements Boneme
 
     public void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
         int i = pState.getValue(AGE);
-        if (i < 2 && net.neoforged.neoforge.common.CommonHooks.canCropGrow(pLevel, pPos, pState, pLevel.random.nextInt(5) == 0)) {
+        if (i < 2 && net.neoforged.neoforge.common.CommonHooks.canCropGrow(pLevel, pPos, pState, pLevel.getRandom().nextInt(5) == 0)) {
             pLevel.setBlock(pPos, pState.setValue(AGE, i + 1), 2);
             net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(pLevel, pPos, pState);
         }
@@ -107,16 +103,16 @@ public class WallFruitBlock extends HorizontalDirectionalBlock implements Boneme
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader p_256559_, BlockPos pPos, BlockState pState) {
+    public boolean isValidBonemealTarget(LevelReader p_256559_, BlockPos pPos, BlockState pState, BonemealSource source) {
         return pState.getValue(AGE) < 2;
     }
 
-    public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+    public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
         return true;
     }
 
 
-    public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+    public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
         pLevel.setBlock(pPos, pState.setValue(AGE, Integer.valueOf(pState.getValue(AGE) + 1)), 2);
     }
 

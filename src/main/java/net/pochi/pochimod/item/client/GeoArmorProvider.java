@@ -2,8 +2,8 @@ package net.pochi.pochimod.item.client;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.renderer.GeoArmorRenderer;
 
 import java.util.function.Supplier;
 

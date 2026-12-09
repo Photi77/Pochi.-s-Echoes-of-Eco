@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -80,7 +81,7 @@ public class Wobbegong extends AgeableaterAnimal {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new BreathAirGoal(this));
-        this.goalSelector.addGoal(0, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(0, new TryFindLiquidGoal(this, FluidTags.WATER));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
         // 擬態中は静止（RandomSwimmingGoalを無効化）。interval=100で十分な静止時間を確保
         this.goalSelector.addGoal(3, new RandomSwimmingGoal(this, 0.5D, 100) {

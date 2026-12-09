@@ -1,4 +1,5 @@
 package net.pochi.pochimod.block.custom.bush;
+import net.minecraft.world.level.block.BonemealSource;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -79,9 +80,9 @@ public class HarvestBushBlock extends BushBlock implements BonemealableBlock {
     protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
         int i = pState.getValue(AGE);
         boolean flag = i == 1; if (i > 0) {
-            int j = 1 + pLevel.random.nextInt(5);
+            int j = 1 + pLevel.getRandom().nextInt(5);
             popResource(pLevel, pPos, new ItemStack(this.harvest.get(), j + (flag ? 1 : 0)));
-            pLevel.playSound((Player)null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
+            pLevel.playSound((Player)null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.getRandom().nextFloat() * 0.4F);
             BlockState blockstate = pState.setValue(AGE, Integer.valueOf(0));
             pLevel.setBlock(pPos, blockstate, 2);
             pLevel.gameEvent(GameEvent.BLOCK_CHANGE, pPos, GameEvent.Context.of(pPlayer, blockstate));
@@ -99,15 +100,15 @@ public class HarvestBushBlock extends BushBlock implements BonemealableBlock {
      * @return whether bonemeal can be used on this block
      */
     @Override
-    public boolean isValidBonemealTarget(LevelReader p_256559_, BlockPos pPos, BlockState pState) {
+    public boolean isValidBonemealTarget(LevelReader p_256559_, BlockPos pPos, BlockState pState, BonemealSource source) {
         return pState.getValue(AGE) < 1;
     }
 
-    public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+    public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
         return true;
     }
 
-    public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState) {
+    public void performBonemeal(ServerLevel pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
         int i = Math.min(1, pState.getValue(AGE) + 1);
         pLevel.setBlock(pPos, pState.setValue(AGE, Integer.valueOf(i)), 2);
     }

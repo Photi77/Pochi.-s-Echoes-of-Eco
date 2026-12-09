@@ -31,7 +31,7 @@ public class DuraluminArmorItem extends Item implements ArmorEffect {
         ServerLevel level = player.level();
         if (state.isJumpPressed()) {
             Vec3 look = player.getLookAngle();
-            player.hurtMarked = true;
+            player.syncVelocity = true;
             player.setDeltaMovement(look.x * 2, 0.7, look.z * 2);
             state.effectTime = 20;
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS);

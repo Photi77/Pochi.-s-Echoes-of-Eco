@@ -3,7 +3,6 @@ package net.pochi.pochimod.client;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -36,16 +35,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.SOURCE_WHISKEY.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_WHISKEY.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.SOURCE_MAPLE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_MAPLE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.SOURCE_SAKE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_SAKE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.SOURCE_WINE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_WINE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.SOURCE_WHITE_WINE.get(), ChunkSectionLayer.TRANSLUCENT);
-        ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_WHITE_WINE.get(), ChunkSectionLayer.TRANSLUCENT);
 
         event.enqueueWork(ModItemProperties::addCustomItemProperties);
     }
@@ -123,11 +112,11 @@ public final class ClientSetup {
         event.registerEntityRenderer(ORE_SEARCH.get(), OreSlimeRenderer::new);
         event.registerEntityRenderer(DELTA_BLOCK_O.get(), DeltaMovementBlockEntityRenderer::new);
         event.registerEntityRenderer(BLOCK_ARROW.get(), BlockArrowEntityRenderer::new);
-        event.registerEntityRenderer(PICKAXE_HOOK.get(), PickaxeHookRenderer::new);
+        event.registerEntityRenderer(PICKAXE_HOOK.get(), ctx -> new WebHookRenderer<>(ctx, WebHookRenderer.FISHING_HOOK));
         event.registerEntityRenderer(PICKAXE_HEAD.get(), PickaxeHeadRenderer::new);
 
-        event.registerEntityRenderer(HOOK_ARROW.get(), HookArrowRenderer::new);
-        event.registerEntityRenderer(WEB_HOOK.get(), WebHookRenderer::new);
+        event.registerEntityRenderer(HOOK_ARROW.get(), ctx -> new WebHookRenderer<>(ctx, WebHookRenderer.HOOK_ARROW));
+        event.registerEntityRenderer(WEB_HOOK.get(), ctx -> new WebHookRenderer<>(ctx, WebHookRenderer.WEB_HOOK));
         event.registerEntityRenderer(ICE_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(SCYTHE_PROJECTILE.get(), ThrownItemRenderer::new);
         simple(event, SUMMONED_CLIONE, ModModelLayers.CLIONE_LAYER, SummonedClioneEntityModel::new, "clione", 1F, 0.5F);

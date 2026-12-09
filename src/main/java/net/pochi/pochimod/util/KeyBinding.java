@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import org.lwjgl.glfw.GLFW;
+
 
 import java.awt.event.KeyEvent;
 
@@ -26,7 +26,7 @@ public class KeyBinding {
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pochimod", "pochi"));
 
     public static final KeyMapping RIGHT = new KeyMapping(KEY_RIGHT_1, KeyConflictContext.IN_GAME,
-            InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, CATEGORY);
+            InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_RIGHT, CATEGORY);
     public static final KeyMapping JUMP_KEY = new KeyMapping(KEY_UNI_JUMP, KeyEvent.VK_SPACE, CATEGORY);
     public static final KeyMapping XP_1_KEY = new KeyMapping(KEY_XP_1, KeyEvent.VK_Y, CATEGORY);
     public static final KeyMapping XP_2_KEY = new KeyMapping(KEY_XP_2, KeyEvent.VK_H, CATEGORY);

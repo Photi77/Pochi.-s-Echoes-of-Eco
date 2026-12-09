@@ -37,11 +37,11 @@ public class WallSurfaceHelper {
 
     public static void applyFaceRotation(PoseStack ps, Direction face) {
         switch (face) {
-            case UP    -> ps.mulPose(Axis.XP.rotationDegrees(180));
-            case NORTH -> ps.mulPose(Axis.XP.rotationDegrees(90));
-            case SOUTH -> ps.mulPose(Axis.XP.rotationDegrees(-90));
-            case EAST  -> ps.mulPose(Axis.ZP.rotationDegrees(90));
-            case WEST  -> ps.mulPose(Axis.ZP.rotationDegrees(-90));
+            case UP    -> ps.rotate(Axis.XP.rotationDegrees(180));
+            case NORTH -> ps.rotate(Axis.XP.rotationDegrees(90));
+            case SOUTH -> ps.rotate(Axis.XP.rotationDegrees(-90));
+            case EAST  -> ps.rotate(Axis.ZP.rotationDegrees(90));
+            case WEST  -> ps.rotate(Axis.ZP.rotationDegrees(-90));
             default    -> {}
         }
     }

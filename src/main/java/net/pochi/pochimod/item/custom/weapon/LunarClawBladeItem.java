@@ -59,11 +59,8 @@ public class LunarClawBladeItem extends Item {
 
         if (mode == 2) {
             if (level.isClientSide()) {
-                player.displayClientMessage(
-                        Component.literal("移行期は特殊攻撃を使用できません")
-                                .withStyle(ChatFormatting.RED),
-                        true
-                );
+                player.sendOverlayMessage(Component.literal("移行期は特殊攻撃を使用できません")
+                                .withStyle(ChatFormatting.RED));
                 level.playSound(player, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.0F);
             }
@@ -233,7 +230,7 @@ public class LunarClawBladeItem extends Item {
      */
     private void performSingleHit(ServerLevel level, Player player, LivingEntity target, int hitIndex) {
         // 無敵時間をリセット
-        target.invulnerableTime = 0;
+        target.setInvulnerableTime(0);
 
         // ダメージ適用
         DamageSource damageSource = level.damageSources().playerAttack(player);
@@ -287,8 +284,8 @@ public class LunarClawBladeItem extends Item {
 
         // 前方に衝撃波パーティクル
         for (int i = 0; i < 30; i++) {
-            double distance = 1.0 + level.random.nextDouble() * BEAR_CRUSH_RANGE;
-            double angle = Math.toRadians(level.random.nextDouble() * BEAR_CRUSH_ANGLE - BEAR_CRUSH_ANGLE / 2);
+            double distance = 1.0 + level.getRandom().nextDouble() * BEAR_CRUSH_RANGE;
+            double angle = Math.toRadians(level.getRandom().nextDouble() * BEAR_CRUSH_ANGLE - BEAR_CRUSH_ANGLE / 2);
 
             Vec3 particlePos = playerPos.add(
                     lookVec.scale(distance).yRot((float) angle)

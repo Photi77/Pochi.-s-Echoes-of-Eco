@@ -1,4 +1,6 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
+import net.minecraft.world.entity.EntityTypes;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
@@ -51,19 +53,19 @@ public class Kiwi extends WalkingAnimal {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIG_AMBIENT;
+        return VanillaSounds.PIG_AMBIENT;
     }
 
     protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return SoundEvents.PIG_HURT;
+        return VanillaSounds.PIG_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIG_DEATH;
+        return VanillaSounds.PIG_DEATH;
     }
 
     protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
+        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Nullable
@@ -126,7 +128,7 @@ public class Kiwi extends WalkingAnimal {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + Kiwi.this.level().random.nextInt(2);
+            int j = 1 + Kiwi.this.level().getRandom().nextInt(2);
             ItemStack itemstack = Kiwi.this.getItemBySlot(EquipmentSlot.MAINHAND);
             List<Item> white = List.of(
                     Items.BONE,
@@ -144,7 +146,7 @@ public class Kiwi extends WalkingAnimal {
                     Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
                 }
             } else if(ran >=10){
-                Spider dirtGolem = EntityType.SPIDER.create((ServerLevel) this.mob.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                Spider dirtGolem = EntityTypes.SPIDER.create((ServerLevel) this.mob.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
                 if (dirtGolem != null) {
                     dirtGolem.setPos(this.mob.getX(), this.mob.getY(), this.mob.getZ());
                     this.mob.level().addFreshEntity(dirtGolem);
@@ -159,7 +161,7 @@ public class Kiwi extends WalkingAnimal {
                 }
             }
 
-            Kiwi.this.playSound(SoundEvents.SHOVEL_FLATTEN, 1.0F, 1.0F);
+            Kiwi.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
             Kiwi.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
         }
 

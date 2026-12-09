@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -80,16 +81,16 @@ public class Flamingo extends Animal {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-        return SoundEvents.CHICKEN_HURT;
+        return VanillaSounds.CHICKEN_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CHICKEN_DEATH;
+        return VanillaSounds.CHICKEN_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-        this.playSound(SoundEvents.CHICKEN_STEP, 0.15F, 1.0F);
+        this.playSound(VanillaSounds.CHICKEN_STEP, 0.15F, 1.0F);
     }
 }

@@ -2,7 +2,7 @@ package net.pochi.pochimod.nutrition;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.world.entity.player.Player;
 import net.pochi.pochimod.attachment.ModAttachments;
@@ -45,12 +45,12 @@ public class VitalHudOverlay implements GuiLayer {
     private static final int TEXT_COLOR = 0xFFFFFFFF;
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
 
         if (player == null) return;
-        if (minecraft.options.hideGui) return;
+        if (minecraft.gui.hud.isHidden()) return;   // 26.2 で options.hideGui から Hud へ
         // F3 画面を開いている間だけ隠す（1.21.1 と同じ）。
         // 1.21.9 以降の showDebugScreen() は、デバッグ項目を1つでも「常に表示」にすると
         // F3 を閉じていても true を返すので使わない（N-19）
@@ -81,12 +81,12 @@ public class VitalHudOverlay implements GuiLayer {
      *
      * @param hasExcess true の場合、過剰ゾーンマーカーを表示 (MAX=150 系)
      */
-    private void renderBar(GuiGraphics g, String label, int x, int y,
+    private void renderBar(GuiGraphicsExtractor g, String label, int x, int y,
                            int value, int maxValue, boolean hasExcess) {
         Minecraft mc = Minecraft.getInstance();
 
         // ラベル
-        g.drawString(mc.font, label, x, y, TEXT_COLOR, true);
+        g.text(mc.font, label, x, y, TEXT_COLOR, true);
 
         int labelWidth = mc.font.width(label);
         int barX = x + labelWidth + 5;

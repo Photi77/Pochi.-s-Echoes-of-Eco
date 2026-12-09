@@ -1,7 +1,7 @@
 package net.pochi.pochimod.bestiary.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
@@ -19,7 +19,7 @@ import net.pochi.pochimod.bestiary.BestiaryCategory;
 import net.pochi.pochimod.bestiary.BestiaryData;
 import net.pochi.pochimod.bestiary.BestiaryEntry;
 import net.pochi.pochimod.bestiary.BestiaryRegistry;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,15 +118,15 @@ public class BestiaryScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (super.keyPressed(event)) return true;
         switch (event.key()) {
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP, GLFW.GLFW_KEY_A -> {
+            case InputConstants.KEY_LEFT, InputConstants.KEY_PAGEUP, InputConstants.KEY_A -> {
                 turnPage(-1);
                 return true;
             }
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_PAGE_DOWN, GLFW.GLFW_KEY_D -> {
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_PAGEDOWN, InputConstants.KEY_D -> {
                 turnPage(1);
                 return true;
             }
-            case GLFW.GLFW_KEY_HOME -> {
+            case InputConstants.KEY_HOME -> {
                 setPage(0);
                 return true;
             }
@@ -147,7 +147,7 @@ public class BestiaryScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (page == 0 && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (page == 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (CategoryRow row : categoryRows) {
                 if (event.x() >= row.x1 && event.x() < row.x2 && event.y() >= row.y1 && event.y() < row.y2) {
                     jumpToCategory(row.category);
@@ -175,7 +175,7 @@ public class BestiaryScreen extends Screen {
     // ---- 描画 ----
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // 背景のぼかしは render の前に描かれる（VitalCheckScreen と同じ。ここで renderBackground を呼ばない）
         renderBook(g);
 
@@ -191,13 +191,13 @@ public class BestiaryScreen extends Screen {
 
         // ページ番号
         String pageText = (page + 1) + " / " + pageCount();
-        g.drawString(this.font, pageText, left + BOOK_WIDTH / 2 - this.font.width(pageText) / 2,
+        g.text(this.font, pageText, left + BOOK_WIDTH / 2 - this.font.width(pageText) / 2,
                 top + BOOK_HEIGHT - 14, COLOR_MUTED, false);
 
-        super.render(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 
-    private void renderBook(GuiGraphics g) {
+    private void renderBook(GuiGraphicsExtractor g) {
         // 表紙
         g.fill(left - 7, top - 7, left + BOOK_WIDTH + 7, top + BOOK_HEIGHT + 7, COLOR_COVER_EDGE);
         g.fill(left - 5, top - 5, left + BOOK_WIDTH + 5, top + BOOK_HEIGHT + 5, COLOR_COVER);
@@ -213,7 +213,7 @@ public class BestiaryScreen extends Screen {
 
     // ---- 目次 ----
 
-    private void renderContents(GuiGraphics g, BestiaryData data, int mouseX, int mouseY) {
+    private void renderContents(GuiGraphicsExtractor g, BestiaryData data, int mouseX, int mouseY) {
         categoryRows.clear();
         int x = left + PAD;
         int width = PAGE_WIDTH - PAD * 2;
@@ -240,9 +240,9 @@ public class BestiaryScreen extends Screen {
             boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= rowTop && mouseY < rowBottom;
             if (hovered) g.fill(x - 3, rowTop, x + width + 3, rowBottom, COLOR_PAGE_SHADE);
 
-            g.drawString(this.font, category.displayName(), x, y, category.color(), false);
+            g.text(this.font, category.displayName(), x, y, category.color(), false);
             String count = catHave + " / " + catTotal;
-            g.drawString(this.font, count, x + width - this.font.width(count), y, COLOR_TEXT, false);
+            g.text(this.font, count, x + width - this.font.width(count), y, COLOR_TEXT, false);
             drawBar(g, x, y + 11, width, 3, catTotal == 0 ? 0 : (float) catHave / catTotal, category.color());
 
             categoryRows.add(new CategoryRow(category, x - 3, rowTop, x + width + 3, rowBottom));
@@ -259,7 +259,7 @@ public class BestiaryScreen extends Screen {
                 top + BOOK_HEIGHT - 24 - ry, COLOR_TEXT);
     }
 
-    private void drawBar(GuiGraphics g, int x, int y, int width, int height, float ratio, int color) {
+    private void drawBar(GuiGraphicsExtractor g, int x, int y, int width, int height, float ratio, int color) {
         g.fill(x, y, x + width, y + height, COLOR_FRAME_EDGE);
         int filled = Math.round((width - 2) * Math.clamp(ratio, 0f, 1f));
         if (filled > 0) g.fill(x + 1, y + 1, x + 1 + filled, y + height - 1, color);
@@ -267,15 +267,15 @@ public class BestiaryScreen extends Screen {
 
     // ---- 動物のページ ----
 
-    private void renderEntryLeft(GuiGraphics g, BestiaryEntry entry, boolean discovered, int mouseX, int mouseY) {
+    private void renderEntryLeft(GuiGraphicsExtractor g, BestiaryEntry entry, boolean discovered, int mouseX, int mouseY) {
         int x = left + PAD;
         int width = PAGE_WIDTH - PAD * 2;
         int y = top + PAD;
 
         // 番号と分類
-        g.drawString(this.font, String.format("No.%03d", page), x, y, COLOR_MUTED, false);
+        g.text(this.font, String.format("No.%03d", page), x, y, COLOR_MUTED, false);
         Component category = entry.category().displayName();
-        g.drawString(this.font, category, x + width - this.font.width(category), y, entry.category().color(), false);
+        g.text(this.font, category, x + width - this.font.width(category), y, entry.category().color(), false);
         y += 14;
 
         // 名前
@@ -313,7 +313,7 @@ public class BestiaryScreen extends Screen {
         int scale = (int) Math.min(innerH * 0.8F / h, innerW * 0.8F / w);
         scale = Math.clamp(scale, 6, 70);
         try {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, boxX1 + 4, boxY1 + 4, boxX2 - 4, boxY2 - 4,
+            InventoryScreen.extractEntityInInventoryFollowsMouse(g, boxX1 + 4, boxY1 + 4, boxX2 - 4, boxY2 - 4,
                     scale, 0.0625F, mouseX, mouseY, living);
         } catch (RuntimeException e) {
             // 描けない動物があっても、図鑑は閉じずに文字で知らせる
@@ -322,14 +322,14 @@ public class BestiaryScreen extends Screen {
         }
     }
 
-    private void renderEntryRight(GuiGraphics g, BestiaryEntry entry, boolean discovered, int mouseX, int mouseY) {
+    private void renderEntryRight(GuiGraphicsExtractor g, BestiaryEntry entry, boolean discovered, int mouseX, int mouseY) {
         int x = left + PAGE_WIDTH + PAD;
         int width = PAGE_WIDTH - PAD * 2;
         int y = top + PAD;
         int bottom = top + BOOK_HEIGHT - 22;
 
         if (!discovered) {
-            g.drawString(this.font, Component.translatable("gui.pochimod.bestiary.description"), x, y, COLOR_HEADING, false);
+            g.text(this.font, Component.translatable("gui.pochimod.bestiary.description"), x, y, COLOR_HEADING, false);
             y += 12;
             drawWrapped(g, Component.translatable("gui.pochimod.bestiary.locked"), x, y, width, bottom - y, COLOR_MUTED);
             return;
@@ -346,26 +346,26 @@ public class BestiaryScreen extends Screen {
         // 説明と能力が収まるよう、必要なら文字を縮める
         float scale = fitScale(description, ability, width, textBottom - y);
 
-        g.drawString(this.font, Component.translatable("gui.pochimod.bestiary.description"), x, y, COLOR_HEADING, false);
+        g.text(this.font, Component.translatable("gui.pochimod.bestiary.description"), x, y, COLOR_HEADING, false);
         y += 11;
         y = drawScaledLines(g, description, x, y, width, scale, COLOR_TEXT);
         y += 4;
-        g.drawString(this.font, Component.translatable("gui.pochimod.bestiary.ability"), x, y, COLOR_HEADING, false);
+        g.text(this.font, Component.translatable("gui.pochimod.bestiary.ability"), x, y, COLOR_HEADING, false);
         y += 11;
         drawScaledLines(g, ability, x, y, width, scale, COLOR_TEXT);
 
         // 落とすもの
         int dy = bottom - dropsHeight;
-        g.drawString(this.font, Component.translatable("gui.pochimod.bestiary.drops"), x, dy, COLOR_HEADING, false);
+        g.text(this.font, Component.translatable("gui.pochimod.bestiary.drops"), x, dy, COLOR_HEADING, false);
         dy += 11;
         if (drops.isEmpty()) {
-            g.drawString(this.font, Component.translatable("gui.pochimod.bestiary.drops.none"), x, dy + 4, COLOR_MUTED, false);
+            g.text(this.font, Component.translatable("gui.pochimod.bestiary.drops.none"), x, dy + 4, COLOR_MUTED, false);
         } else {
             int ix = x;
             for (ItemStack stack : drops) {
                 g.fill(ix, dy, ix + 18, dy + 18, COLOR_FRAME_EDGE);
                 g.fill(ix + 1, dy + 1, ix + 17, dy + 17, COLOR_FRAME);
-                g.renderItem(stack, ix + 1, dy + 1);
+                g.item(stack, ix + 1, dy + 1);
                 if (mouseX >= ix && mouseX < ix + 18 && mouseY >= dy && mouseY < dy + 18) {
                     g.setTooltipForNextFrame(this.font, stack, mouseX, mouseY);
                 }
@@ -386,31 +386,31 @@ public class BestiaryScreen extends Screen {
     }
 
     /** 折り返して縮めて描き、次の行の y を返す */
-    private int drawScaledLines(GuiGraphics g, Component text, int x, int y, int width, float scale, int color) {
+    private int drawScaledLines(GuiGraphicsExtractor g, Component text, int x, int y, int width, float scale, int color) {
         List<FormattedCharSequence> lines = this.font.split(text, (int) (width / scale));
         int lineH = Math.round(this.font.lineHeight * scale) + 1;
         for (FormattedCharSequence line : lines) {
             g.pose().pushMatrix();
             g.pose().translate(x, y);
             g.pose().scale(scale, scale);
-            g.drawString(this.font, line, 0, 0, color, false);
+            g.text(this.font, line, 0, 0, color, false);
             g.pose().popMatrix();
             y += lineH;
         }
         return y;
     }
 
-    private void drawWrapped(GuiGraphics g, Component text, int x, int y, int width, int maxHeight, int color) {
+    private void drawWrapped(GuiGraphicsExtractor g, Component text, int x, int y, int width, int maxHeight, int color) {
         int lineH = this.font.lineHeight + 1;
         int maxLines = Math.max(1, maxHeight / lineH);
         List<FormattedCharSequence> lines = this.font.split(text, width);
         for (int i = 0; i < lines.size() && i < maxLines; i++) {
-            g.drawString(this.font, lines.get(i), x, y + i * lineH, color, false);
+            g.text(this.font, lines.get(i), x, y + i * lineH, color, false);
         }
     }
 
-    private void drawCentered(GuiGraphics g, Component text, int centerX, int y, int color) {
-        g.drawString(this.font, text, centerX - this.font.width(text) / 2, y, color, false);
+    private void drawCentered(GuiGraphicsExtractor g, Component text, int centerX, int y, int color) {
+        g.text(this.font, text, centerX - this.font.width(text) / 2, y, color, false);
     }
 
     /** そのページの動物を作る（ページが変わったときだけ作り直す） */

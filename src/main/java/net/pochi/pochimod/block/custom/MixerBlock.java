@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,10 +26,7 @@ import net.pochi.pochimod.block.entity.custom.MixerBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public class MixerBlock extends BaseEntityBlock {
-    public static final MapCodec<MixerBlock> CODEC = simpleCodec(MixerBlock::new);
 
-    @Override
-    public MapCodec<MixerBlock> codec() { return CODEC; }
 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;

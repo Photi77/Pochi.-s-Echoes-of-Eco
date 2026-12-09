@@ -7,8 +7,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.*;
 import net.pochi.pochimod.mineral.MineralChunkItem;
@@ -24,12 +26,12 @@ public class MineralCraftingRecipe extends ShapedRecipe {
 
     private final ToolNBTHelper.ToolType toolType;
     // Store locally for codec access
-    private final ItemStack result;
+    private final ItemStackTemplate result;
 
-    public MineralCraftingRecipe(String group, CraftingBookCategory category,
-                                 ShapedRecipePattern pattern, ItemStack result,
+    public MineralCraftingRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo,
+                                 ShapedRecipePattern pattern, ItemStackTemplate result,
                                  ToolNBTHelper.ToolType toolType) {
-        super(group, category, pattern, result);
+        super(commonInfo, bookInfo, pattern, result);
         this.result = result;
         this.toolType = toolType;
     }
@@ -39,8 +41,8 @@ public class MineralCraftingRecipe extends ShapedRecipe {
     // ==============================
 
     @Override
-    public ItemStack assemble(CraftingInput container, HolderLookup.Provider access) {
-        ItemStack result = super.assemble(container, access);
+    public ItemStack assemble(CraftingInput container) {
+        ItemStack result = super.assemble(container);
 
         // ★ デバッグログ（動作確認後に削除）
         org.apache.logging.log4j.LogManager.getLogger().info(
@@ -90,8 +92,9 @@ public class MineralCraftingRecipe extends ShapedRecipe {
     }
 
     @Override
-    public RecipeSerializer<MineralCraftingRecipe> getSerializer() {
-        return ModRecipes.MINERAL_SHAPED.get();
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<ShapedRecipe> getSerializer() {
+        return (RecipeSerializer<ShapedRecipe>) (RecipeSerializer<?>) ModRecipes.MINERAL_SHAPED.get();
     }
 
 
@@ -100,46 +103,22 @@ public class MineralCraftingRecipe extends ShapedRecipe {
     //  Serializer
     // ==============================
 
-    public static class Serializer implements RecipeSerializer<MineralCraftingRecipe> {
+    // 26.1 から RecipeSerializer は MapCodec と StreamCodec の record。JSON はバニラの shaped に "tool_type" を足したもの
+    public static final MapCodec<MineralCraftingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+            Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+            CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
+            ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
+            Codec.STRING.fieldOf("tool_type").xmap(ToolNBTHelper.ToolType::fromId, t -> t.id()).forGetter(r -> r.toolType)
+    ).apply(inst, MineralCraftingRecipe::new));
 
-        public static final MapCodec<MineralCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::group),
-                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
-                ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
-                Codec.STRING.fieldOf("tool_type").xmap(
-                        ToolNBTHelper.ToolType::fromId,
-                        t -> t.id()
-                ).forGetter(r -> r.toolType)
-        ).apply(inst, MineralCraftingRecipe::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MineralCraftingRecipe> STREAM_CODEC = StreamCodec.composite(
+            Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+            CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
+            ShapedRecipePattern.STREAM_CODEC, r -> r.pattern,
+            ItemStackTemplate.STREAM_CODEC, r -> r.result,
+            ByteBufCodecs.STRING_UTF8.map(ToolNBTHelper.ToolType::fromId, t -> t.id()), r -> r.toolType,
+            MineralCraftingRecipe::new);
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, MineralCraftingRecipe> STREAM_CODEC =
-                StreamCodec.of(
-                        (buf, recipe) -> {
-                            buf.writeUtf(recipe.group());
-                            buf.writeEnum(recipe.category());
-                            ShapedRecipePattern.STREAM_CODEC.encode(buf, recipe.pattern);
-                            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
-                            buf.writeUtf(recipe.toolType.id());
-                        },
-                        buf -> {
-                            String group = buf.readUtf();
-                            CraftingBookCategory category = buf.readEnum(CraftingBookCategory.class);
-                            ShapedRecipePattern pattern = ShapedRecipePattern.STREAM_CODEC.decode(buf);
-                            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
-                            ToolNBTHelper.ToolType toolType = ToolNBTHelper.ToolType.fromId(buf.readUtf());
-                            return new MineralCraftingRecipe(group, category, pattern, result, toolType);
-                        }
-                );
-
-        @Override
-        public MapCodec<MineralCraftingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MineralCraftingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-    }
+    public static final RecipeSerializer<MineralCraftingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 }

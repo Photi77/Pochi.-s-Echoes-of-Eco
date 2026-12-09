@@ -35,8 +35,8 @@ public class Indicatoridae extends FlappingBird {
     public Indicatoridae(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -132,7 +132,7 @@ public class Indicatoridae extends FlappingBird {
                 this.dolphin.getNavigation().moveTo(this.player, this.speedModifier);
             }
 
-            if (this.player.level().random.nextInt(6) == 0) {
+            if (this.player.level().getRandom().nextInt(6) == 0) {
                 this.player.addEffect(new MobEffectInstance(ModEffects.INDICATE_HONEY, 100), this.dolphin);
             }
 

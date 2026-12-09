@@ -77,7 +77,7 @@ public class FlowerMantisStaffItem extends Item {
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
-                0.8F, 1.2F + level.random.nextFloat() * 0.4F);
+                0.8F, 1.2F + level.getRandom().nextFloat() * 0.4F);
 
         return InteractionResult.SUCCESS;
     }
@@ -111,10 +111,7 @@ public class FlowerMantisStaffItem extends Item {
 
             if (flowers.isEmpty()) {
                 // 花が見つからない
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.translatable("message.yourmod.no_flowers_nearby"),
-                        true
-                );
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.yourmod.no_flowers_nearby"));
 
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 0.8F);
@@ -242,8 +239,8 @@ public class FlowerMantisStaffItem extends Item {
         );
 
         // ランダムな方向（水平方向重視）
-        double horizontalAngle = level.random.nextDouble() * Math.PI * 2;
-        double verticalAngle = (level.random.nextDouble() - 0.5) * Math.PI * 0.5; // -45度～+45度
+        double horizontalAngle = level.getRandom().nextDouble() * Math.PI * 2;
+        double verticalAngle = (level.getRandom().nextDouble() - 0.5) * Math.PI * 0.5; // -45度～+45度
 
         double horizontalSpeed = Math.cos(verticalAngle) * PETAL_SPEED;
         double vx = Math.cos(horizontalAngle) * horizontalSpeed;
@@ -273,7 +270,7 @@ public class FlowerMantisStaffItem extends Item {
                 SoundEvents.FLOWERING_AZALEA_BREAK,
                 SoundSource.BLOCKS,
                 0.3F,
-                1.5F + level.random.nextFloat() * 0.5F
+                1.5F + level.getRandom().nextFloat() * 0.5F
         );
     }
 

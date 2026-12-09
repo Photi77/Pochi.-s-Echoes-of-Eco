@@ -1,6 +1,9 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -10,18 +13,29 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public class PamukaleLakeFeature extends Feature<PamukaleLakeFeature.Configuration> {
+public class PamukaleLakeFeature implements Feature {
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
+    public static final MapCodec<PamukaleLakeFeature> CODEC = PamukaleLakeFeature.Configuration.CODEC.xmap(PamukaleLakeFeature::new, f -> f.config);
 
-    public PamukaleLakeFeature(Codec<PamukaleLakeFeature.Configuration> p_66259_) {
-        super(p_66259_);
+    private final PamukaleLakeFeature.Configuration config;
+
+    public PamukaleLakeFeature(PamukaleLakeFeature.Configuration config) {
+        this.config = config;
     }
 
-    public boolean place(FeaturePlaceContext<PamukaleLakeFeature.Configuration> p_159958_) {
+    @Override
+    public MapCodec<PamukaleLakeFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<>(level, chunkGenerator, random, origin, this.config));
+    }
+
+    public boolean place(PlaceContext<PamukaleLakeFeature.Configuration> p_159958_) {
         BlockPos blockpos = p_159958_.origin();
         WorldGenLevel worldgenlevel = p_159958_.level();
         RandomSource randomsource = p_159958_.random();
@@ -56,7 +70,7 @@ public class PamukaleLakeFeature extends Feature<PamukaleLakeFeature.Configurati
                 }
             }
 
-            BlockState blockstate1 = lakefeature$configuration.fluid().getState(randomsource, blockpos);
+            BlockState blockstate1 = lakefeature$configuration.fluid().getState(worldgenlevel, randomsource, blockpos);
 
             for(int k1 = 0; k1 < 16; ++k1) {
                 for(int k = 0; k < 16; ++k) {
@@ -94,7 +108,7 @@ public class PamukaleLakeFeature extends Feature<PamukaleLakeFeature.Configurati
                 }
             }
 
-            BlockState blockstate2 = lakefeature$configuration.barrier().getState(randomsource, blockpos);
+            BlockState blockstate2 = lakefeature$configuration.barrier().getState(worldgenlevel, randomsource, blockpos);
             if (!blockstate2.isAir()) {
                 for(int j2 = 0; j2 < 16; ++j2) {
                     for(int j3 = 0; j3 < 16; ++j3) {
@@ -133,9 +147,9 @@ public class PamukaleLakeFeature extends Feature<PamukaleLakeFeature.Configurati
         return !p_190952_.is(BlockTags.FEATURES_CANNOT_REPLACE);
     }
 
-    public static record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfiguration {
-        public static final Codec<PamukaleLakeFeature.Configuration> CODEC = RecordCodecBuilder.create((p_190962_) -> {
-            return p_190962_.group(BlockStateProvider.CODEC.fieldOf("fluid").forGetter(PamukaleLakeFeature.Configuration::fluid), BlockStateProvider.CODEC.fieldOf("barrier").forGetter(PamukaleLakeFeature.Configuration::barrier)).apply(p_190962_, PamukaleLakeFeature.Configuration::new);
+    public static record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) {
+        public static final MapCodec<PamukaleLakeFeature.Configuration> CODEC = RecordCodecBuilder.mapCodec((p_190962_) -> {
+            return p_190962_.group(BlockStateProvider.DIRECT_CODEC.fieldOf("fluid").forGetter(PamukaleLakeFeature.Configuration::fluid), BlockStateProvider.DIRECT_CODEC.fieldOf("barrier").forGetter(PamukaleLakeFeature.Configuration::barrier)).apply(p_190962_, PamukaleLakeFeature.Configuration::new);
         });
     }
 }

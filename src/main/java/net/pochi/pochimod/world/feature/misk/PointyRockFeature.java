@@ -1,6 +1,9 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.state.BlockState;
+import net.pochi.pochimod.world.feature.PlaceContext;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
@@ -8,13 +11,12 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.pochi.pochimod.world.feature.config.PointyRockConfig;
 import net.pochi.pochimod.world.math.noise.simplex.OpenSimplex2;
 
 
-public class PointyRockFeature extends Feature<PointyRockConfig> {
+public class PointyRockFeature implements Feature {
 
     private static final int RADIUS = 8;
     private static final int BASE_HEIGHT_MULTIPLER = 96;
@@ -30,13 +32,25 @@ public class PointyRockFeature extends Feature<PointyRockConfig> {
     // By starting the noise in the center of a triangle for each spike, we improve the variety in patterns.
     private static final double NOISE_OFFSET_X = 0.45534180126147955;
     private static final double NOISE_OFFSET_Y = 0.12200846792814621;
-    
-    public PointyRockFeature(Codec<PointyRockConfig> config) {
-        super(config);
+    public static final MapCodec<PointyRockFeature> CODEC = PointyRockConfig.CODEC.xmap(PointyRockFeature::new, f -> f.config);
+
+    private final PointyRockConfig config;
+
+    public PointyRockFeature(PointyRockConfig config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<PointyRockConfig> featurePlaceContext) {
+    public MapCodec<PointyRockFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<>(level, chunkGenerator, random, origin, this.config));
+    }
+
+    public boolean place(PlaceContext<PointyRockConfig> featurePlaceContext) {
         return place(featurePlaceContext.level(), featurePlaceContext.chunkGenerator(), featurePlaceContext.random(), featurePlaceContext.origin(), featurePlaceContext.config());
     }
 
@@ -86,7 +100,7 @@ public class PointyRockFeature extends Feature<PointyRockConfig> {
                         if (mutable.getY() > top.getY()) {
                             top.set(mutable);
                         }
-                        world.setBlock(mutable, config.getBlockProvider().getState(rand, mutable), 2);
+                        world.setBlock(mutable, config.getBlockProvider().getState(world, rand, mutable), 2);
                     }
                 }
             }

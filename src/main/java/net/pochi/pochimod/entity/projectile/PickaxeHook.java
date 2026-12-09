@@ -68,7 +68,7 @@ public class PickaxeHook extends FishingHook {
                         DeltaMovementBlockEntity redShell = new DeltaMovementBlockEntity(this.level(), player.getLookAngle().x, player.getLookAngle().y, player.getLookAngle().z,player, level().getBlockState(pos2));
                         redShell.setBlockState(level().getBlockState(pos2));
                         redShell.setDeltaMovement(0, 0.5, 0);
-                        redShell.setPos(pos2.getCenter().x,pos2.getCenter().y,pos2.getCenter().z);
+                        redShell.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos2));
                         this.level().addFreshEntity(redShell);
 
                         this.level().setBlock(pos2, Blocks.AIR.defaultBlockState(), 11);

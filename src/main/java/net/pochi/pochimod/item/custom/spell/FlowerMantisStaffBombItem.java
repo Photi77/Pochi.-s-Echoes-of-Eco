@@ -84,7 +84,7 @@ public class FlowerMantisStaffBombItem extends Item {
         // サウンド再生
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
-                0.8F, 1.2F + level.random.nextFloat() * 0.4F);
+                0.8F, 1.2F + level.getRandom().nextFloat() * 0.4F);
 
         return InteractionResult.SUCCESS;
     }
@@ -118,10 +118,7 @@ public class FlowerMantisStaffBombItem extends Item {
 
             if (flowers.isEmpty()) {
                 // 花が見つからない
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.translatable("message.yourmod.no_flowers_nearby"),
-                        true
-                );
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.yourmod.no_flowers_nearby"));
 
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 0.8F);

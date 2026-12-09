@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
@@ -52,19 +53,19 @@ public class Uguisu extends WalkingAnimal {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIG_AMBIENT;
+        return VanillaSounds.PIG_AMBIENT;
     }
 
     protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return SoundEvents.PIG_HURT;
+        return VanillaSounds.PIG_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIG_DEATH;
+        return VanillaSounds.PIG_DEATH;
     }
 
     protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
+        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Nullable

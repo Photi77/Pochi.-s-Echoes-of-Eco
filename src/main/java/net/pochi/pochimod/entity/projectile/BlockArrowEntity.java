@@ -135,11 +135,11 @@ public class BlockArrowEntity extends AbstractArrow {
             this.move(MoverType.SELF, this.getDeltaMovement());
             if (!this.level().isClientSide()) {
                 BlockPos blockpos = this.blockPosition();
-                boolean flag1 = this.blockState.canBeHydrated(this.level(), blockpos, this.level().getFluidState(blockpos), blockpos);
+                boolean flag1 = this.blockState.canBeHydrated(this.level(), blockpos, this.level().getFluidState(blockpos));
 
 
                 BlockHitResult blockhitresult = this.level().clip(new ClipContext(new Vec3(this.xo, this.yo, this.zo), this.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY, this));
-                if (blockhitresult.getType() != HitResult.Type.MISS && this.blockState.canBeHydrated(this.level(), blockpos, this.level().getFluidState(blockhitresult.getBlockPos()), blockhitresult.getBlockPos())) {
+                if (blockhitresult.getType() != HitResult.Type.MISS && this.blockState.canBeHydrated(this.level(), blockpos, this.level().getFluidState(blockhitresult.getBlockPos()))) {
                     blockpos = blockhitresult.getBlockPos();
                     flag1 = true;
                 }

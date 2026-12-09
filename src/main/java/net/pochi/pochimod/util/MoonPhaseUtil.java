@@ -16,7 +16,7 @@ public class MoonPhaseUtil {
      * 7: 満ち始め
      */
     public static int getMoonPhase(Level level) {
-        long dayTime = level.getDayTime();
+        long dayTime = level.getOverworldClockTime();
         long day = dayTime / 24000L;
         return (int)(day % 8L);
     }
@@ -59,7 +59,7 @@ public class MoonPhaseUtil {
      * 夜間かチェック
      */
     public static boolean isNightTime(Level level) {
-        long timeOfDay = level.getDayTime() % 24000L;
+        long timeOfDay = level.getOverworldClockTime() % 24000L;
         return timeOfDay >= 13000L && timeOfDay < 23000L;
     }
 

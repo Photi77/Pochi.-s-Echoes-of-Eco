@@ -29,7 +29,7 @@ public class MoonWalk extends MobEffect {
 
         if (player.getPersistentData().getBooleanOr("jump", false)) {
             if(!level.isClientSide()) {
-                player.hurtMarked = true;
+                player.syncVelocity = true;
                 player.setDeltaMovement( player.getDeltaMovement().x + (player.getDeltaMovement().x + player.getLookAngle().x * 0.5) * 2, 0.8 ,
                         player.getDeltaMovement().z + (player.getDeltaMovement().z + player.getLookAngle().z * 0.5) * 2);
             }

@@ -1,6 +1,5 @@
 package net.pochi.pochimod.block.custom;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,10 +25,7 @@ import net.pochi.pochimod.block.entity.ModBlockEntities;
 import org.jetbrains.annotations.Nullable;
 
 public class DistillerBlock extends BaseEntityBlock {
-    public static final MapCodec<DistillerBlock> CODEC = simpleCodec(DistillerBlock::new);
 
-    @Override
-    public MapCodec<DistillerBlock> codec() { return CODEC; }
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 

@@ -17,29 +17,49 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.entity.ai.ActivityData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 public class LongTailTitAi {
 
-    protected static Brain<?> makeBrain(Brain<LongTailTit> p_218420_) {
-        initCoreActivity(p_218420_);
-        initIdleActivity(p_218420_);
-        p_218420_.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        p_218420_.setDefaultActivity(Activity.IDLE);
-        p_218420_.useDefaultActivity();
-        return p_218420_;
+    // 26.1 から脳の活動は ActivityData で渡す（バニラのアレイと同じ構成）
+    protected static List<ActivityData<LongTailTit>> getActivities() {
+        return List.of(initCoreActivity(), initIdleActivity());
     }
 
-    private static void initCoreActivity(Brain<LongTailTit> p_218426_) {
-        p_218426_.addActivity(Activity.CORE, 0, ImmutableList.<net.minecraft.world.entity.ai.behavior.BehaviorControl<? super LongTailTit>>of(new Swim(0.8F), new AnimalPanic(2.5F), new LookAtTargetSink(45, 90), new MoveToTargetSink(), new CountDownCooldownTicks(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS), new CountDownCooldownTicks(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS)));
+    private static ActivityData<LongTailTit> initCoreActivity() {
+        return ActivityData.<LongTailTit>create(Activity.CORE, 0, ImmutableList.of(
+                new Swim<>(0.8F), new AnimalPanic<>(2.5F), new LookAtTargetSink(45, 90), new MoveToTargetSink(),
+                new CountDownCooldownTicks(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS),
+                new CountDownCooldownTicks(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS)));
     }
 
-    private static void initIdleActivity(Brain<LongTailTit> p_218432_) {
-        p_218432_.addActivityWithConditions(Activity.IDLE, ImmutableList.of(Pair.of(0, GoToWantedItem.create((p_218428_) -> {
-            return true;
-        }, 1.75F, true, 32)), Pair.of(1, new GoAndGiveItemsToTarget<>(LongTailTitAi::getItemDepositPosition, 2.25F, 20)), Pair.of(2, StayCloseToTarget.create(LongTailTitAi::getItemDepositPosition, Predicate.not(LongTailTitAi::hasWantedItem), 4, 16, 2.25F)), Pair.of(3, SetEntityLookTargetSometimes.create(6.0F, UniformInt.of(30, 60))), Pair.of(4, new RunOne<>(ImmutableList.of(Pair.of(RandomStroll.fly(1.0F), 2), Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))), ImmutableSet.of());
+    private static ActivityData<LongTailTit> initIdleActivity() {
+        return ActivityData.<LongTailTit>create(Activity.IDLE, 0, ImmutableList.of(
+                GoToWantedItem.create(mob -> true, 1.75F, true, 32),
+                new GoAndGiveItemsToTarget<>(LongTailTitAi::getItemDepositPosition, 2.25F, 20, LongTailTitAi::throwItem,
+                        MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, 60, LongTailTitAi::hasItemToThrow),
+                StayCloseToTarget.create(LongTailTitAi::getItemDepositPosition, Predicate.not(LongTailTitAi::hasWantedItem), 4, 16, 2.25F),
+                SetEntityLookTargetSometimes.create(6.0F, UniformInt.of(30, 60)),
+                new RunOne<>(ImmutableList.of(Pair.of(RandomStroll.fly(1.0F), 2),
+                        Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1)))));
+    }
+
+    private static boolean hasItemToThrow(LongTailTit bird) {
+        return !bird.getInventory().isEmpty();
+    }
+
+    /** 持っている物を目当ての場所へ投げる（1.21.11 まで GoAndGiveItemsToTarget の中でしていたこと。バニラのアレイと同じ） */
+    private static void throwItem(ServerLevel level, LongTailTit thrower, Vec3 targetPos) {
+        ItemStack item = thrower.getInventory().removeItem(0, 1);
+        if (!item.isEmpty()) {
+            BehaviorUtils.throwItem(thrower, item, targetPos.add(0.0, 1.0, 0.0), new Vec3(0.2F, 0.3F, 0.2F), 0.2F);
+        }
     }
 
     public static void updateActivity(LongTailTit p_218422_) {

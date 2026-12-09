@@ -48,7 +48,7 @@ public final class GeoWaterPlacer {
                     if (!plan.hasWater()) continue;
                     fill(plan, lx, lz);
                     if (shape) clear(plan, lx, lz);
-                    if (plan.flow()) chunk.markPosForPostprocessing(new BlockPos(x0 + lx, plan.fillTo(), z0 + lz));
+                    if (plan.flow()) chunk.markPosForPostProcessing(new BlockPos(x0 + lx, plan.fillTo(), z0 + lz));
                 }
         }
 

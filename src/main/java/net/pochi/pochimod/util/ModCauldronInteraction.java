@@ -2,6 +2,7 @@ package net.pochi.pochimod.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -27,50 +28,50 @@ import java.util.function.Supplier;
 
 public interface ModCauldronInteraction extends CauldronInteraction {
 
-    CauldronInteraction.InteractionMap CLEAN_WATER = CauldronInteraction.newInteractionMap("pochimod_clean_water");
-    CauldronInteraction.InteractionMap WHISKEY = CauldronInteraction.newInteractionMap("pochimod_whiskey");
-    CauldronInteraction.InteractionMap ROW_WHISKEY = CauldronInteraction.newInteractionMap("pochimod_row_whiskey");
-    CauldronInteraction.InteractionMap MAPLE = CauldronInteraction.newInteractionMap("pochimod_maple");
-    CauldronInteraction.InteractionMap SAKE = CauldronInteraction.newInteractionMap("pochimod_sake");
-    CauldronInteraction.InteractionMap WINE = CauldronInteraction.newInteractionMap("pochimod_wine");
-    CauldronInteraction.InteractionMap WHITE_WINE = CauldronInteraction.newInteractionMap("pochimod_white_wine");
+    CauldronInteraction.Dispatcher CLEAN_WATER = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher WHISKEY = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher ROW_WHISKEY = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher MAPLE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher SAKE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher WINE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher WHITE_WINE = new CauldronInteraction.Dispatcher();
 
-    CauldronInteraction.InteractionMap WHITE_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_white_liqueur");
+    CauldronInteraction.Dispatcher WHITE_LIQUEUR = new CauldronInteraction.Dispatcher();
 
-    CauldronInteraction.InteractionMap HABU_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_habu_liqueur");
-    CauldronInteraction.InteractionMap R_MASH = CauldronInteraction.newInteractionMap("pochimod_r_mash");
-    CauldronInteraction.InteractionMap R_RICE = CauldronInteraction.newInteractionMap("pochimod_r_rice");
-    CauldronInteraction.InteractionMap R_YEAST = CauldronInteraction.newInteractionMap("pochimod_r_yeast");
-    CauldronInteraction.InteractionMap P_MASH = CauldronInteraction.newInteractionMap("pochimod_p_mash");
-    CauldronInteraction.InteractionMap J_MALT = CauldronInteraction.newInteractionMap("pochimod_j_malt");
-    CauldronInteraction.InteractionMap P_RICE = CauldronInteraction.newInteractionMap("pochimod_p_rice");
-    CauldronInteraction.InteractionMap P_YEAST = CauldronInteraction.newInteractionMap("pochimod_p_yeast");
-    CauldronInteraction.InteractionMap P_MASH_RICE = CauldronInteraction.newInteractionMap("pochimod_p_mash_rice");
+    CauldronInteraction.Dispatcher HABU_LIQUEUR = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher R_MASH = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher R_RICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher R_YEAST = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher P_MASH = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher J_MALT = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher P_RICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher P_YEAST = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher P_MASH_RICE = new CauldronInteraction.Dispatcher();
 
-    CauldronInteraction.InteractionMap GRAPE = CauldronInteraction.newInteractionMap("pochimod_grape");
-    CauldronInteraction.InteractionMap GRAPE_JUICE = CauldronInteraction.newInteractionMap("pochimod_grape_juice");
-    CauldronInteraction.InteractionMap WHITE_GRAPE_JUICE = CauldronInteraction.newInteractionMap("pochimod_white_grape_juice");
-    CauldronInteraction.InteractionMap APPLE = CauldronInteraction.newInteractionMap("pochimod_apple");
-    CauldronInteraction.InteractionMap APPLE_JUICE = CauldronInteraction.newInteractionMap("pochimod_apple_juice");
-    CauldronInteraction.InteractionMap APPLE_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_apple_liqueur");
-    CauldronInteraction.InteractionMap LEMON = CauldronInteraction.newInteractionMap("pochimod_lemon");
-    CauldronInteraction.InteractionMap LEMON_JUICE = CauldronInteraction.newInteractionMap("pochimod_lemon_juice");
-    CauldronInteraction.InteractionMap LEMON_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_lemon_liqueur");
-    CauldronInteraction.InteractionMap PEACH = CauldronInteraction.newInteractionMap("pochimod_peach");
-    CauldronInteraction.InteractionMap PEACH_JUICE = CauldronInteraction.newInteractionMap("pochimod_peach_juice");
-    CauldronInteraction.InteractionMap PEACH_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_peach_liqueur");
-    CauldronInteraction.InteractionMap PLUM = CauldronInteraction.newInteractionMap("pochimod_plum");
-    CauldronInteraction.InteractionMap PLUM_JUICE = CauldronInteraction.newInteractionMap("pochimod_plum_juice");
-    CauldronInteraction.InteractionMap PLUM_LIQUEUR = CauldronInteraction.newInteractionMap("pochimod_plum_liqueur");
-    CauldronInteraction.InteractionMap BANANA = CauldronInteraction.newInteractionMap("pochimod_banana");
-    CauldronInteraction.InteractionMap BANANA_JUICE = CauldronInteraction.newInteractionMap("pochimod_banana_juice");
-    CauldronInteraction.InteractionMap ALMOND = CauldronInteraction.newInteractionMap("pochimod_almond");
-    CauldronInteraction.InteractionMap ALMOND_JUICE = CauldronInteraction.newInteractionMap("pochimod_almond_juice");
-    CauldronInteraction.InteractionMap COCONUT = CauldronInteraction.newInteractionMap("pochimod_coconut");
-    CauldronInteraction.InteractionMap COCONUT_JUICE = CauldronInteraction.newInteractionMap("pochimod_coconut_juice");
-    CauldronInteraction.InteractionMap COFFEE = CauldronInteraction.newInteractionMap("pochimod_coffee");
+    CauldronInteraction.Dispatcher GRAPE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher GRAPE_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher WHITE_GRAPE_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher APPLE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher APPLE_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher APPLE_LIQUEUR = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher LEMON = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher LEMON_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher LEMON_LIQUEUR = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PEACH = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PEACH_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PEACH_LIQUEUR = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PLUM = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PLUM_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher PLUM_LIQUEUR = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher BANANA = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher BANANA_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher ALMOND = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher ALMOND_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher COCONUT = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher COCONUT_JUICE = new CauldronInteraction.Dispatcher();
+    CauldronInteraction.Dispatcher COFFEE = new CauldronInteraction.Dispatcher();
 
-    CauldronInteraction.InteractionMap MUSK_COFFEE = CauldronInteraction.newInteractionMap("pochimod_musk_coffee");
+    CauldronInteraction.Dispatcher MUSK_COFFEE = new CauldronInteraction.Dispatcher();
 
     @Override
     InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack);
@@ -96,7 +97,7 @@ public interface ModCauldronInteraction extends CauldronInteraction {
         fillEmptyWithPortion(ModItems.COCONUT.get(), ModBlocks.COCONUT_CAULDRON);
 
         //水を濾過する
-        WATER.map().put(ModItems.BAKED_ALUM.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
+        CauldronInteractions.WATER.put(ModItems.BAKED_ALUM.get(), (p_175704_, p_175705_, p_175706_, p_175707_, p_175708_, p_175709_) -> {
             if (p_175704_.getValue(LayeredCauldronBlock.LEVEL) == 3) {
                 if (!p_175705_.isClientSide()) {
                     p_175709_.shrink(1);
@@ -202,7 +203,7 @@ public interface ModCauldronInteraction extends CauldronInteraction {
     }
 
     private static void fillEmpty(Item item, Supplier<Block> cauldron, int amount, ItemUse use) {
-        EMPTY.map().put(item, (state, level, pos, player, hand, stack) -> {
+        CauldronInteractions.EMPTY.put(item, (state, level, pos, player, hand, stack) -> {
             if (!level.isClientSide()) {
                 player.awardStat(Stats.FILL_CAULDRON);
                 player.awardStat(Stats.ITEM_USED.get(item));
@@ -216,17 +217,17 @@ public interface ModCauldronInteraction extends CauldronInteraction {
     }
 
     /** 空のバケツで、4段分をくむ */
-    private static void takeBucket(InteractionMap map, Item result) {
+    private static void takeBucket(CauldronInteraction.Dispatcher map, Item result) {
         take(map, Items.BUCKET, result, ModCauldronBlock.BUCKET_LEVELS);
     }
 
     /** 瓶やボウルで、1段分をくむ */
-    private static void takePortion(InteractionMap map, Item container, Item result) {
+    private static void takePortion(CauldronInteraction.Dispatcher map, Item container, Item result) {
         take(map, container, result, 1);
     }
 
-    private static void take(InteractionMap map, Item container, Item result, int amount) {
-        map.map().put(container, (state, level, pos, player, hand, stack) -> {
+    private static void take(CauldronInteraction.Dispatcher map, Item container, Item result, int amount) {
+        map.put(container, (state, level, pos, player, hand, stack) -> {
             if (state.getValue(ModCauldronBlock.LEVEL_CAULDRON) < amount) {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
@@ -243,34 +244,34 @@ public interface ModCauldronInteraction extends CauldronInteraction {
     }
 
     /** バケツで、4段分を足す */
-    private static void addBucket(InteractionMap map, Item bucket) {
+    private static void addBucket(CauldronInteraction.Dispatcher map, Item bucket) {
         add(map, bucket, ModCauldronBlock.BUCKET_LEVELS, ModCauldronInteraction::emptyBucket);
     }
 
     /** 材料で、1段分を足す */
-    private static void addPortion(InteractionMap map, Item item) {
+    private static void addPortion(CauldronInteraction.Dispatcher map, Item item) {
         add(map, item, 1, ModCauldronInteraction::consumeOne);
     }
 
-    private static void add(InteractionMap map, Item item, int amount, ItemUse use) {
+    private static void add(CauldronInteraction.Dispatcher map, Item item, int amount, ItemUse use) {
         pour(map, item, level -> level + amount <= ModCauldronBlock.MAX_LEVEL, use,
                 (state, level, pos) -> ModCauldronBlock.changeLevel(state, level, pos, amount));
     }
 
     /** 量が条件を満たすとき、材料を足して別の中身に変える */
-    private static void convert(InteractionMap map, Item item, IntPredicate amount, Supplier<Block> result, int resultAmount) {
+    private static void convert(CauldronInteraction.Dispatcher map, Item item, IntPredicate amount, Supplier<Block> result, int resultAmount) {
         pour(map, item, amount, ModCauldronInteraction::consumeOne,
                 (state, level, pos) -> level.setBlock(pos, withLevel(result, resultAmount), 11));
     }
 
     /** 量が条件を満たすとき、バケツの中身を足して別の中身に変える */
-    private static void convertWithBucket(InteractionMap map, Item bucket, IntPredicate amount, Supplier<Block> result, int resultAmount) {
+    private static void convertWithBucket(CauldronInteraction.Dispatcher map, Item bucket, IntPredicate amount, Supplier<Block> result, int resultAmount) {
         pour(map, bucket, amount, ModCauldronInteraction::emptyBucket,
                 (state, level, pos) -> level.setBlock(pos, withLevel(result, resultAmount), 11));
     }
 
-    private static void pour(InteractionMap map, Item item, IntPredicate amount, ItemUse use, ContentChange change) {
-        map.map().put(item, (state, level, pos, player, hand, stack) -> {
+    private static void pour(CauldronInteraction.Dispatcher map, Item item, IntPredicate amount, ItemUse use, ContentChange change) {
+        map.put(item, (state, level, pos, player, hand, stack) -> {
             if (!amount.test(state.getValue(ModCauldronBlock.LEVEL_CAULDRON))) {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }

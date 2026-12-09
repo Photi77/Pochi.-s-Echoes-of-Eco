@@ -198,7 +198,7 @@ public class DoeEntity extends AbstractHorse {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + DoeEntity.this.level().random.nextInt(2);
+            int j = 1 + DoeEntity.this.level().getRandom().nextInt(2);
             ItemStack itemstack = DoeEntity.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 DoeEntity.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.CINNAMON.get()));
@@ -209,7 +209,7 @@ public class DoeEntity extends AbstractHorse {
                 Block.popResource(DoeEntity.this.level(), this.blockPos, new ItemStack(ModItems.CINNAMON.get(), j));
             }
 
-            DoeEntity.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
+            DoeEntity.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
             //DoeEntity.this.level().setBlock(pos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState(),11);
         }
 

@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -16,16 +16,25 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.PochiMod;
-import net.pochi.pochimod.entity.projectile.WebHookProjectile;
+import net.minecraft.world.entity.projectile.Projectile;
 
-public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRenderState> {
+/**
+ * 投げたフックと、持ち主の手からのロープを描く（蜘蛛の糸・フック矢・ツルハシのフック）。
+ * フック矢とツルハシのフックの描画は 1.21.9 の描画の仕組みの変更で呼ばれなくなっていたので、26.3 でこれに揃えた。
+ */
+public class WebHookRenderer<T extends Projectile> extends EntityRenderer<T, WebHookRenderState> {
 
-    private static final Identifier TEXTURE_LOCATION =
-            Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/web_hook.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(TEXTURE_LOCATION);
+    public static final Identifier WEB_HOOK = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/web_hook.png");
+    public static final Identifier HOOK_ARROW = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "textures/entity/hook_arrow.png");
+    public static final Identifier FISHING_HOOK = Identifier.withDefaultNamespace("textures/entity/fishing_hook.png");
 
-    public WebHookRenderer(EntityRendererProvider.Context context) {
+    private final Identifier textureLocation;
+    private final RenderType renderType;
+
+    public WebHookRenderer(EntityRendererProvider.Context context, Identifier texture) {
         super(context);
+        this.textureLocation = texture;
+        this.renderType = RenderTypes.entityCutout(texture);
     }
 
     @Override
@@ -34,7 +43,7 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
     }
 
     @Override
-    public void extractRenderState(WebHookProjectile entity, WebHookRenderState state, float partialTick) {
+    public void extractRenderState(T entity, WebHookRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
 
         net.minecraft.world.entity.Entity ownerEntity = entity.getOwner();
@@ -43,7 +52,7 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
             return;
         }
 
-        float attackAnim = player.getAttackAnim(partialTick);
+        float attackAnim = player.getSwingAnimation(partialTick);
         float swingProg = Mth.sin(Mth.sqrt(attackAnim) * (float) Math.PI);
         Vec3 handPos = getPlayerHandPos(player, swingProg, partialTick);
         Vec3 hookPos = entity.getPosition(partialTick).add(0.0, 0.25, 0.0);
@@ -54,9 +63,10 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
         int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson()
                 && player == Minecraft.getInstance().player) {
-            double fovScale = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
+            float fov = this.entityRenderDispatcher.options.fov().get().intValue();
+            double fovScale = 960.0 / fov;
             Vec3 nearPoint = this.entityRenderDispatcher.camera
-                    .getNearPlane()
+                    .getNearPlane(fov)
                     .getPointOnPlane(side * 0.525F, -0.1F)
                     .scale(fovScale)
                     .yRot(swingProg * 0.5F)
@@ -82,8 +92,8 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
         // Hook icon (billboard sprite)
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(cameraState.orientation);
-        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, consumer) -> {
+        poseStack.rotate(cameraState.orientation);
+        collector.submitCustomGeometry(poseStack, this.renderType, (pose, consumer) -> {
             vertex(consumer, pose, state.lightCoords, 0.0F, 0, 0, 1);
             vertex(consumer, pose, state.lightCoords, 1.0F, 0, 1, 1);
             vertex(consumer, pose, state.lightCoords, 1.0F, 1, 1, 0);
@@ -95,7 +105,7 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
         float f  = (float) state.lineOriginOffset.x;
         float f1 = (float) state.lineOriginOffset.y;
         float f2 = (float) state.lineOriginOffset.z;
-        float lineWidth = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        float lineWidth = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
         collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, consumer) -> {
             for (int k = 0; k < 16; k++) {
                 float t0 = fraction(k, 16);
@@ -110,12 +120,12 @@ public class WebHookRenderer extends EntityRenderer<WebHookProjectile, WebHookRe
     }
 
     @Override
-    protected boolean affectedByCulling(WebHookProjectile entity) {
+    protected boolean affectedByCulling(T entity) {
         return false;
     }
 
     public Identifier getTextureLocation(WebHookRenderState state) {
-        return TEXTURE_LOCATION;
+        return this.textureLocation;
     }
 
     private static float fraction(int numerator, int denominator) {

@@ -1,6 +1,9 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -9,11 +12,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.Vec3;
 
-public class StonePillarFeature extends Feature<NoneFeatureConfiguration> {
+public class StonePillarFeature implements Feature {
 
     //private final PerlinSimplexNoise noiseGenerator;
 
@@ -33,14 +34,23 @@ public class StonePillarFeature extends Feature<NoneFeatureConfiguration> {
     private static final BlockState TALL_GRASS = Blocks.TALL_GRASS.defaultBlockState();
     private static final BlockState FERN = Blocks.FERN.defaultBlockState();
     private static final BlockState LARGE_FERN = Blocks.LARGE_FERN.defaultBlockState();
+    public static final StonePillarFeature INSTANCE = new StonePillarFeature();
+    public static final MapCodec<StonePillarFeature> CODEC = MapCodec.unit(INSTANCE);
 
-    public StonePillarFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
-        //this.noiseGenerator = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(0L)), ImmutableList.of(0));
+    public StonePillarFeature() {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public MapCodec<StonePillarFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<Void>(level, chunkGenerator, random, origin, null));
+    }
+
+    public boolean place(PlaceContext<Void> context) {
         WorldGenLevel level = context.level();
         BlockPos pos = context.origin();
         RandomSource random = context.random();

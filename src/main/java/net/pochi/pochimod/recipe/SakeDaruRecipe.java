@@ -30,7 +30,7 @@ public class SakeDaruRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainerRecipeInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(SimpleContainerRecipeInput input) {
         return output.copy();
     }
 
@@ -57,6 +57,16 @@ public class SakeDaruRecipe implements Recipe<SimpleContainerRecipeInput> {
     }
 
     @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
     }
@@ -74,11 +84,10 @@ public class SakeDaruRecipe implements Recipe<SimpleContainerRecipeInput> {
         public static final String ID = "sakedaru";
     }
 
-    public static class Serializer implements RecipeSerializer<SakeDaruRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
+    public static final class Serializer {
 
         public static final MapCodec<SakeDaruRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                ItemStack.STRICT_CODEC.fieldOf("output").forGetter(r -> r.output),
+                ItemStack.CODEC.fieldOf("output").forGetter(r -> r.output),
                 Ingredient.CODEC.listOf().xmap(
                         list -> {
                             NonNullList<Ingredient> nl = NonNullList.create();
@@ -93,6 +102,7 @@ public class SakeDaruRecipe implements Recipe<SimpleContainerRecipeInput> {
                 StreamCodec.of(
                         (buf, recipe) -> {
                             buf.writeVarInt(recipe.recipeItems.size());
+
                             for (Ingredient ing : recipe.recipeItems) {
                                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ing);
                             }
@@ -108,15 +118,6 @@ public class SakeDaruRecipe implements Recipe<SimpleContainerRecipeInput> {
                             return new SakeDaruRecipe(output, inputs);
                         }
                 );
-
-        @Override
-        public MapCodec<SakeDaruRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, SakeDaruRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<SakeDaruRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

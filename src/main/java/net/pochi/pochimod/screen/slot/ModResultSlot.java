@@ -1,12 +1,12 @@
 package net.pochi.pochimod.screen.slot;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class ModResultSlot extends SlotItemHandler {
-    public ModResultSlot(IItemHandler itemHandler, int index, int x, int y) {
+    public ModResultSlot(ItemStackHandler itemHandler, int index, int x, int y) {
         super(itemHandler, index, x, y);
     }
 

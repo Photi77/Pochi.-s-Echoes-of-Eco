@@ -164,7 +164,7 @@ public class Ant extends Animal implements InventoryCarrier {
 
     /** 拾えるか。プレイヤーが死んで落とした物と、拾えない状態の物は拾わない */
     public boolean canTake(ItemEntity itemEntity) {
-        return itemEntity.isAlive() && !itemEntity.hasPickUpDelay() && !itemEntity.getTags().contains(PLAYER_DEATH_DROP)
+        return itemEntity.isAlive() && !itemEntity.hasPickUpDelay() && !itemEntity.entityTags().contains(PLAYER_DEATH_DROP)
                 && this.inventory.canAddItem(itemEntity.getItem());
     }
 
@@ -258,7 +258,7 @@ public class Ant extends Animal implements InventoryCarrier {
                 setChestPos(pos);
                 return InteractionResult.SUCCESS;
             } else {
-                p_27584_.displayClientMessage(Component.literal("近くにチェストがない！"), false);
+                p_27584_.sendSystemMessage(Component.literal("近くにチェストがない！"));
             }
         }
         return super.mobInteract(p_27584_, p_27585_);

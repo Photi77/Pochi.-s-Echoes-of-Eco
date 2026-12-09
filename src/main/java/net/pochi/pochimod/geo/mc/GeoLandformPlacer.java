@@ -1,4 +1,5 @@
 package net.pochi.pochimod.geo.mc;
+import net.minecraft.world.item.DyeColor;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -66,20 +67,20 @@ public final class GeoLandformPlacer {
     /** Beds of the quartz sandstone, light to dark. */
     private static final BlockState[] BEDS = {
             Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
-            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
-            Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
-            Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState()};
 
     /** Beds of the tepui quartz sandstone: pink, orange and brown, with dark bands. */
     private static final BlockState[] TEPUI_BEDS = {
             Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
-            Blocks.BROWN_TERRACOTTA.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.GRAY_TERRACOTTA.defaultBlockState(),
-            Blocks.ORANGE_TERRACOTTA.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.GRAY).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState()};
 
     /** Beds of pale volcanic tuff. */
     private static final BlockState[] TUFF_BEDS = {
-            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
-            Blocks.CALCITE.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.CALCITE.defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState()};
 
     /** The harder rock that caps the fairy chimneys and the tuff sheet. */
     private static final BlockState[] CAP = {
@@ -172,11 +173,11 @@ public final class GeoLandformPlacer {
             any |= inside;
         }
         if (!any) return;
-        BiomeResolver keep = (qx, qy, qz, sampler) -> {
+        BiomeResolver keep = (qx, qy, qz) -> {
             int i = (qx - qx0) + 4 * (qz - qz0);
             return qy >= from[i] ? which[i] : storedBiome(chunk, qx, qy, qz);
         };
-        chunk.fillBiomesFromNoise(keep, null);
+        chunk.fillBiomesFromNoise(keep);
     }
 
     /** A column of a karst tower (not the plain between them), for worlds where the plain is a wetland. */
@@ -208,11 +209,11 @@ public final class GeoLandformPlacer {
             any |= seen.contains(old);
         }
         if (!any) return;
-        BiomeResolver swap = (qx, qy, qz, sampler) -> {
+        BiomeResolver swap = (qx, qy, qz) -> {
             Holder<Biome> b = storedBiome(chunk, qx, qy, qz);
             return b.equals(old) ? jungle : b;
         };
-        chunk.fillBiomesFromNoise(swap, null);
+        chunk.fillBiomesFromNoise(swap);
     }
 
     public static void paint(ChunkAccess chunk, GeoWorld world) {
@@ -264,9 +265,9 @@ public final class GeoLandformPlacer {
 
     /** Banded clay of the Painted Desert: red, purple, blue-grey and white, two blocks a band. */
     private static final BlockState[] CHINLE = {
-            Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.PURPLE_TERRACOTTA.defaultBlockState(), Blocks.CYAN_TERRACOTTA.defaultBlockState(),
-            Blocks.WHITE_TERRACOTTA.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.MAGENTA_TERRACOTTA.defaultBlockState(),
-            Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.PURPLE).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.CYAN).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.MAGENTA).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState()};
 
     /**
      * The whole site, hills and low ground alike: bare clay in level bands from a little below the ground
@@ -299,15 +300,15 @@ public final class GeoLandformPlacer {
 
     /** The cliff-forming sandstone of the walls (De Chelly): red, with a few darker and paler beds. */
     private static final BlockState[] MESA_WALL = {
-            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(),
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(),
             Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
-            Blocks.RED_TERRACOTTA.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState()};
 
     /** The soft shale under it (Organ Rock), which forms the skirts: red and brown bands with a few white ones. */
     private static final BlockState[] MESA_SHALE = {
-            Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.BROWN_TERRACOTTA.defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
-            Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(),
-            Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState(), Blocks.TERRACOTTA.defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState()};
 
     /**
      * The rock above the ground: shale below the top of the skirts, the wall sandstone above, and on the tall
@@ -336,7 +337,7 @@ public final class GeoLandformPlacer {
 
     /** Uluru's arkose: orange-red sandstone with a few paler and darker beds. */
     private static final BlockState[] ARKOSE = {
-            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.ORANGE_TERRACOTTA.defaultBlockState(),
+            Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(),
             Blocks.RED_SANDSTONE.defaultBlockState(), Blocks.CUT_RED_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(),
             Blocks.TERRACOTTA.defaultBlockState()};
 

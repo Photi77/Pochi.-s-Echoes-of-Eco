@@ -74,8 +74,8 @@ public final class BestiaryEvents {
         if (!data.discover(entry.id())) return false;
 
         player.syncData(ModAttachments.BESTIARY);
-        player.displayClientMessage(Component.translatable("bestiary.pochimod.registered",
-                entry.type().get().getDescription()).withStyle(ChatFormatting.GREEN), true);
+        player.sendOverlayMessage(Component.translatable("bestiary.pochimod.registered",
+                entry.type().get().getDescription()).withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
         ModCriteriaTriggers.BESTIARY.get().trigger(player, data);

@@ -58,7 +58,7 @@ public class CrocodileJawChainItem extends Item {
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.IRON_GOLEM_ATTACK, SoundSource.PLAYERS,
-                1.0F, 0.8F + level.random.nextFloat() * 0.4F);
+                1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
 
         return InteractionResult.SUCCESS;
     }

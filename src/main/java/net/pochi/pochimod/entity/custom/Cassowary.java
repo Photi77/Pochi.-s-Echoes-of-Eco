@@ -31,7 +31,7 @@ public class Cassowary extends Animal{
     public Cassowary(EntityType<? extends Animal> type, Level level) {
         super(type, level);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
     }
 
     @Override

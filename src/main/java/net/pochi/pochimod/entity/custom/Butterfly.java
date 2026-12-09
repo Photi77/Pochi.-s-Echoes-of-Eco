@@ -26,14 +26,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.block.ModBlocks;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
-import software.bernie.geckolib.animation.state.AnimationTest;
-import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.object.LoopType;
-import software.bernie.geckolib.animation.object.PlayState;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.*;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animation.object.PlayState;
 
 import javax.annotation.Nullable;
 
@@ -155,7 +155,7 @@ public class Butterfly extends Animal implements GeoEntity{
             boolean flag = this.isSilent();
             if (this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos)) {
 
-                if (this.level().random.nextInt(400) == 0) {
+                if (this.level().getRandom().nextInt(400) == 0) {
                     this.setResting(false);
                     if (flag) {
                         this.level().levelEvent((Player)null, 1025, blockpos, 0);
@@ -277,7 +277,7 @@ public class Butterfly extends Animal implements GeoEntity{
                     ++this.ticksWaited;
                 }
             } else if (!this.isReachedTarget() && Butterfly.this.random.nextFloat() < 0.5F) {
-                Butterfly.this.playSound(SoundEvents.HOE_TILL, 1.0F, 1.0F);
+                Butterfly.this.playSound(SoundEvents.HOE_TILL.value(), 1.0F, 1.0F);
             }
 
             super.tick();
@@ -293,7 +293,7 @@ public class Butterfly extends Animal implements GeoEntity{
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + Butterfly.this.level().random.nextInt(2);
+            int j = 1 + Butterfly.this.level().getRandom().nextInt(2);
             ItemStack itemstack = Butterfly.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 Butterfly.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModBlocks.QUEEN_OF_NIGHT.get()));

@@ -1,4 +1,8 @@
 package net.pochi.pochimod.datagen;
+import net.minecraft.tags.BlockItemTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.ResourceKey;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -20,20 +24,20 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         // Custom pochimod block tags
         tag(ModBlockTags.STONE_ONLY)
-                .add(Blocks.STONE);
+                .add(keys(Blocks.STONE));
 
         tag(ModBlockTags.VOLCANO_BARRIER)
-                .add(Blocks.GRAVEL, Blocks.BLACKSTONE, Blocks.BASALT, Blocks.SMOOTH_BASALT)
+                .add(keys(Blocks.GRAVEL, Blocks.BLACKSTONE, Blocks.BASALT, Blocks.SMOOTH_BASALT))
                 .addTag(BlockTags.BASE_STONE_OVERWORLD);
 
         tag(ModBlockTags.VOLCANO_BLOCKS)
                 .addTag(BlockTags.BASE_STONE_OVERWORLD)
-                .add(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.BASALT,
-                        Blocks.BLACKSTONE, Blocks.GRAVEL, Blocks.SMOOTH_BASALT, Blocks.WATER);
+                .add(keys(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.BASALT,
+                        Blocks.BLACKSTONE, Blocks.GRAVEL, Blocks.SMOOTH_BASALT, Blocks.WATER));
 
         // minecraft:mineable/pickaxe
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(
+                .add(keys(
                         ModBlocks.BFURNACE_BLOCK.get(),
                         ModBlocks.CHROMITE_ORE.get(), ModBlocks.DEEPSLATE_CHROMITE_ORE.get(), ModBlocks.NETHERRACK_CHROMITE_ORE.get(),
                         ModBlocks.FLUORITE_ORE.get(), ModBlocks.DEEPSLATE_FLUORITE_ORE.get(), ModBlocks.NETHERRACK_FLUORITE_ORE.get(),
@@ -70,11 +74,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.MORGANITE.smallBud().get(), ModBlocks.GOSHENITE.smallBud().get(), ModBlocks.RUTILE.smallBud().get(),
                         ModBlocks.JADE.smallBud().get(), ModBlocks.EUCLASE.smallBud().get(), ModBlocks.ALEXANDRITE.smallBud().get(),
                         ModBlocks.PHOSPHOPHYLITE.smallBud().get()
-                );
+                ));
 
         // minecraft:needs_stone_tool
         tag(BlockTags.NEEDS_STONE_TOOL)
-                .add(
+                .add(keys(
                         ModBlocks.BFURNACE_BLOCK.get(),
                         ModBlocks.CHROMITE_ORE.get(), ModBlocks.DEEPSLATE_CHROMITE_ORE.get(), ModBlocks.NETHERRACK_CHROMITE_ORE.get(),
                         ModBlocks.FLUORITE_ORE.get(), ModBlocks.DEEPSLATE_FLUORITE_ORE.get(), ModBlocks.NETHERRACK_FLUORITE_ORE.get(),
@@ -86,21 +90,21 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.ALUNITE_BLOCK.get(),
                         ModBlocks.SANITARY_BLOCK.get(),
                         ModBlocks.PAMMUKALE_BLOCK.get()
-                );
+                ));
 
         // minecraft:needs_iron_tool
         tag(BlockTags.NEEDS_IRON_TOOL)
-                .add(
+                .add(keys(
                         ModBlocks.TITANIUM_ORE.get(), ModBlocks.DEEPSLATE_TITANIUM_ORE.get(), ModBlocks.NETHERRACK_TITANIUM_ORE.get()
-                );
+                ));
 
         // minecraft:needs_diamond_tool
         tag(BlockTags.NEEDS_DIAMOND_TOOL)
-                .add(ModBlocks.STAINLESS_BLOCK.get());
+                .add(keys(ModBlocks.STAINLESS_BLOCK.get()));
 
         // minecraft:logs
         tag(BlockTags.LOGS)
-                .add(
+                .add(keys(
                         ModBlocks.CABERNET_SAUVIGNON.log().get(), ModBlocks.CABERNET_SAUVIGNON.wood().get(),
                         ModBlocks.CABERNET_SAUVIGNON.strippedLog().get(), ModBlocks.CABERNET_SAUVIGNON.strippedWood().get(),
                         ModBlocks.MAPLE.log().get(), ModBlocks.MAPLE.wood().get(),
@@ -129,11 +133,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.COFFEE.strippedLog().get(), ModBlocks.COFFEE.strippedWood().get(),
                         ModBlocks.KIWI.log().get(), ModBlocks.KIWI.wood().get(),
                         ModBlocks.KIWI.strippedLog().get(), ModBlocks.KIWI.strippedWood().get()
-                );
+                ));
 
         // minecraft:logs_that_burn (same as logs for our mod)
-        tag(BlockTags.LOGS_THAT_BURN)
-                .add(
+        tag(BlockItemTags.LOGS_THAT_BURN.block())
+                .add(keys(
                         ModBlocks.CABERNET_SAUVIGNON.log().get(), ModBlocks.CABERNET_SAUVIGNON.wood().get(),
                         ModBlocks.CABERNET_SAUVIGNON.strippedLog().get(), ModBlocks.CABERNET_SAUVIGNON.strippedWood().get(),
                         ModBlocks.MAPLE.log().get(), ModBlocks.MAPLE.wood().get(),
@@ -162,11 +166,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.COFFEE.strippedLog().get(), ModBlocks.COFFEE.strippedWood().get(),
                         ModBlocks.KIWI.log().get(), ModBlocks.KIWI.wood().get(),
                         ModBlocks.KIWI.strippedLog().get(), ModBlocks.KIWI.strippedWood().get()
-                );
+                ));
 
         // minecraft:planks
         tag(BlockTags.PLANKS)
-                .add(
+                .add(keys(
                         ModBlocks.CABERNET_SAUVIGNON.planks().get(),
                         ModBlocks.MAPLE.planks().get(),
                         ModBlocks.CINNAMON.planks().get(),
@@ -181,11 +185,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.DURIAN.planks().get(),
                         ModBlocks.COFFEE.planks().get(),
                         ModBlocks.KIWI.planks().get()
-                );
+                ));
 
         // minecraft:fences
         tag(BlockTags.FENCES)
-                .add(
+                .add(keys(
                         ModBlocks.CABERNET_SAUVIGNON.fence().get(),
                         ModBlocks.MAPLE.fence().get(),
                         ModBlocks.CINNAMON.fence().get(),
@@ -200,6 +204,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         ModBlocks.DURIAN.fence().get(),
                         ModBlocks.COFFEE.fence().get(),
                         ModBlocks.KIWI.fence().get()
-                );
+                ));
+    }
+
+    /** 26.x の TagAppender はブロックではなく ResourceKey を取る */
+    @SuppressWarnings("unchecked")
+    private static ResourceKey<Block>[] keys(Block... blocks) {
+        return java.util.Arrays.stream(blocks).map(b -> BuiltInRegistries.BLOCK.getResourceKey(b).orElseThrow()).toArray(ResourceKey[]::new);
     }
 }

@@ -30,10 +30,7 @@ public record RhinoChargePacket() implements CustomPacketPayload {
                 if (rhino.chargeCooldownTimer <= 0 && !rhino.isCharging()) {
                     rhino.startCharge();
                 } else {
-                    player.displayClientMessage(
-                            Component.translatable("entity.rhino.charge_cooldown"),
-                            true
-                    );
+                    player.sendOverlayMessage(Component.translatable("entity.rhino.charge_cooldown"));
                 }
             }
         });

@@ -37,7 +37,7 @@ public class Shield extends MobEffect {
                     (entity.getX() - owner.getX()) * 0.1,
                     (entity.getY() - owner.getY()) * 0.1,
                     (entity.getZ() - owner.getZ()) * 0.1);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
         return true;
     }

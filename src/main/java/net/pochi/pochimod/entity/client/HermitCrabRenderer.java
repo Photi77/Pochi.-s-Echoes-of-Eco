@@ -11,6 +11,8 @@ import net.pochi.pochimod.entity.layer.HermitCrabBlockLayer;
 import net.pochi.pochimod.entity.layer.ModModelLayers;
 
 public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRenderState, HermitCrabModel> {
+    private final net.minecraft.client.renderer.block.BlockModelResolver blockModelResolver;
+
     private static final float SCALE = 0.35F;
     /** 種類ごとのテクスチャ（殻の色で背負えるブロックが分かる） */
     private static final java.util.Map<HermitCrabVariant, Identifier> TEXTURES = new java.util.EnumMap<>(HermitCrabVariant.class);
@@ -22,7 +24,8 @@ public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRender
 
     public HermitCrabRenderer(EntityRendererProvider.Context pContext) {
         super(pContext, new HermitCrabModel(pContext.bakeLayer(ModModelLayers.HERMIT_CRAB_LAYER)), 0.2F);
-        this.addLayer(new HermitCrabBlockLayer(this, pContext.getBlockRenderDispatcher()));
+        this.blockModelResolver = pContext.getBlockModelResolver();
+        this.addLayer(new HermitCrabBlockLayer(this));
     }
 
     /** モデルが大きく作ってあるので、バニラの小動物に合わせて縮める。背負ったブロックも一緒に縮む。子供はさらに半分 */
@@ -41,6 +44,8 @@ public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRender
     public void extractRenderState(HermitCrab entity, HermitCrabRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.carriedBlock = entity.getCarriedBlock();
+        if (state.carriedBlock != null) this.blockModelResolver.update(state.carriedModel, state.carriedBlock, HermitCrabBlockLayer.DISPLAY_CONTEXT);
+        else state.carriedModel.clear();
         state.variant = entity.getVariant();
     }
 

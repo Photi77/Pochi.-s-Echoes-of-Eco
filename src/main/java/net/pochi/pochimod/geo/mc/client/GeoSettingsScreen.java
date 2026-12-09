@@ -1,7 +1,7 @@
 package net.pochi.pochimod.geo.mc.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -190,11 +190,11 @@ public class GeoSettingsScreen extends Screen {
         GeoConfigStore.setPending(new GeoConfigStore.Pending(values, landforms));
         GeoWorldSize chosen = size;
         parent.getUiState().updateDimensions((access, dims) -> chosen.apply(access, dims));
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void onClose() { minecraft.setScreen(parent); }
+    public void onClose() { minecraft.gui.setScreen(parent); }
 
     @Override
     public void removed() {
@@ -224,7 +224,7 @@ public class GeoSettingsScreen extends Screen {
     }
 
     private void show(int gen, int[] px) {
-        if (gen != generation || minecraft.screen != this) return;
+        if (gen != generation || minecraft.gui.screen() != this) return;
         if (texture == null) {
             texture = new DynamicTexture(() -> "pochimod geo preview", new NativeImage(PREVIEW_PIXELS, PREVIEW_PIXELS, false));
             minecraft.getTextureManager().register(PREVIEW, texture);
@@ -237,16 +237,16 @@ public class GeoSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        super.render(g, mouseX, mouseY, partial);
-        g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractRenderState(g, mouseX, mouseY, partial);
+        g.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
         int size = previewSize(), px = width - size - 10, py = 32;
         g.fill(px - 1, py - 1, px + size + 1, py + size + 1, 0xFF000000);
         if (previewReady) g.blit(RenderPipelines.GUI_TEXTURED, PREVIEW, px, py, 0f, 0f, size, size, size, size);
-        else g.drawCenteredString(font, "計算中…", px + size / 2, py + size / 2 - 4, 0xFFAAAAAA);
-        g.drawString(font, String.format(Locale.ROOT, "%.0f ブロック四方（川とランドフォームは無し）", PREVIEW_PIXELS * PREVIEW_SCALE),
+        else g.centeredText(font, "計算中…", px + size / 2, py + size / 2 - 4, 0xFFAAAAAA);
+        g.text(font, String.format(Locale.ROOT, "%.0f ブロック四方（川とランドフォームは無し）", PREVIEW_PIXELS * PREVIEW_SCALE),
                 px, py + size + 4, 0xFFAAAAAA);
-        g.drawString(font, previewNote, px, py + size + 14, 0xFFAAAAAA);
+        g.text(font, previewNote, px, py + size + 14, 0xFFAAAAAA);
     }
 
     // ------------------------------------------------------------------ slider

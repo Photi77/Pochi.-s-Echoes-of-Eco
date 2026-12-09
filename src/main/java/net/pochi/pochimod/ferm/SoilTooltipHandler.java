@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,7 +29,7 @@ public class SoilTooltipHandler {
         BlockState state = level.getBlockState(pos);
 
         // Farmland縺ｮ縺ｿ蟇ｾ雎｡
-        if (!(state.getBlock() instanceof FarmBlock)) return;
+        if (!(state.getBlock() instanceof FarmlandBlock)) return;
 
         // 謇九′遨ｺ縺ｮ譎ゅ・縺ｿ騾∽ｿ｡
         Player player = event.getEntity();

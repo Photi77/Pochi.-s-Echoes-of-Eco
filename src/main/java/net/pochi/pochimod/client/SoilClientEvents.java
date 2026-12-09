@@ -3,7 +3,7 @@ package net.pochi.pochimod.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,10 +37,10 @@ public final class SoilClientEvents {
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit)) return;
-        if (!(mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof FarmBlock)) return;
+        if (!(mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof FarmlandBlock)) return;
         if (!SoilDataClientCache.hasData(hit.getBlockPos())) return;
 
-        event.getGuiGraphics().drawString(mc.font,
+        event.getGuiGraphics().text(mc.font,
                 String.format("N: %.0f%%  P: %.0f%%  K: %.0f%%",
                         SoilDataClientCache.getN() * 100, SoilDataClientCache.getP() * 100, SoilDataClientCache.getK() * 100),
                 4, 4, 0xFFAAFFAA);

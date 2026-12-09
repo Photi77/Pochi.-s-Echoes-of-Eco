@@ -1,4 +1,6 @@
 package net.pochi.pochimod.bestiary;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.DyeColor;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
@@ -62,26 +64,26 @@ public final class BestiaryRegistry {
         add(ModEntityTypes.QUOKKA, MAMMAL);
         add(ModEntityTypes.PLATYPUS, MAMMAL, () -> Items.EGG);
         // バニラ
-        add(() -> EntityType.COW, MAMMAL, () -> Items.BEEF, () -> Items.LEATHER, () -> Items.MILK_BUCKET);
-        add(() -> EntityType.MOOSHROOM, MAMMAL, () -> Items.BEEF, () -> Items.LEATHER, () -> Items.RED_MUSHROOM);
-        add(() -> EntityType.PIG, MAMMAL, () -> Items.PORKCHOP);
-        add(() -> EntityType.SHEEP, MAMMAL, () -> Items.MUTTON, () -> Items.WHITE_WOOL);
-        add(() -> EntityType.GOAT, MAMMAL, () -> Items.GOAT_HORN, () -> Items.MILK_BUCKET);
-        add(() -> EntityType.RABBIT, MAMMAL, () -> Items.RABBIT, () -> Items.RABBIT_HIDE, () -> Items.RABBIT_FOOT);
-        add(() -> EntityType.HORSE, MAMMAL, () -> Items.LEATHER);
-        add(() -> EntityType.DONKEY, MAMMAL, () -> Items.LEATHER);
-        add(() -> EntityType.MULE, MAMMAL, () -> Items.LEATHER);
-        add(() -> EntityType.LLAMA, MAMMAL, () -> Items.LEATHER);
-        add(() -> EntityType.CAMEL, MAMMAL);
-        add(() -> EntityType.WOLF, MAMMAL);
-        add(() -> EntityType.CAT, MAMMAL, () -> Items.STRING);
-        add(() -> EntityType.OCELOT, MAMMAL);
-        add(() -> EntityType.FOX, MAMMAL);
-        add(() -> EntityType.PANDA, MAMMAL, () -> Items.BAMBOO);
-        add(() -> EntityType.POLAR_BEAR, MAMMAL, () -> Items.COD, () -> Items.SALMON);
-        add(() -> EntityType.ARMADILLO, MAMMAL, () -> Items.ARMADILLO_SCUTE);
-        add(() -> EntityType.BAT, MAMMAL);
-        add(() -> EntityType.SNIFFER, MAMMAL, () -> Items.TORCHFLOWER_SEEDS, () -> Items.PITCHER_POD);
+        add(() -> EntityTypes.COW, MAMMAL, () -> Items.BEEF, () -> Items.LEATHER, () -> Items.MILK_BUCKET);
+        add(() -> EntityTypes.MOOSHROOM, MAMMAL, () -> Items.BEEF, () -> Items.LEATHER, () -> Items.RED_MUSHROOM);
+        add(() -> EntityTypes.PIG, MAMMAL, () -> Items.PORKCHOP);
+        add(() -> EntityTypes.SHEEP, MAMMAL, () -> Items.MUTTON, () -> Items.WOOL.pick(DyeColor.WHITE));
+        add(() -> EntityTypes.GOAT, MAMMAL, () -> Items.GOAT_HORN, () -> Items.MILK_BUCKET);
+        add(() -> EntityTypes.RABBIT, MAMMAL, () -> Items.RABBIT, () -> Items.RABBIT_HIDE, () -> Items.RABBIT_FOOT);
+        add(() -> EntityTypes.HORSE, MAMMAL, () -> Items.LEATHER);
+        add(() -> EntityTypes.DONKEY, MAMMAL, () -> Items.LEATHER);
+        add(() -> EntityTypes.MULE, MAMMAL, () -> Items.LEATHER);
+        add(() -> EntityTypes.LLAMA, MAMMAL, () -> Items.LEATHER);
+        add(() -> EntityTypes.CAMEL, MAMMAL);
+        add(() -> EntityTypes.WOLF, MAMMAL);
+        add(() -> EntityTypes.CAT, MAMMAL, () -> Items.STRING);
+        add(() -> EntityTypes.OCELOT, MAMMAL);
+        add(() -> EntityTypes.FOX, MAMMAL);
+        add(() -> EntityTypes.PANDA, MAMMAL, () -> Items.BAMBOO);
+        add(() -> EntityTypes.POLAR_BEAR, MAMMAL, () -> Items.COD, () -> Items.SALMON);
+        add(() -> EntityTypes.ARMADILLO, MAMMAL, () -> Items.ARMADILLO_SCUTE);
+        add(() -> EntityTypes.BAT, MAMMAL);
+        add(() -> EntityTypes.SNIFFER, MAMMAL, () -> Items.TORCHFLOWER_SEEDS, () -> Items.PITCHER_POD);
 
         // ---- 鳥類 ----
         add(ModEntityTypes.SPARROW, BIRD);
@@ -104,8 +106,8 @@ public final class BestiaryRegistry {
         add(ModEntityTypes.EMU, BIRD, ModItems.HABU);
         add(ModEntityTypes.CASSOWARY, BIRD);
         // バニラ
-        add(() -> EntityType.CHICKEN, BIRD, () -> Items.CHICKEN, () -> Items.FEATHER, () -> Items.EGG);
-        add(() -> EntityType.PARROT, BIRD, () -> Items.FEATHER);
+        add(() -> EntityTypes.CHICKEN, BIRD, () -> Items.CHICKEN, () -> Items.FEATHER, () -> Items.EGG);
+        add(() -> EntityTypes.PARROT, BIRD, () -> Items.FEATHER);
 
         // ---- 水の生き物 ----
         add(ModEntityTypes.SAKABAN, AQUATIC);
@@ -120,14 +122,14 @@ public final class BestiaryRegistry {
         add(ModEntityTypes.MANTIS_SHRIMP, AQUATIC);
         add(ModEntityTypes.HERMIT_CRAB, AQUATIC);
         // バニラ
-        add(() -> EntityType.COD, AQUATIC, () -> Items.COD, () -> Items.BONE_MEAL);
-        add(() -> EntityType.SALMON, AQUATIC, () -> Items.SALMON, () -> Items.BONE_MEAL);
-        add(() -> EntityType.TROPICAL_FISH, AQUATIC, () -> Items.TROPICAL_FISH, () -> Items.BONE_MEAL);
-        add(() -> EntityType.PUFFERFISH, AQUATIC, () -> Items.PUFFERFISH, () -> Items.BONE_MEAL);
-        add(() -> EntityType.SQUID, AQUATIC, () -> Items.INK_SAC);
-        add(() -> EntityType.GLOW_SQUID, AQUATIC, () -> Items.GLOW_INK_SAC);
-        add(() -> EntityType.DOLPHIN, AQUATIC, () -> Items.COD);
-        add(() -> EntityType.NAUTILUS, AQUATIC, () -> Items.NAUTILUS_SHELL);
+        add(() -> EntityTypes.COD, AQUATIC, () -> Items.COD, () -> Items.BONE_MEAL);
+        add(() -> EntityTypes.SALMON, AQUATIC, () -> Items.SALMON, () -> Items.BONE_MEAL);
+        add(() -> EntityTypes.TROPICAL_FISH, AQUATIC, () -> Items.TROPICAL_FISH, () -> Items.BONE_MEAL);
+        add(() -> EntityTypes.PUFFERFISH, AQUATIC, () -> Items.PUFFERFISH, () -> Items.BONE_MEAL);
+        add(() -> EntityTypes.SQUID, AQUATIC, () -> Items.INK_SAC);
+        add(() -> EntityTypes.GLOW_SQUID, AQUATIC, () -> Items.GLOW_INK_SAC);
+        add(() -> EntityTypes.DOLPHIN, AQUATIC, () -> Items.COD);
+        add(() -> EntityTypes.NAUTILUS, AQUATIC, () -> Items.NAUTILUS_SHELL);
 
         // ---- 爬虫類 ----
         add(ModEntityTypes.SNAKE, REPTILE, ModItems.HABU);
@@ -136,9 +138,9 @@ public final class BestiaryRegistry {
         add(ModEntityTypes.ANCIENT_LIZARD, REPTILE, ModItems.ANCIENT_LIZARD_HELMET);
         add(ModEntityTypes.CROCODILE, REPTILE, ModItems.CROCODILE_JAW_CHAIN);
         // バニラ（両生類もここ）
-        add(() -> EntityType.TURTLE, REPTILE, () -> Items.TURTLE_SCUTE, () -> Items.SEAGRASS);
-        add(() -> EntityType.FROG, REPTILE, () -> Items.OCHRE_FROGLIGHT);
-        add(() -> EntityType.AXOLOTL, REPTILE);
+        add(() -> EntityTypes.TURTLE, REPTILE, () -> Items.TURTLE_SCUTE, () -> Items.SEAGRASS);
+        add(() -> EntityTypes.FROG, REPTILE, () -> Items.OCHRE_FROGLIGHT);
+        add(() -> EntityTypes.AXOLOTL, REPTILE);
 
         // ---- 虫 ----
         add(ModEntityTypes.ANT, INSECT);
@@ -148,7 +150,7 @@ public final class BestiaryRegistry {
         add(ModEntityTypes.FRUIT_FLY, INSECT);
         add(ModEntityTypes.FLOWER_MANTIS, INSECT, ModItems.FLOWER_MANTIS_STAFF);
         // バニラ
-        add(() -> EntityType.BEE, INSECT, () -> Items.HONEYCOMB, () -> Items.HONEY_BOTTLE);
+        add(() -> EntityTypes.BEE, INSECT, () -> Items.HONEYCOMB, () -> Items.HONEY_BOTTLE);
     }
 
     private BestiaryRegistry() {}

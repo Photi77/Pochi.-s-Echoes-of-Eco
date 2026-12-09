@@ -73,7 +73,7 @@ public class PochiMod {
         ModAttachments.register(modEventBus);
         ModCriteriaTriggers.register(modEventBus);
 
-        container.registerConfig(ModConfig.Type.COMMON, VitalConfig.SPEC, "EchoesOfEco/vital.toml");
+        container.registerConfig(ModConfig.Type.LOCAL, VitalConfig.SPEC, "EchoesOfEco/vital.toml");
 
         modEventBus.addListener(this::commonSetup);
 

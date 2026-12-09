@@ -1,6 +1,6 @@
 package net.pochi.pochimod.block.custom.modleaves;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -17,16 +17,7 @@ public class FlammableLeavesBlock extends LeavesBlock {
     }
 
     protected FlammableLeavesBlock(float leafParticleChance, Properties properties) {
-        super(leafParticleChance, properties);
-    }
-
-    @Override
-    public MapCodec<? extends LeavesBlock> codec() {
-        return simpleCodec(FlammableLeavesBlock::new);
-    }
-
-    @Override
-    protected void spawnFallingLeavesParticle(Level level, BlockPos pos, RandomSource random) {
+        super(AmbientLeavesBlockSoundPlayer.noAmbientSound(), properties);
     }
 
     @Override

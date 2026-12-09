@@ -9,7 +9,7 @@ import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -85,7 +85,7 @@ public final class GeoCavePlacer {
     private static BlockState tip(boolean down) {
         return Blocks.POINTED_DRIPSTONE.defaultBlockState()
                 .setValue(PointedDripstoneBlock.TIP_DIRECTION, down ? Direction.DOWN : Direction.UP)
-                .setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.TIP);
+                .setValue(PointedDripstoneBlock.THICKNESS, SpeleothemThickness.TIP);
     }
 
     /** Pointed dripstone in a run gets the thickness by its place: base, middle, frustum, tip. */
@@ -105,8 +105,8 @@ public final class GeoCavePlacer {
                     int len = end - y + 1;
                     for (int i = 0; i < len; i++) {
                         int fromTip = dir == Direction.UP ? len - 1 - i : i;                // stalagmites point up
-                        DripstoneThickness t = fromTip == 0 ? DripstoneThickness.TIP : fromTip == 1 ? DripstoneThickness.FRUSTUM
-                                : fromTip == len - 1 ? DripstoneThickness.BASE : DripstoneThickness.MIDDLE;
+                        SpeleothemThickness t = fromTip == 0 ? SpeleothemThickness.TIP : fromTip == 1 ? SpeleothemThickness.FRUSTUM
+                                : fromTip == len - 1 ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE;
                         set(chunk, lx, y + i, lz, s.setValue(PointedDripstoneBlock.THICKNESS, t));
                     }
                     y = end;
@@ -123,13 +123,13 @@ public final class GeoCavePlacer {
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
         CrystalCave.Cave c = world.crystalCave(x0 + 8, z0 + 8);
         if (c == null || x0 + 15 < c.minX() || x0 > c.maxX() || z0 + 15 < c.minZ() || z0 > c.maxZ()) return;
-        BiomeResolver keep = (qx, qy, qz, sampler) -> {
+        BiomeResolver keep = (qx, qy, qz) -> {
             int x = QuartPos.toBlock(qx) + 2, y = QuartPos.toBlock(qy) + 2, z = QuartPos.toBlock(qz) + 2;
             boolean open = CrystalCave.open(c, x, y, z);
             for (int k = 0; k < 8 && !open; k++) open = CrystalCave.open(c, x - 1 + 2 * (k & 1), y - 1 + (k & 2), z - 1 + (k >> 1 & 2));
             return open ? cave : chunk.getNoiseBiome(qx, qy, qz);
         };
-        chunk.fillBiomesFromNoise(keep, null);
+        chunk.fillBiomesFromNoise(keep);
     }
 
     private static BlockState get(ChunkAccess chunk, int lx, int y, int lz) {

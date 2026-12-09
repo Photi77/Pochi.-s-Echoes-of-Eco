@@ -1,8 +1,8 @@
 package net.pochi.pochimod.entity.client;
 
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import software.bernie.geckolib.constant.dataticket.DataTicket;
-import software.bernie.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.GeoRenderState;
 
 import java.util.HashMap;
 import java.util.Map;

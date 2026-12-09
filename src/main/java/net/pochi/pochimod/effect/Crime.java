@@ -22,7 +22,7 @@ public class Crime extends MobEffect {
         player.getPersistentData().putBoolean("crime", player.horizontalCollision);
         if (level.isClientSide()) {
             if(player.getPersistentData().getBooleanOr("crime", false)) {
-                player.hurtMarked = true;
+                player.syncVelocity = true;
                 player.setDeltaMovement(player.getDeltaMovement().x, 0.5, player.getDeltaMovement().z);
             }
         }

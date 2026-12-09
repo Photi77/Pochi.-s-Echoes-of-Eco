@@ -29,7 +29,7 @@ public class EmuArmorItem extends Item implements ArmorEffect {
             state.count = 0;
         } else if (state.isJumpPressed() && state.count == 0) {
             Vec3 look = player.getLookAngle();
-            player.hurtMarked = true;
+            player.syncVelocity = true;
             player.setDeltaMovement(look.x, 1.1, look.z);
             level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS);
             state.effectTime = 5;

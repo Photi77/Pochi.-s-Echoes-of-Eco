@@ -49,11 +49,11 @@ public class PotteryOnWheelBlockEntity extends BlockEntity {
         if (be.state == PotteryState.DRYING) {
             be.progressTicks++;
 
-            if (level.isClientSide() && level.random.nextFloat() < 0.1f) {
+            if (level.isClientSide() && level.getRandom().nextFloat() < 0.1f) {
                 level.addParticle(ParticleTypes.SMOKE,
-                        pos.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.5,
+                        pos.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.5,
                         pos.getY() + 0.5,
-                        pos.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.5,
+                        pos.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.5,
                         0, 0.02, 0);
             }
 
@@ -76,11 +76,11 @@ public class PotteryOnWheelBlockEntity extends BlockEntity {
                 changed = true;
 
                 // パーティクルエフェクト
-                if (level.isClientSide() && level.random.nextFloat() < 0.3f) {
+                if (level.isClientSide() && level.getRandom().nextFloat() < 0.3f) {
                     level.addParticle(ParticleTypes.FLAME,
-                            pos.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.6,
+                            pos.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.6,
                             pos.getY() + 0.1,
-                            pos.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.6,
+                            pos.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.6,
                             0, 0.05, 0);
                 }
 

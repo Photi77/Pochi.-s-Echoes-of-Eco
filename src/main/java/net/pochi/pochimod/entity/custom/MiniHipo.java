@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
@@ -46,19 +47,19 @@ public class MiniHipo extends WalkingAnimal {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIG_AMBIENT;
+        return VanillaSounds.PIG_AMBIENT;
     }
 
     protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return SoundEvents.PIG_HURT;
+        return VanillaSounds.PIG_HURT;
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIG_DEATH;
+        return VanillaSounds.PIG_DEATH;
     }
 
     protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
+        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Nullable
@@ -123,7 +124,7 @@ public class MiniHipo extends WalkingAnimal {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + MiniHipo.this.level().random.nextInt(2);
+            int j = 1 + MiniHipo.this.level().getRandom().nextInt(2);
             ItemStack itemstack = MiniHipo.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 MiniHipo.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.MELON_SLICE));
@@ -134,7 +135,7 @@ public class MiniHipo extends WalkingAnimal {
                 Block.popResource(MiniHipo.this.level(), this.blockPos, new ItemStack(Items.MELON_SLICE, j*10));
             }
 
-            MiniHipo.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
+            MiniHipo.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
             MiniHipo.this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),11);
         }
 

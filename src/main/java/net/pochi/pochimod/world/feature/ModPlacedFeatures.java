@@ -9,7 +9,8 @@ import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.placement.*;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.ModBlocks;
@@ -100,27 +101,27 @@ public class ModPlacedFeatures {
 
 
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
-        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
-        Holder<ConfiguredFeature<?, ?>> holder = configuredFeatures.getOrThrow(ModConfiguredFeatures.CALCITE_PILLAR_KEY);
-        Holder<ConfiguredFeature<?, ?>> holder1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.LOW_PECK_KEY);
-        Holder<ConfiguredFeature<?, ?>> holder2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.POINTY_ROCK_KEY);
-        Holder<ConfiguredFeature<?, ?>> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PAMUKALE_LAKE_KEY);
-        Holder<ConfiguredFeature<?, ?>> holder4 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAND);
-        Holder<ConfiguredFeature<?, ?>> holder5 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAKE);
-        Holder<ConfiguredFeature<?, ?>> holder6 = configuredFeatures.getOrThrow(ModConfiguredFeatures.TENSHI_LAND);
-        Holder<ConfiguredFeature<?, ?>> holder7 = configuredFeatures.getOrThrow(ModConfiguredFeatures.STONE_PILLAR_CONFIGURED);
-        Holder<ConfiguredFeature<?, ?>> holder8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.NATURAL_BRIDGE_CONFIGURED);
-        Holder<ConfiguredFeature<?, ?>> geode1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.CINNABAR_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.BLACK_DIAMOND_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.YELLOW_DIAMOND_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode4 = configuredFeatures.getOrThrow(ModConfiguredFeatures.MORGANITE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode5 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GOSHENITE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode6 = configuredFeatures.getOrThrow(ModConfiguredFeatures.RUTILE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode7 = configuredFeatures.getOrThrow(ModConfiguredFeatures.JADE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.EUCLASE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode9 = configuredFeatures.getOrThrow(ModConfiguredFeatures.ALEXANDRITE_GEODE);
-        Holder<ConfiguredFeature<?, ?>> geode10 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PHOSPHOPHYLITE_GEODE);
-        //Holder<ConfiguredFeature<?, ?>> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.JUNGLE_PILLAR);
+        HolderGetter<Feature> configuredFeatures = context.lookup(Registries.FEATURE);
+        Holder<Feature> holder = configuredFeatures.getOrThrow(ModConfiguredFeatures.CALCITE_PILLAR_KEY);
+        Holder<Feature> holder1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.LOW_PECK_KEY);
+        Holder<Feature> holder2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.POINTY_ROCK_KEY);
+        Holder<Feature> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PAMUKALE_LAKE_KEY);
+        Holder<Feature> holder4 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAND);
+        Holder<Feature> holder5 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAKE);
+        Holder<Feature> holder6 = configuredFeatures.getOrThrow(ModConfiguredFeatures.TENSHI_LAND);
+        Holder<Feature> holder7 = configuredFeatures.getOrThrow(ModConfiguredFeatures.STONE_PILLAR_CONFIGURED);
+        Holder<Feature> holder8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.NATURAL_BRIDGE_CONFIGURED);
+        Holder<Feature> geode1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.CINNABAR_GEODE);
+        Holder<Feature> geode2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.BLACK_DIAMOND_GEODE);
+        Holder<Feature> geode3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.YELLOW_DIAMOND_GEODE);
+        Holder<Feature> geode4 = configuredFeatures.getOrThrow(ModConfiguredFeatures.MORGANITE_GEODE);
+        Holder<Feature> geode5 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GOSHENITE_GEODE);
+        Holder<Feature> geode6 = configuredFeatures.getOrThrow(ModConfiguredFeatures.RUTILE_GEODE);
+        Holder<Feature> geode7 = configuredFeatures.getOrThrow(ModConfiguredFeatures.JADE_GEODE);
+        Holder<Feature> geode8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.EUCLASE_GEODE);
+        Holder<Feature> geode9 = configuredFeatures.getOrThrow(ModConfiguredFeatures.ALEXANDRITE_GEODE);
+        Holder<Feature> geode10 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PHOSPHOPHYLITE_GEODE);
+        //Holder<Feature> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.JUNGLE_PILLAR);
         PlacementUtils.register(context, OBSIDIAN_PILLAR, holder, CountPlacement.of(2), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
         PlacementUtils.register(context, STONE_PECK, holder1, CountPlacement.of(20), InSquarePlacement.spread(), BiomeFilter.biome());
         PlacementUtils.register(context, POINTY_ROCK, holder2, CountPlacement.of(2), InSquarePlacement.spread(), BiomeFilter.biome());
@@ -228,47 +229,47 @@ public class ModPlacedFeatures {
 
 
         register(context,TEA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.TEA_BUSH_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(16, 6, 2, RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,OLIVE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.OLIVE_BUSH_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(16, 6, 2, RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,BLUE_BERRY_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.BLUE_BERRY_BUSH_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(16, 6, 2, RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,HOP_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.HOP_BUSH_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(16, 6, 2, RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,PEPPER_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.PEPPER_BUSH_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(16, 6, 2, RarityFilter.onAverageOnceEvery(32), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
 
         register(context,QUEEN_OF_NIGHT_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.QUEEN_OF_NIGHT_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,ROSE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.ROSE_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,CAMOMILE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.CAMOMILE_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,THYME_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.THYME_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,OREGANO_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.OREGANO_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,PLAIN_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SEED_PLAIN_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,JUNGLE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SEED_JUNGLE_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,TAIGA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SEED_TAIGA_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
         register(context,SAVANNA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SEED_SAVANNA_KEY),
-                List.of(RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
+                withPatch(64, 7, 3, RarityFilter.onAverageOnceEvery(16), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()));
 
 
         register(context, CINNABAR_GEODE, geode1, RarityFilter.onAverageOnceEvery(1), InSquarePlacement.spread(),
@@ -307,16 +308,28 @@ public class ModPlacedFeatures {
         return orePlacement(RarityFilter.onAverageOnceEvery(p_195350_), p_195351_);
     }
 
+    /**
+     * 26.1 でランダムパッチ（RandomPatchConfiguration）が無くなったので、
+     * 旧 (tries, xzSpread, ySpread) と同じ散らばりを配置の後ろに足す（バニラの flower_default と同じ形）。
+     */
+    private static List<PlacementModifier> withPatch(int tries, int xzSpread, int ySpread, PlacementModifier... base) {
+        List<PlacementModifier> out = new java.util.ArrayList<>(List.of(base));
+        out.add(CountPlacement.of(tries));
+        out.add(OffsetPlacement.ofTriangle(xzSpread, ySpread));
+        out.add(BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE));
+        return out;
+    }
+
     private static ResourceKey<PlacedFeature> createKey(String name) {
         return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name));
     }
 
-    private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> configuration,
+    private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key, Holder<Feature> configuration,
                                  List<PlacementModifier> modifiers) {
         context.register(key, new PlacedFeature(configuration, List.copyOf(modifiers)));
     }
 
-    private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> configuration,
+    private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key, Holder<Feature> configuration,
                                  PlacementModifier... modifiers) {
         register(context, key, configuration, List.of(modifiers));
     }

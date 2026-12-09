@@ -169,7 +169,7 @@ public class ScytheProjectileEntity extends ThrowableItemProjectile {
             damage *= Math.pow(BOUNCE_DAMAGE_MULTIPLIER, this.bounceCount);
 
 
-            livingTarget.invulnerableTime = 0;
+            livingTarget.setInvulnerableTime(0);
             // ダメージ適用
             DamageSource damageSource = this.damageSources().thrown(this, owner);
 

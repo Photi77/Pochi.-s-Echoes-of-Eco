@@ -17,8 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.HolderLookup;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
+import net.pochi.pochimod.util.inventory.ItemStackHandler;
 import net.pochi.pochimod.block.entity.ModBlockEntities;
 import net.pochi.pochimod.recipe.BFurnaceRecipe;
 import net.pochi.pochimod.recipe.SimpleContainerRecipeInput;
@@ -81,7 +81,7 @@ public class BFurnaceBlockEntity extends BlockEntity implements MenuProvider {
         return new BFurnaceMenu(pContainerId, pInventory, this, this.data);
     }
 
-    public IItemHandler getItemHandler() {
+    public ItemStackHandler getItemHandler() {
         return itemHandler;
     }
 
@@ -120,7 +120,7 @@ public class BFurnaceBlockEntity extends BlockEntity implements MenuProvider {
     private void consumeFuel() {
         if(!itemHandler.getStackInSlot(0).isEmpty()) {
             ItemStack fuel = this.itemHandler.extractItem(0, 1, false);
-            int burnTime = this.level.fuelValues().burnDuration(fuel);
+            int burnTime = net.pochi.pochimod.util.ModFuel.burnTime(this.level, this, fuel);
             this.fuelTime = burnTime < 0 ? 0 : burnTime;
             this.maxFuelTime = this.fuelTime;
         }

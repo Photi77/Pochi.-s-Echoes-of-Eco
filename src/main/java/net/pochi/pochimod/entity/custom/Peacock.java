@@ -17,7 +17,6 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,7 +31,13 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
 
-public class Peacock extends Animal implements FlyingAnimal {
+public class Peacock extends Animal {
+    /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
 
@@ -49,8 +54,8 @@ public class Peacock extends Animal implements FlyingAnimal {
     public Peacock(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -158,7 +163,6 @@ public class Peacock extends Animal implements FlyingAnimal {
         return 0.2F;
     }
 
-    @Override
     public boolean isFlying() {
         return !this.onGround();
     }

@@ -1,4 +1,5 @@
 package net.pochi.pochimod.geo.mc;
+import net.minecraft.world.item.DyeColor;
 
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -20,8 +21,8 @@ import net.pochi.pochimod.geo.world.GeoWorld;
 public final class GeoSpringPlacer {
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final BlockState SINTER = Blocks.CALCITE.defaultBlockState();
-    private static final BlockState[] RINGS = {Blocks.CYAN_TERRACOTTA.defaultBlockState(), Blocks.YELLOW_TERRACOTTA.defaultBlockState(),
-            Blocks.ORANGE_TERRACOTTA.defaultBlockState(), Blocks.BROWN_TERRACOTTA.defaultBlockState()};
+    private static final BlockState[] RINGS = {Blocks.DYED_TERRACOTTA.pick(DyeColor.CYAN).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState(),
+            Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE).defaultBlockState(), Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState()};
 
     private GeoSpringPlacer() {}
 
@@ -48,7 +49,7 @@ public final class GeoSpringPlacer {
         if (q < 1) {
             int depth = q < 0.6 ? 3 : 2;
             for (int y = top; y > top - depth; y--) set(chunk, lx, y, lz, WATER);
-            set(chunk, lx, top - depth, lz, q < 0.6 ? Blocks.CYAN_TERRACOTTA.defaultBlockState() : SINTER);
+            set(chunk, lx, top - depth, lz, q < 0.6 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.CYAN).defaultBlockState() : SINTER);
             clearAbove(chunk, lx, top + 1, lz);
             return;
         }

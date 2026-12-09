@@ -38,8 +38,8 @@ public class HarpyEagle extends FlappingBird {
         super(entityType, level);
         // 獲物を追って素早く向きを変えられるように、上下の向きの変え方を大きめにする
         this.moveControl = new FlyingMoveControl(this, 20, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 

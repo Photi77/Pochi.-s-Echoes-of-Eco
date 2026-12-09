@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,7 +16,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
@@ -44,7 +42,7 @@ public class ModEvents {
             ChunkPos chunkPos = chunk.getPos();
 
             // 蛻晏屓逕滓・譎ゅ・縺ｿ蜃ｦ逅・ｼ医ち繧ｰ縺ｧ邂｡逅・ｼ・
-            if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x, chunkPos.z)) {
+            if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x(), chunkPos.z())) {
                 return;
             }
 
@@ -53,10 +51,10 @@ public class ModEvents {
             if (event.getLevel().getBiome(centerPos).is(ModBiomes.CALDERA_BIOME)) {
 
                 // 繧ｫ繧ｹ繧ｿ繝繧ｿ繧ｰ縺ｧ蜃ｦ逅・ｸ医∩縺九メ繧ｧ繝・け
-                if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x, chunkPos.z)) {
+                if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x(), chunkPos.z())) {
 
                     // 蝨ｰ蠖｢逕滓・
-                    surfaceBuilder.buildSurfaceForChunk(chunk, chunkPos.x, chunkPos.z);
+                    surfaceBuilder.buildSurfaceForChunk(chunk, chunkPos.x(), chunkPos.z());
 
                     // 蜃ｦ逅・ｸ医∩繝槭・繧ｯ
                     //event.getData().putBoolean("caldera_generated", true); // removed in 1.21.11
@@ -76,19 +74,8 @@ public class ModEvents {
             }
         }
 
-        @SubscribeEvent
-        public static void addCustomTrades(VillagerTradesEvent event) {
-            if(event.getType() == VillagerProfession.TOOLSMITH) {
-                Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();
-                ItemStack stack = new ItemStack(ModItems.STAINLESS.get(),4);
-                int villagerLevel = 1;
-
-                trades.get(villagerLevel).add((sl, trader, rand) -> new MerchantOffer(
-                        new net.minecraft.world.item.trading.ItemCost(Items.EMERALD,2),
-                        stack,10,8,0.02F));
-            }
-
-        }
+        // 道具鍛冶の取引（エメラルド 2 → ステンレス 4）は 26.1 からデータパック：
+        // data/pochimod/villager_trade/toolsmith/1/emerald_stainless.json と data/minecraft/tags/villager_trade/toolsmith/level_1.json
 
         @SubscribeEvent
         public static void dreamer(LivingDamageEvent.Pre event){

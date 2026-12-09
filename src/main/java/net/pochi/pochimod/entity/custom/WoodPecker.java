@@ -35,8 +35,8 @@ public class WoodPecker extends FlappingBird {
     public WoodPecker(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
@@ -181,7 +181,7 @@ public class WoodPecker extends FlappingBird {
         }
 
         private void stripped(BlockState pState , BlockPos pos) {
-            int j = 2 + WoodPecker.this.level().random.nextInt(8);
+            int j = 2 + WoodPecker.this.level().getRandom().nextInt(8);
             ItemStack itemstack = WoodPecker.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemstack.isEmpty()) {
                 WoodPecker.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.MAPLE_SYRUP.get()));
@@ -192,7 +192,7 @@ public class WoodPecker extends FlappingBird {
                 Block.popResource(WoodPecker.this.level(), this.blockPos, new ItemStack(ModItems.MAPLE_SYRUP.get(), j));
             }
 
-            WoodPecker.this.playSound(SoundEvents.AXE_STRIP, 1.0F, 1.0F);
+            WoodPecker.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
             WoodPecker.this.level().setBlock(pos, ModBlocks.MAPLE.strippedLog().get().defaultBlockState(),11);
         }
 

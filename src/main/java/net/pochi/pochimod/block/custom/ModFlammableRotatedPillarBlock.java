@@ -2,7 +2,7 @@ package net.pochi.pochimod.block.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -45,7 +45,7 @@ public class ModFlammableRotatedPillarBlock extends RotatedPillarBlock {
 
     @Override
     public @Nullable BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate) {
-        if (this.stripped != null && context.getItemInHand().getItem() instanceof AxeItem) {
+        if (this.stripped != null && context.getItemInHand().is(ItemTags.AXES)) {
             return this.stripped.get().defaultBlockState().setValue(AXIS, state.getValue(AXIS));
         }
 

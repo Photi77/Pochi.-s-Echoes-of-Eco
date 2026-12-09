@@ -1,26 +1,42 @@
 package net.pochi.pochimod.world.feature.misk;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.pochi.pochimod.world.feature.PlaceContext;
+import net.pochi.pochimod.world.feature.config.StateConfig;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
 import java.util.Random;
 
-public class GuyanaLakeFeature extends Feature<BlockStateConfiguration> {
+public class GuyanaLakeFeature implements Feature {
     Random random = new Random();
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
+    public static final MapCodec<GuyanaLakeFeature> CODEC = StateConfig.CODEC.xmap(GuyanaLakeFeature::new, f -> f.config);
 
-    public GuyanaLakeFeature(Codec<BlockStateConfiguration> codec) {
-        super(codec);
+    private final StateConfig config;
+
+    public GuyanaLakeFeature(StateConfig config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context) {
+    public MapCodec<GuyanaLakeFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        return place(new PlaceContext<>(level, chunkGenerator, random, origin, this.config));
+    }
+
+    public boolean place(PlaceContext<StateConfig> context) {
         BlockPos pos = context.origin();
         LevelAccessor level = context.level();
 

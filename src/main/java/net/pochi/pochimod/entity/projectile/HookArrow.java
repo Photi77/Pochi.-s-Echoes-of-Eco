@@ -84,7 +84,7 @@ public class HookArrow extends AbstractArrow {
             Vec3 vec3 = owner.getLookAngle();
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION,3,50,true,false));
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,100,5,true,false));
-            // owner.hurtMarked = true; // removed in 1.21.11
+            // owner.syncVelocity = true; // removed in 1.21.11
             player.setDeltaMovement(vec3.x * 10,vec3.y * 10,vec3.z * 10);
         }
     }
