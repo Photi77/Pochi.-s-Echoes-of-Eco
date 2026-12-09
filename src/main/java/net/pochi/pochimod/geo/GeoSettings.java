@@ -46,6 +46,12 @@ public record GeoSettings(
                 coastNoise, warpStrength, beltWidth, ridgeScale, mountainHeight, lowlandRise, hillAmount);
     }
 
+    /** The same with another ceiling (a world taller than the standard one, GeoWorld's scale). */
+    public GeoSettings withMaxY(int maxY) {
+        return new GeoSettings(seed, seaLevel, landBase, maxY, oceanFloorY, plateSize, continentalFraction, shelfWidth,
+                coastNoise, warpStrength, beltWidth, ridgeScale, mountainHeight, lowlandRise, hillAmount);
+    }
+
     public double landRelief() { return maxY - landBase; }
     public double oceanDepth() { return landBase - oceanFloorY; }
 }

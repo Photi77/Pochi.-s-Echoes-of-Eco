@@ -162,7 +162,7 @@ public final class GeoLandformPlacer {
             int x = QuartPos.toBlock(qx0 + (i & 3)) + 2, z = QuartPos.toBlock(qz0 + (i >> 2)) + 2;
             GeoColumn c = world.column(x, z);
             String id = c.terrain().salt() ? SALT_FLAT
-                    : c.terrain().kind() == TerrainColumn.Kind.LAND ? world.landforms().siteAt(x + 0.5, z + 0.5) : null;
+                    : c.terrain().kind() == TerrainColumn.Kind.LAND ? world.siteAt(x + 0.5, z + 0.5) : null;
             if (TOWER_KARST.equals(id) && world.karstWet() && !tower(c)) id = null;   // the plain: a wetland, vanilla's choice
             // canyon walls: badlands, whose surface rules lay the coloured bands of terracotta
             if (id == null && c.terrain().kind() == TerrainColumn.Kind.LAND && !c.terrain().salt() && world.canyonWall(x + 0.5, z + 0.5)) id = CANYON;
@@ -281,9 +281,9 @@ public final class GeoLandformPlacer {
         int top = (int) Math.floor(Math.max(f.exact(), c.terrain().terrainY()));
         int from = (int) Math.floor(c.terrain().terrainY()) - 3;
         int logFrom = top + 1, axis = 0;
-        Site site = world.landforms().siteOf(RAINBOW_FOREST, x + 0.5, z + 0.5);
+        Site site = world.siteOf(RAINBOW_FOREST, x + 0.5, z + 0.5);
         if (site != null && world.landforms().module(RAINBOW_FOREST) instanceof RainbowForest rf) {
-            int[] log = rf.log(site, x + 0.5, z + 0.5);
+            int[] log = rf.log(site, world.model(x + 0.5), world.model(z + 0.5));
             if (log[1] > 0 && top - log[1] >= c.terrain().terrainY() - 1) { logFrom = top - log[1] + 1; axis = log[0]; }
         }
         BlockState log = ModBlocks.PETRIFIED_LOG.get().defaultBlockState()
@@ -318,12 +318,12 @@ public final class GeoLandformPlacer {
     private static void mesa(ChunkAccess chunk, int lx, int lz, int x, int z, GeoColumn c, LandformColumn f, GeoWorld world) {
         double ground = c.terrain().terrainY();
         if (f.exact() <= ground + 1) return;
-        Site site = world.landforms().siteOf(MESA, x + 0.5, z + 0.5);
+        Site site = world.siteOf(MESA, x + 0.5, z + 0.5);
         if (site == null || !(world.landforms().module(MESA) instanceof Mesa m)) return;
-        double rise = m.rise(site);
-        double shaleTop = site.level() + Mesa.SKIRT * rise;
+        double rise = m.rise(site);                                     // the site is at the standard size
+        double shaleTop = world.heightUp(site.level() + Mesa.SKIRT * rise);
         int from = (int) Math.floor(ground) - 2, to = (int) Math.floor(f.exact());
-        boolean tall = f.exact() >= site.level() + 0.7 * rise - 0.5 && f.exact() - ground >= 0.5 * rise;
+        boolean tall = f.exact() >= world.heightUp(site.level() + 0.7 * rise) - 0.5 && f.exact() - ground >= 0.5 * rise * world.scale();
         long seed = world.seed();
         for (int y = from; y <= to; y++) {
             BlockState s = get(chunk, lx, y, lz);
@@ -396,9 +396,9 @@ public final class GeoLandformPlacer {
                     }
                 }
         }
-        if (world.landforms().siteAt(x0 + 8.5, z0 + 8.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 0.5) == null
-                && world.landforms().siteAt(x0 + 15.5, z0 + 15.5) == null && world.landforms().siteAt(x0 + 0.5, z0 + 15.5) == null
-                && world.landforms().siteAt(x0 + 15.5, z0 + 0.5) == null) return;
+        if (world.siteAt(x0 + 8.5, z0 + 8.5) == null && world.siteAt(x0 + 0.5, z0 + 0.5) == null
+                && world.siteAt(x0 + 15.5, z0 + 15.5) == null && world.siteAt(x0 + 0.5, z0 + 15.5) == null
+                && world.siteAt(x0 + 15.5, z0 + 0.5) == null) return;
         for (int lz = 0; lz < 16; lz++)
             for (int lx = 0; lx < 16; lx++) {
                 LandformColumn f = world.column(x0 + lx, z0 + lz).landform();

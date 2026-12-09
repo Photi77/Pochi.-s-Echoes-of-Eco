@@ -23,6 +23,7 @@ import net.pochi.pochimod.geo.shape.HorstGraben;
 import net.pochi.pochimod.geo.shape.Canyon;
 import net.pochi.pochimod.geo.shape.Ria;
 import net.pochi.pochimod.geo.shape.Shield;
+import net.pochi.pochimod.geo.landform.Site;
 import net.pochi.pochimod.geo.shape.Hotspot;
 import net.pochi.pochimod.geo.shape.Yellowstone;
 import net.pochi.pochimod.geo.shape.ShapeModule;
@@ -51,18 +52,30 @@ public final class GeoWorld {
     private static final int MAX_REGIONS = 1024;
     private static final ConcurrentHashMap<Key, GeoWorld> WORLDS = new ConcurrentHashMap<>();
 
-    private record Key(long seed, GeoConfig config) {}
+    private record Key(long seed, GeoConfig config, int top) {}
 
-    public static GeoWorld of(long seed, GeoConfig config) {
-        return WORLDS.computeIfAbsent(new Key(seed, config),
-                k -> new GeoWorld(seed, config, Landforms.shapes(config, config.geo().withSeed(seed)), Landforms.modules(config)));
+    /** The top of a standard world (Y640): the terrain is worked out at this size, and larger worlds are scaled. */
+    public static final int STANDARD_TOP = 640;
+
+    public static GeoWorld of(long seed, GeoConfig config) { return of(seed, config, STANDARD_TOP); }
+
+    /**
+     * The terrain of a world whose top is at Y `top` (docs/landforms/scale.md): above the standard one, the whole
+     * terrain is scaled up, across as much as up, so that slopes stay as they are.
+     */
+    public static GeoWorld of(long seed, GeoConfig config, int top) {
+        return WORLDS.computeIfAbsent(new Key(seed, config, top),
+                k -> new GeoWorld(seed, config, Landforms.shapes(config, config.geo().withSeed(seed)), Landforms.modules(config), top));
     }
 
     /** Call when the server stops, so a new world with another seed does not keep old caches. */
     public static void clearAll() { WORLDS.clear(); }
 
     private final long seed;
-    private final GeoSettings gs;
+    private final GeoSettings gs;                     // the terrain as it is worked out (a standard world)
+    private final GeoSettings worldGs;                // ... and as the world has it: its ceiling
+    private final double k;                           // scale: 1 in a standard world
+    private final double sea;
     private final HeightSource geo;
     private final RiverNetwork net;
     private final LandformLayer landforms;
@@ -93,8 +106,15 @@ public final class GeoWorld {
     private final ThreadLocal<ColumnCache> rawColumns = ThreadLocal.withInitial(ColumnCache::new);
 
     public GeoWorld(long seed, GeoConfig config, List<ShapeModule> shapes, List<LandformModule> modules) {
+        this(seed, config, shapes, modules, STANDARD_TOP);
+    }
+
+    public GeoWorld(long seed, GeoConfig config, List<ShapeModule> shapes, List<LandformModule> modules, int top) {
         this.seed = seed;
         this.gs = config.geo().withSeed(seed);
+        this.sea = gs.seaLevel();
+        this.k = scaleFor(top, gs);
+        this.worldGs = k == 1 ? gs : gs.withMaxY(top - 1);
         GeoMap map = new GeoMap(gs);
         this.shapes = List.copyOf(shapes);
         this.geo = ShapedTerrain.of(map, shapes);
@@ -143,7 +163,8 @@ public final class GeoWorld {
 
     /** The crystal cave under the volcano whose foot contains (x, z), or null (also when caves are off). */
     public CrystalCave.Cave crystalCave(double x, double z) {
-        return caves == null ? null : caves.cave(volcano(x, z));
+        // the cave is a body of blocks laid out at the standard size: not in a scaled world
+        return caves == null || k != 1 ? null : caves.cave(volcano(x, z));
     }
 
     /** Landforms and other parts that need the climate field. */
@@ -158,7 +179,30 @@ public final class GeoWorld {
     public ClimateField climate() { return climate; }
 
     public long seed() { return seed; }
-    public GeoSettings settings() { return gs; }
+    /** The settings as the world has them (its ceiling is the world's). */
+    public GeoSettings settings() { return worldGs; }
+
+    // ------------------------------------------------------------------ scale
+
+    /**
+     * How much a world with its top at Y `top` is scaled up: its highest ground (the standard ceiling) comes just
+     * under its top. 1 for the standard world and smaller ones.
+     */
+    public static double scaleFor(int top, GeoSettings g) {
+        return Math.max(1, (top - 1 - g.seaLevel()) / (double) (g.maxY() - g.seaLevel()));
+    }
+
+    /** The scale: 1 in a standard world, more in a larger one (across and up alike). */
+    public double scale() { return k; }
+
+    /** A distance across in the world, as the terrain is worked out (the standard size). */
+    public double model(double v) { return v / k; }
+
+    /** A height of the terrain as worked out, as it stands in the world: above the sea, k times as high. */
+    public double heightUp(double y) { return y > sea ? sea + (y - sea) * k : y; }
+
+    /** A height in the world, as the terrain is worked out. */
+    public double heightDown(double y) { return y > sea ? sea + (y - sea) / k : y; }
     public RiverNetwork network() { return net; }
     public LandformLayer landforms() { return landforms; }
 
@@ -169,8 +213,8 @@ public final class GeoWorld {
     public int reef(double x, double z, double ground) {
         for (ShapeModule m : shapes)
             if (m instanceof Hotspot h && h.reefs()) {
-                int k = h.atollKind(x, z, ground);
-                if (k != Hotspot.NONE) return k;
+                int kind = h.atollKind(x / k, z / k, heightDown(ground));
+                if (kind != Hotspot.NONE) return kind;
             }
         return Hotspot.NONE;
     }
@@ -179,8 +223,8 @@ public final class GeoWorld {
     public Yellowstone.Spring spring(double x, double z) {
         for (ShapeModule m : shapes)
             if (m instanceof Yellowstone y) {
-                Yellowstone.Spring s = y.springAt(x, z);
-                if (s != null) return s;
+                Yellowstone.Spring s = y.springAt(x / k, z / k);
+                if (s != null) return k == 1 ? s : new Yellowstone.Spring(s.x() * k, s.z() * k, s.radius() * k, s.geyser());
             }
         return null;
     }
@@ -232,18 +276,18 @@ public final class GeoWorld {
 
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {
-        return climateBiomes ? biomes.temperature(climate, x, z, vanilla) : vanilla;
+        return climateBiomes ? biomes.temperature(climate, x / k, z / k, vanilla) : vanilla;
     }
 
     /** Multi-noise vegetation (humidity): the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeVegetation(int x, int z, double vanilla) {
-        return climateBiomes ? biomes.vegetation(climate, x, z, vanilla) : vanilla;
+        return climateBiomes ? biomes.vegetation(climate, x / k, z / k, vanilla) : vanilla;
     }
 
     /** See Hotspot.inPit: whether (x, z) lies in the pit crater of a young hotspot island. */
     public boolean inPit(double x, double z, double margin) {
         for (ShapeModule m : shapes)
-            if (m instanceof Hotspot h && h.inPit(x, z, margin)) return true;
+            if (m instanceof Hotspot h && h.inPit(x / k, z / k, margin / k)) return true;
         return false;
     }
 
@@ -251,16 +295,16 @@ public final class GeoWorld {
     public double reefDistance(double x, double z, double upTo) {
         double best = Double.POSITIVE_INFINITY;
         for (ShapeModule m : shapes)
-            if (m instanceof Hotspot h && h.reefs()) best = Math.min(best, h.reefDistance(x, z, upTo));
-        return best;
+            if (m instanceof Hotspot h && h.reefs()) best = Math.min(best, h.reefDistance(x / k, z / k, upTo / k));
+        return best * k;
     }
 
     /** The volcano whose foot contains (x, z), or null (also when volcanoes are off). */
     public Stratovolcano.Cone volcano(double x, double z) {
         for (ShapeModule m : shapes)
             if (m instanceof Stratovolcano v) {
-                Stratovolcano.Cone c = v.coneAt(x, z);
-                if (c != null) return c;
+                Stratovolcano.Cone c = v.coneAt(x / k, z / k);
+                if (c != null) return up(c);
             }
         return null;
     }
@@ -268,7 +312,9 @@ public final class GeoWorld {
     /** Standing volcanoes (calderas included) whose centre lies in the area. */
     public List<Stratovolcano.Cone> volcanoes(double minX, double minZ, double maxX, double maxZ) {
         List<Stratovolcano.Cone> found = new java.util.ArrayList<>();
-        for (ShapeModule m : shapes) if (m instanceof Stratovolcano v) found.addAll(v.cones(minX, minZ, maxX, maxZ));
+        for (ShapeModule m : shapes)
+            if (m instanceof Stratovolcano v)
+                for (Stratovolcano.Cone c : v.cones(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(up(c));
         return found;
     }
 
@@ -284,7 +330,11 @@ public final class GeoWorld {
     /** Hotspot islands and seamounts whose centre lies in the area. */
     public List<Hotspot.Island> hotspotIslands(double minX, double minZ, double maxX, double maxZ) {
         List<Hotspot.Island> found = new java.util.ArrayList<>();
-        for (ShapeModule m : shapes) if (m instanceof Hotspot h) found.addAll(h.islands(minX, minZ, maxX, maxZ));
+        for (ShapeModule m : shapes)
+            if (m instanceof Hotspot h)
+                for (Hotspot.Island i : h.islands(minX / k, minZ / k, maxX / k, maxZ / k))
+                    found.add(k == 1 ? i : new Hotspot.Island(i.x() * k, i.z() * k, i.radius() * k, i.floor(), heightUp(i.top()), i.age(),
+                            i.rifts(), i.seed(), i.reef(), i.ring() * k, i.shoreT()));
         return found;
     }
 
@@ -296,7 +346,7 @@ public final class GeoWorld {
         List<double[]> found = new java.util.ArrayList<>();
         for (ShapeModule m : shapes)
             if (m instanceof Canyon c)
-                for (Canyon.Site s : c.sites(minX, minZ, maxX, maxZ)) found.add(new double[]{s.x(), s.z(), 1.4 * s.radius()});
+                for (Canyon.Site s : c.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, 1.4 * s.radius() * k});
         return found;
     }
 
@@ -305,7 +355,7 @@ public final class GeoWorld {
         List<double[]> found = new java.util.ArrayList<>();
         for (ShapeModule m : shapes)
             if (m instanceof Shield sh)
-                for (Shield.Volcano v : sh.volcanoes(minX, minZ, maxX, maxZ)) found.add(new double[]{v.x(), v.z(), v.radius()});
+                for (Shield.Volcano v : sh.volcanoes(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{v.x() * k, v.z() * k, v.radius() * k});
         return found;
     }
 
@@ -314,13 +364,73 @@ public final class GeoWorld {
         List<double[]> found = new java.util.ArrayList<>();
         for (ShapeModule m : shapes)
             if (m instanceof Ria r)
-                for (Ria.Site s : r.sites(minX, minZ, maxX, maxZ)) found.add(new double[]{s.x(), s.z(), 0});
+                for (Ria.Site s : r.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, 0});
         return found;
+    }
+
+    /** Points on the axes of continental rifts in the area: see riftValleysModel. */
+    public List<double[]> riftValleys(double minX, double minZ, double maxX, double maxZ) {
+        return upAll(riftValleysModel(minX / k, minZ / k, maxX / k, maxZ / k));
+    }
+
+    /** Young calderas of hotspots under continents in the area: see yellowstonesModel. */
+    public List<double[]> yellowstones(double minX, double minZ, double maxX, double maxZ) {
+        return upAll(yellowstonesModel(minX / k, minZ / k, maxX / k, maxZ / k));
+    }
+
+    /** Salt flats in the area: see saltFlatsModel. */
+    public List<double[]> saltFlats(double minX, double minZ, double maxX, double maxZ) {
+        return upAll(saltFlatsModel(minX / k, minZ / k, maxX / k, maxZ / k));
+    }
+
+    /** {x, z, radius} each, from the size the terrain is worked out at to the world's. */
+    private List<double[]> upAll(List<double[]> in) {
+        if (k == 1) return in;
+        List<double[]> out = new java.util.ArrayList<>(in.size());
+        for (double[] a : in) out.add(new double[]{a[0] * k, a[1] * k, a[2] * k});
+        return out;
+    }
+
+    /** A volcano as it stands in the world. */
+    private Stratovolcano.Cone up(Stratovolcano.Cone c) {
+        if (k == 1) return c;
+        return new Stratovolcano.Cone(c.x() * k, c.z() * k, c.radius() * k, c.height() * k, heightUp(c.level()), c.crater() * k,
+                c.craterDepth() * k, c.gullies(), c.gullyDepth() * k, c.island(), c.seed(), c.px() * k, c.pz() * k,
+                c.pRadius() * k, c.pHeight() * k, c.caldera());
+    }
+
+    /** Id of the landform module whose site contains (x, z), or null. */
+    public String siteAt(double x, double z) { return landforms.siteAt(x / k, z / k); }
+
+    /**
+     * The site of module id that contains (x, z), or null: as the terrain is worked out (the standard size; use
+     * model() and heightUp() with it).
+     */
+    public Site siteOf(String id, double x, double z) { return landforms.siteOf(id, x / k, z / k); }
+
+    /** Sites of module id whose centre lies in the area: {x, z, radius} each. */
+    public List<double[]> sites(String id, double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> out = new java.util.ArrayList<>();
+        for (Site s : landforms.sites(id, minX / k, minZ / k, maxX / k, maxZ / k)) out.add(new double[]{s.x() * k, s.z() * k, s.radius() * k});
+        return out;
+    }
+
+    /** {aridity, warmth, wind x, wind z} of the climate field at (x, z), or null when there is none. */
+    public double[] climateAt(double x, double z) {
+        if (climate == null) return null;
+        double[] w = climate.wind(x / k, z / k);
+        return new double[]{climate.aridity(x / k, z / k), climate.warmth(x / k, z / k), w[0], w[1]};
+    }
+
+    /** The area draining to (x, z), in km2 as the world has it. */
+    public double drainageKm2(double x, double z) {
+        int cell = net.settings().cellSize();
+        return net.area(net.cellX(x / k), net.cellZ(z / k)) * cell * cell / 1e6 * k * k;
     }
 
     /** Whether (x, z) lies on the walls or floor of a canyon (Canyon.inCanyon), for their biome. */
     public boolean canyonWall(double x, double z) {
-        for (ShapeModule m : shapes) if (m instanceof Canyon c && c.inCanyon(x, z)) return true;
+        for (ShapeModule m : shapes) if (m instanceof Canyon c && c.inCanyon(x / k, z / k)) return true;
         return false;
     }
 
@@ -335,7 +445,7 @@ public final class GeoWorld {
      * for every point of a 160 block grid near an axis. Reads the plate map only, about 40 000 points for a
      * square 32 000 blocks across.
      */
-    public List<double[]> riftValleys(double minX, double minZ, double maxX, double maxZ) {
+    private List<double[]> riftValleysModel(double minX, double minZ, double maxX, double maxZ) {
         if (!hasHorstGraben()) return List.of();
         double step = 160, sea = gs.seaLevel();
         List<double[]> found = new java.util.ArrayList<>();
@@ -349,7 +459,7 @@ public final class GeoWorld {
     }
 
     /** Young calderas of hotspots under continents whose plume lies in the area: {x, z, half length} each. */
-    public List<double[]> yellowstones(double minX, double minZ, double maxX, double maxZ) {
+    private List<double[]> yellowstonesModel(double minX, double minZ, double maxX, double maxZ) {
         List<double[]> found = new java.util.ArrayList<>();
         for (ShapeModule m : shapes)
             if (m instanceof Yellowstone y)
@@ -362,7 +472,7 @@ public final class GeoWorld {
      * and the radius of a disc of their size. The same rule as RiverField: a lake whose outlet is dry. Every
      * routing cell of the area is read, so the drainage of the whole area is built: keep the area small.
      */
-    public List<double[]> saltFlats(double minX, double minZ, double maxX, double maxZ) {
+    private List<double[]> saltFlatsModel(double minX, double minZ, double maxX, double maxZ) {
         if (salt == null) return List.of();
         int C = net.settings().cellSize();
         java.util.Map<Long, Boolean> dry = new java.util.HashMap<>();
@@ -393,10 +503,27 @@ public final class GeoWorld {
         ColumnCache c = columns.get();
         GeoColumn col = c.get(x, z);
         if (col == null) {
-            col = compute(x, z);
+            col = k == 1 ? compute(x, z) : up(computeAt((x + 0.5) / k, (z + 0.5) / k));
             c.put(x, z, col);
         }
         return col;
+    }
+
+    /**
+     * A column of the terrain as worked out, as it stands in a scaled world: heights above the sea k times as
+     * high, widths and distances k times as wide. (No spires are taken down: they are k blocks wide here.)
+     */
+    private GeoColumn up(GeoColumn c) {
+        TerrainColumn t = c.terrain();
+        TerrainColumn ut = new TerrainColumn(heightUp(t.baseY()), heightUp(t.terrainY()), heightUp(t.waterY()), t.kind(),
+                t.width() * k, t.gradient(), t.bank() * k, t.salt());
+        GeoSample s = c.sample();
+        GeoSample us = new GeoSample(heightUp(s.y()), s.elevation(), s.crust(), s.plateId(), s.continental(), s.edgeDist() * k,
+                s.uplift(), s.rift(), s.ridge(), s.arc(), s.vx(), s.vz(), s.trench(), s.fault(), s.faultSide() * k, s.faultAngle(),
+                s.age(), s.hills(), s.lowland(), s.riftLand(), s.riftSide() * k, s.riftAngle(), s.riftSide2() * k, s.riftAngle2(), s.riftMix());
+        LandformColumn f = c.landform();
+        LandformColumn uf = f == null ? null : new LandformColumn(heightUp(f.envelope()), heightUp(f.exact()), f.module(), heightUp(f.water()));
+        return new GeoColumn(ut, us, uf, c.continents(), c.erosion(), c.ridges());
     }
 
     /** Wulingyuan rock this much higher than all four columns beside it is a spire. */
@@ -442,10 +569,12 @@ public final class GeoWorld {
         return col;
     }
 
-    private GeoColumn computeRaw(int x, int z) {
-        double cx = x + 0.5, cz = z + 0.5;
+    private GeoColumn computeRaw(int x, int z) { return computeAt(x + 0.5, z + 0.5); }
+
+    /** The column at (cx, cz) of the terrain as worked out. */
+    private GeoColumn computeAt(double cx, double cz) {
         GeoSample s = geo.sample(cx, cz);
-        TerrainColumn t = region(x, z).column(cx, cz, s.y());
+        TerrainColumn t = region((int) Math.floor(cx), (int) Math.floor(cz)).column(cx, cz, s.y());
         if (dolines != null && t.kind() == TerrainColumn.Kind.LAND && !t.salt()) t = dolines(t, cx, cz);
         return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
     }

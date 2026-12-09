@@ -27,9 +27,10 @@ public final class GeoFieldFunction {
     private GeoFieldFunction() {}
 
     public enum Field {
-        TERRAIN_Y("terrain_y", -64, 640),
-        SURFACE_Y("surface_y", -64, 640),
-        GROUND_Y("ground_y", -64, 640),
+        // up to the highest top a world can have (vanilla: 2032), for the larger worlds
+        TERRAIN_Y("terrain_y", -64, 2032),
+        SURFACE_Y("surface_y", -64, 2032),
+        GROUND_Y("ground_y", -64, 2032),
         CONTINENTS("continents", -1.2, 1.0),
         EROSION("erosion", -1.0, 1.0),
         RIDGES("ridges", -1.0, 1.0);

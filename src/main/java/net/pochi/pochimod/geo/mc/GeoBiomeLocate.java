@@ -108,7 +108,7 @@ public final class GeoBiomeLocate {
         GeoColumn c = w.column(x, z);
         if (id.equals(GeoLandformPlacer.SALT_FLAT)) return c.terrain().salt();
         return !c.terrain().salt() && c.terrain().kind() == TerrainColumn.Kind.LAND
-                && id.equals(w.landforms().siteAt(x + 0.5, z + 0.5))
+                && id.equals(w.siteAt(x + 0.5, z + 0.5))
                 && (!w.karstWet() || !id.equals(GeoLandformPlacer.TOWER_KARST) || GeoLandformPlacer.tower(c));
     }
 }

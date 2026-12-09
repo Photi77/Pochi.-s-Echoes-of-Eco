@@ -126,7 +126,7 @@ public final class GeoPaddyPlacer {
         int z0 = row * FH, x0 = col * FW - shift(seed, row);    // the bank corner
         double cx = x0 + FW / 2.0, cz = z0 + FH / 2.0;
         if (Noise.fbm(seed + 1, cx / 220.0, cz / 220.0, 2) < PATCH) return NONE;
-        if (!TowerKarst.ID.equals(world.landforms().siteAt(cx, cz))) return NONE;
+        if (!TowerKarst.ID.equals(world.siteAt(cx, cz))) return NONE;
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int dz = 0; dz < FH; dz++)
             for (int dx = 0; dx < FW; dx++) {
