@@ -7,6 +7,8 @@ import net.pochi.pochimod.geo.config.GeoConfig;
 import net.pochi.pochimod.geo.shape.Fault;
 import net.pochi.pochimod.geo.shape.Canyon;
 import net.pochi.pochimod.geo.shape.Ria;
+import net.pochi.pochimod.geo.shape.Fjord;
+import net.pochi.pochimod.geo.climate.GlacialField;
 import net.pochi.pochimod.geo.shape.Shield;
 import net.pochi.pochimod.geo.shape.FoldBelt;
 import net.pochi.pochimod.geo.shape.Basin;
@@ -58,13 +60,24 @@ public final class Landforms {
         // ria coasts: drowned valleys cut into hilly coasts
         Frequency ri = config.landforms().getOrDefault(Ria.ID, Frequency.NONE);
         if (ri != Frequency.NONE) out.add(new Ria(new GeoMap(seeded), ri.chance));
+        // fjords: troughs the ice age cut into cold mountainous coasts
+        Frequency fj = config.landforms().getOrDefault(Fjord.ID, Frequency.NONE);
+        Fjord fjord = null;
+        if (fj != Frequency.NONE) {   // not through a stratovolcano
+            Stratovolcano st = strato;
+            fjord = new Fjord(new GeoMap(seeded), new GlacialField(new GeoMap(seeded)), fj.chance,
+                    (x, z) -> st != null && !st.cones(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty());
+            out.add(fjord);
+        }
         // shield volcanoes on land
         Frequency sv = config.landforms().getOrDefault(Shield.ID, Frequency.NONE);
         if (sv != Frequency.NONE) {   // not on a canyon's plateau, nor beside a stratovolcano
             Canyon cy = canyon;
             Stratovolcano st = strato;
+            Fjord fd = fjord;
             out.add(new Shield(new GeoMap(seeded), sv.chance, (x, z) -> (cy != null && cy.near(x, z, 2200))
-                    || (st != null && !st.cones(x - 4500, z - 4500, x + 4500, z + 4500).isEmpty())));
+                    || (st != null && !st.cones(x - 4500, z - 4500, x + 4500, z + 4500).isEmpty())
+                    || (fd != null && fd.near(x, z, 2500))));
         }
         // the hotspot under a continent, after the interiors are worn flat
         Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);

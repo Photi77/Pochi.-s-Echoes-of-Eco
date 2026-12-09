@@ -65,6 +65,7 @@ public final class GeoPresets {
             new Entry(pochimod.geo.shape.HorstGraben.LAKES, "地溝湖（裂け目の細長い湖）", Kind.ON_OFF),
             new Entry("canyon", "峡谷（グランドキャニオン）", Kind.FREQUENCY),
             new Entry("ria", "リアス式海岸", Kind.FREQUENCY),
+            new Entry("fjord", "フィヨルド", Kind.FREQUENCY),
             new Entry("shield_volcano", "楯状火山（陸の上）", Kind.FREQUENCY),
             new Entry("sea_cliff", "海食崖・海食柱", Kind.FREQUENCY),
             new Entry("intermontane_basin", "山間盆地", Kind.FREQUENCY),

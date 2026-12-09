@@ -383,6 +383,15 @@ public final class GeoWorld {
         return found;
     }
 
+    /** Fjord sites whose mouth lies in the area: {x, z, 0} each, the mouth. */
+    public List<double[]> fjords(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof net.pochi.pochimod.geo.shape.Fjord f)
+                for (net.pochi.pochimod.geo.shape.Fjord.Site s : f.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, 0});
+        return found;
+    }
+
     /** Points on the axes of continental rifts in the area: see riftValleysModel. */
     public List<double[]> riftValleys(double minX, double minZ, double maxX, double maxZ) {
         return upAll(riftValleysModel(minX / k, minZ / k, maxX / k, maxZ / k));
