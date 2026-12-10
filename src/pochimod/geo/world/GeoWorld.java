@@ -128,7 +128,8 @@ public final class GeoWorld {
         GeoMap map = new GeoMap(gs);
         this.shapes = List.copyOf(shapes);
         this.geo = ShapedTerrain.of(map, shapes);
-        this.net = new RiverNetwork(geo, config.river());
+        this.net = new RiverNetwork(geo, config.river(),
+                config.landforms().getOrDefault(GeoConfig.SOFT_VALLEY_RIMS, Frequency.NONE) != Frequency.NONE);
         this.sVariant = Noise.hash(seed, 70, 1);
         // the climate, only for worlds where something uses it (made before it existed: none)
         boolean climateUsed = false;

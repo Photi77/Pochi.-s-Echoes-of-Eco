@@ -346,6 +346,11 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String BARE_PIT_RIM = "bare_pit_rim";
     /** No single column of Wulingyuan rock stands high above all four beside it (docs/BUGS.md L-05). */
     public static final String NO_SPIRES = "no_spires";
+    /**
+     * River valleys fade into the surrounding ground at the edge of their reach, instead of ending there in a round
+     * cliff up to 100 high (docs/BUGS.md L-01, docs/landforms/fixes_2026-12.md). New worlds.
+     */
+    public static final String SOFT_VALLEY_RIMS = "soft_valley_rims";
     /** Low wet ground by rivers and lakes gets the flattest erosion band, where vanilla puts swamps and mangroves. */
     public static final String WETLANDS = "wetlands";
     /**
@@ -381,7 +386,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(NO_SITE_STRUCTURES, Frequency.NORMAL),
                         Map.entry(BIOMES_FIRST, Frequency.NORMAL),
                         Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL),
-                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL),
+                        Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL), Map.entry(SOFT_VALLEY_RIMS, Frequency.NORMAL),
                         Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL),
                         Map.entry(pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL),
                         Map.entry(WETLANDS, Frequency.NORMAL), Map.entry("inselberg", Frequency.NORMAL),

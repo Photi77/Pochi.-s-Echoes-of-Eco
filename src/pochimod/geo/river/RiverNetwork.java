@@ -56,6 +56,7 @@ public final class RiverNetwork {
 
     private final HeightSource geo;
     private final RiverSettings rs;
+    private final boolean softValleyRims;
     private final int C, T, M, N;
     private final double sea;
     private final long jitterSeed, sWarpX, sWarpZ;
@@ -63,6 +64,12 @@ public final class RiverNetwork {
     private final ConcurrentHashMap<Long, float[]> ground = new ConcurrentHashMap<>();   // tile -> sampled heights
 
     public RiverNetwork(HeightSource geo, RiverSettings rs) {
+        this(geo, rs, false);
+    }
+
+    /** @param softValleyRims valleys meet the ground at the edge of their reach instead of ending in a cliff (RiverField, docs/BUGS.md L-01) */
+    public RiverNetwork(HeightSource geo, RiverSettings rs, boolean softValleyRims) {
+        this.softValleyRims = softValleyRims;
         this.geo = geo;
         this.rs = rs;
         this.C = rs.cellSize();
@@ -76,6 +83,9 @@ public final class RiverNetwork {
     }
 
     public RiverSettings settings() { return rs; }
+
+    /** Valleys fade into the ground at the edge of their reach (new worlds, landforms key soft_valley_rims). */
+    public boolean softValleyRims() { return softValleyRims; }
     public HeightSource geo() { return geo; }
     public int tilesLoaded() { return tiles.size(); }
 

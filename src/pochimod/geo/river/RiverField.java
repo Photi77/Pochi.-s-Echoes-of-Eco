@@ -54,6 +54,7 @@ public final class RiverField {
     /** Whether a lake whose water leaves at (x, z) dries to a salt flat. */
     public interface SaltRule { boolean dry(double x, double z); }
 
+    private static final double RIM_FADE = 0.45; // soft rims: a valley starts to fade into the ground at this share of its reach
     private static final int LAKE_CELLS = 5;       // how many cells away a lake still matters
     /** How fast a river coming into a salt flat may rise away from it, per block. */
     private static final double SALT_INFLOW = 0.05;
@@ -226,6 +227,11 @@ public final class RiverField {
         }
 
         double valley = Double.POSITIVE_INFINITY, valleyFloor = Double.POSITIVE_INFINITY;
+        // soft valley rims (L-01): each valley is blended into the ground and faded out to it on its own, and the
+        // lowest is taken. The lowest of continuous surfaces is continuous: no cliff where a valley's reach ends,
+        // no step where the lowest valley changes
+        boolean softRims = net.softValleyRims();
+        double soft = Double.POSITIVE_INFINITY;
         double chanWater = Double.NaN, chanBed = Double.POSITIVE_INFINITY, chanWidth = 0, chanGrad = 0;
         double levee = Double.NEGATIVE_INFINITY;       // ground needed to hold the rivers nearby
 
@@ -279,6 +285,11 @@ public final class RiverField {
                     levee = Math.max(levee, w + 1 - Math.max(0.6, 1.5 * fall) * Math.max(0, dc - half - 4));
                 }
             }
+            if (softRims) {
+                double floor = s.river ? w + 1 : w;
+                double g = smin(baseY, v, Math.max(0, Math.min(16, 0.6 * (v - floor))));
+                soft = Math.min(soft, g + (baseY - g) * smooth(s.reach * RIM_FADE, s.reach, d));
+            }
             v += 600 * smooth(s.reach * 0.78, s.reach, d);   // fade out at the edge of the search area
             if (v < valley) { valley = v; valleyFloor = s.river ? w + 1 : w; }
         }
@@ -286,7 +297,7 @@ public final class RiverField {
         // blend the valley rim into the surrounding ground instead of a sharp edge;
         // the blend radius grows with height above the floor, so floors stay flat
         double k = valley < Double.POSITIVE_INFINITY ? Math.max(0, Math.min(16, 0.6 * (valley - valleyFloor))) : 0;
-        double terrain = smin(baseY, valley, k);
+        double terrain = softRims ? Math.min(baseY, soft) : smin(baseY, valley, k);
         if (Double.isNaN(lake)) {
             if (shore > Double.NEGATIVE_INFINITY) terrain = Math.max(terrain, shore + SHORE);
         } else if (shore > lake + 0.1) {
