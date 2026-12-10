@@ -8,6 +8,7 @@ import net.pochi.pochimod.geo.shape.Fault;
 import net.pochi.pochimod.geo.shape.Canyon;
 import net.pochi.pochimod.geo.shape.Ria;
 import net.pochi.pochimod.geo.shape.Fjord;
+import net.pochi.pochimod.geo.shape.GlacialValleys;
 import net.pochi.pochimod.geo.climate.GlacialField;
 import net.pochi.pochimod.geo.shape.Shield;
 import net.pochi.pochimod.geo.shape.FoldBelt;
@@ -62,12 +63,24 @@ public final class Landforms {
         if (ri != Frequency.NONE) out.add(new Ria(new GeoMap(seeded), ri.chance));
         // fjords: troughs the ice age cut into cold mountainous coasts
         Frequency fj = config.landforms().getOrDefault(Fjord.ID, Frequency.NONE);
+        Frequency gv = config.landforms().getOrDefault(GlacialValleys.ID, Frequency.NONE);
+        GlacialField ice = fj == Frequency.NONE && gv == Frequency.NONE ? null : new GlacialField(new GeoMap(seeded));
         Fjord fjord = null;
         if (fj != Frequency.NONE) {   // not through a stratovolcano
             Stratovolcano st = strato;
-            fjord = new Fjord(new GeoMap(seeded), new GlacialField(new GeoMap(seeded)), fj.chance,
+            fjord = new Fjord(new GeoMap(seeded), ice, fj.chance,
                     (x, z) -> st != null && !st.cones(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty());
             out.add(fjord);
+        }
+        // cirques, horns and U-shaped troughs on the high mountains the ice lay on: not on a volcano nor in a canyon
+        GlacialValleys glacial = null;
+        if (gv != Frequency.NONE) {
+            Stratovolcano st = strato;
+            Canyon cy = canyon;
+            glacial = new GlacialValleys(new GeoMap(seeded), ice, gv.chance,
+                    (x, z) -> (st != null && !st.cones(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty())
+                            || (cy != null && cy.near(x, z, 1000)));
+            out.add(glacial);
         }
         // shield volcanoes on land
         Frequency sv = config.landforms().getOrDefault(Shield.ID, Frequency.NONE);
@@ -75,9 +88,10 @@ public final class Landforms {
             Canyon cy = canyon;
             Stratovolcano st = strato;
             Fjord fd = fjord;
+            GlacialValleys gl = glacial;
             out.add(new Shield(new GeoMap(seeded), sv.chance, (x, z) -> (cy != null && cy.near(x, z, 2200))
                     || (st != null && !st.cones(x - 4500, z - 4500, x + 4500, z + 4500).isEmpty())
-                    || (fd != null && fd.near(x, z, 2500))));
+                    || (fd != null && fd.near(x, z, 2500)) || (gl != null && gl.near(x, z, 2500))));
         }
         // the hotspot under a continent, after the interiors are worn flat
         Frequency ys = config.landforms().getOrDefault(Yellowstone.ID, Frequency.NONE);

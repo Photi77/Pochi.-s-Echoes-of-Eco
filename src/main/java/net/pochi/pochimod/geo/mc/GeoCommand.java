@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
  *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
- *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria and fjord: the mouth, shield_volcano), like /locate
+ *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria and fjord: the mouth, shield_volcano, glacial_valleys: the peak), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
@@ -60,6 +60,7 @@ public final class GeoCommand {
     private static final String CANYON = "canyon";
     private static final String RIA = "ria";
     private static final String FJORD = "fjord";
+    private static final String GLACIAL = "glacial_valleys";
     private static final String SHIELD = "shield_volcano";
     private static final String BASIN = "intermontane_basin";
     /** One search for salt flats at a time, beside the server thread. */
@@ -115,6 +116,7 @@ public final class GeoCommand {
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Canyon)) ids.add(CANYON);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Ria)) ids.add(RIA);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Fjord)) ids.add(FJORD);
+        if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.GlacialValleys)) ids.add(GLACIAL);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Shield)) ids.add(SHIELD);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Basin)) ids.add(BASIN);
         return ids;
@@ -144,6 +146,7 @@ public final class GeoCommand {
             case CANYON -> out.addAll(w.canyons(minX, minZ, maxX, maxZ));
             case RIA -> out.addAll(w.rias(minX, minZ, maxX, maxZ));
             case FJORD -> out.addAll(w.fjords(minX, minZ, maxX, maxZ));
+            case GLACIAL -> out.addAll(w.glacialValleys(minX, minZ, maxX, maxZ));
             case SHIELD -> out.addAll(w.shields(minX, minZ, maxX, maxZ));
             case BASIN -> out.addAll(w.basins(minX, minZ, maxX, maxZ));
             default -> {

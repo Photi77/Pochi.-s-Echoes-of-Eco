@@ -66,6 +66,7 @@ public final class GeoPresets {
             new Entry("canyon", "峡谷（グランドキャニオン）", Kind.FREQUENCY),
             new Entry("ria", "リアス式海岸", Kind.FREQUENCY),
             new Entry("fjord", "フィヨルド", Kind.FREQUENCY),
+            new Entry("glacial_valleys", "氷河の谷（カール・ホルン・U字谷）", Kind.FREQUENCY),
             new Entry("shield_volcano", "楯状火山（陸の上）", Kind.FREQUENCY),
             new Entry("sea_cliff", "海食崖・海食柱", Kind.FREQUENCY),
             new Entry("intermontane_basin", "山間盆地", Kind.FREQUENCY),

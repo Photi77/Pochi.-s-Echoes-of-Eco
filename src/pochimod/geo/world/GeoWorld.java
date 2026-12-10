@@ -392,6 +392,15 @@ public final class GeoWorld {
         return found;
     }
 
+    /** Glacial sites whose peak lies in the area: {x, z, 0} each, the peak (the horn). */
+    public List<double[]> glacialValleys(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        for (ShapeModule m : shapes)
+            if (m instanceof pochimod.geo.shape.GlacialValleys g)
+                for (pochimod.geo.shape.GlacialValleys.Site s : g.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x() * k, s.z() * k, 0});
+        return found;
+    }
+
     /** Points on the axes of continental rifts in the area: see riftValleysModel. */
     public List<double[]> riftValleys(double minX, double minZ, double maxX, double maxZ) {
         return upAll(riftValleysModel(minX / k, minZ / k, maxX / k, maxZ / k));
