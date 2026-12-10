@@ -394,7 +394,8 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("canyon", Frequency.NORMAL), Map.entry("ria", Frequency.NORMAL),
                         Map.entry("shield_volcano", Frequency.NORMAL), Map.entry("sea_cliff", Frequency.NORMAL),
                         Map.entry("intermontane_basin", Frequency.NORMAL), Map.entry("fjord", Frequency.NORMAL),
-                        Map.entry("glacial_valleys", Frequency.NORMAL))));
+                        Map.entry("glacial_valleys", Frequency.NORMAL), Map.entry("delta", Frequency.NORMAL),
+                        Map.entry("alluvial_fan", Frequency.NORMAL), Map.entry("sand_bar", Frequency.NORMAL))));
     }
 
     /** Worlds made before settings were stored per world: exactly the terrain of that time. Do not change. */

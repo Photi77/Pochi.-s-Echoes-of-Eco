@@ -44,7 +44,8 @@ import java.util.concurrent.Executors;
  *
  *   /geo info [x z]   plates, rivers, landform and climate at a column (default: where the command runs)
  *   /geo locate <id>  the nearest site of a landform (or volcano, caldera, salt_flat, hotspot, atoll,
- *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria and fjord: the mouth, shield_volcano, glacial_valleys: the peak), like /locate
+ *                     yellowstone, horst_graben: the middle of a rift valley, canyon, ria and fjord: the mouth, shield_volcano, glacial_valleys: the peak, delta, alluvial_fan: the apex,
+ *                     sand_bar: the coast it starts from), like /locate
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class GeoCommand {
@@ -61,6 +62,9 @@ public final class GeoCommand {
     private static final String RIA = "ria";
     private static final String FJORD = "fjord";
     private static final String GLACIAL = "glacial_valleys";
+    private static final String DELTA = "delta";
+    private static final String FAN = "alluvial_fan";
+    private static final String BAR = "sand_bar";
     private static final String SHIELD = "shield_volcano";
     private static final String BASIN = "intermontane_basin";
     /** One search for salt flats at a time, beside the server thread. */
@@ -117,6 +121,9 @@ public final class GeoCommand {
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Ria)) ids.add(RIA);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Fjord)) ids.add(FJORD);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.GlacialValleys)) ids.add(GLACIAL);
+        if (w.deltaSites() != null) ids.add(DELTA);
+        if (w.fanSites() != null) ids.add(FAN);
+        if (w.sandBarSites() != null) ids.add(BAR);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Shield)) ids.add(SHIELD);
         if (w.shapes().stream().anyMatch(m -> m instanceof net.pochi.pochimod.geo.shape.Basin)) ids.add(BASIN);
         return ids;
@@ -147,6 +154,9 @@ public final class GeoCommand {
             case RIA -> out.addAll(w.rias(minX, minZ, maxX, maxZ));
             case FJORD -> out.addAll(w.fjords(minX, minZ, maxX, maxZ));
             case GLACIAL -> out.addAll(w.glacialValleys(minX, minZ, maxX, maxZ));
+            case DELTA -> out.addAll(w.deltaMouths(minX, minZ, maxX, maxZ));
+            case FAN -> out.addAll(w.fanApexes(minX, minZ, maxX, maxZ));
+            case BAR -> out.addAll(w.sandBarStarts(minX, minZ, maxX, maxZ));
             case SHIELD -> out.addAll(w.shields(minX, minZ, maxX, maxZ));
             case BASIN -> out.addAll(w.basins(minX, minZ, maxX, maxZ));
             default -> {
@@ -233,9 +243,16 @@ public final class GeoCommand {
         CommandSourceStack src = ctx.getSource();
         var p = src.getPosition();
         boolean salt = id.equals(GeoWorld.SALT_FLAT);
-        if (!salt && !id.equals(RIFT)) return report(src, search(w, id, p.x, p.z, SEARCH));
-        // salt flats and rifts take seconds: off the server thread, the answer comes when it is found
-        String name = salt ? "塩原" : "地溝（地塁・地溝の谷）";
+        boolean slow = salt || id.equals(RIFT) || id.equals(DELTA) || id.equals(FAN) || id.equals(BAR);
+        if (!slow) return report(src, search(w, id, p.x, p.z, SEARCH));
+        // salt flats, rifts, deltas, fans and bars take seconds: off the server thread, the answer comes when it is found
+        String name = switch (id) {
+            case GeoWorld.SALT_FLAT -> "塩原";
+            case DELTA -> "三角州";
+            case FAN -> "扇状地";
+            case BAR -> "砂州";
+            default -> "地溝（地塁・地溝の谷）";
+        };
         src.sendSuccess(() -> Component.literal(name + "を探しています（数秒〜数十秒かかります）").withStyle(ChatFormatting.GRAY), false);
         SLOW.execute(() -> {
             Found r;

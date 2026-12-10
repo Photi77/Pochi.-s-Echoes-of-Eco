@@ -25,6 +25,9 @@ import pochimod.geo.shape.Ria;
 import pochimod.geo.shape.Shield;
 import pochimod.geo.shape.SeaCliff;
 import pochimod.geo.shape.Basin;
+import pochimod.geo.shape.Delta;
+import pochimod.geo.shape.AlluvialFan;
+import pochimod.geo.shape.SandBar;
 import pochimod.geo.landform.Site;
 import pochimod.geo.shape.Hotspot;
 import pochimod.geo.shape.Yellowstone;
@@ -103,6 +106,9 @@ public final class GeoWorld {
     private final boolean swampPonds;
     private final Doline dolines;       // null unless dolines are on
     private final SeaCliff seaCliffs;   // null unless sea cliffs are on
+    private final Delta deltas;   // null unless deltas are on
+    private final AlluvialFan fans;   // null unless alluvial fans are on
+    private final SandBar sandBars;   // null unless spits and barrier islands are on
     private final ConcurrentHashMap<Long, Float> seaFar = new ConcurrentHashMap<>();   // routing cell -> distance to the sea
     private final ConcurrentHashMap<Long, RiverField> regions = new ConcurrentHashMap<>();
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
@@ -156,6 +162,12 @@ public final class GeoWorld {
         this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
         Frequency sc = config.landforms().getOrDefault(SeaCliff.ID, Frequency.NONE);
         this.seaCliffs = sc == Frequency.NONE ? null : new SeaCliff(map, 0.5 * sc.chance);
+        Frequency dl = config.landforms().getOrDefault(Delta.ID, Frequency.NONE);
+        this.deltas = dl == Frequency.NONE ? null : new Delta(net, dl.chance);
+        Frequency af = config.landforms().getOrDefault(AlluvialFan.ID, Frequency.NONE);
+        this.fans = af == Frequency.NONE ? null : new AlluvialFan(net, af.chance);
+        Frequency sb = config.landforms().getOrDefault(SandBar.ID, Frequency.NONE);
+        this.sandBars = sb == Frequency.NONE ? null : new SandBar(geo, sb.chance);
         this.dolines = config.landforms().getOrDefault(Doline.ID, Frequency.NONE) == Frequency.NONE ? null
                 : new Doline(map, config.doline());
         this.caves = config.landforms().getOrDefault(CRYSTAL_CAVE, Frequency.NONE) == Frequency.NONE ? null
@@ -392,6 +404,31 @@ public final class GeoWorld {
         return found;
     }
 
+    /** River deltas whose apex (the river mouth) lies in the area: {x, z, radius} each. */
+    public List<double[]> deltaMouths(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        if (deltas != null)
+            for (Delta.Site s : deltas.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x(), s.z(), s.radius()});
+        return upAll(found);
+    }
+
+    /** Alluvial fans whose apex lies in the area: {x, z, radius} each. */
+    public List<double[]> fanApexes(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        if (fans != null)
+            for (AlluvialFan.Site s : fans.sites(minX / k, minZ / k, maxX / k, maxZ / k)) found.add(new double[]{s.x(), s.z(), s.radius()});
+        return upAll(found);
+    }
+
+    /** Spits and barrier islands whose start lies in the area: {x, z, r} each, the coast they start from and half the size of the bar. */
+    public List<double[]> sandBarStarts(double minX, double minZ, double maxX, double maxZ) {
+        List<double[]> found = new java.util.ArrayList<>();
+        if (sandBars != null)
+            for (SandBar.Site s : sandBars.sites(minX / k, minZ / k, maxX / k, maxZ / k))
+                found.add(new double[]{s.x(), s.z(), Math.max(s.maxX() - s.minX(), s.maxZ() - s.minZ()) / 2});
+        return upAll(found);
+    }
+
     /** Glacial sites whose peak lies in the area: {x, z, 0} each, the peak (the horn). */
     public List<double[]> glacialValleys(double minX, double minZ, double maxX, double maxZ) {
         List<double[]> found = new java.util.ArrayList<>();
@@ -611,6 +648,51 @@ public final class GeoWorld {
     }
 
     /**
+     * River deltas (docs/landforms/sediment.md): sea in front of a large river's mouth made low land, crossed by
+     * branches of water at the sea level.
+     */
+    private TerrainColumn deltas(TerrainColumn t, double x, double z) {
+        if (t.kind() != TerrainColumn.Kind.OCEAN) return t;
+        double[] d = deltas.at(x, z, t.terrainY());
+        if (d == null) return t;
+        double sea = gs.seaLevel();
+        if (!Double.isNaN(d[1])) return new TerrainColumn(t.baseY(), Math.min(d[0], sea - 1), sea, TerrainColumn.Kind.RIVER, d[2], 0, 0);
+        if (d[0] <= sea) return d[0] == t.terrainY() ? t : new TerrainColumn(t.baseY(), d[0], sea, TerrainColumn.Kind.OCEAN, 0, 0, 0);
+        return new TerrainColumn(t.baseY(), d[0], Double.NaN, TerrainColumn.Kind.LAND, 0, 0, DELTA_BANK);
+    }
+
+    /**
+     * Alluvial fans (docs/landforms/sediment.md): dry ground at the mouth of a steep valley raised to the cone, less
+     * beside rivers and lakes so that they keep their channels.
+     */
+    private TerrainColumn fans(TerrainColumn t, double x, double z) {
+        double y = fans.raise(x, z, t.terrainY());
+        if (y <= t.terrainY()) return t;
+        y = t.terrainY() + (y - t.terrainY()) * Noise.smoothstep(3, 14, t.bank());
+        return new TerrainColumn(t.baseY(), y, t.waterY(), t.kind(), t.width(), t.gradient(), t.bank(), t.salt());
+    }
+
+    /** Spits and barrier islands (docs/landforms/sediment.md): sea on a bar made low sandy land. */
+    private TerrainColumn sandBars(TerrainColumn t, double x, double z) {
+        double g = sandBars.at(x, z, t.terrainY());
+        if (Double.isNaN(g)) return t;
+        if (g <= gs.seaLevel()) return new TerrainColumn(t.baseY(), g, gs.seaLevel(), TerrainColumn.Kind.OCEAN, 0, 0, 0);
+        return new TerrainColumn(t.baseY(), g, Double.NaN, TerrainColumn.Kind.LAND, 0, 0, TerrainColumn.MAX_BANK);
+    }
+
+    /** The spits and barrier islands, or null when they are off (for the tools and /geo). */
+    public SandBar sandBarSites() { return sandBars; }
+
+    /** The alluvial fans, or null when they are off (for the tools and /geo). */
+    public AlluvialFan fanSites() { return fans; }
+
+    /** Delta land counts as this near water (no dolines nor cliffs on it; wet ground there turns to marsh). */
+    private static final double DELTA_BANK = 6;
+
+    /** The deltas, or null when they are off (for the tools and /geo). */
+    public Delta deltaSites() { return deltas; }
+
+    /**
      * Distance to the nearest ocean routing cell, up to a little past SeaCliff.REACH: worked out once for each
      * routing cell and interpolated between their centres, so that it changes smoothly.
      */
@@ -656,8 +738,11 @@ public final class GeoWorld {
     private GeoColumn computeAt(double cx, double cz) {
         GeoSample s = geo.sample(cx, cz);
         TerrainColumn t = region((int) Math.floor(cx), (int) Math.floor(cz)).column(cx, cz, s.y());
+        if (fans != null && t.kind() == TerrainColumn.Kind.LAND && !t.salt()) t = fans(t, cx, cz);
         if (dolines != null && t.kind() == TerrainColumn.Kind.LAND && !t.salt()) t = dolines(t, cx, cz);
         if (seaCliffs != null) t = seaCliffs(t, cx, cz);
+        if (deltas != null) t = deltas(t, cx, cz);
+        if (sandBars != null && t.kind() == TerrainColumn.Kind.OCEAN) t = sandBars(t, cx, cz);
         return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
     }
 
@@ -693,6 +778,8 @@ public final class GeoWorld {
         double c = Math.max(inland, high);
         // and only near the sea: low ground behind a coastal ridge is no beach (new worlds)
         if (beachNearSea && c < -0.11) c = Math.max(c, -0.16 + 0.1 * Noise.smoothstep(SHORE_NEAR, SHORE_FAR, seaDistance(cx, cz)));
+        // the land of a delta is a plain or a marsh, not a beach (only its edge along the sea is)
+        if (deltas != null && c < -0.10 && deltas.onLand(cx, cz)) c = -0.10;
         return c;
     }
 
