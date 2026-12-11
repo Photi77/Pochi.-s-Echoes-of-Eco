@@ -1,5 +1,9 @@
 package net.pochi.pochimod.entity.custom.base;
 
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -11,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** 羽ばたいて飛ぶ鳥。落下のダメージを受けない */
+/** 羽ばたいて飛ぶ鳥。落下のダメージを受けない。鳴き声は既定でオウム、火とココアを避けて飛ぶ */
 public abstract class FlappingBird extends IdleAnimal {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
     @Override
@@ -28,6 +32,35 @@ public abstract class FlappingBird extends IdleAnimal {
 
     protected FlappingBird(EntityType<? extends Animal> type, Level level) {
         super(type, level);
+        this.moveControl = new FlyingMoveControl(this, 10, false);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.PARROT_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.PARROT_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.PARROT_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(SoundEvents.PARROT_STEP, 0.15F, 1.0F);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.2F;
     }
 
     protected void calculateFlapping() {

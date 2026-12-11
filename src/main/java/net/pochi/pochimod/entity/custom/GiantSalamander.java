@@ -1,15 +1,9 @@
 package net.pochi.pochimod.entity.custom;
-import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -22,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
@@ -52,21 +45,9 @@ public class GiantSalamander extends WalkingAnimal {
         super(p_27557_, p_27558_);
     }
 
-    protected SoundEvent getAmbientSound() {
-        return VanillaSounds.PIG_AMBIENT;
-    }
 
-    protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return VanillaSounds.PIG_HURT;
-    }
 
-    protected SoundEvent getDeathSound() {
-        return VanillaSounds.PIG_DEATH;
-    }
 
-    protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
-    }
 
     @Nullable
     @Override

@@ -1,4 +1,6 @@
 package net.pochi.pochimod.entity.custom;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
 import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
@@ -65,4 +67,9 @@ public class Felis extends WalkingAnimal {
         return p_27600_.is(Items.HONEYCOMB);
     }
 
+    /** 足音はブロックの音（WalkingAnimal の既定のブタの足音を使わない） */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        state.playStepSound(this.level(), pos, this, .15F, 1F);
+    }
 }

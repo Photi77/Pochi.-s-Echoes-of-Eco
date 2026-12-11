@@ -1,13 +1,8 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.pochi.pochimod.entity.custom.base.FlappingBird;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +11,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
 import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
@@ -28,10 +21,6 @@ public class Folivore extends FlappingBird {
 
     public Folivore(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
-        this.setPathfindingMalus(PathType.FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
     protected void registerGoals() {
@@ -45,13 +34,7 @@ public class Folivore extends FlappingBird {
         //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
     }
 
-    protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
-        return pSize.height() * 0.6F;
-    }
 
-    public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
-        return false;
-    }
 
     @Nullable
     @Override
@@ -59,25 +42,10 @@ public class Folivore extends FlappingBird {
         return ModEntityTypes.FOLIVORE.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.PARROT_AMBIENT;
-    }
 
-    protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-        return SoundEvents.PARROT_HURT;
-    }
 
-    protected SoundEvent getDeathSound() {
-        return SoundEvents.PARROT_DEATH;
-    }
 
-    protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-        this.playSound(SoundEvents.PARROT_STEP, 0.15F, 1.0F);
-    }
 
-    protected float getSoundVolume() {
-        return 0.2F;
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {

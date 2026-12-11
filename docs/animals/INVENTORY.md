@@ -110,6 +110,13 @@
 - シカ・メスジカが動かなかったのは不具合ではなかった：専用サーバーは誰もいないと 60 秒で止まる（server.properties の `pause-when-empty-seconds`）ため、待ち時間 1200 tick のシカだけ間に合わなかった。テストでは -1 にする。MoveToBlockGoal が打ち切るのは着いてから 1200〜3600 tick のランダムなので、待ち時間 1200 のままで動く（一度 1100 に直したが戻した）
 - 3.2 を `entity/ai/FollowPlayerEffectGoal`（効果を引数で渡す）に、3.4 の鳥の飛び回る Goal を `entity/ai/TreePerchWanderGoal` にまとめた。鳥 16 種類の写し（使われていなかった写しを含む）、エナガ・エトピリカ（使われていない）の同じもの、キツツキのコメントアウトされた写しを消した
 
+- 3.3：DolphinLikeAnimal を継承する 6 種類（シュモクザメ・リーフィーシードラゴン・チョウザメ・ミツクリザメ・クリオネ・デンキナマズ）の共通部分（乾き・跳ねる・息・泳ぎ方・AI・音）を DolphinLikeAnimal に移した。各クラスは子ども・キャビア・デンキナマズのアイテム集めだけ
+- FlappingBird の鳥 12 種類がまったく同じに書いていた飛び方の設定（FlyingMoveControl・火とココアを避ける）とオウムの音を FlappingBird に、WalkingAnimal の 17 種類のブタの音を WalkingAnimal に移した（スナネコはネコの声とブロックの足音のまま）
+- 26.3 では上書きになっていない古いメソッド（`getStandingEyeHeight(Pose, EntityDimensions)`、`causeFallDamage(float, float, DamageSource)`）を、まとめた鳥から消した。ほかのクラスにもまだ残っている（呼ばれない）
+- カラス・オニオオハシ（登録途中）は Folivore の写しのまま。これから別の動物として作るので、まとめていない
+- **元からの小さな不具合（未修正）**：DolphinLikeAnimal の Moistness を読むときの既定が 0（バニラのイルカは 2400）。NBT 付きの /summon で出すと、水の外ではすぐ乾いて死ぬ
+- 専用サーバーでは、名前の無いリーフィーシードラゴン・クリオネ・デンキナマズはすぐデスポーンする（名前を付けると残る）。テストでは名前を付ける
+
 ## 7. 進め方の案
 
 **整理（挙動を変えない）**
