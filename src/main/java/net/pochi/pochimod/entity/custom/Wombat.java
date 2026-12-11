@@ -1,14 +1,10 @@
 package net.pochi.pochimod.entity.custom;
-import net.pochi.pochimod.sound.VanillaSounds;
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -28,12 +24,10 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public class Wombat extends Animal {
+public class Wombat extends WalkingAnimal {
 
     //public int eggTime = 600;
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -54,21 +48,9 @@ public class Wombat extends Animal {
 
 
 
-    protected SoundEvent getAmbientSound() {
-        return VanillaSounds.PIG_AMBIENT;
-    }
 
-    protected SoundEvent getHurtSound(DamageSource p_29502_) {
-        return VanillaSounds.PIG_HURT;
-    }
 
-    protected SoundEvent getDeathSound() {
-        return VanillaSounds.PIG_DEATH;
-    }
 
-    protected void playStepSound(BlockPos p_29492_, BlockState p_29493_) {
-        this.playSound(VanillaSounds.PIG_STEP, 0.15F, 1.0F);
-    }
 
     @Nullable
     @Override
@@ -76,25 +58,7 @@ public class Wombat extends Animal {
         return ModEntityTypes.WOMBAT.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {
