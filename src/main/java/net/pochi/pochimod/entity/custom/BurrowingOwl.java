@@ -10,8 +10,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -22,8 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,8 +29,32 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class BurrowingOwl extends FlappingBird {
+
+    /** アナホリフクロウが掘り出す土器の破片 */
+    private static final List<Item> SHERDS = List.of(
+            Items.ANGLER_POTTERY_SHERD,
+            Items.ARCHER_POTTERY_SHERD,
+            Items.ARMS_UP_POTTERY_SHERD,
+            Items.BLADE_POTTERY_SHERD,
+            Items.BREWER_POTTERY_SHERD,
+            Items.BURN_POTTERY_SHERD,
+            Items.DANGER_POTTERY_SHERD,
+            Items.EXPLORER_POTTERY_SHERD,
+            Items.FRIEND_POTTERY_SHERD,
+            Items.HEART_POTTERY_SHERD,
+            Items.HEARTBREAK_POTTERY_SHERD,
+            Items.HOWL_POTTERY_SHERD,
+            Items.MINER_POTTERY_SHERD,
+            Items.MOURNER_POTTERY_SHERD,
+            Items.PLENTY_POTTERY_SHERD,
+            Items.PRIZE_POTTERY_SHERD,
+            Items.SHEAF_POTTERY_SHERD,
+            Items.SHELTER_POTTERY_SHERD,
+            Items.SKULL_POTTERY_SHERD,
+            Items.SNORT_POTTERY_SHERD);
 
     public BurrowingOwl(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -49,7 +69,18 @@ public class BurrowingOwl extends FlappingBird {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new Peacock.SparrowWanderGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(3, new DoeStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, ForageBlockGoal.builder(this)
+                .target(s -> s.is(Blocks.GRASS_BLOCK))
+                .waitTicks(600)
+                .resetWait()
+                .action((m, state, pos) -> {
+                    // 草を掘って土器の破片
+                    int j = 1 + m.level().getRandom().nextInt(2);
+                    ForageBlockGoal.holdOrDrop(m, pos, () -> SHERDS.get(m.getRandom().nextInt(SHERDS.size())), j);
+                    m.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
+                    m.level().setBlock(pos, Blocks.DIRT.defaultBlockState(), 11);
+                })
+                .build(1.0F, 12, 4));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
@@ -129,101 +160,6 @@ public class BurrowingOwl extends FlappingBird {
             }
 
             return null;
-        }
-    }
-
-    public class DoeStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DoeStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(BurrowingOwl.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(Blocks.GRASS_BLOCK);
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 600) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            }
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)BurrowingOwl.this.level(), BurrowingOwl.this)).canGrief()) {
-                BlockState blockstate = BurrowingOwl.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(Blocks.GRASS_BLOCK)) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + BurrowingOwl.this.level().getRandom().nextInt(2);
-            ItemStack itemstack = BurrowingOwl.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            List<Item> white = List.of(
-                    Items.ANGLER_POTTERY_SHERD,
-                    Items.ARCHER_POTTERY_SHERD,
-                    Items.ARMS_UP_POTTERY_SHERD,
-                    Items.BLADE_POTTERY_SHERD,
-                    Items.BREWER_POTTERY_SHERD,
-                    Items.BURN_POTTERY_SHERD,
-                    Items.DANGER_POTTERY_SHERD,
-                    Items.EXPLORER_POTTERY_SHERD,
-                    Items.FRIEND_POTTERY_SHERD,
-                    Items.HEART_POTTERY_SHERD,
-                    Items.HEARTBREAK_POTTERY_SHERD,
-                    Items.HOWL_POTTERY_SHERD,
-                    Items.MINER_POTTERY_SHERD,
-                    Items.MOURNER_POTTERY_SHERD,
-                    Items.PLENTY_POTTERY_SHERD,
-                    Items.PRIZE_POTTERY_SHERD,
-                    Items.SHEAF_POTTERY_SHERD,
-                    Items.SHELTER_POTTERY_SHERD,
-                    Items.SKULL_POTTERY_SHERD,
-                    Items.SNORT_POTTERY_SHERD);
-            if (itemstack.isEmpty()) {
-                BurrowingOwl.this.setItemSlot(EquipmentSlot.MAINHAND, white.get(random.nextInt(white.size())).getDefaultInstance());
-                --j;
-            }
-
-            if (j > 0) {
-                Block.popResource(BurrowingOwl.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
-            }
-
-            BurrowingOwl.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
-            BurrowingOwl.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !BurrowingOwl.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
         }
     }
 

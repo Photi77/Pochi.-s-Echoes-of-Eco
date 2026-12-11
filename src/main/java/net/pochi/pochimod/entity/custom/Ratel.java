@@ -5,12 +5,8 @@ import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -18,16 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.pochi.pochimod.effect.ModEffects;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import net.pochi.pochimod.entity.ai.Forages;
 
 public class Ratel extends WalkingAnimal {
 
@@ -39,7 +31,7 @@ public class Ratel extends WalkingAnimal {
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.CARROT_ON_A_STICK), false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
-        this.goalSelector.addGoal(3, new DeerStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, Forages.honeyRaid(this));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -75,82 +67,5 @@ public class Ratel extends WalkingAnimal {
     @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Items.HONEYCOMB);
-    }
-
-    public class DeerStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DeerStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(Ratel.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return (blockstate.is(Blocks.BEEHIVE) || blockstate.is(Blocks.BEE_NEST))
-                    && blockstate.getValue(BlockStateProperties.LEVEL_HONEY) >= 5;
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 40) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            } else if (!this.isReachedTarget() && Ratel.this.random.nextFloat() < 0.05F) {
-                Ratel.this.playSound(SoundEvents.HORSE_STEP, 1.0F, 1.0F);
-            }
-
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)Ratel.this.level(), Ratel.this)).canGrief()) {
-                BlockState blockstate = Ratel.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(Blocks.BEEHIVE) || blockstate.is(Blocks.BEE_NEST)) {
-                    this.stripped(blockstate, blockPos);
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int i = pState.getValue(BlockStateProperties.LEVEL_HONEY);
-            pState.setValue(BlockStateProperties.LEVEL_HONEY, Integer.valueOf(0));
-            List<LivingEntity> list = Ratel.this.level().getEntitiesOfClass(LivingEntity.class, Ratel.this.getBoundingBox().inflate(10,10,10));
-            if (!list.isEmpty()) {
-                for (LivingEntity entity : list) {
-                    double d0 = Ratel.this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-                    if (d0 < 10.0D) {
-                        entity.addEffect(new MobEffectInstance(ModEffects.HONEY,5 + random.nextInt(20)));
-                    }
-                }
-            }
-            Ratel.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
-            Ratel.this.level().setBlock(pos, pState.setValue(BlockStateProperties.LEVEL_HONEY, Integer.valueOf(0)),11);
-        }
-
-        public boolean canUse() {
-            return !Ratel.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
-        }
     }
 }

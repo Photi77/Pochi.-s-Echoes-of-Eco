@@ -1,7 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,25 +12,21 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import org.jetbrains.annotations.Nullable;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class Beaver extends Turtle{
 
@@ -91,7 +86,24 @@ public class Beaver extends Turtle{
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(3,new DeerStrippedGoal(1,8,2));
+        this.goalSelector.addGoal(3,ForageBlockGoal.builder(this)
+                .target(s -> s.is(Blocks.OAK_LOG))
+                .stepSound(SoundEvents.HORSE_STEP)
+                .action((m, state, pos) -> {
+                    // 原木の周り（横 ±2、上 10）のオークの原木をまとめて倒す
+                    for (int x = -2; x <= 2; x++) {
+                        for (int y = 0; y <= 10; y++) {
+                            for (int z = -2; z <= 2; z++) {
+                                BlockPos p = pos.offset(x, y, z);
+                                if (m.level().getBlockState(p).is(Blocks.OAK_LOG)) {
+                                    m.level().destroyBlock(p, true);
+                                }
+                            }
+                        }
+                    }
+                    m.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
+                })
+                .build(1, 8, 2));
         this.goalSelector.addGoal(4,new RandomStrollGoal(this,1.0,100));
         this.goalSelector.addGoal(7, new TurtleTravelGoal(this, 1.0D));
         this.targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
@@ -234,81 +246,6 @@ public class Beaver extends Turtle{
         public void stop() {
             this.turtle.setTravelling(false);
             super.stop();
-        }
-    }
-
-    public class DeerStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DeerStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(Beaver.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(Blocks.OAK_LOG);
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 40) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            } else if (!this.isReachedTarget() && Beaver.this.random.nextFloat() < 0.05F) {
-                Beaver.this.playSound(SoundEvents.HORSE_STEP, 1.0F, 1.0F);
-            }
-
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)Beaver.this.level(), Beaver.this)).canGrief()) {
-                BlockState blockstate = Beaver.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(Blocks.OAK_LOG)) {
-                    this.stripped(blockstate, blockPos);
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            for (int x = -2;x <= 2;x++){
-                for (int y = 0;y <= 10;y++){
-                    for (int z = -2;z <= 2;z++){
-                        BlockPos blockPos1 = BlockPos.containing(pos.getX()+x,pos.getY()+y,pos.getZ()+z);
-                        if(Beaver.this.level().getBlockState(blockPos1).is(Blocks.OAK_LOG)){
-                            Beaver.this.level().destroyBlock(blockPos1,true);
-                        }
-                    }
-                }
-            }
-            Beaver.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
-            //Beaver.this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !Beaver.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
         }
     }
 

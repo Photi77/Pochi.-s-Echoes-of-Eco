@@ -9,8 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class Giraffe extends WalkingAnimal {
 
@@ -42,7 +40,11 @@ public class Giraffe extends WalkingAnimal {
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.CARROT_ON_A_STICK), false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
-        this.goalSelector.addGoal(3, new Giraffe.DoeStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, ForageBlockGoal.builder(this)
+                .target(s -> s.getBlock() instanceof LeavesBlock)
+                .resetWait()
+                .action((m, state, pos) -> this.eatLeaves(state, pos))
+                .build(1.0F, 12, 4));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -80,147 +82,38 @@ public class Giraffe extends WalkingAnimal {
         return p_27600_.is(ModItems.ROW_COFFEE_BEANS.get());
     }
 
-    public class DoeStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public List<ItemStack> getDropsFromBlock(BlockState state, ServerLevel level, BlockPos pos) {
-            // ルートコンテキストを構築
-            LootParams.Builder builder = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-                    .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
-                    .withOptionalParameter(LootContextParams.THIS_ENTITY,null)
-                    .withOptionalParameter(LootContextParams.BLOCK_ENTITY, level.getBlockEntity(pos));
-
-            // ブロックのルートテーブルを取得してドロップを生成
-            return state.getDrops(builder);
-        }
-
-        public DoeStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(Giraffe.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.getBlock() instanceof LeavesBlock;
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 40) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            }
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel) Giraffe.this.level(), Giraffe.this)).canGrief()) {
-                BlockState blockstate = Giraffe.this.level().getBlockState(this.blockPos);
-                if (blockstate.getBlock() instanceof LeavesBlock ) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
+    /** 葉を食べる：葉を消し、苗木を 1 つ（最大 20 回ルートを引き直す）と、1 回目のルートの残りを落とす */
+    private void eatLeaves(BlockState state, BlockPos pos) {
+        ServerLevel serverLevel = (ServerLevel) this.level();
+        ItemStack saplingDrop = ItemStack.EMPTY;
+        List<ItemStack> otherDrops = new ArrayList<>();
+        for (int attempt = 0; attempt < 20 && saplingDrop.isEmpty(); attempt++) {
+            List<ItemStack> drops = getDropsFromBlock(state, serverLevel, pos);
+            for (ItemStack drop : drops) {
+                if (drop.is(ItemTags.SAPLINGS)) {
+                    saplingDrop = drop.copy();
+                    break;
+                } else if (attempt == 0) {
+                    otherDrops.add(drop.copy());
                 }
             }
         }
-
-        private void stripped(BlockState pState, BlockPos pos) {
-            ServerLevel serverLevel = (ServerLevel) Giraffe.this.level();
-
-            // 苗木を確実に取得するまでルートを試行
-            ItemStack saplingDrop = ItemStack.EMPTY;
-            List<ItemStack> otherDrops = new ArrayList<>();
-
-            // 最大20回試行して苗木を探す
-            for (int attempt = 0; attempt < 20 && saplingDrop.isEmpty(); attempt++) {
-                List<ItemStack> drops = getDropsFromBlock(pState, serverLevel, pos);
-
-                for (ItemStack drop : drops) {
-                    if (drop.is(ItemTags.SAPLINGS)) {
-                        saplingDrop = drop.copy();
-                        break;
-                    } else if (attempt == 0) {
-                        // 最初の試行のみ他のアイテムを保存
-                        otherDrops.add(drop.copy());
-                    }
-                }
-            }
-
-            // それでも苗木が出なかった場合、ブロックから直接取得
-            //if (saplingDrop.isEmpty()) {
-            //    saplingDrop = getSaplingFromLeaves(pState);
-            //}
-
-            // ブロックを破壊
-            serverLevel.destroyBlock(pos, false);
-
-            // 苗木を確定ドロップ
-            if (!saplingDrop.isEmpty()) {
-                Block.popResource(serverLevel, pos, saplingDrop);
-            }
-
-            // その他のドロップ
-            for (ItemStack drop : otherDrops) {
-                Block.popResource(serverLevel, pos, drop);
-            }
-
-            Giraffe.this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
+        serverLevel.destroyBlock(pos, false);
+        if (!saplingDrop.isEmpty()) {
+            Block.popResource(serverLevel, pos, saplingDrop);
         }
-
-        // 葉っぱブロックから対応する苗木を取得
-        //private ItemStack getSaplingFromLeaves(BlockState leafState) {
-        //    Block leafBlock = leafState.getBlock();
-//
-        //    // バニラの葉っぱブロックに対応
-        //    if (leafBlock == Blocks.OAK_LEAVES) {
-        //        return new ItemStack(Items.OAK_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.SPRUCE_LEAVES) {
-        //        return new ItemStack(Items.SPRUCE_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.BIRCH_LEAVES) {
-        //        return new ItemStack(Items.BIRCH_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.JUNGLE_LEAVES) {
-        //        return new ItemStack(Items.JUNGLE_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.ACACIA_LEAVES) {
-        //        return new ItemStack(Items.ACACIA_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.DARK_OAK_LEAVES) {
-        //        return new ItemStack(Items.DARK_OAK_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.MANGROVE_LEAVES) {
-        //        return new ItemStack(Items.MANGROVE_PROPAGULE, 1);
-        //    } else if (leafBlock == Blocks.CHERRY_LEAVES) {
-        //        return new ItemStack(Items.CHERRY_SAPLING, 1);
-        //    } else if (leafBlock == Blocks.AZALEA_LEAVES) {
-        //        return new ItemStack(Items.AZALEA, 1);
-        //    } else if (leafBlock == Blocks.FLOWERING_AZALEA_LEAVES) {
-        //        return new ItemStack(Items.FLOWERING_AZALEA, 1);
-        //    }
-//
-        //    // 対応する苗木が見つからない場合は空
-        //    return ItemStack.EMPTY;
-        //}
-
-        public boolean canUse() {
-            return !Giraffe.this.isSleeping() && super.canUse();
+        for (ItemStack drop : otherDrops) {
+            Block.popResource(serverLevel, pos, drop);
         }
+        this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
+    }
 
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
-        }
+    private static List<ItemStack> getDropsFromBlock(BlockState state, ServerLevel level, BlockPos pos) {
+        LootParams.Builder builder = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                .withOptionalParameter(LootContextParams.THIS_ENTITY, null)
+                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, level.getBlockEntity(pos));
+        return state.getDrops(builder);
     }
 }

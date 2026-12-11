@@ -21,8 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
+import net.pochi.pochimod.entity.ai.Forages;
 
 public class TocoToucan extends FlappingBird {
 
@@ -56,7 +55,7 @@ public class TocoToucan extends FlappingBird {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new Peacock.SparrowWanderGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(3, new DoeStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, Forages.leafBoneMeal(this));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
@@ -137,80 +136,6 @@ public class TocoToucan extends FlappingBird {
             }
 
             return null;
-        }
-    }
-
-    public class DoeStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DoeStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(TocoToucan.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.getBlock() instanceof LeavesBlock;
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 40) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            }
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)TocoToucan.this.level(), TocoToucan.this)).canGrief()) {
-                BlockState blockstate = TocoToucan.this.level().getBlockState(this.blockPos);
-                if (blockstate.getBlock() instanceof LeavesBlock ) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + TocoToucan.this.level().getRandom().nextInt(2);
-            ItemStack itemstack = TocoToucan.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemstack.isEmpty()) {
-                TocoToucan.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE_MEAL));
-                --j;
-            }
-
-            if (j > 0) {
-                Block.popResource(TocoToucan.this.level(), this.blockPos, new ItemStack(Items.BONE_MEAL, j*8));
-            }
-
-            TocoToucan.this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
-            TocoToucan.this.level().setBlock(pos, Blocks.AIR.defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !TocoToucan.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
         }
     }
 }

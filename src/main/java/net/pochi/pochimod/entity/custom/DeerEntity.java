@@ -8,22 +8,17 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.entity.ModEntityTypes;
-import net.pochi.pochimod.item.ModItems;
 
 import javax.annotation.Nullable;
+import net.pochi.pochimod.entity.ai.Forages;
 
 public class DeerEntity extends AbstractHorse{
 
@@ -39,7 +34,7 @@ public class DeerEntity extends AbstractHorse{
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.2D));
         this.goalSelector.addGoal(1, new RunAroundLikeCrazyGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D, DoeEntity.class));
-        this.goalSelector.addGoal(3, new DeerStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, Forages.cinnamon(this, true));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -143,84 +138,6 @@ public class DeerEntity extends AbstractHorse{
         super.tick();
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
-        }
-    }
-
-    //シナモンのstrippedmethod
-    public class DeerStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DeerStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(DeerEntity.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(ModBlocks.CINNAMON.log().get());
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 1200) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            } else if (!this.isReachedTarget() && DeerEntity.this.random.nextFloat() < 0.05F) {
-                DeerEntity.this.playSound(SoundEvents.HORSE_STEP, 1.0F, 1.0F);
-            }
-
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)DeerEntity.this.level(), DeerEntity.this)).canGrief()) {
-                BlockState blockstate = DeerEntity.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(ModBlocks.CINNAMON.log().get())) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + DeerEntity.this.level().getRandom().nextInt(2);
-            ItemStack itemstack = DeerEntity.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemstack.isEmpty()) {
-                DeerEntity.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.CINNAMON.get()));
-                --j;
-            }
-
-            if (j > 0) {
-                Block.popResource(DeerEntity.this.level(), this.blockPos, new ItemStack(ModItems.CINNAMON.get(), j));
-            }
-
-            DeerEntity.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
-            DeerEntity.this.level().setBlock(pos, ModBlocks.CINNAMON.strippedLog().get().defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !DeerEntity.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
         }
     }
 }

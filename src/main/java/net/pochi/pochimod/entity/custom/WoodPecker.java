@@ -5,11 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
@@ -18,17 +15,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 
 import javax.annotation.Nullable;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class WoodPecker extends FlappingBird {
 
@@ -45,7 +40,18 @@ public class WoodPecker extends FlappingBird {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(3, new Peacock.SparrowWanderGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(2, new DeerStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(2, ForageBlockGoal.builder(this)
+                .target(s -> s.is(ModBlocks.MAPLE.log().get()))
+                .waitTicks(20)
+                .stepSound(SoundEvents.PHANTOM_FLAP)
+                .resetWait()
+                .action((m, state, pos) -> {
+                    int j = 2 + m.level().getRandom().nextInt(8);
+                    ForageBlockGoal.holdOrDrop(m, pos, ModItems.MAPLE_SYRUP, j);
+                    m.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
+                    m.level().setBlock(pos, ModBlocks.MAPLE.strippedLog().get().defaultBlockState(), 11);
+                })
+                .build(1.0F, 12, 4));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
@@ -128,81 +134,4 @@ public class WoodPecker extends FlappingBird {
     //        return null;
     //    }
     //}
-
-    public class DeerStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DeerStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(WoodPecker.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(ModBlocks.MAPLE.log().get());
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 20) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            } else if (!this.isReachedTarget() && WoodPecker.this.random.nextFloat() < 0.05F) {
-                WoodPecker.this.playSound(SoundEvents.PHANTOM_FLAP, 1.0F, 1.0F);
-            }
-
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)WoodPecker.this.level(), WoodPecker.this)).canGrief()) {
-                BlockState blockstate = WoodPecker.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(ModBlocks.MAPLE.log().get())) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 2 + WoodPecker.this.level().getRandom().nextInt(8);
-            ItemStack itemstack = WoodPecker.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemstack.isEmpty()) {
-                WoodPecker.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.MAPLE_SYRUP.get()));
-                --j;
-            }
-
-            if (j > 0) {
-                Block.popResource(WoodPecker.this.level(), this.blockPos, new ItemStack(ModItems.MAPLE_SYRUP.get(), j));
-            }
-
-            WoodPecker.this.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
-            WoodPecker.this.level().setBlock(pos, ModBlocks.MAPLE.strippedLog().get().defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !WoodPecker.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
-        }
-    }
 }

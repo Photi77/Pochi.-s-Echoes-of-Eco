@@ -8,25 +8,20 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class IberianPig extends WalkingAnimal {
 
@@ -38,7 +33,22 @@ public class IberianPig extends WalkingAnimal {
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.CARROT_ON_A_STICK), false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
-        this.goalSelector.addGoal(3, new IberianPig.DoeStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, ForageBlockGoal.builder(this)
+                .target(s -> s.is(Blocks.MYCELIUM))
+                .waitTicks(60)
+                .resetWait()
+                .action((m, state, pos) -> {
+                    // 菌糸を掘ってキノコ（80%）か柄（20%）
+                    int j = 1 + m.level().getRandom().nextInt(2);
+                    if (m.getRandom().nextInt(100) >= 20) {
+                        ForageBlockGoal.holdOrDrop(m, pos, () -> m.getRandom().nextInt(2) == 0 ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM, j);
+                    } else {
+                        ForageBlockGoal.holdOrDrop(m, pos, Blocks.MUSHROOM_STEM::asItem, j);
+                    }
+                    m.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
+                    m.level().setBlock(pos, Blocks.DIRT.defaultBlockState(), 11);
+                })
+                .build(1.0F, 12, 4));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -74,93 +84,5 @@ public class IberianPig extends WalkingAnimal {
     @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Items.HONEYCOMB);
-    }
-
-    public class DoeStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DoeStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(IberianPig.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(Blocks.MYCELIUM);
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 60) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            }
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)IberianPig.this.level(), IberianPig.this)).canGrief()) {
-                BlockState blockstate = IberianPig.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(Blocks.MYCELIUM)) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + IberianPig.this.level().getRandom().nextInt(2);
-            ItemStack itemstack = IberianPig.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            List<Item> white = List.of(
-                    Items.BROWN_MUSHROOM,
-                    Items.RED_MUSHROOM);
-            int ran = random.nextInt(100);
-            if(ran >=20) {
-                if (itemstack.isEmpty()) {
-                    IberianPig.this.setItemSlot(EquipmentSlot.MAINHAND, white.get(random.nextInt(white.size())).getDefaultInstance());
-                    --j;
-                }
-
-                if (j > 0) {
-                    Block.popResource(IberianPig.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
-                }
-            }  else {
-                if (itemstack.isEmpty()) {
-                    IberianPig.this.setItemSlot(EquipmentSlot.MAINHAND, Blocks.MUSHROOM_STEM.asItem().getDefaultInstance());
-                    --j;
-                }
-                if (j > 0) {
-                    Block.popResource(IberianPig.this.level(), this.blockPos, new ItemStack(Blocks.MUSHROOM_STEM.asItem(), j));
-                }
-            }
-
-            IberianPig.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
-            IberianPig.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !IberianPig.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
-        }
     }
 }

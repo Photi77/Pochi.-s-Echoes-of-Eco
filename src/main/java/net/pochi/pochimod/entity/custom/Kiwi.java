@@ -9,8 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.spider.Spider;
@@ -20,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.pochi.pochimod.block.ModBlocks;
@@ -30,8 +26,16 @@ import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.pochi.pochimod.entity.ai.ForageBlockGoal;
 
 public class Kiwi extends WalkingAnimal {
+
+    /** キウイが草を掘って見つける物 */
+    private static final List<Item> DIG_FINDS = List.of(
+            Items.BONE,
+            Items.SPIDER_EYE,
+            Items.STRING,
+            Items.ROTTEN_FLESH);
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
 
@@ -41,7 +45,29 @@ public class Kiwi extends WalkingAnimal {
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.CARROT_ON_A_STICK), false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
-        this.goalSelector.addGoal(3, new Kiwi.DoeStrippedGoal(1.0F,12,4));
+        this.goalSelector.addGoal(3, ForageBlockGoal.builder(this)
+                .target(s -> s.is(Blocks.GRASS_BLOCK))
+                .waitTicks(60)
+                .resetWait()
+                .action((m, state, pos) -> {
+                    // 草を掘って虫の落とし物（80%）、クモ（10%）、キウイの苗木（10%）
+                    int j = 1 + m.level().getRandom().nextInt(2);
+                    int ran = m.getRandom().nextInt(100);
+                    if (ran >= 20) {
+                        ForageBlockGoal.holdOrDrop(m, pos, () -> DIG_FINDS.get(m.getRandom().nextInt(DIG_FINDS.size())), j);
+                    } else if (ran >= 10) {
+                        Spider spider = EntityTypes.SPIDER.create((ServerLevel) m.level(), EntitySpawnReason.MOB_SUMMONED);
+                        if (spider != null) {
+                            spider.setPos(m.getX(), m.getY(), m.getZ());
+                            m.level().addFreshEntity(spider);
+                        }
+                    } else {
+                        ForageBlockGoal.holdOrDrop(m, pos, () -> ModBlocks.KIWI.sapling().get().asItem(), j);
+                    }
+                    m.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
+                    m.level().setBlock(pos, Blocks.DIRT.defaultBlockState(), 11);
+                })
+                .build(1.0F, 12, 4));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -77,101 +103,5 @@ public class Kiwi extends WalkingAnimal {
     @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Items.HONEYCOMB);
-    }
-
-    public class DoeStrippedGoal extends MoveToBlockGoal {
-        private static final int WAIT_TICKS = 40;
-        protected int ticksWaited;
-
-        public DoeStrippedGoal(double pSpeedModifier, int pSearchRange, int pVerticalSearchRange) {
-            super(Kiwi.this, pSpeedModifier, pSearchRange, pVerticalSearchRange);
-        }
-
-        public double acceptedDistance() {
-            return 5.0D;
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 100 == 0;
-        }
-
-        /**
-         * Return true to set given position as destination
-         */
-        protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-            BlockState blockstate = pLevel.getBlockState(pPos);
-            return blockstate.is(Blocks.GRASS_BLOCK);
-        }
-
-        /**
-         * Keep ticking a continuous task that has already been started
-         */
-        public void tick() {
-            if (this.isReachedTarget()) {
-                if (this.ticksWaited >= 60) {
-                    this.onReachedTarget();
-                } else {
-                    ++this.ticksWaited;
-                }
-            }
-            super.tick();
-        }
-
-        protected void onReachedTarget() {
-            if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityMobGriefingEvent((net.minecraft.server.level.ServerLevel)Kiwi.this.level(), Kiwi.this)).canGrief()) {
-                BlockState blockstate = Kiwi.this.level().getBlockState(this.blockPos);
-                if (blockstate.is(Blocks.GRASS_BLOCK)) {
-                    this.stripped(blockstate, blockPos);
-                    ticksWaited = 0;
-                }
-            }
-        }
-
-        private void stripped(BlockState pState , BlockPos pos) {
-            int j = 1 + Kiwi.this.level().getRandom().nextInt(2);
-            ItemStack itemstack = Kiwi.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            List<Item> white = List.of(
-                    Items.BONE,
-                    Items.SPIDER_EYE,
-                    Items.STRING,
-                    Items.ROTTEN_FLESH);
-            int ran = random.nextInt(100);
-            if(ran >=20) {
-                if (itemstack.isEmpty()) {
-                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, white.get(random.nextInt(white.size())).getDefaultInstance());
-                    --j;
-                }
-
-                if (j > 0) {
-                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(white.get(random.nextInt(white.size())).getDefaultInstance().getItem(), j));
-                }
-            } else if(ran >=10){
-                Spider dirtGolem = EntityTypes.SPIDER.create((ServerLevel) this.mob.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-                if (dirtGolem != null) {
-                    dirtGolem.setPos(this.mob.getX(), this.mob.getY(), this.mob.getZ());
-                    this.mob.level().addFreshEntity(dirtGolem);
-                }
-            } else {
-                if (itemstack.isEmpty()) {
-                    Kiwi.this.setItemSlot(EquipmentSlot.MAINHAND, ModBlocks.KIWI.sapling().get().asItem().getDefaultInstance());
-                    --j;
-                }
-                if (j > 0) {
-                    Block.popResource(Kiwi.this.level(), this.blockPos, new ItemStack(ModBlocks.KIWI.sapling().get().asItem(), j));
-                }
-            }
-
-            Kiwi.this.playSound(SoundEvents.SHOVEL_FLATTEN.value(), 1.0F, 1.0F);
-            Kiwi.this.level().setBlock(pos, Blocks.DIRT.defaultBlockState(),11);
-        }
-
-        public boolean canUse() {
-            return !Kiwi.this.isSleeping() && super.canUse();
-        }
-
-        public void start() {
-            this.ticksWaited = 0;
-            super.start();
-        }
     }
 }
