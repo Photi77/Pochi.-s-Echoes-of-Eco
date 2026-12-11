@@ -1,250 +1,89 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ambient.Bat;
-import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+import net.pochi.pochimod.entity.custom.base.RestingFlyer;
 import net.pochi.pochimod.sound.ModSounds;
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.instance.SingletonAnimatableInstanceCache;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.*;
-import com.geckolib.animation.object.LoopType;
-import com.geckolib.animation.object.PlayState;
 
 import javax.annotation.Nullable;
 
-public class Cicada extends Animal implements GeoEntity{
+/** セミ。横の壁（木の幹など）にとまって鳴き、プレイヤーが近づくと飛び立つ。飛び方は {@link RestingFlyer} */
+public class Cicada extends RestingFlyer {
 
-    private AnimatableInstanceCache factory = new SingletonAnimatableInstanceCache(this);
-
-    public static final float FLAP_DEGREES_PER_TICK = 74.48451F;
-    public static final int TICKS_PER_FLAP = Mth.ceil(2.4166098F);
-    private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Cicada.class, EntityDataSerializers.BYTE);
-    private static final int FLAG_RESTING = 1;
-    private static final TargetingConditions BAT_RESTING_TARGETING = TargetingConditions.forNonCombat().range(1.0D);
-    @Nullable
-    private BlockPos targetPosition;
-
-    public Cicada(EntityType<? extends Cicada> p_27412_, Level p_27413_) {
-        super(p_27412_, p_27413_);
-        if (!p_27413_.isClientSide()) {
-            this.setResting(true);
-        }
-
+    public Cicada(EntityType<? extends Cicada> type, Level level) {
+        super(type, level);
     }
 
-    public boolean isFlapping() {
-        return !this.isResting() && this.tickCount % TICKS_PER_FLAP == 0;
-    }
-
-    @org.jetbrains.annotations.Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel p_146743_, AgeableMob p_146744_) {
-        return null;
+    protected String animationPrefix() {
+        return "animation.model";
     }
 
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_FLAGS, (byte)0);
-    }
-
-    protected float getSoundVolume() {
-        return 0.1F;
-    }
-
-    public float getVoicePitch() {
-        return super.getVoicePitch() * 0.95F;
+    /** 壁にとまるので、ブロックの上端に合わせる */
+    @Override
+    protected double restingY() {
+        return (double) Mth.floor(this.getY()) + 1.0D - (double) this.getBbHeight();
     }
 
     @Nullable
+    @Override
     public SoundEvent getAmbientSound() {
         if (this.isResting()) {
             return this.random.nextInt(4) != 0 ? null : ModSounds.CICADA_AMBIENT.get();
-        }else if(!this.isResting()){
-            return null;
         }
         return null;
     }
 
-    protected SoundEvent getHurtSound(DamageSource p_27451_) {
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
         return ModSounds.CICADA_HURT.get();
     }
 
+    @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.CICADA_DEATH.get();
     }
 
-    public boolean isPushable() {
-        return false;
-    }
-
-    protected void doPush(Entity p_27415_) {
-    }
-
-    protected void pushEntities() {
-    }
-
-    public boolean isResting() {
-        return (this.entityData.get(DATA_ID_FLAGS) & 1) != 0;
-    }
-
-    public void setResting(boolean p_27457_) {
-        byte b0 = this.entityData.get(DATA_ID_FLAGS);
-        if (p_27457_) {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b0 | 1));
-        } else {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b0 & -2));
-        }
-
-    }
-
-    public void tick() {
-        super.tick();
-        if (this.isResting()) {
-            this.setDeltaMovement(Vec3.ZERO);
-            this.setPosRaw(this.getX(), (double)Mth.floor(this.getY()) + 1.0D - (double)this.getBbHeight(), this.getZ());
-        } else {
-            this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
-        }
-
-    }
-
-    private PlayState predicate(AnimationTest animationState) {
-        if(this.isResting()){
-            animationState.controller().setAnimation(RawAnimation.begin().then("animation.model.idle", LoopType.LOOP));
-            return PlayState.CONTINUE;
-        }
-        animationState.controller().setAnimation(RawAnimation.begin().then("animation.model.fly", LoopType.LOOP));
-        return PlayState.CONTINUE;
-    }
-
-
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel pLevel) {
-        super.customServerAiStep(pLevel);
+    /** 東西南北のどれかが固いブロックなら休み、プレイヤーが 1 ブロック以内に来たら飛び立つ */
+    @Override
+    protected void restOrFly(ServerLevel level) {
         BlockPos blockpos = this.blockPosition();
         BlockPos blockpos1 = blockpos.east();
         BlockPos blockpos2 = blockpos.west();
         BlockPos blockpos3 = blockpos.south();
         BlockPos blockpos4 = blockpos.north();
         if (this.isResting()) {
-            boolean flag = this.isSilent();
-            if (this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos) ||
-                    this.level().getBlockState(blockpos2).isRedstoneConductor(this.level(), blockpos)||
-                    this.level().getBlockState(blockpos3).isRedstoneConductor(this.level(), blockpos)||
-                    this.level().getBlockState(blockpos4).isRedstoneConductor(this.level(), blockpos)) {
-
-                if (pLevel.getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
+            boolean silent = this.isSilent();
+            if (this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos)
+                    || this.level().getBlockState(blockpos2).isRedstoneConductor(this.level(), blockpos)
+                    || this.level().getBlockState(blockpos3).isRedstoneConductor(this.level(), blockpos)
+                    || this.level().getBlockState(blockpos4).isRedstoneConductor(this.level(), blockpos)) {
+                if (level.getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
                     this.setResting(false);
-                    if (flag) {
-                        this.level().levelEvent((Player)null, 1025, blockpos, 0);
+                    if (silent) {
+                        this.level().levelEvent((Player) null, 1025, blockpos, 0);
                     }
                 }
             } else {
                 this.setResting(false);
-                if (flag) {
-                    this.level().levelEvent((Player)null, 1025, blockpos, 0);
+                if (silent) {
+                    this.level().levelEvent((Player) null, 1025, blockpos, 0);
                 }
             }
         } else {
-            if (this.targetPosition != null && (!this.level().isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= this.level().getMinY())) {
-                this.targetPosition = null;
-            }
-
-            if (this.targetPosition == null || this.random.nextInt(30) == 0 || this.targetPosition.closerToCenterThan(this.position(), 2.0D)) {
-                this.targetPosition = BlockPos.containing(this.getX() + (double)this.random.nextInt(7) - (double)this.random.nextInt(7), this.getY() + (double)this.random.nextInt(6) - 2.0D, this.getZ() + (double)this.random.nextInt(7) - (double)this.random.nextInt(7));
-            }
-
-            double d2 = (double)this.targetPosition.getX() + 0.5D - this.getX();
-            double d0 = (double)this.targetPosition.getY() + 0.1D - this.getY();
-            double d1 = (double)this.targetPosition.getZ() + 0.5D - this.getZ();
-            Vec3 vec3 = this.getDeltaMovement();
-            Vec3 vec31 = vec3.add((Math.signum(d2) * 0.5D - vec3.x) * (double)0.1F, (Math.signum(d0) * (double)0.7F - vec3.y) * (double)0.1F, (Math.signum(d1) * 0.5D - vec3.z) * (double)0.1F);
-            this.setDeltaMovement(vec31);
-            float f = (float)(Mth.atan2(vec31.z, vec31.x) * (double)(180F / (float)Math.PI)) - 90.0F;
-            float f1 = Mth.wrapDegrees(f - this.getYRot());
-            this.zza = 0.5F;
-            this.setYRot(this.getYRot() + f1);
-            if (this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos1)||
-                    this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos2).isRedstoneConductor(this.level(), blockpos2)||
-                    this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos3).isRedstoneConductor(this.level(), blockpos3)||
-                    this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos4).isRedstoneConductor(this.level(), blockpos4)) {
+            this.flyAround();
+            if (this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos1)
+                    || this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos2).isRedstoneConductor(this.level(), blockpos2)
+                    || this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos3).isRedstoneConductor(this.level(), blockpos3)
+                    || this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos4).isRedstoneConductor(this.level(), blockpos4)) {
                 this.setResting(true);
             }
         }
-
-    }
-
-    protected Entity.MovementEmission getMovementEmission() {
-        return Entity.MovementEmission.EVENTS;
-    }
-
-    protected void checkFallDamage(double p_27419_, boolean p_27420_, BlockState p_27421_, BlockPos p_27422_) {
-    }
-
-    public boolean isIgnoringBlockTriggers() {
-        return true;
-    }
-
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel pLevel, DamageSource p_27424_, float p_27425_) {
-        if (this.isInvulnerableToBase(p_27424_)) {
-            return false;
-        } else {
-            if (this.isResting()) {
-                this.setResting(false);
-            }
-
-            return super.hurtServer(pLevel, p_27424_, p_27425_);
-        }
-    }
-
-    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput p_27427_) {
-        super.readAdditionalSaveData(p_27427_);
-        this.entityData.set(DATA_ID_FLAGS, p_27427_.getByteOr("BatFlags", (byte)0));
-    }
-
-    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput p_27443_) {
-        super.addAdditionalSaveData(p_27443_);
-        p_27443_.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
-    }
-
-    protected float getStandingEyeHeight(Pose p_27440_, EntityDimensions p_27441_) {
-        return p_27441_.height() / 2.0F;
-    }
-
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController("controller",
-                0, this::predicate));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return factory;
-    }
-
-
-    @Override
-    public boolean isFood(net.minecraft.world.item.ItemStack pStack) {
-        return false;
     }
 }
-

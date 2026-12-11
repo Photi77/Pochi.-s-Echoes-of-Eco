@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  *   <li>{@code target}：探す先のブロックか（MoveToBlockGoal#isValidTarget）</li>
  *   <li>{@code recheck}：着いたときに、まだそのブロックか（省略すると target と同じ）</li>
  *   <li>{@code waitTicks}：着いてから何かをするまでの tick。着いてから MoveToBlockGoal が打ち切るまで（1200〜3600 tick のランダム）より短くする</li>
- *   <li>{@code stepSound}：向かっている間、5% の確率で鳴らす音（null で鳴らさない）</li>
+ *   <li>{@code stepSound}：向かっている間、毎 tick この確率（既定 5%）で鳴らす音（null で鳴らさない）</li>
  *   <li>{@code resetWait}：何かをしたあと待ち時間を 0 に戻すか</li>
  * </ul>
  * mobGriefing が許されないときは何もしない。眠っている間は使わない。
@@ -43,6 +43,7 @@ public class ForageBlockGoal extends MoveToBlockGoal {
     private final int waitTicks;
     @Nullable
     private final SoundEvent stepSound;
+    private final float stepChance;
     private final boolean resetWait;
     private final Action action;
     protected int ticksWaited;
@@ -53,6 +54,7 @@ public class ForageBlockGoal extends MoveToBlockGoal {
         this.recheck = b.recheck != null ? b.recheck : b.target;
         this.waitTicks = b.waitTicks;
         this.stepSound = b.stepSound;
+        this.stepChance = b.stepChance;
         this.resetWait = b.resetWait;
         this.action = b.action;
     }
@@ -84,7 +86,7 @@ public class ForageBlockGoal extends MoveToBlockGoal {
             } else {
                 ++this.ticksWaited;
             }
-        } else if (this.stepSound != null && this.mob.getRandom().nextFloat() < 0.05F) {
+        } else if (this.stepSound != null && this.mob.getRandom().nextFloat() < this.stepChance) {
             this.mob.playSound(this.stepSound, 1.0F, 1.0F);
         }
         super.tick();
@@ -140,6 +142,7 @@ public class ForageBlockGoal extends MoveToBlockGoal {
         private int waitTicks = 40;
         @Nullable
         private SoundEvent stepSound;
+        private float stepChance = 0.05F;
         private boolean resetWait;
         private Action action = (m, s, p) -> {};
 
@@ -164,6 +167,12 @@ public class ForageBlockGoal extends MoveToBlockGoal {
 
         public Builder stepSound(SoundEvent sound) {
             this.stepSound = sound;
+            return this;
+        }
+
+        public Builder stepSound(SoundEvent sound, float chance) {
+            this.stepSound = sound;
+            this.stepChance = chance;
             return this;
         }
 

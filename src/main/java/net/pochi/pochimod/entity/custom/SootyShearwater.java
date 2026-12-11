@@ -1,21 +1,14 @@
 package net.pochi.pochimod.entity.custom;
 
-import net.pochi.pochimod.entity.custom.base.IdleAnimal;
-import net.minecraft.core.BlockPos;
+import net.pochi.pochimod.entity.custom.base.FlappingBird;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
@@ -27,8 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -41,20 +32,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
-public class SootyShearwater extends IdleAnimal {
+public class SootyShearwater extends FlappingBird {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
-    @Override
-    protected boolean omnidirectionalAirMover() {
-        return true;
-    }
 
 
-    public float flap;
-    public float flapSpeed;
-    public float oFlapSpeed;
-    public float oFlap;
-    private float flapping = 1.0F;
-    private float nextFlap = 1.0F;
 
     // アイテムドロップ確率
     // 攻撃関連
@@ -74,10 +55,6 @@ public class SootyShearwater extends IdleAnimal {
 
     public SootyShearwater(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
-        this.setPathfindingMalus(PathType.FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
     @Override
@@ -102,13 +79,6 @@ public class SootyShearwater extends IdleAnimal {
         return target instanceof Monster && super.canAttack(target);
     }
 
-    protected PathNavigation createNavigation(Level pLevel) {
-        FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
-        flyingpathnavigation.setCanOpenDoors(false);
-        flyingpathnavigation.setCanFloat(true);
-        //flyingpathnavigation.setCanPassDoors(true); // removed in 1.21.11
-        return flyingpathnavigation;
-    }
 
     protected void registerGoals() {
         //this.goalSelector.addGoal(1, new PanicGoal(this, 1.25D));
@@ -124,14 +94,7 @@ public class SootyShearwater extends IdleAnimal {
         this.targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers());
     }
 
-    protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
-        return pSize.height() * 0.6F;
-    }
 
-    public void aiStep() {
-        super.aiStep();
-        this.calculateFlapping();
-    }
 
     @Override
     public void tick() {
@@ -146,39 +109,10 @@ public class SootyShearwater extends IdleAnimal {
         }
     }
 
-    private void calculateFlapping() {
-        this.oFlap = this.flap;
-        this.oFlapSpeed = this.flapSpeed;
-        this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
-        if (!this.onGround() && this.flapping < 1.0F) {
-            this.flapping = 1.0F;
-        }
 
-        this.flapping *= 0.9F;
-        Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround() && vec3.y < 0.0D) {
-            this.setDeltaMovement(vec3.multiply(1.0D, 0.6D, 1.0D));
-        }
 
-        this.flap += this.flapping * 2.0F;
-    }
 
-    public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
-        return false;
-    }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
-    }
-
-    protected boolean isFlapping() {
-        return this.flyDist > this.nextFlap;
-    }
-
-    protected void onFlap() {
-        this.playSound(SoundEvents.PARROT_FLY, 0.15F, 1.0F);
-        this.nextFlap = this.flyDist + this.flapSpeed / 2.0F;
-    }
 
     @Nullable
     @Override
@@ -188,33 +122,12 @@ public class SootyShearwater extends IdleAnimal {
 
 
 
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.PARROT_AMBIENT;
-    }
 
-    protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-        return SoundEvents.PARROT_HURT;
-    }
 
-    protected SoundEvent getDeathSound() {
-        return SoundEvents.PARROT_DEATH;
-    }
 
-    protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-        this.playSound(SoundEvents.PARROT_STEP, 0.15F, 1.0F);
-    }
 
-    protected float getSoundVolume() {
-        return 0.2F;
-    }
 
-    public boolean isFlying() {
-        return !this.onGround();
-    }
 
-    public Vec3 getLeashOffset() {
-        return new Vec3(0.0D, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {
