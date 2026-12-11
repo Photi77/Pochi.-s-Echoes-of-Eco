@@ -114,8 +114,11 @@
 - FlappingBird の鳥 12 種類がまったく同じに書いていた飛び方の設定（FlyingMoveControl・火とココアを避ける）とオウムの音を FlappingBird に、WalkingAnimal の 17 種類のブタの音を WalkingAnimal に移した（スナネコはネコの声とブロックの足音のまま）
 - 26.3 では上書きになっていない古いメソッド（`getStandingEyeHeight(Pose, EntityDimensions)`、`causeFallDamage(float, float, DamageSource)`）を、まとめた鳥から消した。ほかのクラスにもまだ残っている（呼ばれない）
 - カラス・オニオオハシ（登録途中）は Folivore の写しのまま。これから別の動物として作るので、まとめていない
-- **元からの小さな不具合（未修正）**：DolphinLikeAnimal の Moistness を読むときの既定が 0（バニラのイルカは 2400）。NBT 付きの /summon で出すと、水の外ではすぐ乾いて死ぬ
+- 元からの不具合：DolphinLikeAnimal・シャコ・KiwahiruStadium の Moistness を読むときの既定が 0 で、NBT 付きの /summon で出すと水の外ですぐ乾いて死んだ → 2400 に直した（ユーザーの指示）
 - 専用サーバーでは、名前の無いリーフィーシードラゴン・クリオネ・デンキナマズはすぐデスポーンする（名前を付けると残る）。テストでは名前を付ける
+
+- 5：Animal を直接継承していた 15 クラスを IdleAnimal / WalkingAnimal に（6aec2eb）。残り：カメ・馬・シロクマ・肩に乗る鳥を継承する 8 クラス（IdleAnimal を継承できない）、Animal を直接継承して羽ばたきを写している鳥（クジャク・ハイイロミズナギドリ・フクロウなど）
+- **元からの不具合（未修正）**：ウォンバットは待機アニメの処理を書いているが呼んでいないので、待機アニメが動かない
 
 ## 7. 進め方の案
 

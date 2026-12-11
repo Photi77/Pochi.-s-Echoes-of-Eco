@@ -99,7 +99,7 @@ public class MantisShrimp extends IdleAnimal {
 
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput p_28340_) {
         super.readAdditionalSaveData(p_28340_);
-        this.setMoisntessLevel(p_28340_.getIntOr("Moistness", 0));
+        this.setMoisntessLevel(p_28340_.getIntOr("Moistness", 2400));
     }
 
     protected void registerGoals() {

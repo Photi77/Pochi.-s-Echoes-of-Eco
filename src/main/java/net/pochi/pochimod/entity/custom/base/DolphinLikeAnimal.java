@@ -109,7 +109,7 @@ public abstract class DolphinLikeAnimal extends AgeableaterAnimal {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.setMoisntessLevel(input.getIntOr("Moistness", 0));
+        this.setMoisntessLevel(input.getIntOr("Moistness", TOTAL_MOISTNESS_LEVEL));
     }
 
     @Override
