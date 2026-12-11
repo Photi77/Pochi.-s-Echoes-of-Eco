@@ -1,18 +1,15 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class Capybara extends Animal {
+public class Capybara extends WalkingAnimal {
 
     // 温泉化範囲
     private static final int HOT_SPRING_RADIUS = 5;
@@ -42,8 +39,6 @@ public class Capybara extends Animal {
     private static final int EFFECT_GRACE_PERIOD = 40; // 2秒の猶予期間
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON, Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -100,24 +95,7 @@ public class Capybara extends Animal {
         return ModEntityTypes.CAPYBARA.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {
@@ -129,7 +107,6 @@ public class Capybara extends Animal {
         super.tick();
 
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
             // クライアント側でパーティクル
             if (this.isInWater() || isNearWater()) {
                 spawnHotSpringParticles();

@@ -1,9 +1,8 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -16,9 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -46,15 +43,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class Ant extends Animal implements InventoryCarrier {
+public class Ant extends WalkingAnimal implements InventoryCarrier {
 
     /** プレイヤーが死んで落とした物に付ける印（AntEventHandler） */
     public static final String PLAYER_DEATH_DROP = "pochimod.player_death_drop";
 
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private final SimpleContainer inventory = new SimpleContainer(1);
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     //private static final EntityDataAccessor<Optional<BlockPos>> DATA_START_POS = SynchedEntityData.defineId(Ant.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_GOAL_POS = SynchedEntityData.defineId(Ant.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -121,25 +116,7 @@ public class Ant extends Animal implements InventoryCarrier {
         return ModEntityTypes.ANT.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
-    }
 
 
     @Override
@@ -201,7 +178,6 @@ public class Ant extends Animal implements InventoryCarrier {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
             return;
         }
         if (!this.isAlive()) return;     // 死ぬときに落とした物を拾い直さない

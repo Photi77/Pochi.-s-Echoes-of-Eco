@@ -1,15 +1,13 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -27,15 +25,13 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-public class LeopardGecko extends Animal {
+public class LeopardGecko extends WalkingAnimal {
 
     private Vec3 currentGravityDirection = new Vec3(0, -1, 0);
     private Direction attachedFace = Direction.DOWN;
     private static final float RAYCAST_DISTANCE = 0.5f;
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -76,31 +72,12 @@ public class LeopardGecko extends Animal {
         return ModEntityTypes.LEOPARD_GECKO.get().create(p_146743_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
-        }
-
-        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
-    }
 
     @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
         }
 
         if (!this.level().isClientSide()) {

@@ -1,9 +1,9 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.*;
@@ -17,10 +17,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import org.jetbrains.annotations.Nullable;
 
-public class Platypus extends Animal {
+public class Platypus extends IdleAnimal {
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.COD_BUCKET, Items.SALMON_BUCKET);
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     public int eggTime = this.random.nextInt(6000) + 600;
     public Platypus(EntityType<? extends Animal> p_27557_, Level p_27558_) {
@@ -55,18 +53,7 @@ public class Platypus extends Animal {
         }
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
-    public int getIdleAnimationTimeout(){
-        return this.idleAnimationTimeout;
-    }
 
     protected void updateWalkAnimation(float v) {
         float f;
@@ -79,13 +66,6 @@ public class Platypus extends Animal {
         this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {

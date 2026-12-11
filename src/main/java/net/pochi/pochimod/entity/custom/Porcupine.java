@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
@@ -7,12 +8,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -30,13 +28,11 @@ import net.pochi.pochimod.entity.ai.PorcupineAttackGoal;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-public class Porcupine extends Animal {
+public class Porcupine extends IdleAnimal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Porcupine.class, EntityDataSerializers.BOOLEAN);
 
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     public final AnimationState attackAnimationState = new AnimationState();
     public int attackAnimationTimeout = 0;
@@ -93,14 +89,9 @@ public class Porcupine extends Animal {
         }
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-
+    @Override
+    protected void setupAnimationStates() {
+        super.setupAnimationStates();
         if(this.isAttacking() && attackAnimationTimeout <= 0) {
             this.idleAnimationState.stop();
             attackAnimationTimeout = 20; // Length in ticks of your animation
@@ -114,9 +105,6 @@ public class Porcupine extends Animal {
         }
     }
 
-    public int getIdleAnimationTimeout(){
-        return this.idleAnimationTimeout;
-    }
 
     protected void updateWalkAnimation(float v) {
         float f;
@@ -143,13 +131,6 @@ public class Porcupine extends Animal {
         builder.define(ATTACKING, false);
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-    }
 
     @Override
     public boolean isFood(ItemStack p_27600_) {

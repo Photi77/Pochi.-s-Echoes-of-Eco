@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 /** 待機アニメーションを、4〜6秒ごとに繰り返す動物 */
 public abstract class IdleAnimal extends Animal {
     public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
+    protected int idleAnimationTimeout = 0;
 
     protected IdleAnimal(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -22,7 +22,7 @@ public abstract class IdleAnimal extends Animal {
         }
     }
 
-    private void setupAnimationStates() {
+    protected void setupAnimationStates() {
         if (this.idleAnimationTimeout <= 0) {
             this.idleAnimationTimeout = this.random.nextInt(40) + 80;
             this.idleAnimationState.start(this.tickCount);

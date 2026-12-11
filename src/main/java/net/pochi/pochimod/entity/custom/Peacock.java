@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -26,7 +27,7 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import javax.annotation.Nullable;
 import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
-public class Peacock extends Animal {
+public class Peacock extends IdleAnimal {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
     @Override
     protected boolean omnidirectionalAirMover() {
@@ -34,11 +35,9 @@ public class Peacock extends Animal {
     }
 
 
-    public final net.minecraft.world.entity.AnimationState idleAnimationState = new AnimationState();
 
     public int eggTime = this.random.nextInt(6000) + 6000; // 羽を広げて経験値を出すまで（5〜10分）
 
-    private int idleAnimationTimeout = 0;
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
@@ -85,7 +84,6 @@ public class Peacock extends Animal {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
         }
 
         if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
@@ -171,14 +169,6 @@ public class Peacock extends Animal {
         return p_27600_.is(Items.WHEAT_SEEDS);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
 }
 

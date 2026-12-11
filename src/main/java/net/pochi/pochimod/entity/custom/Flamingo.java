@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
 import net.minecraft.core.BlockPos;
@@ -7,8 +8,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -21,11 +20,9 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.entity.ai.FlockGoal;
 import org.jetbrains.annotations.Nullable;
 
-public class Flamingo extends Animal {
+public class Flamingo extends IdleAnimal {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT_SEEDS);
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     public Flamingo(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -47,22 +44,7 @@ public class Flamingo extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            setupAnimationStates();
-        }
-    }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
     @Override
     public boolean isFood(ItemStack pStack) {

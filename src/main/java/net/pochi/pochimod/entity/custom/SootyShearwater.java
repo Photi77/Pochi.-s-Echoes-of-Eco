@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
-public class SootyShearwater extends Animal {
+public class SootyShearwater extends IdleAnimal {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
     @Override
     protected boolean omnidirectionalAirMover() {
@@ -48,8 +49,6 @@ public class SootyShearwater extends Animal {
     }
 
 
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
@@ -138,7 +137,6 @@ public class SootyShearwater extends Animal {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
         }
 
         if (!this.level().isClientSide()) {
@@ -223,14 +221,6 @@ public class SootyShearwater extends Animal {
         return p_27600_.is(Items.CHICKEN);
     }
 
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-    }
 
     @Override
     public boolean doHurtTarget(net.minecraft.server.level.ServerLevel pLevel, net.minecraft.world.entity.Entity target) {

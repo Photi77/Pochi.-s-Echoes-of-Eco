@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.ai.goal.FollowPlayerRiddenEntityGoal;
 import net.minecraft.tags.FluidTags;
@@ -6,7 +7,6 @@ import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,14 +39,12 @@ import net.pochi.pochimod.entity.ai.MantisShrimpAttackGoal;
 
 import javax.annotation.Nullable;
 
-public class KiwahiruStadium extends Animal {
+public class KiwahiruStadium extends IdleAnimal {
 
     public int eggTime = this.random.nextInt(6000) + 600;
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL = SynchedEntityData.defineId(KiwahiruStadium.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(KiwahiruStadium.class, EntityDataSerializers.BOOLEAN);
 
-    public final AnimationState idleAnimationState = new AnimationState();
-    private int idleAnimationTimeout = 0;
 
     public final AnimationState attackAnimationState = new AnimationState();
     public int attackAnimationTimeout = 0;
@@ -150,22 +148,10 @@ public class KiwahiruStadium extends Animal {
         return true;
     }
 
+
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates();
-        }
-    }
-
-    private void setupAnimationStates() {
-        if (this.idleAnimationTimeout <= 0) {
-            this.idleAnimationTimeout = this.random.nextInt(40) + 80;
-            this.idleAnimationState.start(this.tickCount);
-        } else {
-            --this.idleAnimationTimeout;
-        }
-
+    protected void setupAnimationStates() {
+        super.setupAnimationStates();
         if(this.isAttacking() && attackAnimationTimeout <= 0) {
             this.idleAnimationState.stop();
             attackAnimationTimeout = 20; // Length in ticks of your animation
@@ -188,9 +174,6 @@ public class KiwahiruStadium extends Animal {
     }
 
 
-    public int getIdleAnimationTimeout(){
-        return this.idleAnimationTimeout;
-    }
 
     public void handleEntityEvent(byte p_28324_) {
         if (p_28324_ == 38) {
