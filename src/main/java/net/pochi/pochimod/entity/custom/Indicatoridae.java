@@ -6,10 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -26,7 +23,8 @@ import net.pochi.pochimod.effect.ModEffects;
 import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
+import net.pochi.pochimod.entity.ai.FollowPlayerEffectGoal;
+import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
 public class Indicatoridae extends FlappingBird {
 
@@ -43,9 +41,9 @@ public class Indicatoridae extends FlappingBird {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D));
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new Peacock.SparrowWanderGoal(this, 1.2D));
+        this.goalSelector.addGoal(3, new TreePerchWanderGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(2, new Indicatoridae.DolphinSwimWithPlayerGoal(this, 1.0D));
+        this.goalSelector.addGoal(2, new FollowPlayerEffectGoal(this, 1.0D, ModEffects.INDICATE_HONEY));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
@@ -88,54 +86,5 @@ public class Indicatoridae extends FlappingBird {
     @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Blocks.OAK_LEAVES.asItem());
-    }
-
-    static class DolphinSwimWithPlayerGoal extends Goal {
-        private final Indicatoridae dolphin;
-        private final double speedModifier;
-        @javax.annotation.Nullable
-        private Player player;
-
-        DolphinSwimWithPlayerGoal(Indicatoridae p_28413_, double p_28414_) {
-            this.dolphin = p_28413_;
-            this.speedModifier = p_28414_;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            this.player = this.dolphin.level().getNearestPlayer(this.dolphin, 10.0);
-            if (this.player == null) {
-                return false;
-            } else {
-                return this.dolphin.getTarget() != this.player;
-            }
-        }
-
-        public boolean canContinueToUse() {
-            return this.player != null && this.dolphin.distanceToSqr(this.player) < 256.0D;
-        }
-
-        public void start() {
-            this.player.addEffect(new MobEffectInstance(ModEffects.INDICATE_HONEY, 100), this.dolphin);
-        }
-
-        public void stop() {
-            this.player = null;
-            this.dolphin.getNavigation().stop();
-        }
-
-        public void tick() {
-            this.dolphin.getLookControl().setLookAt(this.player, (float)(this.dolphin.getMaxHeadYRot() + 20), (float)this.dolphin.getMaxHeadXRot());
-            if (this.dolphin.distanceToSqr(this.player) < 6.25D) {
-                this.dolphin.getNavigation().stop();
-            } else {
-                this.dolphin.getNavigation().moveTo(this.player, this.speedModifier);
-            }
-
-            if (this.player.level().getRandom().nextInt(6) == 0) {
-                this.player.addEffect(new MobEffectInstance(ModEffects.INDICATE_HONEY, 100), this.dolphin);
-            }
-
-        }
     }
 }

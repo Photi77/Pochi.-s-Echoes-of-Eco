@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  * <ul>
  *   <li>{@code target}：探す先のブロックか（MoveToBlockGoal#isValidTarget）</li>
  *   <li>{@code recheck}：着いたときに、まだそのブロックか（省略すると target と同じ）</li>
- *   <li>{@code waitTicks}：着いてから何かをするまでの tick</li>
+ *   <li>{@code waitTicks}：着いてから何かをするまでの tick。着いてから MoveToBlockGoal が打ち切るまで（1200〜3600 tick のランダム）より短くする</li>
  *   <li>{@code stepSound}：向かっている間、5% の確率で鳴らす音（null で鳴らさない）</li>
  *   <li>{@code resetWait}：何かをしたあと待ち時間を 0 に戻すか</li>
  * </ul>

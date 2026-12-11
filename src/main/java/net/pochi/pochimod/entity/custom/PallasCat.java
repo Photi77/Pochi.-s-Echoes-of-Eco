@@ -5,12 +5,8 @@ import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
@@ -25,7 +21,7 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
+import net.pochi.pochimod.entity.ai.FollowPlayerEffectGoal;
 
 public class PallasCat extends WalkingAnimal {
 
@@ -38,7 +34,7 @@ public class PallasCat extends WalkingAnimal {
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
-        this.goalSelector.addGoal(2, new PallasCat.DolphinSwimWithPlayerGoal(this, 1.0D));
+        this.goalSelector.addGoal(2, new FollowPlayerEffectGoal(this, 1.0D, ModEffects.SNOW_WALK));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -73,55 +69,6 @@ public class PallasCat extends WalkingAnimal {
     @Override
     public boolean isFood(ItemStack p_27600_) {
         return p_27600_.is(Items.HONEYCOMB);
-    }
-
-    static class DolphinSwimWithPlayerGoal extends Goal {
-        private final PallasCat dolphin;
-        private final double speedModifier;
-        @javax.annotation.Nullable
-        private Player player;
-
-        DolphinSwimWithPlayerGoal(PallasCat p_28413_, double p_28414_) {
-            this.dolphin = p_28413_;
-            this.speedModifier = p_28414_;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            this.player = this.dolphin.level().getNearestPlayer(this.dolphin, 10.0D);
-            if (this.player == null) {
-                return false;
-            } else {
-                return this.dolphin.getTarget() != this.player;
-            }
-        }
-
-        public boolean canContinueToUse() {
-            return this.player != null && this.dolphin.distanceToSqr(this.player) < 256.0D;
-        }
-
-        public void start() {
-            this.player.addEffect(new MobEffectInstance(ModEffects.SNOW_WALK, 100), this.dolphin);
-        }
-
-        public void stop() {
-            this.player = null;
-            this.dolphin.getNavigation().stop();
-        }
-
-        public void tick() {
-            this.dolphin.getLookControl().setLookAt(this.player, (float)(this.dolphin.getMaxHeadYRot() + 20), (float)this.dolphin.getMaxHeadXRot());
-            if (this.dolphin.distanceToSqr(this.player) < 6.25D) {
-                this.dolphin.getNavigation().stop();
-            } else {
-                this.dolphin.getNavigation().moveTo(this.player, this.speedModifier);
-            }
-
-            if (this.player.level().getRandom().nextInt(6) == 0) {
-                this.player.addEffect(new MobEffectInstance(ModEffects.SNOW_WALK, 100), this.dolphin);
-            }
-
-        }
     }
 
 }
