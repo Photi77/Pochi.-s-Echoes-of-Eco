@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
+import net.pochi.pochimod.eco.core.DamPlan;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
 import net.pochi.pochimod.eco.core.Habitat;
@@ -50,7 +51,7 @@ import java.util.Set;
  * <ul>
  *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足す（動くのはタグ "eco" が付いた個体だけ）</li>
  *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
- *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・land・arrive・days・status・inspect</li>
+ *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・land・arrive・days・status・inspect・dam</li>
  * </ul>
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
@@ -144,6 +145,7 @@ public final class EcoEvents {
                         .then(Commands.argument("days", IntegerArgumentType.integer(1, 60))
                                 .executes(ctx -> days(ctx, IntegerArgumentType.getInteger(ctx, "days")))))
                 .then(Commands.literal("status").executes(EcoEvents::status))
+                .then(Commands.literal("dam").executes(EcoEvents::dam))
                 .then(Commands.literal("inspect").executes(EcoEvents::inspect)));
     }
 
@@ -332,6 +334,21 @@ public final class EcoEvents {
     }
 
     /** 子を作りたい気持ちを最大に、空腹を 10% にする（試すため。数の上限はそのまま） */
+    /** 近くのビーバーのダムの場所と進み具合 */
+    private static int dam(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        DamPlan plan = BeaverDams.of(level).near(BlockPos.containing(ctx.getSource().getPosition()));
+        if (plan == null) {
+            ctx.getSource().sendFailure(Component.literal("48 ブロック以内に、ビーバーのダムはありません"));
+            return 0;
+        }
+        BlockPos c = BeaverDams.center(plan);
+        int left = BeaverDams.missing(level, plan).size(), all = plan.size();
+        ctx.getSource().sendSuccess(() -> Component.literal("ダム " + c.getX() + " " + c.getY() + " " + c.getZ() + "：幅 " + plan.width()
+                + "、" + (all - left) + " / " + all + " ブロック" + (left == 0 ? "（できあがり）" : "")), false);
+        return all - left;
+    }
+
     private static int breed(CommandContext<CommandSourceStack> ctx) {
         int n = 0;
         for (PathfinderMob m : around(ctx)) {

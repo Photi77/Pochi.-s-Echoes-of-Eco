@@ -1,5 +1,10 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.block.Block;
+import net.pochi.pochimod.eco.core.DamPlan;
+import net.pochi.pochimod.eco.mc.BeaverDams;
+import net.pochi.pochimod.entity.ai.BeaverDamGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import org.jetbrains.annotations.Nullable;
@@ -40,6 +46,37 @@ public class Beaver extends Turtle{
     private static final EntityDataAccessor<BlockPos> TRAVEL_POS = SynchedEntityData.defineId(Beaver.class, EntityDataSerializers.BLOCK_POS);
     //private static final EntityDataAccessor<Boolean> GOING_HOME = SynchedEntityData.defineId(GiantOtter.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Beaver.class, EntityDataSerializers.BOOLEAN);
+
+    /** ダムの材料に持ち歩く原木の数の上限 */
+    private static final int MAX_LOGS = 16;
+    private int logs;
+
+    public int getLogs() {
+        return this.logs;
+    }
+
+    public void addLogs(int n) {
+        this.logs = Mth.clamp(this.logs + n, 0, MAX_LOGS);
+    }
+
+    /** 作りかけのダムが近くにあり、原木が足りないか */
+    private boolean needsLogs() {
+        if (this.isBaby() || this.logs > 0 || !(this.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        DamPlan plan = BeaverDams.of(level).near(this.blockPosition());
+        return plan != null && BeaverDams.missing(level, plan).stream().anyMatch(DamPlan.Cell::log);
+    }
+
+    /** 持っている原木を落とす */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        if (this.logs > 0) {
+            Block.popResource(level, this.blockPosition(), new ItemStack(Items.OAK_LOG, this.logs));
+            this.logs = 0;
+        }
+    }
 
     void setTravelPos(BlockPos p_30224_) {
         this.entityData.set(TRAVEL_POS, p_30224_);
@@ -65,6 +102,7 @@ public class Beaver extends Turtle{
 
     public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput p_30176_) {
         super.addAdditionalSaveData(p_30176_);
+        p_30176_.putInt("DamLogs", this.logs);
         p_30176_.putInt("TravelPosX", this.getTravelPos().getX());
         p_30176_.putInt("TravelPosY", this.getTravelPos().getY());
         p_30176_.putInt("TravelPosZ", this.getTravelPos().getZ());
@@ -72,6 +110,7 @@ public class Beaver extends Turtle{
 
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput p_30162_) {
         super.readAdditionalSaveData(p_30162_);
+        this.logs = p_30162_.getIntOr("DamLogs", 0);
         int l = p_30162_.getIntOr("TravelPosX", 0);
         int i1 = p_30162_.getIntOr("TravelPosY", 0);
         int j1 = p_30162_.getIntOr("TravelPosZ", 0);
@@ -86,24 +125,34 @@ public class Beaver extends Turtle{
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(3,ForageBlockGoal.builder(this)
+        this.goalSelector.addGoal(2, new BeaverDamGoal(this));
+        // 自然の木だけを倒す（建物の原木は倒さない）。ダムの材料が要るとき以外は、皮を食べる食事
+        this.goalSelector.addGoal(3, ForageBlockGoal.builder(this)
                 .target(s -> s.is(Blocks.OAK_LOG))
+                .where((level, pos) -> !BeaverDams.naturalTree(level, pos).isEmpty())
                 .stepSound(SoundEvents.HORSE_STEP)
+                .meal(() -> !this.needsLogs())
                 .action((m, state, pos) -> {
-                    // 原木の周り（横 ±2、上 10）のオークの原木をまとめて倒す
-                    for (int x = -2; x <= 2; x++) {
-                        for (int y = 0; y <= 10; y++) {
-                            for (int z = -2; z <= 2; z++) {
-                                BlockPos p = pos.offset(x, y, z);
-                                if (m.level().getBlockState(p).is(Blocks.OAK_LOG)) {
-                                    m.level().destroyBlock(p, true);
-                                }
-                            }
+                    int drop = 0;
+                    for (BlockPos p : BeaverDams.naturalTree(m.level(), pos)) {
+                        m.level().destroyBlock(p, false);
+                        if (this.logs < MAX_LOGS) {
+                            this.logs++;
+                        } else {
+                            drop++;
                         }
+                    }
+                    // 切り株から芽が出る（森が無くならないように、根元に苗木を残す）
+                    BlockState sprout = Blocks.OAK_SAPLING.defaultBlockState();
+                    if (m.level().getBlockState(pos).isAir() && sprout.canSurvive(m.level(), pos)) {
+                        m.level().setBlock(pos, sprout, 3);
+                    }
+                    if (drop > 0) {
+                        Block.popResource(m.level(), pos, new ItemStack(Items.OAK_LOG, drop));
                     }
                     m.playSound(SoundEvents.AXE_STRIP.value(), 1.0F, 1.0F);
                 })
-                .build(1, 8, 2));
+                .build(1, 16, 4));
         this.goalSelector.addGoal(4,new RandomStrollGoal(this,1.0,100));
         this.goalSelector.addGoal(7, new TurtleTravelGoal(this, 1.0D));
         this.targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());

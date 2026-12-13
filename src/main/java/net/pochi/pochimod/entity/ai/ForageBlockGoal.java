@@ -15,6 +15,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 
 import javax.annotation.Nullable;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -47,7 +49,8 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
     private final float stepChance;
     private final boolean resetWait;
     private final Action action;
-    private final boolean meal;
+    private final BooleanSupplier meal;
+    private final BiPredicate<LevelReader, BlockPos> where;
     private int timesDone;
     protected int ticksWaited;
 
@@ -61,6 +64,7 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
         this.resetWait = b.resetWait;
         this.action = b.action;
         this.meal = b.meal;
+        this.where = b.where;
     }
 
     public static Builder builder(PathfinderMob mob) {
@@ -79,7 +83,7 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
 
     @Override
     protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-        return this.target.test(level.getBlockState(pos));
+        return this.target.test(level.getBlockState(pos)) && this.where.test(level, pos);
     }
 
     @Override
@@ -98,7 +102,7 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
 
     @Override
     public boolean isMeal() {
-        return this.meal;
+        return this.meal.getAsBoolean();
     }
 
     @Override
@@ -164,7 +168,8 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
         private SoundEvent stepSound;
         private float stepChance = 0.05F;
         private boolean resetWait;
-        private boolean meal;
+        private BooleanSupplier meal = () -> false;
+        private BiPredicate<LevelReader, BlockPos> where = (level, pos) -> true;
         private Action action = (m, s, p) -> {};
 
         private Builder(PathfinderMob mob) {
@@ -204,7 +209,18 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
 
         /** 食事でもある（新しい AI では、お腹がすいたときに行う） */
         public Builder meal() {
-            this.meal = true;
+            return this.meal(() -> true);
+        }
+
+        /** そのときによって、食事になるか決まる */
+        public Builder meal(BooleanSupplier meal) {
+            this.meal = meal;
+            return this;
+        }
+
+        /** target に加えて、周りも見て決める条件（自然の木か など） */
+        public Builder where(BiPredicate<LevelReader, BlockPos> where) {
+            this.where = where;
             return this;
         }
 
