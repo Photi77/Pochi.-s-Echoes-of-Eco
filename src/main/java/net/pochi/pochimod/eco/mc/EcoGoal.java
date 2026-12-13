@@ -1,0 +1,553 @@
+package net.pochi.pochimod.eco.mc;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.eco.core.Action;
+import net.pochi.pochimod.eco.core.Advert;
+import net.pochi.pochimod.eco.core.EcoSpecies;
+import net.pochi.pochimod.eco.core.Mind;
+import net.pochi.pochimod.eco.core.Needs;
+import net.pochi.pochimod.eco.core.Perception;
+import net.pochi.pochimod.eco.core.Seen;
+import net.pochi.pochimod.eco.core.Species;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.WeakHashMap;
+
+/**
+ * 生態系の AI と Minecraft をつなぐ薄い層。判断は {@link Mind}（Minecraft に依存しない）に任せ、
+ * ここでは周りを調べて {@link Seen} の一覧を作ることと、選ばれた行動をバニラの移動で動かすことだけをする。
+ *
+ * <p>試作なので、タグ {@link #TAG}（"eco"）が付いた個体だけで動く。動いている間は MOVE と LOOK を持つので、
+ * その動物のもとの Goal（散歩・繁殖・親について行くなど）は止まる。
+ * 性格・順位・欲求は保存しない（読み込み直すと作り直す）。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
+ */
+public class EcoGoal extends Goal {
+    public static final String TAG = "eco";
+    /** 子に付けるタグ（後ろに親の UUID）。親子のつながりはこれで覚える */
+    public static final String PARENT_PREFIX = "eco_parent_";
+    /** 周りを調べて行動を決め直す間隔（tick） */
+    private static final int THINK_INTERVAL = 10;
+    /** 攻撃されてからこの tick の間は「攻撃してきた相手」として覚えている */
+    private static final int ATTACK_MEMORY = 100;
+    private static final Identifier WEAK_ID = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "eco_weak");
+    /** 動いている EcoGoal（仲間・天敵の様子を見るため） */
+    private static final Map<PathfinderMob, EcoGoal> ACTIVE = new WeakHashMap<>();
+    /** 頭の上に状態を出すか（/eco show） */
+    static boolean showState = false;
+
+    private final PathfinderMob mob;
+    private final Species species;
+    private final Mind mind;
+    private final Random random;
+    private final Map<Integer, LivingEntity> seenEntities = new HashMap<>();
+    private int thinkTimer;
+    private int attackCooldown;
+    private boolean nearMate;
+    @Nullable private BlockPos food;
+    @Nullable private Vec3 groupCenter;
+    @Nullable private Vec3 fleeTo;
+
+    public EcoGoal(PathfinderMob mob, Species species) {
+        this.mob = mob;
+        this.species = species;
+        this.random = new Random(mob.getRandom().nextLong());
+        this.mind = new Mind(species, mob.isBaby(), this.random);
+        this.thinkTimer = mob.getId() % THINK_INTERVAL; // 全員が同じ tick に調べないようにずらす
+        this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+    }
+
+    @Nullable
+    static EcoGoal of(PathfinderMob mob) {
+        return ACTIVE.get(mob);
+    }
+
+    static String idOf(Entity e) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+    }
+
+    /** child のタグに parent が親として書かれているか */
+    static boolean isParent(Entity parent, Entity child) {
+        return child.entityTags().contains(PARENT_PREFIX + parent.getUUID());
+    }
+
+    public Mind mind() {
+        return this.mind;
+    }
+
+    public Needs needs() {
+        return this.mind.needs();
+    }
+
+    public Action action() {
+        return this.mind.current().action();
+    }
+
+    @Override
+    public boolean canUse() {
+        return this.mob.entityTags().contains(TAG) && this.mob.isAlive();
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return this.canUse();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void start() {
+        ACTIVE.put(this.mob, this);
+    }
+
+    @Override
+    public void stop() {
+        ACTIVE.remove(this.mob);
+        this.mob.getNavigation().stop();
+        this.setWeak(false);
+    }
+
+    @Override
+    public void tick() {
+        boolean day = this.mob.level().isBrightOutside();
+        this.mind.setBaby(this.mob.isBaby());
+        this.mind.update(1, day, this.nearMate);
+        if (this.attackCooldown > 0) {
+            this.attackCooldown--;
+        }
+        if (--this.thinkTimer <= 0) {
+            this.thinkTimer = THINK_INTERVAL;
+            Advert before = this.mind.current();
+            Advert next = this.mind.think(this.perceive(day));
+            if (!next.sameAs(before)) {
+                this.mob.getNavigation().stop();
+                this.fleeTo = null;
+            }
+            boolean weak = this.mind.needs().isWeak();
+            this.setWeak(weak);
+            if (weak && this.mob instanceof Animal animal && animal.isInLove()) {
+                animal.resetLove(); // 弱っているあいだは繁殖しない
+            }
+            if (showState) {
+                this.mob.setCustomName(Component.literal(String.format("%s 空腹%d%% 順位%d%s%s",
+                        next.action().label(), Math.round(this.mind.needs().hunger() * 100), Math.round(this.mind.rank() * 100),
+                        this.mind.baby() ? " 子" : "", weak ? " 弱" : "")));
+                this.mob.setCustomNameVisible(true);
+            }
+        }
+        this.act();
+    }
+
+    // ---- 周りを調べる ----
+
+    private double healthFrac(LivingEntity e) {
+        return e.getMaxHealth() > 0 ? e.getHealth() / e.getMaxHealth() : 1;
+    }
+
+    /** 相手の今の強さ（同じ物差しで比べる） */
+    private double strengthOf(LivingEntity e) {
+        if (e instanceof PathfinderMob pm && ACTIVE.get(pm) != null) {
+            return ACTIVE.get(pm).mind.strength(this.healthFrac(e));
+        }
+        if (e instanceof Player) {
+            return 3.0 * this.healthFrac(e);
+        }
+        Species s = EcoSpecies.get(idOf(e));
+        double base = s != null ? s.strength() : 1.0;
+        return base * this.healthFrac(e) * (e.isBaby() ? 0.3 : 1.0);
+    }
+
+    private boolean recentlyHurtBy(LivingEntity victim, @Nullable LivingEntity attacker) {
+        return attacker != null && attacker.isAlive() && victim.getLastHurtByMobTimestamp() + ATTACK_MEMORY > victim.tickCount;
+    }
+
+    /** 仲間の子を襲っている天敵の id（いなければ -1） */
+    private int babyAttacker(LivingEntity baby, List<LivingEntity> around) {
+        LivingEntity a = baby.getLastHurtByMob();
+        if (this.recentlyHurtBy(baby, a) && !idOf(a).equals(this.species.id())) {
+            return a.getId();
+        }
+        for (LivingEntity e : around) {
+            if (e instanceof PathfinderMob pm) {
+                EcoGoal g = ACTIVE.get(pm);
+                if (g != null && g.action() == Action.HUNT && g.mind.current().target() == baby.getId() && e.distanceTo(baby) < 10) {
+                    return e.getId();
+                }
+            }
+        }
+        return -1;
+    }
+
+    private Perception perceive(boolean day) {
+        ServerLevel level = (ServerLevel) this.mob.level();
+        String me = this.species.id();
+        double r = this.species.senseRadius();
+        AABB box = this.mob.getBoundingBox().inflate(r, 4, r);
+        List<LivingEntity> around = level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this.mob && e.isAlive());
+        List<Seen> seen = new ArrayList<>();
+        this.seenEntities.clear();
+        double myRank = this.mind.rank();
+        double want = this.species.groupRadius() > 0 ? this.species.groupRadius() : 4;
+
+        int mates = 0;
+        boolean near = false, contested = false;
+        double cx = 0, cy = 0, cz = 0;
+        for (LivingEntity e : around) {
+            double d = this.mob.distanceTo(e);
+            if (d > r) {
+                continue;
+            }
+            int id = e.getId();
+            if (e instanceof Player player) {
+                if (!player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown()) {
+                    seen.add(new Seen(id, Seen.Kind.PLAYER, "", d, false, 0, this.strengthOf(e), false, -1, false, true, -1, false));
+                    this.seenEntities.put(id, e);
+                }
+                continue;
+            }
+            String other = idOf(e);
+            EcoGoal g = e instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
+            boolean hunting = g == null || g.action() == Action.HUNT;
+            if (other.equals(me)) {
+                mates++;
+                cx += e.getX();
+                cy += e.getY();
+                cz += e.getZ();
+                if (d < want) {
+                    near = true;
+                }
+                double rank = g != null ? g.mind.rank() : 0.5;
+                boolean kin = isParent(this.mob, e) || isParent(e, this.mob);
+                int attackedBy = e.isBaby() ? this.babyAttacker(e, around) : -1;
+                if (attackedBy >= 0) {
+                    this.seenEntities.put(attackedBy, (LivingEntity) level.getEntity(attackedBy));
+                }
+                boolean mateHunting = g != null && g.action() == Action.HUNT;
+                int huntTarget = mateHunting ? g.mind.current().target() : -1;
+                if (g != null && g.action() == Action.GRAZE && rank > myRank && d < 4) {
+                    contested = true; // 上位の仲間がすぐ近くで食べている
+                }
+                seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
+                        false, mateHunting, huntTarget, false));
+            } else if (EcoSpecies.isPredatorOf(other, me)) {
+                seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, hunting, -1, false));
+            } else if (this.species.eats(other)) {
+                boolean isolated = true;
+                for (LivingEntity o : around) {
+                    if (o != e && idOf(o).equals(other) && o.distanceTo(e) < 6) {
+                        isolated = false;
+                        break;
+                    }
+                }
+                seen.add(new Seen(id, Seen.Kind.PREY, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, isolated, false, -1, false));
+            } else {
+                continue;
+            }
+            this.seenEntities.put(id, e);
+        }
+        // 攻撃してきた相手：最後に攻撃してきた相手と、今こちらに立ち向かっている相手
+        LivingEntity last = this.mob.getLastHurtByMob();
+        if (this.recentlyHurtBy(this.mob, last) && !idOf(last).equals(me)) {
+            this.addAttacker(seen, last);
+        }
+        for (LivingEntity e : around) {
+            if (e instanceof PathfinderMob pm && e != last) {
+                EcoGoal g = ACTIVE.get(pm);
+                if (g != null && (g.action() == Action.DEFEND || g.action() == Action.FIGHT)
+                        && g.mind.current().target() == this.mob.getId() && e.distanceTo(this.mob) < 5) {
+                    this.addAttacker(seen, e);
+                }
+            }
+        }
+        this.nearMate = near;
+
+        double groupD = Perception.NONE;
+        this.groupCenter = null;
+        if (mates > 0) {
+            this.groupCenter = new Vec3(cx / mates, cy / mates, cz / mates);
+            groupD = this.mob.position().distanceTo(this.groupCenter);
+        }
+        if (this.species.grazer()) {
+            if (this.food == null || !isGrass(level.getBlockState(this.food))) {
+                this.food = this.findGrass(level);
+            }
+            if (this.food != null) {
+                seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
+            }
+        }
+        return new Perception(seen, day, groupD, this.healthFrac(this.mob));
+    }
+
+    private void addAttacker(List<Seen> seen, LivingEntity e) {
+        seen.add(new Seen(e.getId(), Seen.Kind.ATTACKER, idOf(e), this.mob.distanceTo(e), e.isBaby(), 0, this.strengthOf(e),
+                false, -1, false, true, -1, false));
+        this.seenEntities.put(e.getId(), e);
+    }
+
+    private static boolean isGrass(BlockState state) {
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS);
+    }
+
+    /** 近くの草を、ランダムに 24 か所見て探す（全部は調べない） */
+    @Nullable
+    private BlockPos findGrass(ServerLevel level) {
+        BlockPos base = this.mob.blockPosition();
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int i = 0; i < 24; i++) {
+            BlockPos pos = base.offset(this.random.nextInt(17) - 8, this.random.nextInt(4) - 2, this.random.nextInt(17) - 8);
+            BlockState state = level.getBlockState(pos);
+            boolean ok = state.is(Blocks.GRASS_BLOCK) ? level.getBlockState(pos.above()).isAir() : (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS));
+            if (ok) {
+                double d = pos.distSqr(base);
+                if (d < bestD) {
+                    bestD = d;
+                    best = pos.immutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    // ---- 行動を動かす ----
+
+    @Nullable
+    private LivingEntity target() {
+        LivingEntity t = this.seenEntities.get(this.mind.current().target());
+        return t != null && t.isAlive() ? t : null;
+    }
+
+    private void moveNear(Entity e, double speed) {
+        if (this.mob.getNavigation().isDone() || this.mob.tickCount % 10 == 0) {
+            this.mob.getNavigation().moveTo(e, speed);
+        }
+    }
+
+    private void act() {
+        Action action = this.mind.current().action();
+        LivingEntity t = this.target();
+        switch (action) {
+            case REST -> this.mob.getNavigation().stop();
+            case WANDER -> {
+                if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
+                    Vec3 v = DefaultRandomPos.getPos(this.mob, 10, 4);
+                    if (v != null) {
+                        this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
+                    }
+                }
+            }
+            case FLEE -> {
+                if (t == null) {
+                    return;
+                }
+                if (this.fleeTo == null || this.mob.getNavigation().isDone()) {
+                    this.fleeTo = DefaultRandomPos.getPosAway(this.mob, 16, 6, t.position());
+                    if (this.fleeTo != null) {
+                        this.mob.getNavigation().moveTo(this.fleeTo.x, this.fleeTo.y, this.fleeTo.z, 1.5);
+                    }
+                }
+            }
+            case FOLLOW -> {
+                if (this.mind.current().target() == Advert.CENTER) {
+                    if (this.groupCenter != null && (this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0)) {
+                        this.mob.getNavigation().moveTo(this.groupCenter.x, this.groupCenter.y, this.groupCenter.z, 1.1);
+                    }
+                } else if (t != null) {
+                    if (this.mob.distanceTo(t) > 2.5) {
+                        this.moveNear(t, this.mind.baby() ? 1.2 : 1.05);
+                    } else {
+                        this.mob.getNavigation().stop();
+                    }
+                }
+            }
+            case GROOM -> {
+                if (t == null) {
+                    return;
+                }
+                if (this.mob.distanceTo(t) > 2.0) {
+                    this.moveNear(t, 0.9);
+                } else {
+                    this.mob.getNavigation().stop();
+                    this.mob.getLookControl().setLookAt(t, 30.0F, 30.0F);
+                }
+            }
+            case GRAZE -> this.graze();
+            case HUNT -> this.hunt(t);
+            case CHALLENGE -> this.challenge(t);
+            case DEFEND, FIGHT -> this.fight(t);
+        }
+    }
+
+    private void graze() {
+        if (this.food == null) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) this.mob.level();
+        double d2 = this.food.distToCenterSqr(this.mob.position());
+        if (d2 > 2.5 * 2.5) {
+            if (this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0) {
+                this.mob.getNavigation().moveTo(this.food.getX() + 0.5, this.food.getY() + 1, this.food.getZ() + 0.5, 1.0);
+            }
+            return;
+        }
+        this.mob.getNavigation().stop();
+        this.mob.getLookControl().setLookAt(this.food.getX() + 0.5, this.food.getY() + 0.5, this.food.getZ() + 0.5);
+        if (this.mob.tickCount % 20 != 0) {
+            return; // 1 秒に 1 口
+        }
+        BlockState state = level.getBlockState(this.food);
+        if (!isGrass(state)) {
+            this.food = null;
+            return;
+        }
+        if (NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent(level, this.mob)).canGrief()) {
+            level.levelEvent(2001, this.food, Block.getId(state));
+            level.setBlock(this.food, state.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+        }
+        this.mind.needs().eat(EcoSpecies.GRAZE_MEAL);
+        this.food = null;
+    }
+
+    /** 近づいて 1 秒に 1 回たたく。攻撃力の無い動物は体当たり（押すだけ）。相手が倒れたら true */
+    private boolean strike(LivingEntity target, double speed) {
+        this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (!this.mob.isWithinMeleeAttackRange(target)) {
+            this.moveNear(target, speed);
+            return false;
+        }
+        if (this.attackCooldown > 0) {
+            return false;
+        }
+        this.attackCooldown = 20;
+        if (this.mob.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+            this.mob.doHurtTarget((ServerLevel) this.mob.level(), target);
+        } else {
+            this.shove(target, 0.4);
+        }
+        return !target.isAlive() || target.isDeadOrDying();
+    }
+
+    private void shove(LivingEntity target, double power) {
+        Vec3 dir = target.position().subtract(this.mob.position()).multiply(1, 0, 1);
+        if (dir.lengthSqr() > 1.0E-4) {
+            dir = dir.normalize().scale(power);
+            target.push(dir.x, 0.2, dir.z);
+        }
+    }
+
+    private void hunt(@Nullable LivingEntity target) {
+        if (target == null) {
+            this.mind.finish();
+            return;
+        }
+        if (this.strike(target, 1.3)) {
+            Species s = EcoSpecies.get(idOf(target));
+            double meal = (s != null ? s.mealValue() : 0.3) * (target.isBaby() ? 0.5 : 1.0);
+            this.mind.needs().eat(meal);
+            if (this.species.group() == Species.GroupStyle.PACK) {
+                this.shareMeal(target, meal);
+            }
+            this.mind.finish();
+        }
+    }
+
+    /** 立ち向かう・やり返す。相手が倒れるか見えなくなったら終わり */
+    private void fight(@Nullable LivingEntity target) {
+        if (target == null || this.strike(target, 1.4)) {
+            this.mind.finish();
+        }
+    }
+
+    /** 少し上の仲間に挑む。そばまで行ったら勝ち負けを決め、負けた方を押しのける */
+    private void challenge(@Nullable LivingEntity target) {
+        if (!(target instanceof PathfinderMob rival) || ACTIVE.get(rival) == null) {
+            this.mind.finish();
+            return;
+        }
+        this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (this.mob.distanceTo(target) > 2.0) {
+            this.moveNear(target, 1.1);
+            return;
+        }
+        EcoGoal other = ACTIVE.get(rival);
+        boolean won = Mind.challenge(this.mind, this.healthFrac(this.mob), other.mind, this.healthFrac(rival), this.random);
+        ServerLevel level = (ServerLevel) this.mob.level();
+        Vec3 mid = this.mob.position().add(rival.position()).scale(0.5);
+        level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mid.x, mid.y + 0.6, mid.z, 4, 0.4, 0.2, 0.4, 0.0);
+        if (won) {
+            other.shoveFrom(this.mob);
+        } else {
+            this.shoveFrom(rival);
+        }
+    }
+
+    private void shoveFrom(LivingEntity winner) {
+        Vec3 dir = this.mob.position().subtract(winner.position()).multiply(1, 0, 1);
+        if (dir.lengthSqr() > 1.0E-4) {
+            dir = dir.normalize().scale(0.5);
+            this.mob.push(dir.x, 0.25, dir.z);
+        }
+        this.mind.finish();
+    }
+
+    /** 群れで狩った獲物を、同じ獲物を狩っていた近くの仲間も食べる（それぞれ 6 割）。近くの子にも分ける（ミーアキャットは群れで子に餌を運ぶ） */
+    private void shareMeal(LivingEntity target, double meal) {
+        for (Map.Entry<PathfinderMob, EcoGoal> e : ACTIVE.entrySet()) {
+            EcoGoal g = e.getValue();
+            if (g == this || g.species != this.species || e.getKey().distanceTo(this.mob) >= 12) {
+                continue;
+            }
+            if (g.mind.baby()) {
+                g.mind.needs().eat(meal * 0.6);
+            } else if (g.action() == Action.HUNT && g.mind.current().target() == target.getId()) {
+                g.mind.needs().eat(meal * 0.6);
+                g.mind.finish();
+            }
+        }
+    }
+
+    /** 弱っているあいだは足を 3 割遅くする */
+    private void setWeak(boolean weak) {
+        AttributeInstance speed = this.mob.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        boolean has = speed.hasModifier(WEAK_ID);
+        if (weak && !has) {
+            speed.addTransientModifier(new AttributeModifier(WEAK_ID, -0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else if (!weak && has) {
+            speed.removeModifier(WEAK_ID);
+        }
+    }
+}

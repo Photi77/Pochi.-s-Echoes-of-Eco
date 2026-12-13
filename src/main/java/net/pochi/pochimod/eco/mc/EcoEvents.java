@@ -1,0 +1,276 @@
+package net.pochi.pochimod.eco.mc;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.eco.core.Action;
+import net.pochi.pochimod.eco.core.Advert;
+import net.pochi.pochimod.eco.core.EcoSpecies;
+import net.pochi.pochimod.eco.core.Mind;
+import net.pochi.pochimod.eco.core.Motive;
+import net.pochi.pochimod.eco.core.Personality;
+import net.pochi.pochimod.eco.core.Species;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 生態系の AI の試作をつなぐ所。
+ * <ul>
+ *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足す（動くのはタグ "eco" が付いた個体だけ）</li>
+ *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
+ *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・status・inspect</li>
+ * </ul>
+ */
+@EventBusSubscriber(modid = PochiMod.MOD_ID)
+public final class EcoEvents {
+    private static final int RADIUS = 32;
+
+    private EcoEvents() {}
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof PathfinderMob mob)) {
+            return;
+        }
+        Species s = EcoSpecies.get(EcoGoal.idOf(mob));
+        if (s != null && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(PochiMod.MOD_ID)) {
+            mob.goalSelector.addGoal(0, new EcoGoal(mob, s));
+        }
+    }
+
+    /** 繁殖で生まれた子に親を覚えさせる（親が新しい AI なら子も） */
+    @SubscribeEvent
+    public static void onBaby(BabyEntitySpawnEvent event) {
+        Mob child = event.getChild();
+        if (child == null) {
+            return;
+        }
+        for (Mob parent : new Mob[]{event.getParentA(), event.getParentB()}) {
+            if (parent != null) {
+                child.addTag(EcoGoal.PARENT_PREFIX + parent.getUUID());
+                if (parent.entityTags().contains(EcoGoal.TAG)) {
+                    child.addTag(EcoGoal.TAG);
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("eco")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("spawn")
+                        .executes(ctx -> spawn(ctx, "all"))
+                        .then(Commands.literal("herd").executes(ctx -> spawn(ctx, "herd")))
+                        .then(Commands.literal("small").executes(ctx -> spawn(ctx, "small"))))
+                .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
+                .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
+                .then(Commands.literal("show").executes(EcoEvents::show))
+                .then(Commands.literal("hunger")
+                        .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                .executes(ctx -> hunger(ctx, IntegerArgumentType.getInteger(ctx, "percent")))))
+                .then(Commands.literal("status").executes(EcoEvents::status))
+                .then(Commands.literal("inspect").executes(EcoEvents::inspect)));
+    }
+
+    /**
+     * 周りに試しの一式を出す。
+     * <ul>
+     *   <li>herd：クオッカの群れ（大人 5・子 3、子には親が決まっている）とスナネコ 1（空腹 70%）</li>
+     *   <li>small：リス 4・ヘビ 1・ミーアキャット 3（子 1）・マングース 1</li>
+     *   <li>all：両方</li>
+     * </ul>
+     */
+    private static int spawn(CommandContext<CommandSourceStack> ctx, String scene) {
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 c = ctx.getSource().getPosition();
+        List<Entity> made = new ArrayList<>();
+        if (!scene.equals("small")) {
+            List<Entity> adults = spawnSome(level, c, "quokka", 5, false, null);
+            made.addAll(adults);
+            made.addAll(spawnSome(level, c, "quokka", 3, true, adults));
+            List<Entity> cat = spawnSome(level, c.add(14, 0, 0), "felis", 1, false, null);
+            made.addAll(cat);
+        }
+        if (!scene.equals("herd")) {
+            made.addAll(spawnSome(level, c, "squirrel", 4, false, null));
+            made.addAll(spawnSome(level, c, "snake", 1, false, null));
+            List<Entity> meerkats = spawnSome(level, c, "meerkat", 3, false, null);
+            made.addAll(meerkats);
+            made.addAll(spawnSome(level, c, "meerkat", 1, true, meerkats));
+            made.addAll(spawnSome(level, c, "mongoose", 1, false, null));
+        }
+        int count = made.size();
+        ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + count + " 匹出しました"
+                + (scene.equals("small") ? "" : "（スナネコは少し離れた所。空腹 70% にしてあります）")), true);
+        return count;
+    }
+
+    /** 登録されていない種は飛ばす。baby なら parents の誰かを親にする */
+    private static List<Entity> spawnSome(ServerLevel level, Vec3 c, String name, int count, boolean baby, List<Entity> parents) {
+        List<Entity> out = new ArrayList<>();
+        Identifier id = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name);
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+            return out;
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id);
+        for (int i = 0; i < count; i++) {
+            Entity e = type.create(level, EntitySpawnReason.COMMAND);
+            if (e == null) {
+                continue;
+            }
+            double a = level.getRandom().nextDouble() * Math.PI * 2, r = 2 + level.getRandom().nextDouble() * 6;
+            double x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+            e.snapTo(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z,
+                    level.getRandom().nextFloat() * 360, 0);
+            e.addTag(EcoGoal.TAG);
+            if (baby && e instanceof Mob mob) {
+                mob.setBaby(true);
+                if (parents != null && !parents.isEmpty()) {
+                    Entity parent = parents.get(i % parents.size());
+                    e.addTag(EcoGoal.PARENT_PREFIX + parent.getUUID());
+                    e.snapTo(parent.getX() + 1, parent.getY(), parent.getZ(), e.getYRot(), 0);
+                }
+            }
+            level.addFreshEntity(e);
+            if (name.equals("felis") && e instanceof PathfinderMob pm) {
+                pendingHunger(pm, 0.7);
+            }
+            out.add(e);
+        }
+        return out;
+    }
+
+    /** EcoGoal は最初の tick で動き出すので、空腹は Goal が見つかってから決める */
+    private static void pendingHunger(PathfinderMob mob, double hunger) {
+        mob.goalSelector.getAvailableGoals().stream()
+                .filter(w -> w.getGoal() instanceof EcoGoal)
+                .findFirst()
+                .ifPresent(w -> ((EcoGoal) w.getGoal()).needs().setHunger(hunger));
+    }
+
+    private static List<PathfinderMob> around(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 c = ctx.getSource().getPosition();
+        return level.getEntitiesOfClass(PathfinderMob.class, new AABB(c, c).inflate(RADIUS),
+                m -> EcoSpecies.get(EcoGoal.idOf(m)) != null);
+    }
+
+    private static int tag(CommandContext<CommandSourceStack> ctx, boolean on) {
+        List<PathfinderMob> list = around(ctx);
+        for (PathfinderMob m : list) {
+            if (on) {
+                m.addTag(EcoGoal.TAG);
+            } else {
+                m.removeTag(EcoGoal.TAG);
+                if (EcoGoal.showState) {
+                    m.setCustomName(null);
+                    m.setCustomNameVisible(false);
+                }
+            }
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal((on ? "生態系の AI に切り替えました: " : "もとの AI に戻しました: ") + list.size() + " 匹"), true);
+        return list.size();
+    }
+
+    private static int show(CommandContext<CommandSourceStack> ctx) {
+        EcoGoal.showState = !EcoGoal.showState;
+        if (!EcoGoal.showState) {
+            for (PathfinderMob m : around(ctx)) {
+                if (m.entityTags().contains(EcoGoal.TAG)) {
+                    m.setCustomName(null);
+                    m.setCustomNameVisible(false);
+                }
+            }
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("頭の上の状態表示: " + (EcoGoal.showState ? "オン" : "オフ")), true);
+        return 1;
+    }
+
+    private static int hunger(CommandContext<CommandSourceStack> ctx, int percent) {
+        int n = 0;
+        for (PathfinderMob m : around(ctx)) {
+            EcoGoal g = EcoGoal.of(m);
+            if (g != null) {
+                g.needs().setHunger(percent / 100.0);
+                n++;
+            }
+        }
+        int count = n;
+        ctx.getSource().sendSuccess(() -> Component.literal("空腹を " + percent + "% にしました: " + count + " 匹"), true);
+        return n;
+    }
+
+    private static int status(CommandContext<CommandSourceStack> ctx) {
+        Map<String, Map<Action, Integer>> table = new java.util.TreeMap<>();
+        StringBuilder sb = new StringBuilder();
+        for (PathfinderMob m : around(ctx)) {
+            EcoGoal g = EcoGoal.of(m);
+            if (g != null) {
+                table.computeIfAbsent(EcoGoal.idOf(m), k -> new EnumMap<>(Action.class)).merge(g.action(), 1, Integer::sum);
+            }
+        }
+        table.forEach((id, m) -> sb.append(id).append(": ").append(m).append('\n'));
+        String text = sb.isEmpty() ? "近くに生態系の AI で動く動物はいません" : sb.toString().trim();
+        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+        return table.size();
+    }
+
+    /** 一番近い 1 匹の頭の中（性格・順位・欲求・点の高い広告）を見る */
+    private static int inspect(CommandContext<CommandSourceStack> ctx) {
+        Vec3 c = ctx.getSource().getPosition();
+        PathfinderMob mob = around(ctx).stream()
+                .filter(m -> EcoGoal.of(m) != null)
+                .min(Comparator.comparingDouble(m -> m.distanceToSqr(c)))
+                .orElse(null);
+        if (mob == null) {
+            ctx.getSource().sendFailure(Component.literal("近くに生態系の AI で動く動物はいません"));
+            return 0;
+        }
+        Mind mind = EcoGoal.of(mob).mind();
+        Personality p = mind.personality();
+        StringBuilder sb = new StringBuilder();
+        sb.append(mob.getType().getDescription().getString()).append(mind.baby() ? "（子）" : "")
+                .append(" 順位").append(Math.round(mind.rank() * 100)).append('\n');
+        sb.append(String.format("性格: 大胆%d 社交%d 親の愛情%d 攻撃%d%n",
+                pct(p.boldness()), pct(p.sociability()), pct(p.parental()), pct(p.aggression())));
+        sb.append("欲求:");
+        for (Motive m : Motive.values()) {
+            sb.append(' ').append(m.label()).append(pct(mind.needs().get(m)));
+        }
+        sb.append("\n広告（点の高い順）:");
+        for (Advert a : mind.lastAdverts()) {
+            sb.append(' ').append(a.action().label()).append(String.format("%.2f", a.score()));
+        }
+        String text = sb.toString();
+        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+
+    private static int pct(double v) {
+        return (int) Math.round(v * 100);
+    }
+}
