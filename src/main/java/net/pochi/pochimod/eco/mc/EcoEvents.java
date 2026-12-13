@@ -21,11 +21,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
+import net.pochi.pochimod.eco.core.Habitat;
 import net.pochi.pochimod.eco.core.Mind;
 import net.pochi.pochimod.eco.core.MindState;
 import net.pochi.pochimod.eco.core.Motive;
@@ -44,7 +47,7 @@ import java.util.Random;
  * <ul>
  *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足す（動くのはタグ "eco" が付いた個体だけ）</li>
  *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
- *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・status・inspect</li>
+ *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・land・arrive・days・status・inspect</li>
  * </ul>
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
@@ -88,6 +91,28 @@ public final class EcoEvents {
         }
     }
 
+    /** 10 秒ごとに動物のいる土地を記録し、1 分ごとに外から来る動物を決める */
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            long t = level.getGameTime();
+            if (t % 200 == 0) {
+                EcoGoal.noteAll(level);
+            }
+            if (t % 1200 == 0) {
+                EcoLand.of(level).minute(level);
+            }
+        }
+    }
+
+    /** 食べられたり狩られたりすると、その土地の豊かさが減る */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof PathfinderMob mob && mob.level() instanceof ServerLevel level && EcoGoal.of(mob) != null) {
+            EcoLand.of(level).died(level, mob);
+        }
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("eco")
@@ -104,6 +129,11 @@ public final class EcoEvents {
                                 .executes(ctx -> hunger(ctx, IntegerArgumentType.getInteger(ctx, "percent")))))
                 .then(Commands.literal("breed").executes(EcoEvents::breed))
                 .then(Commands.literal("grow").executes(EcoEvents::grow))
+                .then(Commands.literal("land").executes(EcoEvents::land))
+                .then(Commands.literal("arrive").executes(EcoEvents::arrive))
+                .then(Commands.literal("days")
+                        .then(Commands.argument("days", IntegerArgumentType.integer(1, 60))
+                                .executes(ctx -> days(ctx, IntegerArgumentType.getInteger(ctx, "days")))))
                 .then(Commands.literal("status").executes(EcoEvents::status))
                 .then(Commands.literal("inspect").executes(EcoEvents::inspect)));
     }
@@ -264,6 +294,42 @@ public final class EcoEvents {
         int count = n;
         ctx.getSource().sendSuccess(() -> Component.literal("大人にしました: " + count + " 匹"), true);
         return n;
+    }
+
+    /** 今いる土地の豊かさと、近くの数を見る */
+    private static int land(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 c = ctx.getSource().getPosition();
+        Habitat h = EcoLand.of(level).at(level, c);
+        if (h == null) {
+            ctx.getSource().sendFailure(Component.literal("この土地には、まだ生態系の AI の動物の記録がありません"));
+            return 0;
+        }
+        StringBuilder sb = new StringBuilder("この土地の豊かさ（近くの数）:");
+        h.richness().forEach((id, v) -> sb.append('\n').append(id).append(' ').append(pct(v)).append("%（")
+                .append(EcoLand.count(level, c, id)).append(" 匹）"));
+        String text = sb.toString();
+        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+        return h.richness().size();
+    }
+
+    /** 外から来る動物を、確率を待たずに今決める（数の条件はそのまま） */
+    private static int arrive(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        int n = EcoLand.of(level).arrive(level, ctx.getSource().getPosition(), true);
+        ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "外から " + n + " 匹来ました" : "今は来る動物がいません"), true);
+        return n;
+    }
+
+    /** 今いる土地の豊かさだけを、days 日分進める（試すため。動物や時刻は進まない） */
+    private static int days(CommandContext<CommandSourceStack> ctx, int days) {
+        ServerLevel level = ctx.getSource().getLevel();
+        EcoLand land = EcoLand.of(level);
+        Habitat h = land.at(level, ctx.getSource().getPosition());
+        if (h != null) {
+            land.skip(h, days);
+        }
+        return land(ctx);
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx) {

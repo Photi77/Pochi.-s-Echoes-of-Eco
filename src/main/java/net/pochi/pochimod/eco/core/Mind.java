@@ -45,6 +45,11 @@ public final class Mind {
     private boolean escaped;
     /** プレイヤーにエサをもらった（腹具合や数の上限に関係なく、相手を探す） */
     private boolean fed;
+    /** この土地を見切りたい気持ち。獲物が足りず空腹だとたまり、1 になると旅立つ */
+    private double restless;
+    private boolean leaving;
+    /** 獲物の足りなさ（0〜1）。最後に周りを見たときの値 */
+    private double scarcity;
     private List<Advert> lastAdverts = List.of();
 
     public Mind(Species species, boolean baby, RandomGenerator random) {
@@ -105,6 +110,9 @@ public final class Mind {
         }
     }
 
+    /** この土地を見切って旅に出ているか */
+    public boolean leaving() { return this.leaving; }
+
     /** 子を作れる状態か：大人で、気持ちがたまり、腹が満ちていて、怖いものがない */
     public boolean readyToMate() {
         return !this.baby && this.needs.get(Motive.SAFETY) < 0.1
@@ -150,6 +158,14 @@ public final class Mind {
         }
         // 怖さは、相手が見えなくなってもしばらく残る（8 秒ほど）
         this.needs.add(Motive.SAFETY, -ticks / 160.0);
+        // 獲物の取り合いでは、順位の低いものから先に出ていく
+        boolean uneasy = !this.baby && this.scarcity > 0 && this.needs.hunger() > 0.3;
+        this.restless = clamp(this.restless + (uneasy ? this.scarcity * (1.4 - this.rank) / 2400 : -1.0 / 1200) * ticks, 0, 1);
+        if (this.restless >= 1) {
+            this.leaving = true;
+        } else if (this.restless < 0.3) {
+            this.leaving = false; // 獲物の多い土地に着いた
+        }
         this.bored = clamp(this.bored + (doing == Action.WATCH ? 1.0 / 200 : -1.0 / 1200) * ticks, 0, 1);
         this.wind = clamp(this.wind + (doing == Action.HUNT ? -1.0 / 240 : 1.0 / 600) * ticks, 0, 1);
         if (this.wind <= 0) {
@@ -326,13 +342,15 @@ public final class Mind {
         alarm = Math.max(alarm, safety);
         this.needs.set(Motive.FAMILY, me.parental());
 
+        double need = this.species.preyNeed() * Math.max(1, p.rivalsAround());
+        this.scarcity = need > 0 ? clamp(1 - p.preyAround() / need, 0, 1) : 0;
         int crowd = 1;
         for (Seen s : p.seen()) {
             if (s.kind() == Seen.Kind.MATE) {
                 crowd++;
             }
         }
-        boolean mayMate = this.readyToMate() && (this.fed || crowd < this.species.crowd());
+        boolean mayMate = this.readyToMate() && (this.fed || (crowd < this.species.crowd() && this.scarcity <= 0));
 
         boolean seesFood = false;
         Seen leader = null, nearestMate = null;
@@ -350,8 +368,8 @@ public final class Mind {
                         break;
                     }
                     seesFood = true;
-                    if (this.winded) {
-                        break; // 息が切れている間は追わない
+                    if (this.winded || this.leaving) {
+                        break; // 息が切れている間は追わない。旅立つと決めたら、残り少ない獲物は見逃す
                     }
                     Species ps = EcoSpecies.get(s.species());
                     // 子や群れから離れた獲物ほどねらいやすい
@@ -428,6 +446,9 @@ public final class Mind {
         // 見張る（怖いものが見えている、または逃げた直後。見飽きるとやめる）
         if (watched >= 0) {
             ads.add(new Advert(Action.WATCH, watched, 0.7 * alarm * (1.3 - 0.6 * me.boldness()) * (1 - this.bored)));
+        }
+        if (this.leaving) {
+            ads.add(new Advert(Action.MIGRATE, -1, 0.75));
         }
         // 散歩（退屈。空腹なのに食べ物が見えないときは探しに歩く）
         double wander = 0.04 + 0.7 * this.urgency(Motive.CURIOSITY);

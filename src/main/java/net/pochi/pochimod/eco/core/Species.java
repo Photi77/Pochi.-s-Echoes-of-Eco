@@ -20,6 +20,7 @@ import java.util.Set;
  * @param stealth       忍び寄りのうまさ。0 なら普通、1 なら獲物は半分の距離に来るまで気づかない
  * @param breedPerTick  1 tick でたまる、子を作りたい気持ち（0〜1）
  * @param crowd         近くに同じ種がこの数いたら、自然には増えない
+ * @param preyNeed      1 匹が暮らすのに、近くにいてほしい獲物の数（草食は 0）。足りないと旅立ち、子も作らない
  * @param temper        性格の真ん中の値。個体ごとにこの前後でばらつく
  */
 public record Species(
@@ -38,6 +39,7 @@ public record Species(
         double stealth,
         double breedPerTick,
         int crowd,
+        double preyNeed,
         Personality temper) {
 
     /** 群れの作り方 */

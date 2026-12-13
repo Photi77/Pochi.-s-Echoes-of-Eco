@@ -1,5 +1,6 @@
 package net.pochi.pochimod.eco.mc;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,6 +40,8 @@ import net.pochi.pochimod.eco.core.Perception;
 import net.pochi.pochimod.eco.core.Seen;
 import net.pochi.pochimod.eco.core.Species;
 
+import org.slf4j.Logger;
+
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -57,6 +60,7 @@ import java.util.WeakHashMap;
  * 性格・順位・欲求は {@link EcoData} で保存する。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
  */
 public class EcoGoal extends Goal {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG = "eco";
     /** 子に付けるタグ（後ろに親の UUID）。親子のつながりはこれで覚える */
     public static final String PARENT_PREFIX = "eco_parent_";
@@ -68,6 +72,8 @@ public class EcoGoal extends Goal {
     private static final double FLEE_SPEED = 1.5, BABY_FLEE_SPEED = 1.25, HUNT_SPEED = 1.4;
     /** 子を作るときに、同じ種の数を数える範囲 */
     private static final double CROWD_RADIUS = 32;
+    /** 旅立ちで、元の場所からこれだけ離れ、プレイヤーがこの距離にいなければ、いなくなる */
+    private static final double LEAVE_DISTANCE = 40, UNSEEN_DISTANCE = 32;
     /** 子が生まれたあと、次の繁殖まで休む tick（バニラと同じ） */
     private static final int PARENT_REST = 6000;
     private static final Identifier WEAK_ID = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "eco_weak");
@@ -86,6 +92,9 @@ public class EcoGoal extends Goal {
     private boolean nearMate;
     /** 求愛で寄り添っている時間（tick） */
     private int courtTicks;
+    private int nextSurvey, preyAround, rivalsAround = 1;
+    /** 旅立ちを始めた場所 */
+    @Nullable private Vec3 leftFrom;
     @Nullable private BlockPos food;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
@@ -105,6 +114,16 @@ public class EcoGoal extends Goal {
         }
         this.thinkTimer = mob.getId() % THINK_INTERVAL; // 全員が同じ tick に調べないようにずらす
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+    }
+
+    /** このワールドで動いている個体を、今いる土地に記録する */
+    static void noteAll(ServerLevel level) {
+        EcoLand land = EcoLand.of(level);
+        for (PathfinderMob m : ACTIVE.keySet()) {
+            if (m.level() == level && m.isAlive() && !m.isRemoved()) {
+                land.note(level, m);
+            }
+        }
     }
 
     @Nullable
@@ -235,8 +254,28 @@ public class EcoGoal extends Goal {
         return -1;
     }
 
+    /** 獲物と競争相手を広く数える（重いので 5 秒に 1 回。草食は数えない） */
+    private void survey(ServerLevel level) {
+        if (this.species.prey().isEmpty() || this.mob.tickCount < this.nextSurvey) {
+            return;
+        }
+        this.nextSurvey = this.mob.tickCount + 100;
+        this.preyAround = 0;
+        this.rivalsAround = 1;
+        for (PathfinderMob e : level.getEntitiesOfClass(PathfinderMob.class, this.mob.getBoundingBox().inflate(CROWD_RADIUS),
+                e -> e != this.mob && e.isAlive())) {
+            String id = idOf(e);
+            if (this.species.eats(id)) {
+                this.preyAround++;
+            } else if (id.equals(this.species.id()) && !e.isBaby()) {
+                this.rivalsAround++;
+            }
+        }
+    }
+
     private Perception perceive(boolean day) {
         ServerLevel level = (ServerLevel) this.mob.level();
+        this.survey(level);
         String me = this.species.id();
         double r = this.species.senseRadius();
         AABB box = this.mob.getBoundingBox().inflate(r, 4, r);
@@ -338,7 +377,7 @@ public class EcoGoal extends Goal {
                 seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
             }
         }
-        return new Perception(this.mob.getId(), seen, day, groupD, this.healthFrac(this.mob));
+        return new Perception(this.mob.getId(), seen, day, groupD, this.healthFrac(this.mob), this.preyAround, this.rivalsAround);
     }
 
     private void addAttacker(List<Seen> seen, LivingEntity e) {
@@ -389,6 +428,9 @@ public class EcoGoal extends Goal {
     private void act() {
         Action action = this.mind.current().action();
         LivingEntity t = this.target();
+        if (!this.mind.leaving()) {
+            this.leftFrom = null;
+        }
         switch (action) {
             case REST -> this.mob.getNavigation().stop();
             case WANDER -> {
@@ -450,6 +492,7 @@ public class EcoGoal extends Goal {
             case GRAZE -> this.graze();
             case HUNT -> this.hunt(t);
             case COURT -> this.court(t);
+            case MIGRATE -> this.migrate();
             case CHALLENGE -> this.challenge(t);
             case DEFEND, FIGHT -> this.fight(t);
         }
@@ -543,6 +586,35 @@ public class EcoGoal extends Goal {
         }
     }
 
+    /** 今の土地から離れていく。十分離れて、近くにプレイヤーがいなければ、遠くの土地へ行ったことにする */
+    private void migrate() {
+        if (this.leftFrom == null) {
+            this.leftFrom = this.mob.position();
+        }
+        if (this.mob.getNavigation().isDone() || this.mob.tickCount % 100 == 0) {
+            Vec3 to = DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
+            if (to != null) {
+                this.mob.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
+            }
+        }
+        if (this.mob.tickCount % 20 != 0 || this.mob.position().distanceTo(this.leftFrom) < LEAVE_DISTANCE
+                || this.mob.isLeashed() || this.mob.isPassenger() || this.mob.isVehicle()) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) this.mob.level();
+        if (level.getNearestPlayer(this.mob, UNSEEN_DISTANCE) != null) {
+            return;
+        }
+        // 近くにいる自分の子も連れて行く
+        for (PathfinderMob child : level.getEntitiesOfClass(PathfinderMob.class, this.mob.getBoundingBox().inflate(24),
+                c -> c.isBaby() && isParent(this.mob, c))) {
+            child.discard();
+        }
+        EcoLand.of(level).left(level, this.mob, this.leftFrom);
+        LOGGER.debug("{} が {} から旅立った", this.species.id(), this.leftFrom);
+        this.mob.discard();
+    }
+
     /** 相手のそばで 3 秒寄り添うと、子が生まれる */
     private void court(@Nullable LivingEntity target) {
         EcoGoal other = target instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
@@ -596,6 +668,7 @@ public class EcoGoal extends Goal {
         child.setBaby(true);
         child.snapTo(me.getX(), me.getY(), me.getZ(), 0.0F, 0.0F);
         level.addFreshEntityWithPassengers(child);
+        EcoLand.of(level).born(level, child);
     }
 
     /** 少し上の仲間に挑む。そばまで行ったら勝ち負けを決め、負けた方を押しのける */
