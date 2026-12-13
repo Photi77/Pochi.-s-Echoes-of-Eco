@@ -28,6 +28,7 @@ import net.pochi.pochimod.eco.core.Action;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
 import net.pochi.pochimod.eco.core.Mind;
+import net.pochi.pochimod.eco.core.Motive;
 import net.pochi.pochimod.eco.core.Needs;
 import net.pochi.pochimod.eco.core.Perception;
 import net.pochi.pochimod.eco.core.Seen;
@@ -58,6 +59,8 @@ public class EcoGoal extends Goal {
     private static final int THINK_INTERVAL = 10;
     /** 攻撃されてからこの tick の間は「攻撃してきた相手」として覚えている */
     private static final int ATTACK_MEMORY = 100;
+    /** 走る速さの倍率。子は大人より遅い（ねらわれやすい） */
+    private static final double FLEE_SPEED = 1.5, BABY_FLEE_SPEED = 1.25, HUNT_SPEED = 1.4;
     private static final Identifier WEAK_ID = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "eco_weak");
     /** 動いている EcoGoal（仲間・天敵の様子を見るため） */
     private static final Map<PathfinderMob, EcoGoal> ACTIVE = new WeakHashMap<>();
@@ -75,6 +78,8 @@ public class EcoGoal extends Goal {
     @Nullable private BlockPos food;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
+    /** 怖い相手を最後に見た場所（見えなくなっても、そこから逃げる・そこを見る） */
+    @Nullable private Vec3 threatPos;
 
     public EcoGoal(PathfinderMob mob, Species species) {
         this.mob = mob;
@@ -231,14 +236,15 @@ public class EcoGoal extends Goal {
             int id = e.getId();
             if (e instanceof Player player) {
                 if (!player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown()) {
-                    seen.add(new Seen(id, Seen.Kind.PLAYER, "", d, false, 0, this.strengthOf(e), false, -1, false, true, -1, false));
+                    seen.add(new Seen(id, Seen.Kind.PLAYER, "", d, false, 0, this.strengthOf(e), false, -1, false, null, -1, 0, false));
                     this.seenEntities.put(id, e);
                 }
                 continue;
             }
             String other = idOf(e);
             EcoGoal g = e instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
-            boolean hunting = g == null || g.action() == Action.HUNT;
+            Action doing = g != null ? g.action() : null;
+            int doingTarget = g != null ? g.mind.current().target() : -1;
             if (other.equals(me)) {
                 mates++;
                 cx += e.getX();
@@ -253,15 +259,17 @@ public class EcoGoal extends Goal {
                 if (attackedBy >= 0) {
                     this.seenEntities.put(attackedBy, (LivingEntity) level.getEntity(attackedBy));
                 }
-                boolean mateHunting = g != null && g.action() == Action.HUNT;
-                int huntTarget = mateHunting ? g.mind.current().target() : -1;
+                double fear = g != null ? g.mind.needs().get(Motive.SAFETY) : 0;
+                if (doing == Action.FLEE && doingTarget >= 0 && level.getEntity(doingTarget) instanceof LivingEntity scary) {
+                    this.seenEntities.putIfAbsent(doingTarget, scary); // 仲間が逃げている相手（自分にはまだ見えていなくても）
+                }
                 if (g != null && g.action() == Action.GRAZE && rank > myRank && d < 4) {
                     contested = true; // 上位の仲間がすぐ近くで食べている
                 }
                 seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
-                        false, mateHunting, huntTarget, false));
+                        false, doing, doingTarget, fear, false));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
-                seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, hunting, -1, false));
+                seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false));
             } else if (this.species.eats(other)) {
                 boolean isolated = true;
                 for (LivingEntity o : around) {
@@ -270,7 +278,7 @@ public class EcoGoal extends Goal {
                         break;
                     }
                 }
-                seen.add(new Seen(id, Seen.Kind.PREY, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, isolated, false, -1, false));
+                seen.add(new Seen(id, Seen.Kind.PREY, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, isolated, doing, doingTarget, 0, false));
             } else {
                 continue;
             }
@@ -306,12 +314,12 @@ public class EcoGoal extends Goal {
                 seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
             }
         }
-        return new Perception(seen, day, groupD, this.healthFrac(this.mob));
+        return new Perception(this.mob.getId(), seen, day, groupD, this.healthFrac(this.mob));
     }
 
     private void addAttacker(List<Seen> seen, LivingEntity e) {
         seen.add(new Seen(e.getId(), Seen.Kind.ATTACKER, idOf(e), this.mob.distanceTo(e), e.isBaby(), 0, this.strengthOf(e),
-                false, -1, false, true, -1, false));
+                false, -1, false, null, -1, 0, false));
         this.seenEntities.put(e.getId(), e);
     }
 
@@ -368,14 +376,27 @@ public class EcoGoal extends Goal {
                 }
             }
             case FLEE -> {
-                if (t == null) {
+                if (t != null) {
+                    this.threatPos = t.position();
+                }
+                if (this.threatPos == null) {
                     return;
                 }
-                if (this.fleeTo == null || this.mob.getNavigation().isDone()) {
-                    this.fleeTo = DefaultRandomPos.getPosAway(this.mob, 16, 6, t.position());
+                // 着いたら、または 1 秒ごとに、相手の今の場所から離れる先を選び直す
+                if (this.fleeTo == null || this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0) {
+                    this.fleeTo = DefaultRandomPos.getPosAway(this.mob, 16, 6, this.threatPos);
                     if (this.fleeTo != null) {
-                        this.mob.getNavigation().moveTo(this.fleeTo.x, this.fleeTo.y, this.fleeTo.z, 1.5);
+                        this.mob.getNavigation().moveTo(this.fleeTo.x, this.fleeTo.y, this.fleeTo.z, this.mind.baby() ? BABY_FLEE_SPEED : FLEE_SPEED);
                     }
+                }
+            }
+            case WATCH -> {
+                if (t != null) {
+                    this.threatPos = t.position();
+                }
+                this.mob.getNavigation().stop();
+                if (this.threatPos != null) {
+                    this.mob.getLookControl().setLookAt(this.threatPos.x, this.threatPos.y + 0.5, this.threatPos.z);
                 }
             }
             case FOLLOW -> {
@@ -471,9 +492,9 @@ public class EcoGoal extends Goal {
             this.mind.finish();
             return;
         }
-        if (this.strike(target, 1.3)) {
+        if (this.strike(target, HUNT_SPEED)) {
             Species s = EcoSpecies.get(idOf(target));
-            double meal = (s != null ? s.mealValue() : 0.3) * (target.isBaby() ? 0.5 : 1.0);
+            double meal = (s != null ? s.mealValue() : 0.3) * (target.isBaby() ? EcoSpecies.BABY_MEAL : 1.0);
             this.mind.needs().eat(meal);
             if (this.species.group() == Species.GroupStyle.PACK) {
                 this.shareMeal(target, meal);

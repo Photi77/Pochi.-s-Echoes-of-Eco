@@ -13,12 +13,13 @@ package net.pochi.pochimod.eco.core;
  * @param kin         親子か（自分の子、または自分の親）
  * @param attackedBy  この子を襲っている天敵の id（いなければ -1。仲間の子だけ）
  * @param isolated    群れから離れているか（獲物だけ）
- * @param hunting     狩りをしているか（天敵・仲間）。もとの AI で動いている相手は true とみなす
- * @param huntTarget  狩っている相手の id（仲間だけ。いなければ -1）
+ * @param doing       相手が今している行動。もとの AI で動いていてわからなければ null
+ * @param doingTarget 相手の行動の相手の id（いなければ -1）
+ * @param fear        相手の怖さ（仲間だけ。おびえは仲間にうつる）
  * @param contested   草だけ：上位の仲間がすぐ近くで食べている
  */
 public record Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
-                   boolean kin, int attackedBy, boolean isolated, boolean hunting, int huntTarget, boolean contested) {
+                   boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested) {
 
     public enum Kind {
         /** 食べられる草 */
@@ -36,6 +37,11 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
     }
 
     public static Seen plant(double dist, boolean contested) {
-        return new Seen(-1, Kind.PLANT, "", dist, false, 0, 0, false, -1, false, false, -1, contested);
+        return new Seen(-1, Kind.PLANT, "", dist, false, 0, 0, false, -1, false, null, -1, 0, contested);
+    }
+
+    /** 狩りをしているか。わからない相手は、しているとみなす */
+    public boolean hunting() {
+        return this.doing == null || this.doing == Action.HUNT;
     }
 }

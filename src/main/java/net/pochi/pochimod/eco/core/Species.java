@@ -17,6 +17,7 @@ import java.util.Set;
  * @param groupRadius   仲間とこのくらいの距離にいたい
  * @param mealValue     この動物を食べたときに減る空腹（0〜1）
  * @param strength      けんかの強さ（大人で体力が満タンのとき。比べるだけなので単位は無い）
+ * @param stealth       忍び寄りのうまさ。0 なら普通、1 なら獲物は半分の距離に来るまで気づかない
  * @param temper        性格の真ん中の値。個体ごとにこの前後でばらつく
  */
 public record Species(
@@ -32,6 +33,7 @@ public record Species(
         double groupRadius,
         double mealValue,
         double strength,
+        double stealth,
         Personality temper) {
 
     /** 群れの作り方 */
