@@ -23,6 +23,8 @@ import static net.pochi.pochimod.eco.core.Species.GroupStyle.SOLITARY;
  *               ├─→ スナネコ
  *               └─→ ラーテル（ヘビ・ヤマアラシも。クオッカとカピバラは子だけ）
  *   ├─→ カピバラ（群れ・水浴び）─→ ワニ（水で待ち伏せ。クオッカも）
+ *   ├─→ シカ・メスジカ（1 つの群れ）、ビーバー（家族・水浴び）─→ ワニ・ラーテル（子だけ）
+ *   ├─→ ウォンバット（単独・頑丈）─→ ラーテル（子だけ）
  *   └─→ ヤマアラシ（単独・針）─→ スナネコ・ラーテル（痛い目を見ると避けるようになる）
  * </pre>
  * ヤクシマジカ・ヤクシマネズミは描画がまだ無いので、描画のある小型の動物で試す。
@@ -31,6 +33,9 @@ import static net.pochi.pochimod.eco.core.Species.GroupStyle.SOLITARY;
 public final class EcoSpecies {
     /** 草をひと口食べたときに減る空腹 */
     public static final double GRAZE_MEAL = 0.25;
+
+    /** 食事でもある特技（木の皮など）を 1 回終えたときに減る空腹 */
+    public static final double SKILL_MEAL = 0.6;
 
     private static final double DAY_TICKS = 24000.0;
     private static final Map<String, Species> TABLE = new LinkedHashMap<>();
@@ -53,9 +58,17 @@ public final class EcoSpecies {
         add("capybara",  HERD,     true,  Set.of(),                           true,  DAY,   1.2,  14, 9,  5, 1.0, 2.8, 0,   1.5, 10, 0,
                 Traits.bather(), Personality.of(0.5, 0.9, 0.7, 0.25));
         add("ratel",     SOLITARY, false, Set.of("snake", "squirrel", "porcupine"), false, ANY, 1.0, 16, 8, 0, 0.8, 4.5, 0.2, 2.5, 3, 3,
-                Traits.youngHunter(0.35, "capybara", "quokka"), Personality.of(0.97, 0.05, 0.5, 0.9));
-        add("crocodile", SOLITARY, false, Set.of("capybara", "quokka"),       false, ANY,   3.0,  16, 8,  0, 1.0, 6.0, 1.0, 3.0, 3,  3,
+                Traits.youngHunter(0.35, "capybara", "quokka", "deer", "doe", "wombat", "beaver"), Personality.of(0.97, 0.05, 0.5, 0.9));
+        add("crocodile", SOLITARY, false, Set.of("capybara", "quokka", "deer", "doe", "beaver"), false, ANY, 3.0,  16, 8,  0, 1.0, 6.0, 1.0, 3.0, 3,  3,
                 Traits.ambusher(), Personality.of(0.85, 0.05, 0.5, 0.75));
+        add("deer",      HERD,     true,  Set.of(),                           true,  DAY,   1.2,  16, 11, 6, 1.0, 2.5, 0,   1.5, 10, 0,
+                Personality.of(0.4, 0.75, 0.5, 0.45));
+        add("doe",       HERD,     true,  Set.of(),                           true,  DAY,   1.2,  16, 11, 6, 1.0, 2.0, 0,   1.5, 10, 0,
+                Personality.of(0.35, 0.85, 0.8, 0.2));
+        add("wombat",    SOLITARY, true,  Set.of(),                           true,  NIGHT, 1.5,  10, 6,  0, 0.8, 3.0, 0,   1.5, 6,  0,
+                Personality.of(0.65, 0.2, 0.65, 0.45));
+        add("beaver",    HERD,     true,  Set.of(),                           true,  NIGHT, 1.2,  12, 8,  5, 0.7, 1.5, 0,   1.5, 6,  0,
+                Traits.bather(), Personality.of(0.45, 0.7, 0.75, 0.3));
         add("porcupine", SOLITARY, true,  Set.of(),                           true,  NIGHT, 1.2,  12, 7,  0, 0.8, 2.5, 0,   1.2, 6,  0,
                 Traits.spiny(3), Personality.of(0.7, 0.2, 0.6, 0.4));
     }
@@ -84,6 +97,29 @@ public final class EcoSpecies {
 
     public static Species get(String id) {
         return TABLE.get(id);
+    }
+
+    /** オスとメスが別の種類として登録されている動物（メス → オス）。同じ群れの仲間として扱う */
+    private static final Map<String, String> FEMALE_OF = Map.of("doe", "deer");
+
+    /** 仲間の種類。オスとメスが別の id でも同じになる（土地の豊かさもこれで数える） */
+    public static String kind(String id) {
+        return FEMALE_OF.getOrDefault(id, id);
+    }
+
+    public static boolean sameKind(String a, String b) {
+        return kind(a).equals(kind(b));
+    }
+
+    /** 仲間どうしで子を作れる組み合わせか（オスとメスが別の種類なら、ちがう方とだけ） */
+    public static boolean canPair(String a, String b) {
+        return sameKind(a, b) && (!FEMALE_OF.containsValue(kind(a)) || !a.equals(b));
+    }
+
+    /** 群れで来るときの i 匹目の id（オスは 1 匹、あとはメス） */
+    public static String member(String kind, int i) {
+        return i == 0 ? kind : FEMALE_OF.entrySet().stream().filter(e -> e.getValue().equals(kind))
+                .map(Map.Entry::getKey).findFirst().orElse(kind);
     }
 
     public static Collection<Species> all() {

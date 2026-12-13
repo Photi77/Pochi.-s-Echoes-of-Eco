@@ -24,6 +24,7 @@ public final class Forages {
         return ForageBlockGoal.builder(mob)
                 .target(s -> s.is(ModBlocks.CINNAMON.log().get()))
                 .waitTicks(1200)
+                .meal()
                 .stepSound(SoundEvents.HORSE_STEP)
                 .resetWait()
                 .action((m, state, pos) -> {

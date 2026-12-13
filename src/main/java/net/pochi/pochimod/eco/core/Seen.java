@@ -51,6 +51,8 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
         FOE,
         /** 今すぐできる特技 */
         SKILL,
+        /** 今すぐできる、食事でもある特技 */
+        MEAL_SKILL,
         /** 最近自分を攻撃してきた相手 */
         ATTACKER
     }
@@ -63,8 +65,8 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
         return new Seen(-1, Kind.WATER, "", dist, false, 0, 0, false, -1, false, null, -1, 0, false);
     }
 
-    public static Seen skill() {
-        return new Seen(-1, Kind.SKILL, "", 0, false, 0, 0, false, -1, false, null, -1, 0, false);
+    public static Seen skill(boolean meal) {
+        return new Seen(-1, meal ? Kind.MEAL_SKILL : Kind.SKILL, "", 0, false, 0, 0, false, -1, false, null, -1, 0, false);
     }
 
     /** 狩りをしているか。わからない相手は、しているとみなす */

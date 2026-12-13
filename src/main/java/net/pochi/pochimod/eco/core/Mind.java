@@ -422,6 +422,14 @@ public final class Mind {
                         ads.add(new Advert(Action.SKILL, s.id(), (this.current.action() == Action.SKILL ? 0.85 : 0.65)));
                     }
                 }
+                case MEAL_SKILL -> {
+                    // 食事の代わり。草より好きで、始めたら食べ終わるまで続ける
+                    seesFood = true;
+                    if (safety < 0.2) {
+                        double hunger = 0.15 + 1.5 * this.hungerDrive();
+                        ads.add(new Advert(Action.SKILL, s.id(), this.current.action() == Action.SKILL ? Math.max(1.2, hunger) : hunger));
+                    }
+                }
                 case FOE -> {
                     if (!this.baby && !this.winded) {
                         ads.add(new Advert(Action.FIGHT, s.id(), 0.9 * (0.3 + 0.7 * me.aggression()) * near(s.dist()) * this.reach(s.dist())));

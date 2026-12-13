@@ -109,7 +109,7 @@ public class EcoLand extends SavedData {
             made.time = level.getGameTime();
             return made;
         });
-        if (c.habitat.note(EcoGoal.idOf(mob))) {
+        if (c.habitat.note(kindOf(mob))) {
             this.setDirty();
         }
     }
@@ -117,7 +117,7 @@ public class EcoLand extends SavedData {
     void died(ServerLevel level, Entity e) {
         Habitat h = this.at(level, e.position());
         if (h != null) {
-            h.died(EcoGoal.idOf(e));
+            h.died(kindOf(e));
             this.setDirty();
         }
     }
@@ -125,7 +125,7 @@ public class EcoLand extends SavedData {
     void born(ServerLevel level, Entity e) {
         Habitat h = this.at(level, e.position());
         if (h != null) {
-            h.born(EcoGoal.idOf(e));
+            h.born(kindOf(e));
             this.setDirty();
         }
     }
@@ -134,7 +134,7 @@ public class EcoLand extends SavedData {
     void left(ServerLevel level, Entity e, Vec3 from) {
         Habitat h = this.at(level, from);
         if (h != null) {
-            h.left(EcoGoal.idOf(e));
+            h.left(kindOf(e));
             this.setDirty();
         }
     }
@@ -172,7 +172,7 @@ public class EcoLand extends SavedData {
             }
             int made = 0;
             for (int i = 0; i < n; i++) {
-                Entity e = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, id))
+                Entity e = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, EcoSpecies.member(id, i)))
                         .create(level, EntitySpawnReason.NATURAL);
                 if (e == null) {
                     continue;
@@ -191,9 +191,14 @@ public class EcoLand extends SavedData {
         return total;
     }
 
+    /** 土地に記録する名前（オスとメスが別の種類でも 1 つにまとめる） */
+    private static String kindOf(Entity e) {
+        return EcoSpecies.kind(EcoGoal.idOf(e));
+    }
+
     static int count(ServerLevel level, Vec3 c, String id) {
         return level.getEntitiesOfClass(PathfinderMob.class, new AABB(c, c).inflate(COUNT_RADIUS),
-                m -> m.isAlive() && EcoGoal.idOf(m).equals(id)).size();
+                m -> m.isAlive() && EcoSpecies.sameKind(EcoGoal.idOf(m), id)).size();
     }
 
     private static int countPrey(ServerLevel level, Vec3 c, String id) {

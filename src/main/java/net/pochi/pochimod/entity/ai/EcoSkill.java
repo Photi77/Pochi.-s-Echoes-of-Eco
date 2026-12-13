@@ -10,4 +10,18 @@ public interface EcoSkill {
     default int maxSkillTicks() {
         return 3600;
     }
+
+    /** 食事でもある特技か（シカが木の皮を食べる など）。true なら、お腹がすいたときだけ行い、終わると満たされる */
+    default boolean isMeal() {
+        return false;
+    }
+
+    /** お腹がすいたので、次の canUse ですぐ探す（探す間隔を待たない）。食事の特技だけ */
+    default void searchNow() {
+    }
+
+    /** これまでに特技をやり終えた回数（食事の特技で、食べ終わったかを知るのに使う） */
+    default int timesDone() {
+        return 0;
+    }
 }

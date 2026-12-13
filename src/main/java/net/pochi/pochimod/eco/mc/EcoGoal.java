@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -83,6 +85,8 @@ public class EcoGoal extends Goal {
     private static final double CROWD_RADIUS = 32;
     /** 旅立ちで、元の場所からこれだけ離れ、プレイヤーがこの距離にいなければ、いなくなる */
     private static final double LEAVE_DISTANCE = 40, UNSEEN_DISTANCE = 32;
+    /** 食事でもある特技を始める空腹 */
+    private static final double MEAL_HUNGER = 0.2;
     /** 子が生まれたあと、次の繁殖まで休む tick（バニラと同じ） */
     private static final int PARENT_REST = 6000;
     private static final Identifier WEAK_ID = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "eco_weak");
@@ -112,7 +116,7 @@ public class EcoGoal extends Goal {
     /** 今できる（または今している）特技 */
     @Nullable private Goal skill;
     private boolean skillRunning;
-    private int skillSince, nextSkill;
+    private int skillSince, nextSkill, nextMealSearch;
     private int leapCooldown;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
@@ -174,7 +178,7 @@ public class EcoGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return this.mob.entityTags().contains(TAG) && this.mob.isAlive();
+        return this.mob.entityTags().contains(TAG) && this.mob.isAlive() && !this.mob.isVehicle(); // 人が乗っている間は任せる
     }
 
     @Override
@@ -271,6 +275,14 @@ public class EcoGoal extends Goal {
             return;
         }
         for (Goal g : this.skills) {
+            if (((EcoSkill) g).isMeal()) {
+                // 食事の特技は、お腹がすいたときだけ、2 秒ごとに探す
+                if (this.mind.needs().hunger() < MEAL_HUNGER || this.mob.tickCount < this.nextMealSearch) {
+                    continue;
+                }
+                this.nextMealSearch = this.mob.tickCount + 40;
+                ((EcoSkill) g).searchNow();
+            }
             if (g.canUse()) {
                 this.skill = g;
                 this.skillSince = this.mob.tickCount;
@@ -292,10 +304,17 @@ public class EcoGoal extends Goal {
         boolean even = this.mob.tickCount % 2 == 0;
         boolean tooLong = this.mob.tickCount - this.skillSince > ((EcoSkill) this.skill).maxSkillTicks();
         if (tooLong || (even && !this.skill.canContinueToUse())) {
-            this.endSkill(tooLong ? 1200 : 100);
+            // 長い特技（シカが木の皮を剥ぐなど）のあとは、同じくらい休む（木の前から動かなくならないように）
+            this.endSkill(Mth.clamp(this.mob.tickCount - this.skillSince, 100, 2400));
             this.mind.finish();
         } else if (even || this.skill.requiresUpdateEveryTick()) {
+            int done = ((EcoSkill) this.skill).timesDone();
             this.skill.tick();
+            if (((EcoSkill) this.skill).isMeal() && ((EcoSkill) this.skill).timesDone() > done) {
+                this.mind.needs().eat(EcoSpecies.SKILL_MEAL); // 1 回で食べ終わり
+                this.endSkill(100);
+                this.mind.finish();
+            }
         }
     }
 
@@ -341,7 +360,7 @@ public class EcoGoal extends Goal {
     /** 仲間の子を襲っている天敵の id（いなければ -1） */
     private int babyAttacker(LivingEntity baby, List<LivingEntity> around) {
         LivingEntity a = baby.getLastHurtByMob();
-        if (this.recentlyHurtBy(baby, a) && !idOf(a).equals(this.species.id())) {
+        if (this.recentlyHurtBy(baby, a) && !EcoSpecies.sameKind(idOf(a), this.species.id())) {
             return a.getId();
         }
         for (LivingEntity e : around) {
@@ -396,7 +415,7 @@ public class EcoGoal extends Goal {
             }
             int id = e.getId();
             if (e instanceof Player player) {
-                if (!player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown()) {
+                if (!(this.mob instanceof AbstractHorse h && h.isTamed()) && !player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown()) {
                     seen.add(new Seen(id, Seen.Kind.PLAYER, "", d, false, 0, this.strengthOf(e), false, -1, false, null, -1, 0, false));
                     this.seenEntities.put(id, e);
                 }
@@ -406,7 +425,7 @@ public class EcoGoal extends Goal {
             EcoGoal g = e instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
             Action doing = g != null ? g.action() : null;
             int doingTarget = g != null ? g.mind.current().target() : -1;
-            if (other.equals(me)) {
+            if (EcoSpecies.sameKind(other, me)) {
                 mates++;
                 cx += e.getX();
                 cy += e.getY();
@@ -431,14 +450,14 @@ public class EcoGoal extends Goal {
                     contested = true; // 上位の仲間がすぐ近くで食べている
                 }
                 seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
-                        false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate()));
+                        false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate() && EcoSpecies.canPair(me, other)));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
                 seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false, false,
                         g != null && g.species.traits().ambushes() && e.isInWater()));
             } else if (this.species.eats(other, e.isBaby())) {
                 boolean isolated = true;
                 for (LivingEntity o : around) {
-                    if (o != e && idOf(o).equals(other) && o.distanceTo(e) < 6) {
+                    if (o != e && EcoSpecies.sameKind(idOf(o), other) && o.distanceTo(e) < 6) {
                         isolated = false;
                         break;
                     }
@@ -451,7 +470,7 @@ public class EcoGoal extends Goal {
         }
         // 攻撃してきた相手：最後に攻撃してきた相手と、今こちらに立ち向かっている相手
         LivingEntity last = this.mob.getLastHurtByMob();
-        if (this.recentlyHurtBy(this.mob, last) && !idOf(last).equals(me)) {
+        if (this.recentlyHurtBy(this.mob, last) && !EcoSpecies.sameKind(idOf(last), me)) {
             this.addAttacker(seen, last);
         }
         for (LivingEntity e : around) {
@@ -466,14 +485,14 @@ public class EcoGoal extends Goal {
         this.nearMate = near;
         // 元の標的選び（ヤマアラシ→クリーパー、ワニ→ゾンビ・プレイヤーなど）が決めた、食べないが襲う相手
         LivingEntity foe = this.mob.getTarget();
-        if (foe != null && foe.isAlive() && foe != last && !idOf(foe).equals(me)
+        if (foe != null && foe.isAlive() && foe != last && !EcoSpecies.sameKind(idOf(foe), me)
                 && (foe instanceof Player || EcoSpecies.get(idOf(foe)) == null)) {
             seen.add(new Seen(foe.getId(), Seen.Kind.FOE, idOf(foe), this.mob.distanceTo(foe), foe.isBaby(), 0, this.strengthOf(foe),
                     false, -1, false, null, -1, 0, false));
             this.seenEntities.put(foe.getId(), foe);
         }
         if (this.skill != null) {
-            seen.add(Seen.skill());
+            seen.add(Seen.skill(((EcoSkill) this.skill).isMeal()));
         }
 
         double groupD = Perception.NONE;
@@ -584,6 +603,9 @@ public class EcoGoal extends Goal {
         LivingEntity t = this.target();
         if (!this.mind.leaving()) {
             this.leftFrom = null;
+        }
+        if (action != Action.REST && action != Action.GRAZE && this.mob instanceof AbstractHorse horse && horse.isEating()) {
+            horse.setEating(false); // 馬の仲間は、草を食べるしぐさの間は動けない
         }
         switch (action) {
             case REST -> this.mob.getNavigation().stop();
@@ -863,7 +885,7 @@ public class EcoGoal extends Goal {
         }
         // 見える範囲の外も含めて数え、混んでいれば増えない
         int crowd = level.getEntitiesOfClass(PathfinderMob.class, me.getBoundingBox().inflate(CROWD_RADIUS),
-                m -> m.isAlive() && m.getType() == me.getType()).size();
+                m -> m.isAlive() && EcoSpecies.sameKind(idOf(m), this.species.id())).size();
         if (crowd >= this.species.crowd()) {
             return;
         }

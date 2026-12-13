@@ -31,6 +31,7 @@ public class DeerEntity extends AbstractHorse{
     }
 
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.2D));
         this.goalSelector.addGoal(1, new RunAroundLikeCrazyGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D, DoeEntity.class));
@@ -104,7 +105,7 @@ public class DeerEntity extends AbstractHorse{
     @Nullable
     public AgeableMob getBreedOffspring(ServerLevel p_149533_, AgeableMob p_149534_) {
         if (p_149534_ instanceof DoeEntity) {
-            if (this.random.nextInt(1) == 0) {
+            if (this.random.nextBoolean()) {
                 return ModEntityTypes.DOE.get().create(p_149533_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             }
             return ModEntityTypes.DEER.get().create(p_149533_, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);

@@ -31,6 +31,7 @@ public class DoeEntity extends AbstractHorse {
     }
 
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.2D));
         this.goalSelector.addGoal(1, new RunAroundLikeCrazyGoal(this, 1.2D));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D, DeerEntity.class));
@@ -94,7 +95,7 @@ public class DoeEntity extends AbstractHorse {
     public boolean canMate(Animal p_30698_) {
         if (p_30698_ == this) {
             return false;
-        } else if (!(p_30698_ instanceof DoeEntity)) {
+        } else if (!(p_30698_ instanceof DeerEntity)) {
             return false;
         } else {
             return this.canParent();
@@ -103,7 +104,7 @@ public class DoeEntity extends AbstractHorse {
 
     @Nullable
     public AgeableMob getBreedOffspring(ServerLevel p_149530_, AgeableMob p_149531_) {
-        EntityType<? extends AbstractHorse> entitytype = p_149531_ instanceof Horse ? ModEntityTypes.DOE.get() :  ModEntityTypes.DEER.get() ;
+        EntityType<? extends AbstractHorse> entitytype = this.random.nextBoolean() ? ModEntityTypes.DOE.get() :  ModEntityTypes.DEER.get() ;
         AbstractHorse abstracthorse = entitytype.create(p_149530_, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
         if (abstracthorse != null) {
             this.setOffspringAttributes(p_149531_, abstracthorse);

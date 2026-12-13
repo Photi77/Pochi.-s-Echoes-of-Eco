@@ -27,6 +27,7 @@ import java.util.function.Supplier;
  *   <li>{@code recheck}：着いたときに、まだそのブロックか（省略すると target と同じ）</li>
  *   <li>{@code waitTicks}：着いてから何かをするまでの tick。着いてから MoveToBlockGoal が打ち切るまで（1200〜3600 tick のランダム）より短くする</li>
  *   <li>{@code stepSound}：向かっている間、毎 tick この確率（既定 5%）で鳴らす音（null で鳴らさない）</li>
+ *   <li>{@code meal}：食事でもあるか（新しい AI だけで使う）</li>
  *   <li>{@code resetWait}：何かをしたあと待ち時間を 0 に戻すか</li>
  * </ul>
  * mobGriefing が許されないときは何もしない。眠っている間は使わない。
@@ -46,6 +47,8 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
     private final float stepChance;
     private final boolean resetWait;
     private final Action action;
+    private final boolean meal;
+    private int timesDone;
     protected int ticksWaited;
 
     private ForageBlockGoal(Builder b, double speed, int range, int verticalRange) {
@@ -57,6 +60,7 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
         this.stepChance = b.stepChance;
         this.resetWait = b.resetWait;
         this.action = b.action;
+        this.meal = b.meal;
     }
 
     public static Builder builder(PathfinderMob mob) {
@@ -92,11 +96,27 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
         super.tick();
     }
 
+    @Override
+    public boolean isMeal() {
+        return this.meal;
+    }
+
+    @Override
+    public void searchNow() {
+        this.nextStartTick = 0;
+    }
+
+    @Override
+    public int timesDone() {
+        return this.timesDone;
+    }
+
     protected void onReachedTarget() {
         if (NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent((ServerLevel) this.mob.level(), this.mob)).canGrief()) {
             BlockState state = this.mob.level().getBlockState(this.blockPos);
             if (this.recheck.test(state)) {
                 this.action.run(this.mob, state, this.blockPos);
+                this.timesDone++;
                 if (this.resetWait) {
                     this.ticksWaited = 0;
                 }
@@ -144,6 +164,7 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
         private SoundEvent stepSound;
         private float stepChance = 0.05F;
         private boolean resetWait;
+        private boolean meal;
         private Action action = (m, s, p) -> {};
 
         private Builder(PathfinderMob mob) {
@@ -178,6 +199,12 @@ public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
 
         public Builder resetWait() {
             this.resetWait = true;
+            return this;
+        }
+
+        /** 食事でもある（新しい AI では、お腹がすいたときに行う） */
+        public Builder meal() {
+            this.meal = true;
             return this;
         }
 

@@ -116,6 +116,11 @@ public class Wombat extends WalkingAnimal {
         public void tick() {
             if (this.targetCrop == null) return;
 
+            // 道が途中で切れたら歩き直す（止まったまま動かなくなるのを防ぐ）
+            if (this.wombat.getNavigation().isDone()) {
+                this.start();
+            }
+
             // 十分近づいたら成長処理
             if (this.wombat.distanceToSqr(
                     this.targetCrop.getX() + 0.5,

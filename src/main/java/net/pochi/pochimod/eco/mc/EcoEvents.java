@@ -43,6 +43,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * 生態系の AI の試作をつなぐ所。
@@ -125,6 +126,9 @@ public final class EcoEvents {
                         .then(Commands.literal("small").executes(ctx -> spawn(ctx, "small")))
                         .then(Commands.literal("capybara").executes(ctx -> spawn(ctx, "capybara")))
                         .then(Commands.literal("crocodile").executes(ctx -> spawn(ctx, "crocodile")))
+                        .then(Commands.literal("deer").executes(ctx -> spawn(ctx, "deer")))
+                        .then(Commands.literal("wombat").executes(ctx -> spawn(ctx, "wombat")))
+                        .then(Commands.literal("beaver").executes(ctx -> spawn(ctx, "beaver")))
                         .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine"))))
                 .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
                 .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
@@ -151,6 +155,7 @@ public final class EcoEvents {
      *   <li>all：herd と small</li>
      *   <li>capybara：カピバラの群れ（大人 5・子 3）とラーテル 1（空腹 70%）</li>
      *   <li>crocodile：カピバラの群れ（大人 5・子 3）と、近くの水にワニ 1（空腹 70%）</li>
+     *   <li>deer：シカ 1・メスジカ 4・子 2、wombat：ウォンバット 2、beaver：ビーバー 3・子 1（捕食者は出さない）</li>
      *   <li>porcupine：ヤマアラシ 3 とスナネコ 1（空腹 70%）</li>
      * </ul>
      */
@@ -178,6 +183,19 @@ public final class EcoEvents {
             made.addAll(spawnSome(level, c, "porcupine", 3, false, null));
             made.addAll(spawnSome(level, c.add(14, 0, 0), "felis", 1, false, null));
         }
+        if (scene.equals("deer")) {
+            made.addAll(spawnSome(level, c, "deer", 1, false, null));
+            List<Entity> does = spawnSome(level, c, "doe", 4, false, null);
+            made.addAll(does);
+            made.addAll(spawnSome(level, c, "doe", 1, true, does));
+            made.addAll(spawnSome(level, c, "deer", 1, true, does.subList(Math.min(1, does.size()), does.size())));
+        } else if (scene.equals("wombat")) {
+            made.addAll(spawnSome(level, c, "wombat", 2, false, null));
+        } else if (scene.equals("beaver")) {
+            List<Entity> adults = spawnSome(level, c, "beaver", 3, false, null);
+            made.addAll(adults);
+            made.addAll(spawnSome(level, c, "beaver", 1, true, adults));
+        }
         if (scene.equals("all") || scene.equals("herd")) {
             List<Entity> adults = spawnSome(level, c, "quokka", 5, false, null);
             made.addAll(adults);
@@ -195,7 +213,7 @@ public final class EcoEvents {
         }
         int count = made.size();
         ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + count + " 匹出しました"
-                + (scene.equals("small") ? "" : "（捕食者は少し離れた所。空腹 70% にしてあります）")), true);
+                + (Set.of("small", "deer", "wombat", "beaver").contains(scene) ? "" : "（捕食者は少し離れた所。空腹 70% にしてあります）")), true);
         return count;
     }
 
