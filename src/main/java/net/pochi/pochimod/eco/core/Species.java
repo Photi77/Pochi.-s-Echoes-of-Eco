@@ -21,6 +21,7 @@ import java.util.Set;
  * @param breedPerTick  1 tick でたまる、子を作りたい気持ち（0〜1）
  * @param crowd         近くに同じ種がこの数いたら、自然には増えない
  * @param preyNeed      1 匹が暮らすのに、近くにいてほしい獲物の数（草食は 0）。足りないと旅立ち、子も作らない
+ * @param traits        一部の種だけの特別な性質（針・水浴び・子だけをねらう など）
  * @param temper        性格の真ん中の値。個体ごとにこの前後でばらつく
  */
 public record Species(
@@ -40,6 +41,7 @@ public record Species(
         double breedPerTick,
         int crowd,
         double preyNeed,
+        Traits traits,
         Personality temper) {
 
     /** 群れの作り方 */
@@ -55,8 +57,18 @@ public record Species(
     /** 起きている時間。起きていない時間は眠くなりやすい */
     public enum ActiveTime { DAY, NIGHT, ANY }
 
-    public boolean eats(String other) {
-        return this.prey.contains(other);
+    /** その動物（子か大人か）を食べるか */
+    public boolean eats(String other, boolean baby) {
+        return this.prey.contains(other) || (baby && this.traits.youngPrey().contains(other));
+    }
+
+    /** 子だけでも食べる種か（子がねらわれる大人にとっても、気になる相手） */
+    public boolean huntsAny(String other) {
+        return this.eats(other, true);
+    }
+
+    public boolean isHunter() {
+        return !this.prey.isEmpty();
     }
 
     public boolean isAwake(boolean day) {

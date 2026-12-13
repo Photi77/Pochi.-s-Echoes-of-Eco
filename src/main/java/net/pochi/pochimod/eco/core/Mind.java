@@ -3,6 +3,8 @@ package net.pochi.pochimod.eco.core;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.random.RandomGenerator;
 
 /**
@@ -48,6 +50,9 @@ public final class Mind {
     /** この土地を見切りたい気持ち。獲物が足りず空腹だとたまり、1 になると旅立つ */
     private double restless;
     private boolean leaving;
+    /** 痛い目を見た種と、その嫌さ（0〜1）。嫌な相手は狩らなくなる。10 日ほどで忘れる */
+    private final Map<String, Double> dread = new TreeMap<>();
+    private boolean inWater;
     /** 獲物の足りなさ（0〜1）。最後に周りを見たときの値 */
     private double scarcity;
     private List<Advert> lastAdverts = List.of();
@@ -72,7 +77,7 @@ public final class Mind {
     public MindState save() {
         return new MindState(this.personality, this.rank, this.needs.hunger(), this.needs.get(Motive.ENERGY),
                 this.needs.get(Motive.SOCIAL), this.needs.get(Motive.CURIOSITY), this.needs.get(Motive.STATUS),
-                this.needs.get(Motive.MATING));
+                this.needs.get(Motive.MATING), new TreeMap<>(this.dread));
     }
 
     /** 保存してあった中身に戻す（読み込み直しても同じ個体のまま） */
@@ -85,6 +90,8 @@ public final class Mind {
         this.needs.set(Motive.CURIOSITY, s.curiosity());
         this.needs.set(Motive.STATUS, s.status());
         this.needs.set(Motive.MATING, s.mating());
+        this.dread.clear();
+        this.dread.putAll(s.dread());
         this.needs.set(Motive.FAMILY, this.personality.parental());
     }
 
@@ -156,6 +163,13 @@ public final class Mind {
             this.needs.add(Motive.STATUS, p.aggression() / 3000 * ticks);
             this.needs.add(Motive.MATING, this.species.breedPerTick() * ticks);
         }
+        if (this.species.traits().bathes()) {
+            this.needs.add(Motive.BATHING, (this.inWater ? -1.0 / 900 : 1.0 / 6000) * ticks);
+        }
+        if (!this.dread.isEmpty()) {
+            this.dread.replaceAll((id, v) -> v - ticks / 240000.0);
+            this.dread.values().removeIf(v -> v <= 0);
+        }
         // 怖さは、相手が見えなくなってもしばらく残る（8 秒ほど）
         this.needs.add(Motive.SAFETY, -ticks / 160.0);
         // 獲物の取り合いでは、順位の低いものから先に出ていく
@@ -181,7 +195,7 @@ public final class Mind {
     public Advert think(Perception p) {
         boolean hunting = this.current.action() == Action.HUNT || this.current.action() == Action.FIGHT;
         Advert next = this.choose(p);
-        if (hunting && next.action() == Action.FLEE && !this.species.prey().isEmpty()) {
+        if (hunting && next.action() == Action.FLEE && this.species.isHunter()) {
             this.repelled();
         }
         return next;
@@ -223,6 +237,24 @@ public final class Mind {
             }
         }
         return this.current = scored.get(0);
+    }
+
+    /** 針で痛い目を見た。しばらく狩りをやめ、その種を嫌いになる（皮が厚いほど、こりない） */
+    public void pain(String species) {
+        double skin = this.species.traits().skin();
+        this.dread.merge(species, 0.7 * skin, (a, b) -> Math.min(1, a + b));
+        if (skin > 0.5) {
+            this.repelled();
+            this.finish();
+        }
+    }
+
+    public double dread(String species) {
+        return this.dread.getOrDefault(species, 0.0);
+    }
+
+    public void setInWater(boolean inWater) {
+        this.inWater = inWater;
     }
 
     /** 狩りの途中で追い払われた。気持ちが戻るまで（20 秒ほど）狩りに出ない */
@@ -276,6 +308,9 @@ public final class Mind {
                     if (s.doing() == Action.HUNT && s.doingTarget() != p.self()) {
                         danger *= 0.55; // ねらわれているのは自分ではない
                     }
+                    if (ps != null && !ps.eats(this.species.id(), this.baby)) {
+                        danger *= 0.85; // 子しかねらわない相手
+                    }
                 }
                 case PLAYER -> {
                     if (this.species.fearsPlayer()) {
@@ -318,7 +353,7 @@ public final class Mind {
         }
         // 攻撃してくる相手が多い・強い・自分の体力が減っているほど怖い（狩りの途中で群れに反撃されると逃げる）
         // 狩る側はけがを嫌うので、割って入られるととてもこわい（守る親がいれば追い払えることがある）
-        boolean hunter = !this.species.prey().isEmpty()
+        boolean hunter = this.species.isHunter()
                 && (this.current.action() == Action.HUNT || this.current.action() == Action.FIGHT);
         double attackDanger = clamp((hunter ? 4 * meddlers : attackSum) * (1.6 - p.healthFrac()), 0, 1);
         if (attackDanger > safety) {
@@ -363,6 +398,11 @@ public final class Mind {
                         ads.add(new Advert(Action.GRAZE, s.id(), 1.2 * this.hungerDrive() * near(s.dist()) * contested));
                     }
                 }
+                case WATER -> {
+                    if (this.species.traits().bathes() && safety < 0.2) {
+                        ads.add(new Advert(Action.BATHE, s.id(), 1.1 * this.urgency(Motive.BATHING) * near(s.dist())));
+                    }
+                }
                 case PREY -> {
                     if (this.baby) {
                         break;
@@ -384,7 +424,7 @@ public final class Mind {
                     boolean pack = this.species.group() == Species.GroupStyle.PACK;
                     // 攻撃性が高いほど狩りに積極的。満腹なら狩らない。立ち向かわれていると、やりにくい
                     double score = this.hungerDrive() * (1.3 + 0.4 * me.aggression()) / (1 + 4 * meddlers)
-                            * gain * risk * (pack ? 1 + 0.5 * packMates : 1) * near(s.dist());
+                            * gain * risk * (1 - 0.95 * this.dread(s.species()) * (s.baby() ? 0.5 : 1)) * (pack ? 1 + 0.5 * packMates : 1) * near(s.dist());
                     if (pack && packMates > 0 && this.needs.hunger() > 0.15) {
                         score += 0.3 * me.sociability(); // 仲間の狩りに加わる
                     }
@@ -439,9 +479,14 @@ public final class Mind {
             }
         }
 
+        // 針のある大人は、逃げるより背を向けて身構える
+        boolean spiny = this.species.traits().spines() > 0 && !this.baby;
+        if (spiny && safety > 0.15 && threat != -1) {
+            ads.add(new Advert(Action.BRACE, threat, safety * 1.6));
+        }
         // 逃げる
         if (safety > 0.05 && threat != -1) {
-            ads.add(new Advert(Action.FLEE, threat, Math.max(danger, 0.4 * safety) * (1.5 - 0.6 * me.boldness())));
+            ads.add(new Advert(Action.FLEE, threat, (spiny ? 0.5 : 1) * Math.max(danger, 0.4 * safety) * (1.5 - 0.6 * me.boldness())));
         }
         // 見張る（怖いものが見えている、または逃げた直後。見飽きるとやめる）
         if (watched >= 0) {

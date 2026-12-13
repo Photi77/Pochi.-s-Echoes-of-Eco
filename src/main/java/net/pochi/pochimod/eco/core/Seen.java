@@ -31,6 +31,8 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
     public enum Kind {
         /** 食べられる草 */
         PLANT,
+        /** 入れる水 */
+        WATER,
         /** 獲物 */
         PREY,
         /** 自分を食べる動物 */
@@ -45,6 +47,10 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
 
     public static Seen plant(double dist, boolean contested) {
         return new Seen(-1, Kind.PLANT, "", dist, false, 0, 0, false, -1, false, null, -1, 0, contested);
+    }
+
+    public static Seen water(double dist) {
+        return new Seen(-1, Kind.WATER, "", dist, false, 0, 0, false, -1, false, null, -1, 0, false);
     }
 
     /** 狩りをしているか。わからない相手は、しているとみなす */

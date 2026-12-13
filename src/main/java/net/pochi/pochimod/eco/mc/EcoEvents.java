@@ -120,7 +120,9 @@ public final class EcoEvents {
                 .then(Commands.literal("spawn")
                         .executes(ctx -> spawn(ctx, "all"))
                         .then(Commands.literal("herd").executes(ctx -> spawn(ctx, "herd")))
-                        .then(Commands.literal("small").executes(ctx -> spawn(ctx, "small"))))
+                        .then(Commands.literal("small").executes(ctx -> spawn(ctx, "small")))
+                        .then(Commands.literal("capybara").executes(ctx -> spawn(ctx, "capybara")))
+                        .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine"))))
                 .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
                 .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
                 .then(Commands.literal("show").executes(EcoEvents::show))
@@ -143,21 +145,32 @@ public final class EcoEvents {
      * <ul>
      *   <li>herd：クオッカの群れ（大人 5・子 3、子には親が決まっている）とスナネコ 1（空腹 70%）</li>
      *   <li>small：リス 4・ヘビ 1・ミーアキャット 3（子 1）・マングース 1</li>
-     *   <li>all：両方</li>
+     *   <li>all：herd と small</li>
+     *   <li>capybara：カピバラの群れ（大人 5・子 3）とラーテル 1（空腹 70%）</li>
+     *   <li>porcupine：ヤマアラシ 3 とスナネコ 1（空腹 70%）</li>
      * </ul>
      */
     private static int spawn(CommandContext<CommandSourceStack> ctx, String scene) {
         ServerLevel level = ctx.getSource().getLevel();
         Vec3 c = ctx.getSource().getPosition();
         List<Entity> made = new ArrayList<>();
-        if (!scene.equals("small")) {
+        if (scene.equals("capybara")) {
+            List<Entity> adults = spawnSome(level, c, "capybara", 5, false, null);
+            made.addAll(adults);
+            made.addAll(spawnSome(level, c, "capybara", 3, true, adults));
+            made.addAll(spawnSome(level, c.add(14, 0, 0), "ratel", 1, false, null));
+        } else if (scene.equals("porcupine")) {
+            made.addAll(spawnSome(level, c, "porcupine", 3, false, null));
+            made.addAll(spawnSome(level, c.add(14, 0, 0), "felis", 1, false, null));
+        }
+        if (scene.equals("all") || scene.equals("herd")) {
             List<Entity> adults = spawnSome(level, c, "quokka", 5, false, null);
             made.addAll(adults);
             made.addAll(spawnSome(level, c, "quokka", 3, true, adults));
             List<Entity> cat = spawnSome(level, c.add(14, 0, 0), "felis", 1, false, null);
             made.addAll(cat);
         }
-        if (!scene.equals("herd")) {
+        if (scene.equals("all") || scene.equals("small")) {
             made.addAll(spawnSome(level, c, "squirrel", 4, false, null));
             made.addAll(spawnSome(level, c, "snake", 1, false, null));
             List<Entity> meerkats = spawnSome(level, c, "meerkat", 3, false, null);
@@ -167,7 +180,7 @@ public final class EcoEvents {
         }
         int count = made.size();
         ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + count + " 匹出しました"
-                + (scene.equals("small") ? "" : "（スナネコは少し離れた所。空腹 70% にしてあります）")), true);
+                + (scene.equals("small") ? "" : "（捕食者は少し離れた所。空腹 70% にしてあります）")), true);
         return count;
     }
 
@@ -198,7 +211,7 @@ public final class EcoEvents {
                 }
             }
             level.addFreshEntity(e);
-            if (name.equals("felis") && e instanceof PathfinderMob pm) {
+            if ((name.equals("felis") || name.equals("ratel")) && e instanceof PathfinderMob pm) {
                 pendingHunger(pm, 0.7);
             }
             out.add(e);
@@ -368,6 +381,11 @@ public final class EcoEvents {
         sb.append("欲求:");
         for (Motive m : Motive.values()) {
             sb.append(' ').append(m.label()).append(pct(mind.needs().get(m)));
+        }
+        for (String id : EcoSpecies.all().stream().map(Species::id).toList()) {
+            if (mind.dread(id) > 0) {
+                sb.append("\n嫌いな相手: ").append(id).append(' ').append(pct(mind.dread(id)));
+            }
         }
         sb.append("\n広告（点の高い順）:");
         for (Advert a : mind.lastAdverts()) {

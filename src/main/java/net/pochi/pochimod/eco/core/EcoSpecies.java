@@ -20,7 +20,10 @@ import static net.pochi.pochimod.eco.core.Species.GroupStyle.SOLITARY;
  *   └─→ リス（単独）─→ ヘビ（単独）─→ マングース（単独）
  *               ├─→ ミーアキャット（群れで狩る）
  *               ├─→ マングース
- *               └─→ スナネコ
+ *               ├─→ スナネコ
+ *               └─→ ラーテル（ヘビ・ヤマアラシも。クオッカとカピバラは子だけ）
+ *   ├─→ カピバラ（群れ・水浴び）
+ *   └─→ ヤマアラシ（単独・針）─→ スナネコ・ラーテル（痛い目を見ると避けるようになる）
  * </pre>
  * ヤクシマジカ・ヤクシマネズミは描画がまだ無いので、描画のある小型の動物で試す。
  * 空腹の増え方は「何日で空っぽになるか」で決める（1 日 = 24000 tick）。
@@ -45,8 +48,14 @@ public final class EcoSpecies {
                 Personality.of(0.6, 0.9, 0.7, 0.5));
         add("mongoose",  SOLITARY, false, Set.of("snake", "squirrel"),        false, DAY,   0.8,  16, 8,  0, 0.6, 3.0, 0.2, 2.5, 3,  2.5,
                 Personality.of(0.9, 0.1, 0.4, 0.8));
-        add("felis",     SOLITARY, false, Set.of("quokka", "squirrel"),       true,  ANY,   1.0,  16, 8,  0, 0.7, 3.0, 0.4, 2.5, 3,  4,
+        add("felis",     SOLITARY, false, Set.of("quokka", "squirrel", "porcupine"), true,  ANY,   1.0,  16, 8,  0, 0.7, 3.0, 0.4, 2.5, 3,  4,
                 Personality.of(0.7, 0.1, 0.5, 0.7));
+        add("capybara",  HERD,     true,  Set.of(),                           true,  DAY,   1.2,  14, 9,  5, 1.0, 2.8, 0,   1.5, 10, 0,
+                Traits.bather(), Personality.of(0.5, 0.9, 0.7, 0.25));
+        add("ratel",     SOLITARY, false, Set.of("snake", "squirrel", "porcupine"), false, ANY, 1.0, 16, 8, 0, 0.8, 4.5, 0.2, 2.5, 3, 3,
+                Traits.youngHunter(0.35, "capybara", "quokka"), Personality.of(0.97, 0.05, 0.5, 0.9));
+        add("porcupine", SOLITARY, true,  Set.of(),                           true,  NIGHT, 1.2,  12, 7,  0, 0.8, 2.5, 0,   1.2, 6,  0,
+                Traits.spiny(3), Personality.of(0.7, 0.2, 0.6, 0.4));
     }
 
     /** 子を食べたときに減る空腹の割合（大人を 1 として） */
@@ -58,9 +67,17 @@ public final class EcoSpecies {
                             Species.ActiveTime time, double daysToStarve, double sense, double flee, double groupRadius,
                             double mealValue, double strength, double stealth,
                             double daysToBreed, int crowd, double preyNeed, Personality temper) {
+        add(id, group, grazer, prey, fearsPlayer, time, daysToStarve, sense, flee, groupRadius, mealValue, strength, stealth,
+                daysToBreed, crowd, preyNeed, Traits.NONE, temper);
+    }
+
+    private static void add(String id, Species.GroupStyle group, boolean grazer, Set<String> prey, boolean fearsPlayer,
+                            Species.ActiveTime time, double daysToStarve, double sense, double flee, double groupRadius,
+                            double mealValue, double strength, double stealth,
+                            double daysToBreed, int crowd, double preyNeed, Traits traits, Personality temper) {
         TABLE.put(id, new Species(id, group, grazer, prey, fearsPlayer, time,
                 1.0 / (daysToStarve * DAY_TICKS), sense, flee, groupRadius, mealValue, strength, stealth,
-                1.0 / (daysToBreed * DAY_TICKS), crowd, preyNeed, temper));
+                1.0 / (daysToBreed * DAY_TICKS), crowd, preyNeed, traits, temper));
     }
 
     public static Species get(String id) {
@@ -71,9 +88,9 @@ public final class EcoSpecies {
         return TABLE.values();
     }
 
-    /** other が me を食べるか（me にとって other は天敵か） */
+    /** other が me（子だけの場合も含む）を食べるか（me にとって other は天敵か） */
     public static boolean isPredatorOf(String other, String me) {
         Species s = TABLE.get(other);
-        return s != null && s.eats(me);
+        return s != null && s.huntsAny(me);
     }
 }

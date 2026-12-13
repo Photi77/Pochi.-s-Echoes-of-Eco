@@ -1,5 +1,6 @@
 package net.pochi.pochimod.eco.mc;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
@@ -8,12 +9,15 @@ import net.pochi.pochimod.eco.core.MindState;
 import net.pochi.pochimod.eco.core.Personality;
 
 import javax.annotation.Nullable;
+import java.util.Map;
 
 /**
  * 動物に付けて保存する、生態系の AI の頭の中身（attachment "eco_mind"）。
  * 動いている間は {@link Mind} を指していて、保存するときにその時点の中身を書く。
  */
 public class EcoData implements ValueIOSerializable {
+    private static final Codec<Map<String, Double>> DREAD = Codec.unboundedMap(Codec.STRING, Codec.DOUBLE);
+
     @Nullable private Mind live;
     @Nullable private MindState loaded;
 
@@ -50,6 +54,9 @@ public class EcoData implements ValueIOSerializable {
         output.putDouble("curiosity", s.curiosity());
         output.putDouble("status", s.status());
         output.putDouble("mating", s.mating());
+        if (!s.dread().isEmpty()) {
+            output.store("dread", DREAD, s.dread());
+        }
     }
 
     @Override
@@ -63,6 +70,7 @@ public class EcoData implements ValueIOSerializable {
         this.loaded = new MindState(p, input.getDoubleOr("rank", 0.5), input.getDoubleOr("hunger", 0.3),
                 input.getDoubleOr("energy", 0), input.getDoubleOr("social", 0),
                 input.getDoubleOr("curiosity", 0), input.getDoubleOr("status", 0),
-                input.getDoubleOr("mating", 0));
+                input.getDoubleOr("mating", 0),
+                input.read("dread", DREAD).orElse(Map.of()));
     }
 }

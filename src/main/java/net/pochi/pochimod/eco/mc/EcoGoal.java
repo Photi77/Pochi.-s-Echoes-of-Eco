@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -96,6 +97,8 @@ public class EcoGoal extends Goal {
     /** 旅立ちを始めた場所 */
     @Nullable private Vec3 leftFrom;
     @Nullable private BlockPos food;
+    @Nullable private BlockPos water;
+    private int nextWaterSearch;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
     /** 怖い相手を最後に見た場所（見えなくなっても、そこから逃げる・そこを見る） */
@@ -186,6 +189,7 @@ public class EcoGoal extends Goal {
         boolean day = this.mob.level().isBrightOutside();
         this.mind.setBaby(this.mob.isBaby());
         this.mind.setFed(this.mob instanceof Animal a && a.isInLove());
+        this.mind.setInWater(this.mob.isInWater());
         this.mind.update(1, day, this.nearMate);
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
@@ -256,7 +260,7 @@ public class EcoGoal extends Goal {
 
     /** 獲物と競争相手を広く数える（重いので 5 秒に 1 回。草食は数えない） */
     private void survey(ServerLevel level) {
-        if (this.species.prey().isEmpty() || this.mob.tickCount < this.nextSurvey) {
+        if (!this.species.isHunter() || this.mob.tickCount < this.nextSurvey) {
             return;
         }
         this.nextSurvey = this.mob.tickCount + 100;
@@ -265,7 +269,7 @@ public class EcoGoal extends Goal {
         for (PathfinderMob e : level.getEntitiesOfClass(PathfinderMob.class, this.mob.getBoundingBox().inflate(CROWD_RADIUS),
                 e -> e != this.mob && e.isAlive())) {
             String id = idOf(e);
-            if (this.species.eats(id)) {
+            if (this.species.eats(id, e.isBaby())) {
                 this.preyAround++;
             } else if (id.equals(this.species.id()) && !e.isBaby()) {
                 this.rivalsAround++;
@@ -333,7 +337,7 @@ public class EcoGoal extends Goal {
                         false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate()));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
                 seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false));
-            } else if (this.species.eats(other)) {
+            } else if (this.species.eats(other, e.isBaby())) {
                 boolean isolated = true;
                 for (LivingEntity o : around) {
                     if (o != e && idOf(o).equals(other) && o.distanceTo(e) < 6) {
@@ -377,6 +381,23 @@ public class EcoGoal extends Goal {
                 seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
             }
         }
+        if (this.species.traits().bathes()) {
+            if (this.water != null && !isBath(level, this.water)) {
+                this.water = null;
+            }
+            if (this.water == null && this.mob.tickCount >= this.nextWaterSearch) {
+                this.nextWaterSearch = this.mob.tickCount + 100;
+                this.water = this.findWater(level);
+            }
+            if (this.water != null) {
+                double d = Math.sqrt(this.water.distToCenterSqr(this.mob.position()));
+                if (d < 32) {
+                    seen.add(Seen.water(d));
+                } else {
+                    this.water = null; // 遠くへ来たので、近くで探し直す
+                }
+            }
+        }
         return new Perception(this.mob.getId(), seen, day, groupD, this.healthFrac(this.mob), this.preyAround, this.rivalsAround);
     }
 
@@ -405,6 +426,30 @@ public class EcoGoal extends Goal {
                 if (d < bestD) {
                     bestD = d;
                     best = pos.immutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean isBath(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).is(FluidTags.WATER) && level.getBlockState(pos.above()).isAir();
+    }
+
+    /** 近くの水面を、ランダムに 48 か所見て探す */
+    @Nullable
+    private BlockPos findWater(ServerLevel level) {
+        BlockPos base = this.mob.blockPosition();
+        BlockPos best = null;
+        for (int i = 0; i < 48; i++) {
+            int x = base.getX() + this.random.nextInt(33) - 16, z = base.getZ() + this.random.nextInt(33) - 16;
+            for (int y = base.getY() + 1; y >= base.getY() - 4; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (level.isLoaded(pos) && isBath(level, pos)) {
+                    if (best == null || pos.distSqr(base) < best.distSqr(base)) {
+                        best = pos;
+                    }
+                    break;
                 }
             }
         }
@@ -492,6 +537,27 @@ public class EcoGoal extends Goal {
             case GRAZE -> this.graze();
             case HUNT -> this.hunt(t);
             case COURT -> this.court(t);
+            case BATHE -> {
+                if (this.water == null || this.mob.isInWater()) {
+                    this.mob.getNavigation().stop();
+                } else if (this.mob.getNavigation().isDone() || this.mob.tickCount % 40 == 0) {
+                    this.mob.getNavigation().moveTo(this.water.getX() + 0.5, this.water.getY(), this.water.getZ() + 0.5, 1.0);
+                }
+            }
+            case BRACE -> {
+                this.mob.getNavigation().stop();
+                if (t != null) {
+                    this.threatPos = t.position();
+                }
+                if (this.threatPos != null) {
+                    // 針のある背中を相手に向ける
+                    Vec3 away = this.mob.position().subtract(this.threatPos);
+                    float yaw = (float) (Math.atan2(away.z, away.x) * 180 / Math.PI) - 90;
+                    this.mob.setYRot(yaw);
+                    this.mob.setYBodyRot(yaw);
+                    this.mob.setYHeadRot(yaw);
+                }
+            }
             case MIGRATE -> this.migrate();
             case CHALLENGE -> this.challenge(t);
             case DEFEND, FIGHT -> this.fight(t);
@@ -544,7 +610,19 @@ public class EcoGoal extends Goal {
         } else {
             this.shove(target, 0.4);
         }
+        this.prick(target);
         return !target.isAlive() || target.isDeadOrDying();
+    }
+
+    /** 針のある動物をたたくと、たたいた方が痛い目を見て、その種を避けるようになる */
+    private void prick(LivingEntity target) {
+        Species s = EcoSpecies.get(idOf(target));
+        if (s == null || s.traits().spines() <= 0 || target.isBaby() || !(target instanceof PathfinderMob pm) || ACTIVE.get(pm) == null) {
+            return;
+        }
+        float damage = (float) (s.traits().spines() * this.species.traits().skin());
+        this.mob.hurtServer((ServerLevel) this.mob.level(), this.mob.damageSources().thorns(target), damage);
+        this.mind.pain(s.id());
     }
 
     private void shove(LivingEntity target, double power) {

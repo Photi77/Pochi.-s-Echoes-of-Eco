@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.eco.core.EcoSpecies;
 import net.pochi.pochimod.eco.core.Habitat;
+import net.pochi.pochimod.eco.core.Species;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -195,7 +196,9 @@ public class EcoLand extends SavedData {
     }
 
     private static int countPrey(ServerLevel level, Vec3 c, String id) {
-        return EcoSpecies.get(id).prey().stream().mapToInt(p -> count(level, c, p)).sum();
+        Species s = EcoSpecies.get(id);
+        return level.getEntitiesOfClass(PathfinderMob.class, new AABB(c, c).inflate(COUNT_RADIUS),
+                m -> m.isAlive() && s.eats(EcoGoal.idOf(m), m.isBaby())).size();
     }
 
     /** プレイヤーから見えにくい、動いているチャンクの地面を探す */

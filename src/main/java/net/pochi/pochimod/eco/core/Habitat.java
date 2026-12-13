@@ -64,18 +64,22 @@ public final class Habitat {
                     continue;
                 }
                 double a = e.getValue(), d;
-                if (s.prey().isEmpty()) {
+                if (!s.isHunter()) {
                     d = GRAZER_GROWTH * a * (1 - a);
                 } else {
                     double food = 0;
                     for (String p : s.prey()) {
                         food = Math.max(food, before.getOrDefault(p, 0.0));
                     }
+                    for (String p : s.traits().youngPrey()) {
+                        food = Math.max(food, 0.5 * before.getOrDefault(p, 0.0)); // 子だけなので半分
+                    }
                     d = HUNTER_GROWTH * a * (food - a);
                 }
                 for (Map.Entry<String, Double> o : before.entrySet()) {
-                    if (EcoSpecies.isPredatorOf(o.getKey(), e.getKey())) {
-                        d -= PREDATION * o.getValue() * a;
+                    Species hunter = EcoSpecies.get(o.getKey());
+                    if (hunter != null && hunter.huntsAny(e.getKey())) {
+                        d -= PREDATION * (hunter.eats(e.getKey(), false) ? 1 : 0.5) * o.getValue() * a;
                     }
                 }
                 this.set(e.getKey(), a + (d + TRICKLE * (1 - a)) * dt);
@@ -116,9 +120,9 @@ public final class Habitat {
         if (s == null || here >= s.crowd() * a * 0.35 || roll >= 0.15 * a) {
             return 0;
         }
-        int n = s.group() == Species.GroupStyle.SOLITARY && !s.prey().isEmpty() ? 1 : (s.group() == Species.GroupStyle.SOLITARY ? 2 : 3);
+        int n = s.group() == Species.GroupStyle.SOLITARY && s.isHunter() ? 1 : (s.group() == Species.GroupStyle.SOLITARY ? 2 : 3);
         n = Math.min(n, s.crowd() - here);
-        if (!s.prey().isEmpty() && prey < s.preyNeed() * (here + n)) {
+        if (s.isHunter() && prey < s.preyNeed() * (here + n)) {
             return 0; // 獲物が足りない土地には来ない
         }
         return n;
