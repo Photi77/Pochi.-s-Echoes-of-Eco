@@ -22,10 +22,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
 import net.pochi.pochimod.eco.core.Mind;
+import net.pochi.pochimod.eco.core.MindState;
 import net.pochi.pochimod.eco.core.Motive;
 import net.pochi.pochimod.eco.core.Personality;
 import net.pochi.pochimod.eco.core.Species;
@@ -35,13 +37,14 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * 生態系の AI の試作をつなぐ所。
  * <ul>
  *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足す（動くのはタグ "eco" が付いた個体だけ）</li>
  *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
- *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・status・inspect</li>
+ *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・status・inspect</li>
  * </ul>
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
@@ -76,6 +79,13 @@ public final class EcoEvents {
                 }
             }
         }
+        // 両親とも新しい AI なら、性格を受け継ぐ
+        EcoGoal a = event.getParentA() instanceof PathfinderMob pa ? EcoGoal.of(pa) : null;
+        EcoGoal b = event.getParentB() instanceof PathfinderMob pb ? EcoGoal.of(pb) : null;
+        if (a != null && b != null) {
+            child.getData(ModAttachments.ECO_MIND)
+                    .preset(MindState.newborn(a.mind(), b.mind(), new Random(child.getRandom().nextLong())));
+        }
     }
 
     @SubscribeEvent
@@ -92,6 +102,8 @@ public final class EcoEvents {
                 .then(Commands.literal("hunger")
                         .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                                 .executes(ctx -> hunger(ctx, IntegerArgumentType.getInteger(ctx, "percent")))))
+                .then(Commands.literal("breed").executes(EcoEvents::breed))
+                .then(Commands.literal("grow").executes(EcoEvents::grow))
                 .then(Commands.literal("status").executes(EcoEvents::status))
                 .then(Commands.literal("inspect").executes(EcoEvents::inspect)));
     }
@@ -221,6 +233,36 @@ public final class EcoEvents {
         }
         int count = n;
         ctx.getSource().sendSuccess(() -> Component.literal("空腹を " + percent + "% にしました: " + count + " 匹"), true);
+        return n;
+    }
+
+    /** 子を作りたい気持ちを最大に、空腹を 10% にする（試すため。数の上限はそのまま） */
+    private static int breed(CommandContext<CommandSourceStack> ctx) {
+        int n = 0;
+        for (PathfinderMob m : around(ctx)) {
+            EcoGoal g = EcoGoal.of(m);
+            if (g != null && !m.isBaby()) {
+                g.needs().set(Motive.MATING, 1);
+                g.needs().setHunger(0.1);
+                n++;
+            }
+        }
+        int count = n;
+        ctx.getSource().sendSuccess(() -> Component.literal("子を作りたい気持ちを最大にしました: 大人 " + count + " 匹"), true);
+        return n;
+    }
+
+    /** 子を大人にする（試すため） */
+    private static int grow(CommandContext<CommandSourceStack> ctx) {
+        int n = 0;
+        for (PathfinderMob m : around(ctx)) {
+            if (EcoGoal.of(m) != null && m.isBaby()) {
+                m.setBaby(false);
+                n++;
+            }
+        }
+        int count = n;
+        ctx.getSource().sendSuccess(() -> Component.literal("大人にしました: " + count + " 匹"), true);
         return n;
     }
 

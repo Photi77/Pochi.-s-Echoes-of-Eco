@@ -6,7 +6,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
@@ -63,6 +66,10 @@ public class EcoGoal extends Goal {
     private static final int ATTACK_MEMORY = 100;
     /** 走る速さの倍率。子は大人より遅い（ねらわれやすい） */
     private static final double FLEE_SPEED = 1.5, BABY_FLEE_SPEED = 1.25, HUNT_SPEED = 1.4;
+    /** 子を作るときに、同じ種の数を数える範囲 */
+    private static final double CROWD_RADIUS = 32;
+    /** 子が生まれたあと、次の繁殖まで休む tick（バニラと同じ） */
+    private static final int PARENT_REST = 6000;
     private static final Identifier WEAK_ID = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "eco_weak");
     /** 動いている EcoGoal（仲間・天敵の様子を見るため） */
     private static final Map<PathfinderMob, EcoGoal> ACTIVE = new WeakHashMap<>();
@@ -77,6 +84,8 @@ public class EcoGoal extends Goal {
     private int thinkTimer;
     private int attackCooldown;
     private boolean nearMate;
+    /** 求愛で寄り添っている時間（tick） */
+    private int courtTicks;
     @Nullable private BlockPos food;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
@@ -157,6 +166,7 @@ public class EcoGoal extends Goal {
     public void tick() {
         boolean day = this.mob.level().isBrightOutside();
         this.mind.setBaby(this.mob.isBaby());
+        this.mind.setFed(this.mob instanceof Animal a && a.isInLove());
         this.mind.update(1, day, this.nearMate);
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
@@ -168,6 +178,7 @@ public class EcoGoal extends Goal {
             if (!next.sameAs(before)) {
                 this.mob.getNavigation().stop();
                 this.fleeTo = null;
+                this.courtTicks = 0;
             }
             boolean weak = this.mind.needs().isWeak();
             this.setWeak(weak);
@@ -265,6 +276,9 @@ public class EcoGoal extends Goal {
                 }
                 double rank = g != null ? g.mind.rank() : 0.5;
                 boolean kin = isParent(this.mob, e) || isParent(e, this.mob);
+                if (kin && this.mind.baby() && !e.isBaby() && d < 3 && g != null) {
+                    this.feedFrom(g);
+                }
                 int attackedBy = e.isBaby() ? this.babyAttacker(e, around) : -1;
                 if (attackedBy >= 0) {
                     this.seenEntities.put(attackedBy, (LivingEntity) level.getEntity(attackedBy));
@@ -277,7 +291,7 @@ public class EcoGoal extends Goal {
                     contested = true; // 上位の仲間がすぐ近くで食べている
                 }
                 seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
-                        false, doing, doingTarget, fear, false));
+                        false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate()));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
                 seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false));
             } else if (this.species.eats(other)) {
@@ -435,6 +449,7 @@ public class EcoGoal extends Goal {
             }
             case GRAZE -> this.graze();
             case HUNT -> this.hunt(t);
+            case COURT -> this.court(t);
             case CHALLENGE -> this.challenge(t);
             case DEFEND, FIGHT -> this.fight(t);
         }
@@ -518,6 +533,69 @@ public class EcoGoal extends Goal {
         if (target == null || this.strike(target, 1.4)) {
             this.mind.finish();
         }
+    }
+
+    /** 子は、そばにいる親から食べ物をもらう（親はその分だけ腹が減る。親が弱っていればもらえない） */
+    private void feedFrom(EcoGoal parent) {
+        if (this.mind.needs().hunger() > 0.3 && !parent.mind.needs().isWeak()) {
+            this.mind.needs().eat(0.02);
+            parent.mind.needs().add(Motive.HUNGER, 0.006);
+        }
+    }
+
+    /** 相手のそばで 3 秒寄り添うと、子が生まれる */
+    private void court(@Nullable LivingEntity target) {
+        EcoGoal other = target instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
+        if (other == null || !other.mind.readyToMate()) {
+            this.mind.finish();
+            return;
+        }
+        this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (this.mob.distanceTo(target) > 2.5) {
+            this.moveNear(target, 1.0);
+            return;
+        }
+        this.mob.getNavigation().stop();
+        ServerLevel level = (ServerLevel) this.mob.level();
+        if (this.courtTicks++ % 15 == 0) {
+            level.sendParticles(ParticleTypes.HEART, this.mob.getX(), this.mob.getY() + this.mob.getBbHeight() + 0.2, this.mob.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+        }
+        if (this.courtTicks >= 60) {
+            this.courtTicks = 0;
+            this.giveBirth(level, other);
+            this.mind.mated();
+            other.mind.mated();
+        }
+    }
+
+    private void giveBirth(ServerLevel level, EcoGoal other) {
+        if (!(this.mob instanceof Animal me) || !(other.mob instanceof Animal partner)) {
+            return;
+        }
+        if (me.isInLove() || partner.isInLove()) {
+            me.spawnChildFromBreeding(level, partner); // エサをもらったときは、ふつうの繁殖（経験値・実績つき）
+            return;
+        }
+        // 見える範囲の外も含めて数え、混んでいれば増えない
+        int crowd = level.getEntitiesOfClass(PathfinderMob.class, me.getBoundingBox().inflate(CROWD_RADIUS),
+                m -> m.isAlive() && m.getType() == me.getType()).size();
+        if (crowd >= this.species.crowd()) {
+            return;
+        }
+        AgeableMob child = me.getBreedOffspring(level, partner);
+        if (child == null && me.getType().create(level, EntitySpawnReason.BREEDING) instanceof AgeableMob made) {
+            child = made; // ヘビのように、エサでは増えない種
+        }
+        BabyEntitySpawnEvent event = new BabyEntitySpawnEvent(me, partner, child);
+        me.setAge(PARENT_REST);
+        partner.setAge(PARENT_REST);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled() || event.getChild() == null) {
+            return;
+        }
+        child = event.getChild();
+        child.setBaby(true);
+        child.snapTo(me.getX(), me.getY(), me.getZ(), 0.0F, 0.0F);
+        level.addFreshEntityWithPassengers(child);
     }
 
     /** 少し上の仲間に挑む。そばまで行ったら勝ち負けを決め、負けた方を押しのける */

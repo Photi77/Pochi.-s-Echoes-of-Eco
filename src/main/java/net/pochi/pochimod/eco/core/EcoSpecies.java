@@ -33,19 +33,19 @@ public final class EcoSpecies {
     private static final Map<String, Species> TABLE = new LinkedHashMap<>();
 
     static {
-        //   id          group     草     食べる動物                         人を怖がる 起きている 空腹（日）見る 逃げる 群れ 食べられたとき 強さ 忍び寄り
+        //   id          group     草     食べる動物                         人を怖がる 起きている 空腹（日）見る 逃げる 群れ 食べられたとき 強さ 忍び寄り 繁殖（日） 上限の数
         //   性格の真ん中：大胆さ 社交性 親の愛情 攻撃性
-        add("quokka",    HERD,     true,  Set.of(),                           true,  DAY,   1.0,  14, 10, 5, 1.0, 1.0, 0,
+        add("quokka",    HERD,     true,  Set.of(),                           true,  DAY,   1.0,  14, 10, 5, 1.0, 1.0, 0,   1.0, 12,
                 Personality.of(0.45, 0.8, 0.7, 0.35));
-        add("squirrel",  SOLITARY, true,  Set.of(),                           true,  DAY,   0.5,  12, 8,  0, 0.4, 0.4, 0,
+        add("squirrel",  SOLITARY, true,  Set.of(),                           true,  DAY,   0.5,  12, 8,  0, 0.4, 0.4, 0,   0.8, 8,
                 Personality.of(0.3, 0.25, 0.5, 0.2));
-        add("snake",     SOLITARY, false, Set.of("squirrel"),                 false, NIGHT, 2.0,  12, 8,  0, 0.6, 2.5, 1.5,
+        add("snake",     SOLITARY, false, Set.of("squirrel"),                 false, NIGHT, 2.0,  12, 8,  0, 0.6, 2.5, 1.5, 3.0, 3,
                 Personality.of(0.7, 0.05, 0.1, 0.6));
-        add("meerkat",   PACK,     false, Set.of("squirrel"),                 true,  DAY,   0.7,  14, 8,  5, 0.5, 1.0, 0,
+        add("meerkat",   PACK,     false, Set.of("squirrel"),                 true,  DAY,   0.7,  14, 8,  5, 0.5, 1.0, 0,   1.2, 8,
                 Personality.of(0.6, 0.9, 0.7, 0.5));
-        add("mongoose",  SOLITARY, false, Set.of("snake", "squirrel"),        false, DAY,   0.8,  16, 8,  0, 0.6, 3.0, 0.2,
+        add("mongoose",  SOLITARY, false, Set.of("snake", "squirrel"),        false, DAY,   0.8,  16, 8,  0, 0.6, 3.0, 0.2, 2.5, 3,
                 Personality.of(0.9, 0.1, 0.4, 0.8));
-        add("felis",     SOLITARY, false, Set.of("quokka", "squirrel"),       true,  ANY,   1.0,  16, 8,  0, 0.7, 3.0, 0.4,
+        add("felis",     SOLITARY, false, Set.of("quokka", "squirrel"),       true,  ANY,   1.0,  16, 8,  0, 0.7, 3.0, 0.4, 2.5, 3,
                 Personality.of(0.7, 0.1, 0.5, 0.7));
     }
 
@@ -56,9 +56,11 @@ public final class EcoSpecies {
 
     private static void add(String id, Species.GroupStyle group, boolean grazer, Set<String> prey, boolean fearsPlayer,
                             Species.ActiveTime time, double daysToStarve, double sense, double flee, double groupRadius,
-                            double mealValue, double strength, double stealth, Personality temper) {
+                            double mealValue, double strength, double stealth,
+                            double daysToBreed, int crowd, Personality temper) {
         TABLE.put(id, new Species(id, group, grazer, prey, fearsPlayer, time,
-                1.0 / (daysToStarve * DAY_TICKS), sense, flee, groupRadius, mealValue, strength, stealth, temper));
+                1.0 / (daysToStarve * DAY_TICKS), sense, flee, groupRadius, mealValue, strength, stealth,
+                1.0 / (daysToBreed * DAY_TICKS), crowd, temper));
     }
 
     public static Species get(String id) {

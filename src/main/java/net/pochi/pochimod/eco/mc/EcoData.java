@@ -23,6 +23,11 @@ public class EcoData implements ValueIOSerializable {
         return this.loaded;
     }
 
+    /** 生まれる子に、両親から受け継いだ中身を持たせる（ワールドに入る前に呼ぶ） */
+    void preset(MindState state) {
+        this.loaded = state;
+    }
+
     void track(Mind mind) {
         this.live = mind;
     }
@@ -44,6 +49,7 @@ public class EcoData implements ValueIOSerializable {
         output.putDouble("social", s.social());
         output.putDouble("curiosity", s.curiosity());
         output.putDouble("status", s.status());
+        output.putDouble("mating", s.mating());
     }
 
     @Override
@@ -56,6 +62,7 @@ public class EcoData implements ValueIOSerializable {
                 input.getDoubleOr("parental", 0.5), input.getDoubleOr("aggression", 0.5));
         this.loaded = new MindState(p, input.getDoubleOr("rank", 0.5), input.getDoubleOr("hunger", 0.3),
                 input.getDoubleOr("energy", 0), input.getDoubleOr("social", 0),
-                input.getDoubleOr("curiosity", 0), input.getDoubleOr("status", 0));
+                input.getDoubleOr("curiosity", 0), input.getDoubleOr("status", 0),
+                input.getDoubleOr("mating", 0));
     }
 }

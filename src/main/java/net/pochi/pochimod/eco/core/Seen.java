@@ -17,9 +17,16 @@ package net.pochi.pochimod.eco.core;
  * @param doingTarget 相手の行動の相手の id（いなければ -1）
  * @param fear        相手の怖さ（仲間だけ。おびえは仲間にうつる）
  * @param contested   草だけ：上位の仲間がすぐ近くで食べている
+ * @param ready       子を作れる状態か（仲間だけ）
  */
 public record Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
-                   boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested) {
+                   boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested, boolean ready) {
+
+    /** 仲間ではないもの（ready は要らない） */
+    public Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
+                boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested) {
+        this(id, kind, species, dist, baby, rank, strength, kin, attackedBy, isolated, doing, doingTarget, fear, contested, false);
+    }
 
     public enum Kind {
         /** 食べられる草 */

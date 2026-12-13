@@ -43,6 +43,8 @@ public final class Mind {
     private boolean winded;
     /** 怖さが残っているだけで、今は危なくない */
     private boolean escaped;
+    /** プレイヤーにエサをもらった（腹具合や数の上限に関係なく、相手を探す） */
+    private boolean fed;
     private List<Advert> lastAdverts = List.of();
 
     public Mind(Species species, boolean baby, RandomGenerator random) {
@@ -56,6 +58,7 @@ public final class Mind {
         this.needs.set(Motive.SOCIAL, 0.2 * random.nextDouble());
         this.needs.set(Motive.CURIOSITY, 0.3 * random.nextDouble());
         this.needs.set(Motive.STATUS, 0.3 * random.nextDouble() * this.personality.aggression());
+        this.needs.set(Motive.MATING, baby ? 0 : 0.5 * random.nextDouble());
         this.needs.set(Motive.FAMILY, this.personality.parental());
         this.current = new Advert(Action.WANDER, -1, 0);
     }
@@ -63,7 +66,8 @@ public final class Mind {
     /** 保存する中身を取り出す */
     public MindState save() {
         return new MindState(this.personality, this.rank, this.needs.hunger(), this.needs.get(Motive.ENERGY),
-                this.needs.get(Motive.SOCIAL), this.needs.get(Motive.CURIOSITY), this.needs.get(Motive.STATUS));
+                this.needs.get(Motive.SOCIAL), this.needs.get(Motive.CURIOSITY), this.needs.get(Motive.STATUS),
+                this.needs.get(Motive.MATING));
     }
 
     /** 保存してあった中身に戻す（読み込み直しても同じ個体のまま） */
@@ -75,6 +79,7 @@ public final class Mind {
         this.needs.set(Motive.SOCIAL, s.social());
         this.needs.set(Motive.CURIOSITY, s.curiosity());
         this.needs.set(Motive.STATUS, s.status());
+        this.needs.set(Motive.MATING, s.mating());
         this.needs.set(Motive.FAMILY, this.personality.parental());
     }
 
@@ -91,6 +96,25 @@ public final class Mind {
             this.rank = 0.2 + 0.3 * this.random.nextDouble(); // 大人になったら下のほうから
         }
         this.baby = baby;
+    }
+
+    public void setFed(boolean fed) {
+        this.fed = fed && !this.baby;
+        if (this.fed) {
+            this.needs.set(Motive.MATING, 1);
+        }
+    }
+
+    /** 子を作れる状態か：大人で、気持ちがたまり、腹が満ちていて、怖いものがない */
+    public boolean readyToMate() {
+        return !this.baby && this.needs.get(Motive.SAFETY) < 0.1
+                && (this.fed || (this.needs.get(Motive.MATING) > 0.5 && this.needs.hunger() < 0.5));
+    }
+
+    /** 子が生まれた（または、混みすぎてあきらめた）。気持ちは最初からたまり直す */
+    public void mated() {
+        this.needs.set(Motive.MATING, 0);
+        this.finish();
     }
 
     /** 今の強さ（体力の割合と、子かどうかで変わる） */
@@ -122,6 +146,7 @@ public final class Mind {
         this.needs.add(Motive.CURIOSITY, curiosity * ticks);
         if (!this.baby) {
             this.needs.add(Motive.STATUS, p.aggression() / 3000 * ticks);
+            this.needs.add(Motive.MATING, this.species.breedPerTick() * ticks);
         }
         // 怖さは、相手が見えなくなってもしばらく残る（8 秒ほど）
         this.needs.add(Motive.SAFETY, -ticks / 160.0);
@@ -301,6 +326,14 @@ public final class Mind {
         alarm = Math.max(alarm, safety);
         this.needs.set(Motive.FAMILY, me.parental());
 
+        int crowd = 1;
+        for (Seen s : p.seen()) {
+            if (s.kind() == Seen.Kind.MATE) {
+                crowd++;
+            }
+        }
+        boolean mayMate = this.readyToMate() && (this.fed || crowd < this.species.crowd());
+
         boolean seesFood = false;
         Seen leader = null, nearestMate = null;
         for (Seen s : p.seen()) {
@@ -351,6 +384,10 @@ public final class Mind {
                     }
                     if (!s.baby() && (nearestMate == null || s.dist() < nearestMate.dist())) {
                         nearestMate = s;
+                    }
+                    // 子を作る（親子どうしは除く）
+                    if (mayMate && s.ready() && !s.kin()) {
+                        ads.add(new Advert(Action.COURT, s.id(), 1.1 * this.urgency(Motive.MATING) * near(s.dist())));
                     }
                     // 少し上の仲間に挑む
                     if (!this.baby && !s.baby() && s.rank() > this.rank && s.rank() - this.rank < 0.35

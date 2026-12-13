@@ -23,6 +23,18 @@ public record Personality(double boldness, double sociability, double parental, 
                 jitter(this.parental, random), jitter(this.aggression, random));
     }
 
+    /** 両親から受け継ぐ。性質ごとに父寄り・母寄りが決まり、そこから少し（±0.1）ずれる */
+    public static Personality inherit(Personality a, Personality b, RandomGenerator random) {
+        return new Personality(mix(a.boldness, b.boldness, random), mix(a.sociability, b.sociability, random),
+                mix(a.parental, b.parental, random), mix(a.aggression, b.aggression, random));
+    }
+
+    private static double mix(double a, double b, RandomGenerator random) {
+        double t = random.nextDouble();
+        double v = a * t + b * (1 - t) + (random.nextDouble() + random.nextDouble() - 1.0) * 0.1;
+        return v < 0 ? 0 : (v > 1 ? 1 : v);
+    }
+
     private static double jitter(double base, RandomGenerator random) {
         double v = base + (random.nextDouble() + random.nextDouble() - 1.0) * 0.25;
         return v < 0 ? 0 : (v > 1 ? 1 : v);
