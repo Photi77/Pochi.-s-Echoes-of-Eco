@@ -22,7 +22,7 @@ import static net.pochi.pochimod.eco.core.Species.GroupStyle.SOLITARY;
  *               ├─→ マングース
  *               ├─→ スナネコ
  *               └─→ ラーテル（ヘビ・ヤマアラシも。クオッカとカピバラは子だけ）
- *   ├─→ カピバラ（群れ・水浴び）
+ *   ├─→ カピバラ（群れ・水浴び）─→ ワニ（水で待ち伏せ。クオッカも）
  *   └─→ ヤマアラシ（単独・針）─→ スナネコ・ラーテル（痛い目を見ると避けるようになる）
  * </pre>
  * ヤクシマジカ・ヤクシマネズミは描画がまだ無いので、描画のある小型の動物で試す。
@@ -54,6 +54,8 @@ public final class EcoSpecies {
                 Traits.bather(), Personality.of(0.5, 0.9, 0.7, 0.25));
         add("ratel",     SOLITARY, false, Set.of("snake", "squirrel", "porcupine"), false, ANY, 1.0, 16, 8, 0, 0.8, 4.5, 0.2, 2.5, 3, 3,
                 Traits.youngHunter(0.35, "capybara", "quokka"), Personality.of(0.97, 0.05, 0.5, 0.9));
+        add("crocodile", SOLITARY, false, Set.of("capybara", "quokka"),       false, ANY,   3.0,  16, 8,  0, 1.0, 6.0, 1.0, 3.0, 3,  3,
+                Traits.ambusher(), Personality.of(0.85, 0.05, 0.5, 0.75));
         add("porcupine", SOLITARY, true,  Set.of(),                           true,  NIGHT, 1.2,  12, 7,  0, 0.8, 2.5, 0,   1.2, 6,  0,
                 Traits.spiny(3), Personality.of(0.7, 0.2, 0.6, 0.4));
     }

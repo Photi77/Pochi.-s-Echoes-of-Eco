@@ -7,7 +7,7 @@ import net.pochi.pochimod.entity.custom.Ant;
 
 import java.util.EnumSet;
 
-public class WantToChestGoal extends Goal {
+public class WantToChestGoal extends Goal implements EcoSkill {
     private final Ant entity;
     private BlockPos targetChestPos;
 

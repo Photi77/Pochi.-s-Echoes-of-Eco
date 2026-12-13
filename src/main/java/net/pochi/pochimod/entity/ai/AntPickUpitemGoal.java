@@ -7,7 +7,7 @@ import net.pochi.pochimod.entity.custom.Ant;
 import java.util.List;
 
 /** 周囲10ブロックの、拾えるアイテムへ向かう（拾うのは Ant#tick） */
-public class AntPickUpitemGoal extends Goal {
+public class AntPickUpitemGoal extends Goal implements EcoSkill {
 
     private final Ant entity;
 

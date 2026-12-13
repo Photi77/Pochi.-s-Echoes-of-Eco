@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -136,7 +137,7 @@ public class Squirrel extends Animal {
     }
 
     // 苗木を拾うゴール（変更なし）
-    public class PickupSaplingGoal extends Goal {
+    public class PickupSaplingGoal extends Goal implements EcoSkill {
         private final Squirrel squirrel;
         private final double speedModifier;
         private ItemEntity targetItem;
@@ -178,7 +179,9 @@ public class Squirrel extends Animal {
                 return false;
             }
 
-            return this.squirrel.distanceToSqr(this.targetItem) > 2.25;
+            // 拾える距離に着いても、拾う（tick）まではやめない。道が無くて届かないときはやめる
+            return canTake(this.targetItem.getItem())
+                    && (this.squirrel.distanceToSqr(this.targetItem) <= 2.25 || !this.squirrel.getNavigation().isDone());
         }
 
         @Override
@@ -209,7 +212,7 @@ public class Squirrel extends Animal {
             List<ItemEntity> items = this.squirrel.level().getEntitiesOfClass(
                     ItemEntity.class,
                     this.squirrel.getBoundingBox().inflate(ITEM_PICKUP_RANGE),
-                    item -> item.isAlive() && isSaplingItem(item.getItem())
+                    item -> item.isAlive() && canTake(item.getItem())
             );
 
             ItemEntity nearest = null;
@@ -224,6 +227,12 @@ public class Squirrel extends Animal {
             }
 
             return nearest;
+        }
+
+        /** 苗木で、今持っている苗木と同じ種類か（何も持っていなければどれでも） */
+        private boolean canTake(ItemStack stack) {
+            ItemStack held = this.squirrel.getSaplingStack();
+            return isSaplingItem(stack) && (held.isEmpty() || ItemStack.isSameItemSameComponents(held, stack));
         }
 
         private boolean isSaplingItem(ItemStack stack) {
@@ -263,7 +272,7 @@ public class Squirrel extends Animal {
     }
 
     // 新しいシンプルな植樹ゴール
-    public class PlantSaplingGoal extends Goal {
+    public class PlantSaplingGoal extends Goal implements EcoSkill {
         private final Squirrel squirrel;
         private final double speedModifier;
         private BlockPos targetPlantPos;

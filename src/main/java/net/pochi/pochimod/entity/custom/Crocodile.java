@@ -1,5 +1,13 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.phys.Vec3;
+import net.pochi.pochimod.entity.ai.EcoSwimmer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
@@ -22,12 +30,60 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animatable.manager.AnimatableManager;
 
-public class Crocodile extends Animal implements GeoEntity {
+public class Crocodile extends Animal implements GeoEntity, EcoSwimmer {
 
     private AnimatableInstanceCache factory = new SingletonAnimatableInstanceCache(this);
 
     public Crocodile(EntityType<? extends Crocodile> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+    }
+
+    /** 泳ぐ移動に切り替えている間だけ、元の移動をしまっておく */
+    private PathNavigation landNavigation;
+    private MoveControl<?> landMoveControl;
+
+    @Override
+    public void setEcoSwimming(boolean swimming) {
+        if (swimming == (this.landNavigation != null)) {
+            return;
+        }
+        this.navigation.stop();
+        if (swimming) {
+            this.landNavigation = this.navigation;
+            this.landMoveControl = this.moveControl;
+            this.navigation = new AmphibiousPathNavigation(this, this.level());
+            this.moveControl = new SmoothSwimmingMoveControl<>(this, 30, 10, 0.2F, 0.75F, false);
+        } else {
+            this.navigation = this.landNavigation;
+            this.moveControl = this.landMoveControl;
+            this.landNavigation = null;
+            this.landMoveControl = null;
+        }
+    }
+
+    /** 泳いでいるときは速く、目と鼻だけを水の上に出して浮く。岸に当たったらはい上がる */
+    @Override
+    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        if (this.landNavigation == null) {
+            super.travelInWater(input, baseGravity, isFalling, oldY);
+            return;
+        }
+        this.moveRelative(this.getSpeed(), input);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        Vec3 v = this.getDeltaMovement().scale(0.9);
+        double depth = this.getFluidHeight(FluidTags.WATER);
+        double eye = this.getEyeHeight();
+        if (this.isEyeInFluid(FluidTags.WATER)) {
+            v = v.add(0, 0.012, 0);
+        } else if (depth < eye - 0.08) {
+            v = v.add(0, -0.012, 0);
+        } else {
+            v = v.multiply(1, 0.6, 1);
+        }
+        if (this.horizontalCollision && this.isFree(v.x, v.y + 0.6 - this.getY() + oldY, v.z)) {
+            v = new Vec3(v.x, 0.3, v.z);
+        }
+        this.setDeltaMovement(v);
     }
 
     protected void registerGoals() {

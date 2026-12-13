@@ -18,9 +18,15 @@ package net.pochi.pochimod.eco.core;
  * @param fear        相手の怖さ（仲間だけ。おびえは仲間にうつる）
  * @param contested   草だけ：上位の仲間がすぐ近くで食べている
  * @param ready       子を作れる状態か（仲間だけ）
+ * @param hidden      水に潜んでいるか（天敵だけ。近くに来るまで気づかれにくい）
  */
 public record Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
-                   boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested, boolean ready) {
+                   boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested, boolean ready, boolean hidden) {
+
+    public Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
+                boolean kin, int attackedBy, boolean isolated, Action doing, int doingTarget, double fear, boolean contested, boolean ready) {
+        this(id, kind, species, dist, baby, rank, strength, kin, attackedBy, isolated, doing, doingTarget, fear, contested, ready, false);
+    }
 
     /** 仲間ではないもの（ready は要らない） */
     public Seen(int id, Kind kind, String species, double dist, boolean baby, double rank, double strength,
@@ -41,6 +47,10 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
         MATE,
         /** プレイヤー */
         PLAYER,
+        /** 食べないが、襲う相手（ヤマアラシにとってのクリーパーなど。元の標的選びが決める） */
+        FOE,
+        /** 今すぐできる特技 */
+        SKILL,
         /** 最近自分を攻撃してきた相手 */
         ATTACKER
     }
@@ -51,6 +61,10 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
 
     public static Seen water(double dist) {
         return new Seen(-1, Kind.WATER, "", dist, false, 0, 0, false, -1, false, null, -1, 0, false);
+    }
+
+    public static Seen skill() {
+        return new Seen(-1, Kind.SKILL, "", 0, false, 0, 0, false, -1, false, null, -1, 0, false);
     }
 
     /** 狩りをしているか。わからない相手は、しているとみなす */

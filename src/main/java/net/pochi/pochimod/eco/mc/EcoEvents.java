@@ -1,5 +1,7 @@
 package net.pochi.pochimod.eco.mc;
 
+import net.minecraft.tags.FluidTags;
+import net.minecraft.core.BlockPos;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -122,6 +124,7 @@ public final class EcoEvents {
                         .then(Commands.literal("herd").executes(ctx -> spawn(ctx, "herd")))
                         .then(Commands.literal("small").executes(ctx -> spawn(ctx, "small")))
                         .then(Commands.literal("capybara").executes(ctx -> spawn(ctx, "capybara")))
+                        .then(Commands.literal("crocodile").executes(ctx -> spawn(ctx, "crocodile")))
                         .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine"))))
                 .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
                 .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
@@ -147,6 +150,7 @@ public final class EcoEvents {
      *   <li>small：リス 4・ヘビ 1・ミーアキャット 3（子 1）・マングース 1</li>
      *   <li>all：herd と small</li>
      *   <li>capybara：カピバラの群れ（大人 5・子 3）とラーテル 1（空腹 70%）</li>
+     *   <li>crocodile：カピバラの群れ（大人 5・子 3）と、近くの水にワニ 1（空腹 70%）</li>
      *   <li>porcupine：ヤマアラシ 3 とスナネコ 1（空腹 70%）</li>
      * </ul>
      */
@@ -154,11 +158,22 @@ public final class EcoEvents {
         ServerLevel level = ctx.getSource().getLevel();
         Vec3 c = ctx.getSource().getPosition();
         List<Entity> made = new ArrayList<>();
-        if (scene.equals("capybara")) {
+        if (scene.equals("capybara") || scene.equals("crocodile")) {
             List<Entity> adults = spawnSome(level, c, "capybara", 5, false, null);
             made.addAll(adults);
             made.addAll(spawnSome(level, c, "capybara", 3, true, adults));
-            made.addAll(spawnSome(level, c.add(14, 0, 0), "ratel", 1, false, null));
+            if (scene.equals("capybara")) {
+                made.addAll(spawnSome(level, c.add(14, 0, 0), "ratel", 1, false, null));
+            } else {
+                List<Entity> crocodile = spawnSome(level, c.add(14, 0, 0), "crocodile", 1, false, null);
+                BlockPos water = nearestWater(level, c);
+                if (water != null) {
+                    crocodile.forEach(e -> e.teleportTo(water.getX() + 0.5, water.getY(), water.getZ() + 0.5));
+                } else {
+                    ctx.getSource().sendFailure(Component.literal("24 ブロック以内に水が無いので、ワニは陸に出しました。水辺で試してください"));
+                }
+                made.addAll(crocodile);
+            }
         } else if (scene.equals("porcupine")) {
             made.addAll(spawnSome(level, c, "porcupine", 3, false, null));
             made.addAll(spawnSome(level, c.add(14, 0, 0), "felis", 1, false, null));
@@ -185,6 +200,25 @@ public final class EcoEvents {
     }
 
     /** 登録されていない種は飛ばす。baby なら parents の誰かを親にする */
+    /** 近くの水面（24 ブロックまで、岸から少し離れた所を先に） */
+    private static BlockPos nearestWater(ServerLevel level, Vec3 c) {
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int dx = -24; dx <= 24; dx++) {
+            for (int dz = -24; dz <= 24; dz++) {
+                int x = (int) Math.floor(c.x) + dx, z = (int) Math.floor(c.z) + dz;
+                BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                double d = dx * dx + dz * dz;
+                if (d < bestD && Math.abs(pos.getY() - c.y) < 8 && level.getFluidState(pos).is(FluidTags.WATER)
+                        && level.getFluidState(pos.offset(dx < 0 ? -2 : 2, 0, 0)).is(FluidTags.WATER)) {
+                    best = pos;
+                    bestD = d;
+                }
+            }
+        }
+        return best;
+    }
+
     private static List<Entity> spawnSome(ServerLevel level, Vec3 c, String name, int count, boolean baby, List<Entity> parents) {
         List<Entity> out = new ArrayList<>();
         Identifier id = Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, name);
@@ -211,7 +245,7 @@ public final class EcoEvents {
                 }
             }
             level.addFreshEntity(e);
-            if ((name.equals("felis") || name.equals("ratel")) && e instanceof PathfinderMob pm) {
+            if ((name.equals("felis") || name.equals("ratel") || name.equals("crocodile")) && e instanceof PathfinderMob pm) {
                 pendingHunger(pm, 0.7);
             }
             out.add(e);

@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.ai.AttackPose;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,7 +26,7 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.entity.ai.MonGooseAttackGoal;
 import org.jetbrains.annotations.Nullable;
 
-public class Mongoose extends IdleAnimal {
+public class Mongoose extends IdleAnimal implements AttackPose {
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Mongoose.class, EntityDataSerializers.BOOLEAN);
 
 

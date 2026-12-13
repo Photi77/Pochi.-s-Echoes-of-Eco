@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * </ul>
  * mobGriefing が許されないときは何もしない。眠っている間は使わない。
  */
-public class ForageBlockGoal extends MoveToBlockGoal {
+public class ForageBlockGoal extends MoveToBlockGoal implements EcoSkill {
 
     @FunctionalInterface
     public interface Action {

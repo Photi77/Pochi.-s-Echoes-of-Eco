@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.ai.AttackPose;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
@@ -28,7 +29,7 @@ import net.pochi.pochimod.entity.ai.PorcupineAttackGoal;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-public class Porcupine extends IdleAnimal {
+public class Porcupine extends IdleAnimal implements AttackPose {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Porcupine.class, EntityDataSerializers.BOOLEAN);

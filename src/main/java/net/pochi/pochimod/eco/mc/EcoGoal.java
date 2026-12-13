@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +17,9 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -40,11 +43,15 @@ import net.pochi.pochimod.eco.core.Needs;
 import net.pochi.pochimod.eco.core.Perception;
 import net.pochi.pochimod.eco.core.Seen;
 import net.pochi.pochimod.eco.core.Species;
+import net.pochi.pochimod.entity.ai.AttackPose;
+import net.pochi.pochimod.entity.ai.EcoSkill;
+import net.pochi.pochimod.entity.ai.EcoSwimmer;
 
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -57,7 +64,8 @@ import java.util.WeakHashMap;
  * ここでは周りを調べて {@link Seen} の一覧を作ることと、選ばれた行動をバニラの移動で動かすことだけをする。
  *
  * <p>試作なので、タグ {@link #TAG}（"eco"）が付いた個体だけで動く。動いている間は MOVE と LOOK を持つので、
- * その動物のもとの Goal（散歩・繁殖・親について行くなど）は止まる。
+ * その動物のもとの Goal（散歩・繁殖・親について行くなど）は止まる。ただし {@link EcoSkill} の付いた特技の Goal は、
+ * 「特技」という行動として元のまま使う。元の標的選び（targetSelector）も動いていて、襲う相手として受け取る。
  * 性格・順位・欲求は {@link EcoData} で保存する。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
  */
 public class EcoGoal extends Goal {
@@ -99,6 +107,13 @@ public class EcoGoal extends Goal {
     @Nullable private BlockPos food;
     @Nullable private BlockPos water;
     private int nextWaterSearch;
+    /** その動物ならではの特技（元の Goal をそのまま使う） */
+    private final List<Goal> skills = new ArrayList<>();
+    /** 今できる（または今している）特技 */
+    @Nullable private Goal skill;
+    private boolean skillRunning;
+    private int skillSince, nextSkill;
+    private int leapCooldown;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
     /** 怖い相手を最後に見た場所（見えなくなっても、そこから逃げる・そこを見る） */
@@ -116,7 +131,9 @@ public class EcoGoal extends Goal {
             }
         }
         this.thinkTimer = mob.getId() % THINK_INTERVAL; // 全員が同じ tick に調べないようにずらす
-        this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        // 泳ぐ動物は自分で浮くので、元の FloatGoal（JUMP）も止める
+        this.setFlags(mob instanceof EcoSwimmer ? EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP)
+                : EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
     /** このワールドで動いている個体を、今いる土地に記録する */
@@ -173,6 +190,14 @@ public class EcoGoal extends Goal {
     @Override
     public void start() {
         ACTIVE.put(this.mob, this);
+        if (this.mob instanceof EcoSwimmer swimmer) {
+            swimmer.setEcoSwimming(true);
+        }
+        this.skills.clear();
+        this.mob.goalSelector.getAvailableGoals().stream()
+                .filter(w -> w.getGoal() instanceof EcoSkill)
+                .sorted(Comparator.comparingInt(WrappedGoal::getPriority))
+                .forEach(w -> this.skills.add(w.getGoal()));
         // 新しい AI で動き出した個体だけ、頭の中身を保存する
         this.mob.getData(ModAttachments.ECO_MIND).track(this.mind);
     }
@@ -180,7 +205,12 @@ public class EcoGoal extends Goal {
     @Override
     public void stop() {
         ACTIVE.remove(this.mob);
+        this.endSkill(20);
+        this.pose(false);
         this.mob.getNavigation().stop();
+        if (this.mob instanceof EcoSwimmer swimmer) {
+            swimmer.setEcoSwimming(false);
+        }
         this.setWeak(false);
     }
 
@@ -194,11 +224,17 @@ public class EcoGoal extends Goal {
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
         }
+        if (this.leapCooldown > 0) {
+            this.leapCooldown--;
+        }
+        this.pollSkill();
         if (--this.thinkTimer <= 0) {
             this.thinkTimer = THINK_INTERVAL;
             Advert before = this.mind.current();
             Advert next = this.mind.think(this.perceive(day));
             if (!next.sameAs(before)) {
+                this.endSkill(20);
+                this.pose(false);
                 this.mob.getNavigation().stop();
                 this.fleeTo = null;
                 this.courtTicks = 0;
@@ -216,6 +252,67 @@ public class EcoGoal extends Goal {
             }
         }
         this.act();
+    }
+
+    // ---- 特技 ----
+
+    /** 特技の Goal が使えるかを、バニラと同じ 2 tick ごとに聞く（中の待ち時間がこの間隔で数えられている） */
+    private void pollSkill() {
+        if (this.skills.isEmpty() || this.skillRunning || this.mob.tickCount % 2 != 0) {
+            return;
+        }
+        if (this.skill != null) {
+            if (this.mob.tickCount - this.skillSince > 100) {
+                this.skill = null; // 選ばれないまま時間がたったので、調べ直す
+            }
+            return;
+        }
+        if (this.mob.tickCount < this.nextSkill) {
+            return;
+        }
+        for (Goal g : this.skills) {
+            if (g.canUse()) {
+                this.skill = g;
+                this.skillSince = this.mob.tickCount;
+                return;
+            }
+        }
+    }
+
+    private void runSkill() {
+        if (this.skill == null) {
+            this.mind.finish();
+            return;
+        }
+        if (!this.skillRunning) {
+            this.skillRunning = true;
+            this.skillSince = this.mob.tickCount;
+            this.skill.start();
+        }
+        boolean even = this.mob.tickCount % 2 == 0;
+        boolean tooLong = this.mob.tickCount - this.skillSince > ((EcoSkill) this.skill).maxSkillTicks();
+        if (tooLong || (even && !this.skill.canContinueToUse())) {
+            this.endSkill(tooLong ? 1200 : 100);
+            this.mind.finish();
+        } else if (even || this.skill.requiresUpdateEveryTick()) {
+            this.skill.tick();
+        }
+    }
+
+    /** 特技をやめる（していなければ何もしない） */
+    private void endSkill(int rest) {
+        if (this.skillRunning) {
+            this.skill.stop();
+            this.skillRunning = false;
+            this.skill = null;
+            this.nextSkill = this.mob.tickCount + rest;
+        }
+    }
+
+    private void pose(boolean attacking) {
+        if (this.mob instanceof AttackPose p) {
+            p.setAttacking(attacking);
+        }
     }
 
     // ---- 周りを調べる ----
@@ -336,7 +433,8 @@ public class EcoGoal extends Goal {
                 seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
                         false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate()));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
-                seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false));
+                seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false, false,
+                        g != null && g.species.traits().ambushes() && e.isInWater()));
             } else if (this.species.eats(other, e.isBaby())) {
                 boolean isolated = true;
                 for (LivingEntity o : around) {
@@ -366,6 +464,17 @@ public class EcoGoal extends Goal {
             }
         }
         this.nearMate = near;
+        // 元の標的選び（ヤマアラシ→クリーパー、ワニ→ゾンビ・プレイヤーなど）が決めた、食べないが襲う相手
+        LivingEntity foe = this.mob.getTarget();
+        if (foe != null && foe.isAlive() && foe != last && !idOf(foe).equals(me)
+                && (foe instanceof Player || EcoSpecies.get(idOf(foe)) == null)) {
+            seen.add(new Seen(foe.getId(), Seen.Kind.FOE, idOf(foe), this.mob.distanceTo(foe), foe.isBaby(), 0, this.strengthOf(foe),
+                    false, -1, false, null, -1, 0, false));
+            this.seenEntities.put(foe.getId(), foe);
+        }
+        if (this.skill != null) {
+            seen.add(Seen.skill());
+        }
 
         double groupD = Perception.NONE;
         this.groupCenter = null;
@@ -381,7 +490,7 @@ public class EcoGoal extends Goal {
                 seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
             }
         }
-        if (this.species.traits().bathes()) {
+        if (this.species.traits().bathes() || this.species.traits().ambushes()) {
             if (this.water != null && !isBath(level, this.water)) {
                 this.water = null;
             }
@@ -480,7 +589,8 @@ public class EcoGoal extends Goal {
             case REST -> this.mob.getNavigation().stop();
             case WANDER -> {
                 if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
-                    Vec3 v = DefaultRandomPos.getPos(this.mob, 10, 4);
+                    Vec3 v = this.mob instanceof EcoSwimmer && this.mob.isInWater() && this.random.nextInt(4) != 0
+                            ? BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 2) : DefaultRandomPos.getPos(this.mob, 10, 4);
                     if (v != null) {
                         this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
                     }
@@ -537,7 +647,8 @@ public class EcoGoal extends Goal {
             case GRAZE -> this.graze();
             case HUNT -> this.hunt(t);
             case COURT -> this.court(t);
-            case BATHE -> {
+            case SKILL -> this.runSkill();
+            case BATHE, LURK -> {
                 if (this.water == null || this.mob.isInWater()) {
                     this.mob.getNavigation().stop();
                 } else if (this.mob.getNavigation().isDone() || this.mob.tickCount % 40 == 0) {
@@ -597,7 +708,9 @@ public class EcoGoal extends Goal {
     /** 近づいて 1 秒に 1 回たたく。攻撃力の無い動物は体当たり（押すだけ）。相手が倒れたら true */
     private boolean strike(LivingEntity target, double speed) {
         this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (!this.mob.isWithinMeleeAttackRange(target)) {
+        this.pose(this.mob.distanceTo(target) < 3);
+        if (!this.canReach(target)) {
+            this.leap(target);
             this.moveNear(target, speed);
             return false;
         }
@@ -612,6 +725,28 @@ public class EcoGoal extends Goal {
         }
         this.prick(target);
         return !target.isAlive() || target.isDeadOrDying();
+    }
+
+    /** たたける距離か。体の大きい動物は、移動が少し手前で終わるので、その分だけ口が届く */
+    private boolean canReach(LivingEntity target) {
+        return this.mob.isWithinMeleeAttackRange(target) || (this.mob.getBbWidth() > 1
+                && this.mob.getBoundingBox().inflate(1.3, 0.6, 1.3).intersects(target.getBoundingBox()) && this.mob.hasLineOfSight(target));
+    }
+
+    /** 水の中から、近くの獲物へ飛びかかる */
+    private void leap(LivingEntity target) {
+        double d = this.mob.distanceTo(target);
+        if (!this.species.traits().ambushes() || !this.mob.isInWater() || this.leapCooldown > 0 || d > 5 || !this.mob.hasLineOfSight(target)) {
+            return;
+        }
+        this.leapCooldown = 60;
+        Vec3 dir = target.position().subtract(this.mob.position()).multiply(1, 0, 1);
+        if (dir.lengthSqr() > 1.0E-4) {
+            dir = dir.normalize().scale(0.1 + 0.12 * d);
+            this.mob.setDeltaMovement(dir.x, 0.4, dir.z);
+            ((ServerLevel) this.mob.level()).sendParticles(ParticleTypes.SPLASH, this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ(), 30, 0.6, 0.2, 0.6, 0.1);
+            this.mob.playSound(SoundEvents.GENERIC_SPLASH, 0.8F, 0.8F);
+        }
     }
 
     /** 針のある動物をたたくと、たたいた方が痛い目を見て、その種を避けるようになる */

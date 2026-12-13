@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.pochi.pochimod.entity.custom.base.WalkingAnimal;
 
 import net.minecraft.core.BlockPos;
@@ -65,7 +66,7 @@ public class Wombat extends WalkingAnimal {
         return p_27600_.is(Items.CARROT);
     }
 
-    class WombatGrowCropGoal extends Goal {
+    class WombatGrowCropGoal extends Goal implements EcoSkill {
 
         private final Wombat wombat;
         private final int searchRadius;

@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.pochi.pochimod.entity.custom.base.FlappingBird;
 import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
@@ -169,7 +170,7 @@ public class SparrowEntity extends FlappingBird implements GeoEntity {
         return p_27600_.is(Items.WHEAT_SEEDS);
     }
 
-    public class SparrowEatWheatGoal extends MoveToBlockGoal {
+    public class SparrowEatWheatGoal extends MoveToBlockGoal implements EcoSkill {
         private static final int WAIT_TICKS = 40;
         protected int ticksWaited;
 

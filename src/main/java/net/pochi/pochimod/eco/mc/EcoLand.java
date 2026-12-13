@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -165,7 +166,7 @@ public class EcoLand extends SavedData {
         RandomSource random = level.getRandom();
         for (String id : List.copyOf(h.species())) {
             int n = h.arrivals(id, count(level, center, id), countPrey(level, center, id), sure ? 0 : random.nextDouble());
-            BlockPos spot = n > 0 ? findSpot(level, center, random) : null;
+            BlockPos spot = n > 0 ? findSpot(level, center, random, EcoSpecies.get(id).traits().ambushes()) : null;
             if (spot == null) {
                 continue;
             }
@@ -203,8 +204,8 @@ public class EcoLand extends SavedData {
 
     /** プレイヤーから見えにくい、動いているチャンクの地面を探す */
     @Nullable
-    private static BlockPos findSpot(ServerLevel level, Vec3 c, RandomSource random) {
-        for (int i = 0; i < 16; i++) {
+    private static BlockPos findSpot(ServerLevel level, Vec3 c, RandomSource random, boolean inWater) {
+        for (int i = 0; i < (inWater ? 48 : 16); i++) {
             double a = random.nextDouble() * Math.PI * 2, r = MIN_DIST + random.nextDouble() * (MAX_DIST - MIN_DIST);
             BlockPos flat = BlockPos.containing(c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r);
             if (!level.isPositionEntityTicking(flat)) {
@@ -212,6 +213,14 @@ public class EcoLand extends SavedData {
             }
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, flat);
             BlockPos ground = pos.below();
+            if (inWater) {
+                // 水に潜む種は、水面に出す
+                if (Math.abs(pos.getY() - c.y) <= 24 && level.getFluidState(ground).is(FluidTags.WATER)
+                        && level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), HIDDEN, false) == null) {
+                    return ground;
+                }
+                continue;
+            }
             if (Math.abs(pos.getY() - c.y) > 24 || !level.getFluidState(ground).isEmpty() || !level.getFluidState(pos).isEmpty()
                     || !level.getBlockState(ground).isFaceSturdy(level, ground, net.minecraft.core.Direction.UP)
                     || level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), HIDDEN, false) != null) {

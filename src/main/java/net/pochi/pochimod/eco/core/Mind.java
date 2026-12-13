@@ -23,6 +23,8 @@ import java.util.random.RandomGenerator;
  */
 public final class Mind {
     /** 今の行動を続けたい気持ち（ころころ変わらないように足す点） */
+    /** 水に潜んでいる天敵は、この倍だけ遠くにいるように感じる */
+    private static final double HIDDEN = 2.2;
     private static final double STICKINESS = 0.15;
     /** 一番の点のこの割合以上の広告から選ぶ */
     private static final double NEAR_BEST = 0.8;
@@ -181,7 +183,7 @@ public final class Mind {
             this.leaving = false; // 獲物の多い土地に着いた
         }
         this.bored = clamp(this.bored + (doing == Action.WATCH ? 1.0 / 200 : -1.0 / 1200) * ticks, 0, 1);
-        this.wind = clamp(this.wind + (doing == Action.HUNT ? -1.0 / 240 : 1.0 / 600) * ticks, 0, 1);
+        this.wind = clamp(this.wind + (doing == Action.HUNT || (doing == Action.FIGHT && this.species.traits().ambushes()) ? -1.0 / 240 : 1.0 / 600) * ticks, 0, 1);
         if (this.wind <= 0) {
             this.winded = true;
         } else if (this.wind > 0.7) {
@@ -277,6 +279,14 @@ public final class Mind {
         return clamp((this.needs.hunger() - 0.15) / 0.5, 0, 1);
     }
 
+    /** 待ち伏せる種は、すぐ近くに来た相手だけを襲う（遠くまで追わない） */
+    private double reach(double dist) {
+        if (!this.species.traits().ambushes()) {
+            return 1;
+        }
+        return dist <= (this.inWater ? 8 : 4) ? 1.3 : 0.1;
+    }
+
     private static double near(double dist) {
         return 1.0 / (1.0 + dist / 16.0);
     }
@@ -299,7 +309,7 @@ public final class Mind {
             switch (s.kind()) {
                 case PREDATOR -> {
                     // 狩りをしていない天敵（休んでいる・満腹）は、半分の距離に来るまで気にしない
-                    double d = s.hunting() ? s.dist() : s.dist() * 2.0;
+                    double d = (s.hunting() ? s.dist() : s.dist() * 2.0) * (s.hidden() ? HIDDEN : 1);
                     Species ps = EcoSpecies.get(s.species());
                     if (ps != null && s.hunting() && this.needs.get(Motive.SAFETY) < 0.1) {
                         d *= 1 + ps.stealth(); // まだ気づいていないうちは、忍び寄られる
@@ -345,7 +355,7 @@ public final class Mind {
             }
             // 逃げるほど近くないが、見えている怖い相手（遠いほど弱い）
             boolean scary = s.kind() == Seen.Kind.PREDATOR || (s.kind() == Seen.Kind.PLAYER && this.species.fearsPlayer());
-            double seenDanger = scary ? clamp(1.2 - s.dist() / this.species.senseRadius(), 0, 1) : 0;
+            double seenDanger = scary ? clamp(1.2 - s.dist() * (s.hidden() ? HIDDEN : 1) / this.species.senseRadius(), 0, 1) : 0;
             if (seenDanger > alarm) {
                 alarm = seenDanger;
                 watched = s.id();
@@ -399,8 +409,22 @@ public final class Mind {
                     }
                 }
                 case WATER -> {
+                    if (this.species.traits().ambushes() && safety < 0.2) {
+                        ads.add(new Advert(Action.LURK, s.id(), (0.35 + 0.35 * this.hungerDrive()) * near(s.dist())));
+                    }
                     if (this.species.traits().bathes() && safety < 0.2) {
                         ads.add(new Advert(Action.BATHE, s.id(), 1.1 * this.urgency(Motive.BATHING) * near(s.dist())));
+                    }
+                }
+                case SKILL -> {
+                    // 怖いときと腹ぺこのときはしない。始めたら、なるべく最後までやる
+                    if (safety < 0.2 && this.needs.hunger() < 0.8) {
+                        ads.add(new Advert(Action.SKILL, s.id(), (this.current.action() == Action.SKILL ? 0.85 : 0.65)));
+                    }
+                }
+                case FOE -> {
+                    if (!this.baby && !this.winded) {
+                        ads.add(new Advert(Action.FIGHT, s.id(), 0.9 * (0.3 + 0.7 * me.aggression()) * near(s.dist()) * this.reach(s.dist())));
                     }
                 }
                 case PREY -> {
@@ -424,7 +448,7 @@ public final class Mind {
                     boolean pack = this.species.group() == Species.GroupStyle.PACK;
                     // 攻撃性が高いほど狩りに積極的。満腹なら狩らない。立ち向かわれていると、やりにくい
                     double score = this.hungerDrive() * (1.3 + 0.4 * me.aggression()) / (1 + 4 * meddlers)
-                            * gain * risk * (1 - 0.95 * this.dread(s.species()) * (s.baby() ? 0.5 : 1)) * (pack ? 1 + 0.5 * packMates : 1) * near(s.dist());
+                            * gain * risk * (1 - 0.95 * this.dread(s.species()) * (s.baby() ? 0.5 : 1)) * (pack ? 1 + 0.5 * packMates : 1) * near(s.dist()) * this.reach(s.dist());
                     if (pack && packMates > 0 && this.needs.hunger() > 0.15) {
                         score += 0.3 * me.sociability(); // 仲間の狩りに加わる
                     }
@@ -498,7 +522,7 @@ public final class Mind {
         // 散歩（退屈。空腹なのに食べ物が見えないときは探しに歩く）
         double wander = 0.04 + 0.7 * this.urgency(Motive.CURIOSITY);
         if (!seesFood && this.needs.hunger() > 0.3) {
-            wander += 0.8 * this.urgency(Motive.HUNGER);
+            wander += (this.species.traits().ambushes() ? 0.3 : 0.8) * this.urgency(Motive.HUNGER);
         }
         ads.add(new Advert(Action.WANDER, -1, wander));
         // 休む（眠気。怖いときは休まない）

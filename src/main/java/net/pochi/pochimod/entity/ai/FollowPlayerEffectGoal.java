@@ -15,7 +15,7 @@ import java.util.EnumSet;
  * 始めたときに 1 回、その後は毎 tick 1/6 の確率でかけ直す。16 ブロック離れたらやめる。
  * もとはバニラのイルカの DolphinSwimWithPlayerGoal を写したもの。
  */
-public class FollowPlayerEffectGoal extends Goal {
+public class FollowPlayerEffectGoal extends Goal implements EcoSkill {
     private final PathfinderMob mob;
     private final double speedModifier;
     private final Holder<MobEffect> effect;
@@ -27,6 +27,11 @@ public class FollowPlayerEffectGoal extends Goal {
         this.speedModifier = speedModifier;
         this.effect = effect;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+    }
+
+    @Override
+    public int maxSkillTicks() {
+        return 600;
     }
 
     @Override
