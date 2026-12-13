@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.bestiary.BestiaryData;
+import net.pochi.pochimod.eco.mc.EcoData;
 import net.pochi.pochimod.ferm.SoilData;
 import net.pochi.pochimod.nutrition.PlayerVitalData;
 
@@ -40,6 +41,13 @@ public class ModAttachments {
                             .copyOnDeath()
                             .sync((holder, to) -> holder == to, BestiaryData.STREAM_CODEC)
                             .build());
+
+    /**
+     * 生態系の AI で動く動物の頭の中身（性格・順位・欲求）。新しい AI で動いた個体にだけ付く
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<EcoData>> ECO_MIND =
+            ATTACHMENT_TYPES.register("eco_mind",
+                    () -> AttachmentType.serializable(EcoData::new).build());
 
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);

@@ -28,7 +28,7 @@ public final class Mind {
     private static final double RALLY = 0.6;
 
     private final Species species;
-    private final Personality personality;
+    private Personality personality;
     private final Needs needs = new Needs();
     private final RandomGenerator random;
     private boolean baby;
@@ -58,6 +58,24 @@ public final class Mind {
         this.needs.set(Motive.STATUS, 0.3 * random.nextDouble() * this.personality.aggression());
         this.needs.set(Motive.FAMILY, this.personality.parental());
         this.current = new Advert(Action.WANDER, -1, 0);
+    }
+
+    /** 保存する中身を取り出す */
+    public MindState save() {
+        return new MindState(this.personality, this.rank, this.needs.hunger(), this.needs.get(Motive.ENERGY),
+                this.needs.get(Motive.SOCIAL), this.needs.get(Motive.CURIOSITY), this.needs.get(Motive.STATUS));
+    }
+
+    /** 保存してあった中身に戻す（読み込み直しても同じ個体のまま） */
+    public void restore(MindState s) {
+        this.personality = s.personality();
+        this.rank = s.rank();
+        this.needs.set(Motive.HUNGER, s.hunger());
+        this.needs.set(Motive.ENERGY, s.energy());
+        this.needs.set(Motive.SOCIAL, s.social());
+        this.needs.set(Motive.CURIOSITY, s.curiosity());
+        this.needs.set(Motive.STATUS, s.status());
+        this.needs.set(Motive.FAMILY, this.personality.parental());
     }
 
     public Species species() { return this.species; }

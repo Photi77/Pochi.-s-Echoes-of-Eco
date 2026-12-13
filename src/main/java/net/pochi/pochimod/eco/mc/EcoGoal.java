@@ -24,10 +24,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.pochi.pochimod.PochiMod;
+import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
 import net.pochi.pochimod.eco.core.Mind;
+import net.pochi.pochimod.eco.core.MindState;
 import net.pochi.pochimod.eco.core.Motive;
 import net.pochi.pochimod.eco.core.Needs;
 import net.pochi.pochimod.eco.core.Perception;
@@ -49,7 +51,7 @@ import java.util.WeakHashMap;
  *
  * <p>試作なので、タグ {@link #TAG}（"eco"）が付いた個体だけで動く。動いている間は MOVE と LOOK を持つので、
  * その動物のもとの Goal（散歩・繁殖・親について行くなど）は止まる。
- * 性格・順位・欲求は保存しない（読み込み直すと作り直す）。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
+ * 性格・順位・欲求は {@link EcoData} で保存する。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
  */
 public class EcoGoal extends Goal {
     public static final String TAG = "eco";
@@ -86,6 +88,12 @@ public class EcoGoal extends Goal {
         this.species = species;
         this.random = new Random(mob.getRandom().nextLong());
         this.mind = new Mind(species, mob.isBaby(), this.random);
+        if (mob.hasData(ModAttachments.ECO_MIND)) {
+            MindState saved = mob.getData(ModAttachments.ECO_MIND).loaded();
+            if (saved != null) {
+                this.mind.restore(saved);
+            }
+        }
         this.thinkTimer = mob.getId() % THINK_INTERVAL; // 全員が同じ tick に調べないようにずらす
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
@@ -134,6 +142,8 @@ public class EcoGoal extends Goal {
     @Override
     public void start() {
         ACTIVE.put(this.mob, this);
+        // 新しい AI で動き出した個体だけ、頭の中身を保存する
+        this.mob.getData(ModAttachments.ECO_MIND).track(this.mind);
     }
 
     @Override
