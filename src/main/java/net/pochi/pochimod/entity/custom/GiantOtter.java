@@ -30,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
+import net.pochi.pochimod.entity.ai.BankClimb;
 
 import javax.annotation.Nullable;
 
@@ -45,6 +46,17 @@ public class GiantOtter extends Turtle{
     private static final EntityDataAccessor<BlockPos> TRAVEL_POS = SynchedEntityData.defineId(GiantOtter.class, EntityDataSerializers.BLOCK_POS);
     //private static final EntityDataAccessor<Boolean> GOING_HOME = SynchedEntityData.defineId(GiantOtter.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(GiantOtter.class, EntityDataSerializers.BOOLEAN);
+
+    @Override
+    public float maxUpStep() {
+        return BankClimb.upStep(this, super.maxUpStep());
+    }
+
+    @Override
+    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        super.travelInWater(input, baseGravity, isFalling, oldY);
+        BankClimb.tick(this);
+    }
 
     void setTravelPos(BlockPos p_30224_) {
         this.entityData.set(TRAVEL_POS, p_30224_);

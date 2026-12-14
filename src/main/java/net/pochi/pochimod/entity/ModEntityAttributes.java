@@ -85,7 +85,7 @@ public final class ModEntityAttributes {
         put(event, YAKUSHIMA_DEER, base(12, 0.22));                       // 本土のシカより小さい
         put(event, TAPIR, fighter(20, 0.25, 2));
         put(event, SEAL, base(20, 0.25).add(STEP_HEIGHT, 1.0));
-        put(event, GIANT_OTTER, fighter(24, 0.3, 5));                     // 川の猛者。ガーディアンにも挑む
+        put(event, GIANT_OTTER, fighter(24, 0.3, 5).add(STEP_HEIGHT, 1.0));                     // 川の猛者。ガーディアンにも挑む
         put(event, MINI_HIPO, base(24, 0.25).add(ARMOR, 2));
         put(event, ASIAN_BEAR, fighter(30, 0.25, 6).add(FOLLOW_RANGE, 20)); // ホッキョクグマと同じ
         put(event, GIRAFFE, base(40, 0.25).add(KNOCKBACK_RESISTANCE, 0.5));
@@ -115,7 +115,7 @@ public final class ModEntityAttributes {
         put(event, YAKUSHIMA_AKAKOKKO, base(6, 0.25));
         put(event, KIWI, base(8, 0.25));
         put(event, FLAMINGO, base(10, 0.2));
-        put(event, ROCK_PENGUIN, fighter(12, 0.3, 2));
+        put(event, ROCK_PENGUIN, fighter(12, 0.3, 2).add(STEP_HEIGHT, 1.0));
         put(event, EMU, base(24, 0.35));                                  // 走るのが速い
         put(event, CASSOWARY, fighter(30, 0.33, 6));                      // 蹴りが危ない大きな鳥
 
