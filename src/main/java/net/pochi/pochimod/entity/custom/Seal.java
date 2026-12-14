@@ -1,24 +1,27 @@
 package net.pochi.pochimod.entity.custom;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
@@ -26,7 +29,19 @@ import net.pochi.pochimod.entity.ai.BankClimb;
 
 import javax.annotation.Nullable;
 
-public class Seal extends Turtle implements PlayerRideable{
+public class Seal extends Turtle implements PlayerRideableJumping {
+
+    // 乗ったときの動きは、バニラのオウムガイ（AbstractNautilus）と同じ値・同じ計算。
+    // オウムガイは移動速度の属性が 1.0 なので、ここでは属性を掛けずにそのまま使う。
+    private static final float RIDDEN_SPEED_IN_WATER = 0.0325F;
+    private static final float RIDDEN_SPEED_ON_LAND = 0.02F;
+    private static final float DASH_IN_WATER = 1.2F;
+    private static final float DASH_ON_LAND = 0.5F;
+    private static final int DASH_COOLDOWN = 40;
+    private static final int DASH_TICKS = 5;
+    private static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Seal.class, EntityDataSerializers.BOOLEAN);
+    private int dashCooldown = 0;
+    private float pendingDash = 0.0F;
 
     public final net.minecraft.world.entity.AnimationState idleAnimationState = new net.minecraft.world.entity.AnimationState();
     private int idleAnimationTimeout = 0;
@@ -44,6 +59,12 @@ public class Seal extends Turtle implements PlayerRideable{
 
     @Override
     protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        if (this.getControllingPassenger() instanceof Player) {
+            this.moveRelative(this.getSpeed(), input);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+            return;
+        }
         super.travelInWater(input, baseGravity, isFalling, oldY);
         if (!this.isVehicle()) BankClimb.tick(this);
     }
@@ -83,6 +104,12 @@ public class Seal extends Turtle implements PlayerRideable{
         if(this.getControllingPassenger() instanceof Player player){
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING,200,3));
         }
+        if (this.isDashing() && this.dashCooldown < DASH_COOLDOWN - DASH_TICKS) {
+            this.setDashing(false);
+        }
+        if (this.dashCooldown > 0) {
+            this.dashCooldown--;
+        }
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
         }
@@ -97,42 +124,103 @@ public class Seal extends Turtle implements PlayerRideable{
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return ((LivingEntity) this.getFirstPassenger());
+        return this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
+    }
+
+    /** 見ている方向へ泳ぐ。上下も視線で決まる。後ろへは半分の速さ */
+    @Override
+    protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
+        float forward = 0.0F;
+        float up = 0.0F;
+        if (controller.zza != 0.0F) {
+            forward = Mth.cos(controller.getXRot() * Mth.DEG_TO_RAD);
+            up = -Mth.sin(controller.getXRot() * Mth.DEG_TO_RAD);
+            if (controller.zza < 0.0F) {
+                forward *= -0.5F;
+                up *= -0.5F;
+            }
+        }
+        return new Vec3(controller.xxa, up, forward);
     }
 
     @Override
-    public void travel(Vec3 pTravelVector) {
-        if(this.isVehicle() && getControllingPassenger() instanceof Player player) {
-            if(this.isInWater() ) {
-                LivingEntity livingentity = this.getControllingPassenger();
-                this.setYRot(livingentity.getYRot());
-                this.yRotO = this.getYRot();
-                this.setXRot(livingentity.getXRot() * 0.5F);
-                this.setRot(this.getYRot(), this.getXRot());
-                this.yBodyRot = this.getYRot();
-                this.yHeadRot = this.yBodyRot;
-                float f = livingentity.xxa * 2;
-                float f1 = livingentity.zza * 2;
-
-                // Inside this if statement, we are on the client!
-                if (this.level().isClientSide()) {
-                    float newSpeed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-                    // increasing speed by 100% if the spring key is held down (number for testing purposes)
-                    if (Minecraft.getInstance().options.keySprint.isDown()) {
-                        newSpeed *= 2f;
-                    }
-                    this.setSpeed(newSpeed);
-                    super.travel(new Vec3(f * 2, pTravelVector.y, f1 * 2));
-                    this.setDeltaMovement(getDeltaMovement().x * 1.2, player.getLookAngle().y * 0.2, getDeltaMovement().z * 1.2);
-                    this.move(MoverType.SELF, this.getDeltaMovement());
-                }
-            } else {
-                this.setDeltaMovement(this.getDeltaMovement().x,-0.2,this.getDeltaMovement().y);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-            }
-        }
-        super.travel(pTravelVector);
+    protected float getRiddenSpeed(Player controller) {
+        return this.isInWater() ? RIDDEN_SPEED_IN_WATER : RIDDEN_SPEED_ON_LAND;
     }
+
+    @Override
+    protected void tickRidden(Player controller, Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        float yRot = this.getYRot();
+        yRot += Mth.wrapDegrees(controller.getYRot() - yRot) * 0.5F;
+        this.setRot(yRot, controller.getXRot() * 0.5F);
+        this.yRotO = this.yBodyRot = this.yHeadRot = yRot;
+        if (this.isLocalInstanceAuthoritative()) {
+            if (this.pendingDash > 0.0F && !this.isJumping()) {
+                this.dash(this.pendingDash, controller);
+            }
+            this.pendingDash = 0.0F;
+        }
+    }
+
+    /** ジャンプキーをためて離すと、見ている方向へ突進する */
+    private void dash(float amount, Player controller) {
+        this.addDeltaMovement(controller.getLookAngle()
+                .scale((this.isInWater() ? DASH_IN_WATER : DASH_ON_LAND) * amount * this.getBlockSpeedFactor()));
+        this.dashCooldown = DASH_COOLDOWN;
+        this.setDashing(true);
+        this.needsSync = true;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DASH, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        if (!this.firstTick && DASH.equals(accessor) && this.dashCooldown == 0) {
+            this.dashCooldown = DASH_COOLDOWN;
+        }
+        super.onSyncedDataUpdated(accessor);
+    }
+
+    public boolean isDashing() {
+        return this.entityData.get(DASH);
+    }
+
+    private void setDashing(boolean dashing) {
+        this.entityData.set(DASH, dashing);
+    }
+
+    @Override
+    public boolean canJump() {
+        return this.getControllingPassenger() instanceof Player;
+    }
+
+    @Override
+    public void onPlayerJump(int jumpAmount) {
+        if (this.dashCooldown <= 0) {
+            this.pendingDash = this.getPlayerJumpPendingScale(jumpAmount);
+        }
+    }
+
+    @Override
+    public void handleStartJump(int jumpScale) {
+        this.gameEvent(GameEvent.ENTITY_ACTION);
+        this.setDashing(true);
+    }
+
+    @Override
+    public void handleStopJump() {
+    }
+
+    @Override
+    public int getJumpCooldown() {
+        return this.dashCooldown;
+    }
+
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity pLivingEntity) {
         Direction direction = this.getMotionDirection();
