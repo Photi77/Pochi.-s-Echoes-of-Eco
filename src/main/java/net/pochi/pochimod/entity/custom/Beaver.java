@@ -47,6 +47,32 @@ public class Beaver extends Turtle{
     //private static final EntityDataAccessor<Boolean> GOING_HOME = SynchedEntityData.defineId(GiantOtter.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Beaver.class, EntityDataSerializers.BOOLEAN);
 
+    /** 泳いでいるときに、水面のブロックから上がれる段の数（岸が水面より 1 段高い川や、ダムの上） */
+    private static final float CLIMB = 2.0F;
+
+    /** 道を探すときに使われる。実際に歩いて登る高さは、地面にいるときの値 */
+    @Override
+    public float maxUpStep() {
+        return this.isInWater() && !this.onGround() ? Math.max(CLIMB, super.maxUpStep()) : super.maxUpStep();
+    }
+
+    /** カメの泳ぎには岸へ上がる動きが無いので、ぶつかった岸が登れる高さならよじ登る */
+    @Override
+    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        super.travelInWater(input, baseGravity, isFalling, oldY);
+        if (!this.horizontalCollision || this.getNavigation().isDone()) {
+            return;
+        }
+        Vec3 forward = Vec3.directionFromRotation(0.0F, this.getYRot()).scale(0.3);
+        for (double up = 0.6; up <= CLIMB; up += 0.35) {
+            if (this.level().noCollision(this, this.getBoundingBox().move(forward.x, up, forward.z))) {
+                Vec3 v = this.getDeltaMovement();
+                this.setDeltaMovement(v.x, up > 0.6 ? 0.42 : 0.3, v.z);
+                return;
+            }
+        }
+    }
+
     /** ダムの材料に持ち歩く原木の数の上限 */
     private static final int MAX_LOGS = 16;
     private int logs;

@@ -12,8 +12,10 @@ import java.util.List;
  * @param alongX  ダムが x の向きに並ぶか（false なら z）
  * @param surface 水面のブロックの y
  * @param depths  列ごとの水の深さ（1 = 水面だけ）
+ * @param before  一番上の段を、岸の上へのばす列の数（座標の小さい側。池の水が回り込まないようにする袖）
+ * @param after   同じ（大きい側）
  */
-public record DamPlan(int x, int z, boolean alongX, int surface, List<Integer> depths) {
+public record DamPlan(int x, int z, boolean alongX, int surface, List<Integer> depths, int before, int after) {
     public static final int MIN_WIDTH = 3, MAX_WIDTH = 20, MAX_DEPTH = 5;
     /** ダムの前後に、最低これだけ水が続いていること（池の隅や、ただの水たまりには作らない） */
     private static final int CHANNEL = 3;
@@ -28,13 +30,17 @@ public record DamPlan(int x, int z, boolean alongX, int surface, List<Integer> d
 
     public record Cell(int x, int y, int z, boolean log) {}
 
+    public DamPlan withWings(int before, int after) {
+        return new DamPlan(this.x, this.z, this.alongX, this.surface, this.depths, before, after);
+    }
+
     public int width() {
         return this.depths.size();
     }
 
-    /** 置くブロックの数 */
+    /** 置くブロックの数（袖は、岸が高い所では要らないので多めの数） */
     public int size() {
-        return this.depths.stream().mapToInt(d -> d + 1).sum();
+        return this.depths.stream().mapToInt(d -> d + 1).sum() + this.before + this.after;
     }
 
     /** (x, z) を通るダムを 1 つ考える。作れなければ null */
@@ -62,7 +68,7 @@ public record DamPlan(int x, int z, boolean alongX, int surface, List<Integer> d
                 }
             }
         }
-        return new DamPlan(x0, z0, alongX, surface, List.copyOf(depths));
+        return new DamPlan(x0, z0, alongX, surface, List.copyOf(depths), 0, 0);
     }
 
     /** 岸までの水の列の数。岸が無い・深すぎる・作れない所なら -1 */
@@ -92,6 +98,18 @@ public record DamPlan(int x, int z, boolean alongX, int surface, List<Integer> d
                 }
             }
         }
+        for (int i = 1; i <= Math.max(this.before, this.after); i++) {
+            if (i <= this.before) {
+                out.add(this.wing(-i));
+            }
+            if (i <= this.after) {
+                out.add(this.wing(w - 1 + i));
+            }
+        }
         return out;
+    }
+
+    private Cell wing(int i) {
+        return new Cell(this.x + (this.alongX ? i : 0), this.surface + 1, this.z + (this.alongX ? 0 : i), true);
     }
 }

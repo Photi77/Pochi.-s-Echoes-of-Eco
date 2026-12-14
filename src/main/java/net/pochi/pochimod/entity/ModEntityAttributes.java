@@ -75,7 +75,7 @@ public final class ModEntityAttributes {
         put(event, PORCUPINE, fighter(12, 0.25, 4));                      // 針で刺す
         put(event, RATEL, fighter(16, 0.3, 4).add(ARMOR, 4));             // 厚い皮で恐れ知らず
         put(event, WOMBAT, fighter(16, 0.25, 2).add(ARMOR, 2).add(KNOCKBACK_RESISTANCE, 0.3)); // 硬いお尻
-        put(event, BEAVER, fighter(16, 0.25, 2));
+        put(event, BEAVER, fighter(16, 0.25, 2).add(STEP_HEIGHT, 1.0));      // ジャンプしないので、1 段は歩いて登る
         put(event, IBERIAN_PIG, base(10, 0.25));                          // ブタと同じ
         put(event, CAPYBARA, base(16, 0.25));
 

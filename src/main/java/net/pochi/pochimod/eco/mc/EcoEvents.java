@@ -100,6 +100,9 @@ public final class EcoEvents {
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             long t = level.getGameTime();
+            if (t % BeaverDams.POND_STEP == 0) {
+                BeaverDams.of(level).tickPonds(level);
+            }
             if (t % 200 == 0) {
                 EcoGoal.noteAll(level);
             }
@@ -343,9 +346,11 @@ public final class EcoEvents {
             return 0;
         }
         BlockPos c = BeaverDams.center(plan);
+        int[] pond = BeaverDams.of(level).pond(plan);
         int left = BeaverDams.missing(level, plan).size(), all = plan.size();
         ctx.getSource().sendSuccess(() -> Component.literal("ダム " + c.getX() + " " + c.getY() + " " + c.getZ() + "：幅 " + plan.width()
-                + "、" + (all - left) + " / " + all + " ブロック" + (left == 0 ? "（できあがり）" : "")), false);
+                + "、" + (all - left) + " / " + all + " ブロック" + (left == 0 ? "（できあがり）" : "")
+                + (pond[2] > 0 ? "、池 " + pond[0] + " / " + pond[1] + " 行（広さ " + pond[2] + "）" : "、池なし")), false);
         return all - left;
     }
 

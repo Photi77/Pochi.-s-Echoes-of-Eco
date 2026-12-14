@@ -27,12 +27,14 @@ import java.util.List;
 public class BeaverDamGoal extends Goal implements EcoSkill {
     /** 1 回に置く数、ブロック 1 つの間隔（この Goal の tick は 2 tick に 1 回）、届く距離 */
     private static final int SESSION = 10, PLACE_TIME = 10;
+    /** 最初のこの回数は、上流に池ができる所だけを探す */
+    private static final int POND_SEARCHES = 4;
     private static final double REACH = 4.0;
 
     private final Beaver beaver;
     private DamPlan plan;
     @Nullable private DamPlan.Cell next;
-    private int wait, searchWait, placed, work, stuck;
+    private int wait, searchWait, searches, placed, work, stuck;
 
     public BeaverDamGoal(Beaver beaver) {
         this.beaver = beaver;
@@ -56,7 +58,7 @@ public class BeaverDamGoal extends Goal implements EcoSkill {
                 return false;
             }
             this.searchWait = 10;
-            this.plan = dams.search(level, this.beaver.blockPosition(), this.beaver.getRandom());
+            this.plan = dams.search(level, this.beaver.blockPosition(), this.beaver.getRandom(), this.searches++ < POND_SEARCHES);
         }
         this.next = this.plan != null ? this.choose(level) : null;
         return this.next != null;
