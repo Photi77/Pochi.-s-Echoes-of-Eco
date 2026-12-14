@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
+import net.pochi.pochimod.entity.ai.BankClimb;
 
 import javax.annotation.Nullable;
 
@@ -33,6 +34,18 @@ public class Seal extends Turtle implements PlayerRideable{
     public Seal(EntityType<? extends Turtle> p_28316_, Level p_28317_) {
         super(p_28316_, p_28317_);
         this.moveControl = new GiantOtter.TurtleMoveControl(this);
+    }
+
+    /** 誰かを乗せているときは、乗り心地を変えないよう元の高さのまま */
+    @Override
+    public float maxUpStep() {
+        return this.isVehicle() ? super.maxUpStep() : BankClimb.upStep(this, super.maxUpStep());
+    }
+
+    @Override
+    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        super.travelInWater(input, baseGravity, isFalling, oldY);
+        if (!this.isVehicle()) BankClimb.tick(this);
     }
 
     @Override
