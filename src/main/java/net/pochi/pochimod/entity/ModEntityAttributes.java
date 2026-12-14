@@ -84,7 +84,7 @@ public final class ModEntityAttributes {
         put(event, DOE, base(15, 0.35).add(JUMP_STRENGTH, 0.9));
         put(event, YAKUSHIMA_DEER, base(12, 0.22));                       // 本土のシカより小さい
         put(event, TAPIR, fighter(20, 0.25, 2));
-        put(event, SEAL, base(20, 0.25).add(STEP_HEIGHT, 1.0));
+        put(event, SEAL, fighter(20, 0.25, 3).add(STEP_HEIGHT, 1.0));
         put(event, GIANT_OTTER, fighter(24, 0.3, 5).add(STEP_HEIGHT, 1.0));                     // 川の猛者。ガーディアンにも挑む
         put(event, MINI_HIPO, base(24, 0.25).add(ARMOR, 2));
         put(event, ASIAN_BEAR, fighter(30, 0.25, 6).add(FOLLOW_RANGE, 20)); // ホッキョクグマと同じ

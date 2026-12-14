@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -133,7 +134,10 @@ public final class EcoEvents {
                         .then(Commands.literal("deer").executes(ctx -> spawn(ctx, "deer")))
                         .then(Commands.literal("wombat").executes(ctx -> spawn(ctx, "wombat")))
                         .then(Commands.literal("beaver").executes(ctx -> spawn(ctx, "beaver")))
-                        .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine"))))
+                        .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine")))
+                        .then(Commands.literal("seal").executes(ctx -> spawnDivers(ctx, "seal", 3)))
+                        .then(Commands.literal("otter").executes(ctx -> spawnDivers(ctx, "giant_otter", 4)))
+                        .then(Commands.literal("penguin").executes(ctx -> spawnDivers(ctx, "rock_penguin", 6))))
                 .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
                 .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
                 .then(Commands.literal("show").executes(EcoEvents::show))
@@ -161,6 +165,7 @@ public final class EcoEvents {
      *   <li>capybara：カピバラの群れ（大人 5・子 3）とラーテル 1（空腹 70%）</li>
      *   <li>crocodile：カピバラの群れ（大人 5・子 3）と、近くの水にワニ 1（空腹 70%）</li>
      *   <li>deer：シカ 1・メスジカ 4・子 2、wombat：ウォンバット 2、beaver：ビーバー 3・子 1（捕食者は出さない）</li>
+     *   <li>seal・otter・penguin：潜る動物の群れ（空腹 60%）と魚 10 匹を、近くの水に（{@link #spawnDivers}）</li>
      *   <li>porcupine：ヤマアラシ 3 とスナネコ 1（空腹 70%）</li>
      * </ul>
      */
@@ -219,6 +224,33 @@ public final class EcoEvents {
         int count = made.size();
         ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + count + " 匹出しました"
                 + (Set.of("small", "deer", "wombat", "beaver").contains(scene) ? "" : "（捕食者は少し離れた所。空腹 70% にしてあります）")), true);
+        return count;
+    }
+
+    /** 潜る動物の群れ（空腹 60%）と魚 10 匹を、近くの水に出す */
+    private static int spawnDivers(CommandContext<CommandSourceStack> ctx, String name, int count) {
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos water = nearestWater(level, ctx.getSource().getPosition());
+        if (water == null) {
+            ctx.getSource().sendFailure(Component.literal("24 ブロック以内に水がありません。水辺で試してください"));
+            return 0;
+        }
+        for (Entity e : spawnSome(level, ctx.getSource().getPosition(), name, count, false, null)) {
+            e.teleportTo(water.getX() + level.getRandom().nextDouble(), water.getY(), water.getZ() + level.getRandom().nextDouble());
+            pendingHunger((PathfinderMob) e, 0.6);
+        }
+        BlockPos deep = water;
+        while (deep.getY() > water.getY() - 4 && level.getFluidState(deep.below()).is(FluidTags.WATER)) {
+            deep = deep.below();
+        }
+        for (int i = 0; i < 10; i++) {
+            Entity fish = (i % 2 == 0 ? EntityTypes.COD : EntityTypes.SALMON).create(level, EntitySpawnReason.COMMAND);
+            if (fish != null) {
+                fish.snapTo(deep.getX() + level.getRandom().nextDouble(), deep.getY(), deep.getZ() + level.getRandom().nextDouble(), 0, 0);
+                level.addFreshEntity(fish);
+            }
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("潜る動物 " + count + " 匹（空腹 60%）と魚 10 匹を、近くの水に出しました"), true);
         return count;
     }
 

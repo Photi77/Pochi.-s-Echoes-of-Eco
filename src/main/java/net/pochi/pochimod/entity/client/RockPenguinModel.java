@@ -110,12 +110,14 @@ public class RockPenguinModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
-        if (state.walkAnimationSpeed > 0.01F) {
-            ModAnimationDefinitions.ROCK_PENGUIN_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-        } else if (false){
-            this.etupirka.xRot = (float) Math.toRadians(85.0F);
+        if (state.isInWater) {
+            SwimPose.apply(this.etupirka, this.head, state, 6.0F, 85.0F);
+            // 腹ばいなので、頭を起こして前を見る（速く泳ぐほど、泳ぎのアニメーションの方が頭を起こす）
+            this.head.xRot = -75.0F * ((float)Math.PI / 180F) * (1.0F - Math.min(state.walkAnimationSpeed * 2.5F, 1.0F));
             ModAnimationDefinitions.ROCK_PENGUIN_SWIM.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-        }else {
+        } else if (state.walkAnimationSpeed > 0.01F) {
+            ModAnimationDefinitions.ROCK_PENGUIN_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+        } else {
             // TODO: idle animation state not available in render state
         }
     }

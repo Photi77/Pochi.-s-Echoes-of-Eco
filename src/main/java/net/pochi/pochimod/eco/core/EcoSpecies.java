@@ -26,6 +26,7 @@ import static net.pochi.pochimod.eco.core.Species.GroupStyle.SOLITARY;
  *   ├─→ シカ・メスジカ（1 つの群れ）、ビーバー（家族・水浴び）─→ ワニ・ラーテル（子だけ）
  *   ├─→ ウォンバット（単独・頑丈）─→ ラーテル（子だけ）
  *   └─→ ヤマアラシ（単独・針）─→ スナネコ・ラーテル（痛い目を見ると避けるようになる）
+ *  魚（この AI では動かない）─→ アザラシ・オオカワウソ（群れで狩る）・イワトビペンギン（潜ってとる）
  * </pre>
  * ヤクシマジカ・ヤクシマネズミは描画がまだ無いので、描画のある小型の動物で試す。
  * 空腹の増え方は「何日で空っぽになるか」で決める（1 日 = 24000 tick）。
@@ -71,6 +72,13 @@ public final class EcoSpecies {
                 Traits.bather(), Personality.of(0.45, 0.7, 0.75, 0.3));
         add("porcupine", SOLITARY, true,  Set.of(),                           true,  NIGHT, 1.2,  12, 7,  0, 0.8, 2.5, 0,   1.2, 6,  0,
                 Traits.spiny(3), Personality.of(0.7, 0.2, 0.6, 0.4));
+        // 潜る動物。獲物の魚は表に無く、数も出入りが激しいので、要る獲物は 0（魚がいなくても旅立たない）
+        add("seal",      HERD,     false, Set.of("cod", "salmon", "squid"),   false, ANY,   1.5,  18, 8,  8, 1.0, 4.0, 0.3, 2.5, 8,  0,
+                Traits.diver(90), Personality.of(0.6, 0.5, 0.6, 0.35));
+        add("giant_otter", PACK,   false, Set.of("cod", "salmon", "tropical_fish", "betta"), false, DAY, 1.0, 16, 8, 6, 0.8, 3.5, 0.2, 2.0, 8, 0,
+                Traits.diver(30), Personality.of(0.75, 0.85, 0.8, 0.6));
+        add("rock_penguin", HERD,  false, Set.of("cod", "salmon", "tropical_fish"), false, DAY, 1.0, 16, 8, 5, 0.5, 1.2, 0.2, 1.5, 12, 0,
+                Traits.diver(45), Personality.of(0.55, 0.85, 0.75, 0.5));
     }
 
     /** 子を食べたときに減る空腹の割合（大人を 1 として） */

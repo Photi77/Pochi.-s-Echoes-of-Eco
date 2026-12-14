@@ -31,6 +31,11 @@ public final class Mind {
     /** 子を守っている仲間 1 匹につき、加勢したい気持ちが上がる割合 */
     private static final double RALLY = 0.6;
 
+    /** 水面で息を吸いきるまで（tick） */
+    private static final double BREATHE_TICKS = 60;
+    /** 息苦しさがこれを超えると、水面へ戻りたくなる */
+    private static final double SHORT_OF_BREATH = 0.6;
+
     private final Species species;
     private Personality personality;
     private final Needs needs = new Needs();
@@ -55,6 +60,8 @@ public final class Mind {
     /** 痛い目を見た種と、その嫌さ（0〜1）。嫌な相手は狩らなくなる。10 日ほどで忘れる */
     private final Map<String, Double> dread = new TreeMap<>();
     private boolean inWater;
+    /** 頭まで水の中にいるか */
+    private boolean submerged;
     /** 獲物の足りなさ（0〜1）。最後に周りを見たときの値 */
     private double scarcity;
     private List<Advert> lastAdverts = List.of();
@@ -159,7 +166,7 @@ public final class Mind {
         // 仲間から離れると早くさみしくなる。近くにいるだけでは満たされず、一緒に過ごすと満たされる
         double social = doing == Action.GROOM && nearMate ? -1.0 / 200 : p.sociability() / (nearMate ? 3000 : 600);
         this.needs.add(Motive.SOCIAL, social * ticks);
-        double curiosity = doing == Action.WANDER ? -1.0 / 400 : 1.0 / 1500;
+        double curiosity = doing == Action.WANDER || doing == Action.DIVE ? -1.0 / 400 : 1.0 / 1500;
         this.needs.add(Motive.CURIOSITY, curiosity * ticks);
         if (!this.baby) {
             this.needs.add(Motive.STATUS, p.aggression() / 3000 * ticks);
@@ -167,6 +174,9 @@ public final class Mind {
         }
         if (this.species.traits().bathes()) {
             this.needs.add(Motive.BATHING, (this.inWater ? -1.0 / 900 : 1.0 / 6000) * ticks);
+        }
+        if (this.species.traits().dives()) {
+            this.needs.add(Motive.BREATH, (this.submerged ? 1.0 / (this.species.traits().breath() * 20) : -1.0 / BREATHE_TICKS) * ticks);
         }
         if (!this.dread.isEmpty()) {
             this.dread.replaceAll((id, v) -> v - ticks / 240000.0);
@@ -257,6 +267,10 @@ public final class Mind {
 
     public void setInWater(boolean inWater) {
         this.inWater = inWater;
+    }
+
+    public void setSubmerged(boolean submerged) {
+        this.submerged = submerged;
     }
 
     /** 狩りの途中で追い払われた。気持ちが戻るまで（20 秒ほど）狩りに出ない */
@@ -413,7 +427,11 @@ public final class Mind {
                         ads.add(new Advert(Action.LURK, s.id(), (0.35 + 0.35 * this.hungerDrive()) * near(s.dist())));
                     }
                     if (this.species.traits().bathes() && safety < 0.2) {
-                        ads.add(new Advert(Action.BATHE, s.id(), 1.1 * this.urgency(Motive.BATHING) * near(s.dist())));
+                        double bath = 1.1 * this.urgency(Motive.BATHING);
+                        if (this.species.traits().dives() && !this.inWater) {
+                            bath = Math.max(bath, 0.7 * this.hungerDrive()); // 魚は水の中にしかいない
+                        }
+                        ads.add(new Advert(Action.BATHE, s.id(), bath * near(s.dist())));
                     }
                 }
                 case SKILL -> {
@@ -533,6 +551,22 @@ public final class Mind {
             wander += (this.species.traits().ambushes() ? 0.3 : 0.8) * this.urgency(Motive.HUNGER);
         }
         ads.add(new Advert(Action.WANDER, -1, wander));
+        if (this.species.traits().dives()) {
+            double breath = this.needs.get(Motive.BREATH);
+            boolean breathing = this.current.action() == Action.BREATHE;
+            if (breath > SHORT_OF_BREATH || (breathing && breath > 0.08)) {
+                // 始めたら、吸いきるまで続ける。4 分の 3 を使ったら、狩りも逃げるのもやめて上がる
+                double air = breath > 0.75 ? 4 : 8 * (breath - SHORT_OF_BREATH);
+                ads.add(new Advert(Action.BREATHE, -1, breathing ? Math.max(3, air) : air));
+            }
+            if (this.inWater && safety < 0.2 && (this.current.action() == Action.DIVE || breath < 0.3)) {
+                double dive = 0.06 + 0.75 * this.urgency(Motive.CURIOSITY);
+                if (!seesFood && this.needs.hunger() > 0.3) {
+                    dive += this.urgency(Motive.HUNGER);
+                }
+                ads.add(new Advert(Action.DIVE, -1, dive));
+            }
+        }
         // 休む（眠気。怖いときは休まない）
         double rest = 0.9 * this.urgency(Motive.ENERGY) + (this.species.isAwake(p.day()) ? 0 : 0.25) + (this.baby ? 0.05 : 0);
         ads.add(new Advert(Action.REST, -1, safety > 0.2 ? rest * 0.2 : rest));

@@ -25,6 +25,8 @@ public final class Habitat {
     private static final double GRAZER_GROWTH = 0.8, HUNTER_GROWTH = 0.5, TRICKLE = 0.03;
     /** 天敵の豊かさが 1 のとき、1 日に減る割合 */
     private static final double PREDATION = 0.4;
+    /** この AI で動かない獲物（魚）の豊かさ */
+    private static final double UNTRACKED_PREY = 0.7;
     /** 離れていた間の計算は、この日数まで */
     private static final double MAX_DAYS = 60;
 
@@ -69,7 +71,8 @@ public final class Habitat {
                 } else {
                     double food = 0;
                     for (String p : s.prey()) {
-                        food = Math.max(food, before.getOrDefault(p, 0.0));
+                        // 魚など、この AI で動かない獲物は記録が無いので、いつもほどほどにいるとみなす
+                        food = Math.max(food, EcoSpecies.get(p) == null ? UNTRACKED_PREY : before.getOrDefault(p, 0.0));
                     }
                     for (String p : s.traits().youngPrey()) {
                         food = Math.max(food, 0.5 * before.getOrDefault(p, 0.0)); // 子だけなので半分

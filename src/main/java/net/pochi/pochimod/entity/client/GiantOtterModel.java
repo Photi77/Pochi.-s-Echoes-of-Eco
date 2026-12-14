@@ -154,6 +154,7 @@ public class GiantOtterModel extends EntityModel<LivingEntityRenderState> {
 	public void setupAnim(LivingEntityRenderState state) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
 		this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
+		SwimPose.apply(this.ginatotter, this.head, state, 8.0F, 0.0F);
 		if((state.walkAnimationSpeed > 0.01F)) {
 			ModAnimationDefinitions.GIANT_OTTER_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
 		} else {

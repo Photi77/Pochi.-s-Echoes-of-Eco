@@ -58,6 +58,18 @@ public class GiantOtter extends Turtle{
         BankClimb.tick(this);
     }
 
+    /** 45 秒潜れる（新しい AI では、30 秒で水面へ戻る） */
+    @Override
+    public int getMaxAirSupply() {
+        return 900;
+    }
+
+    /** 水面に出ると、3 秒で吸いきる */
+    @Override
+    protected int increaseAirSupply(int air) {
+        return Math.min(air + 15, this.getMaxAirSupply());
+    }
+
     void setTravelPos(BlockPos p_30224_) {
         this.entityData.set(TRAVEL_POS, p_30224_);
     }

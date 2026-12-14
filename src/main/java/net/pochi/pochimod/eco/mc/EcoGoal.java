@@ -2,6 +2,7 @@ package net.pochi.pochimod.eco.mc;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,7 @@ import net.pochi.pochimod.eco.core.Perception;
 import net.pochi.pochimod.eco.core.Seen;
 import net.pochi.pochimod.eco.core.Species;
 import net.pochi.pochimod.entity.ai.AttackPose;
+import net.pochi.pochimod.entity.ai.BankClimb;
 import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.pochi.pochimod.entity.ai.EcoSwimmer;
 
@@ -118,6 +120,9 @@ public class EcoGoal extends Goal {
     private boolean skillRunning;
     private int skillSince, nextSkill, nextMealSearch;
     private int leapCooldown;
+    private int spookCooldown, nextShore;
+    /** 最後に息ができた場所（氷の下や洞窟から戻るため） */
+    @Nullable private Vec3 lastAir;
     @Nullable private Vec3 groupCenter;
     @Nullable private Vec3 fleeTo;
     /** 怖い相手を最後に見た場所（見えなくなっても、そこから逃げる・そこを見る） */
@@ -224,12 +229,16 @@ public class EcoGoal extends Goal {
         this.mind.setBaby(this.mob.isBaby());
         this.mind.setFed(this.mob instanceof Animal a && a.isInLove());
         this.mind.setInWater(this.mob.isInWater());
+        this.mind.setSubmerged(this.mob.isEyeInFluid(FluidTags.WATER));
         this.mind.update(1, day, this.nearMate);
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
         }
         if (this.leapCooldown > 0) {
             this.leapCooldown--;
+        }
+        if (this.spookCooldown > 0) {
+            this.spookCooldown--;
         }
         this.pollSkill();
         if (--this.thinkTimer <= 0) {
@@ -256,6 +265,16 @@ public class EcoGoal extends Goal {
             }
         }
         this.act();
+        if (this.species.traits().dives() && this.mob.isInWater()) {
+            this.swim();
+            if (this.mob.tickCount % 5 == 0 && !this.mob.isEyeInFluid(FluidTags.WATER)) {
+                BlockPos top = this.mob.blockPosition();
+                top = this.isWater(top) ? top : top.below();
+                if (this.surfaceAbove(top) != null) {
+                    this.lastAir = Vec3.atBottomCenterOf(top);
+                }
+            }
+        }
     }
 
     // ---- 特技 ----
@@ -398,7 +417,8 @@ public class EcoGoal extends Goal {
         this.survey(level);
         String me = this.species.id();
         double r = this.species.senseRadius();
-        AABB box = this.mob.getBoundingBox().inflate(r, 4, r);
+        boolean diver = this.species.traits().dives();
+        AABB box = this.mob.getBoundingBox().inflate(r, diver && this.mob.isInWater() ? r : 4, r); // 潜る動物は、水の底の方まで見る
         List<LivingEntity> around = level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this.mob && e.isAlive());
         List<Seen> seen = new ArrayList<>();
         this.seenEntities.clear();
@@ -455,6 +475,9 @@ public class EcoGoal extends Goal {
                 seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false, false,
                         g != null && g.species.traits().ambushes() && e.isInWater()));
             } else if (this.species.eats(other, e.isBaby())) {
+                if (diver && (!e.isInWater() || !this.mob.hasLineOfSight(e))) {
+                    continue; // 岩や岸の向こうの魚は見えない
+                }
                 boolean isolated = true;
                 for (LivingEntity o : around) {
                     if (o != e && EcoSpecies.sameKind(idOf(o), other) && o.distanceTo(e) < 6) {
@@ -608,10 +631,11 @@ public class EcoGoal extends Goal {
             horse.setEating(false); // 馬の仲間は、草を食べるしぐさの間は動けない
         }
         switch (action) {
-            case REST -> this.mob.getNavigation().stop();
+            case REST -> this.rest();
             case WANDER -> {
                 if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
-                    Vec3 v = this.mob instanceof EcoSwimmer && this.mob.isInWater() && this.random.nextInt(4) != 0
+                    Vec3 v = this.species.traits().dives() && this.mob.isInWater() && this.random.nextInt(5) != 0
+                            ? this.findAir(10) : this.mob instanceof EcoSwimmer && this.mob.isInWater() && this.random.nextInt(4) != 0
                             ? BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 2) : DefaultRandomPos.getPos(this.mob, 10, 4);
                     if (v != null) {
                         this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
@@ -670,6 +694,8 @@ public class EcoGoal extends Goal {
             case HUNT -> this.hunt(t);
             case COURT -> this.court(t);
             case SKILL -> this.runSkill();
+            case DIVE -> this.dive();
+            case BREATHE -> this.breathe();
             case BATHE, LURK -> {
                 if (this.water == null || this.mob.isInWater()) {
                     this.mob.getNavigation().stop();
@@ -694,6 +720,144 @@ public class EcoGoal extends Goal {
             case MIGRATE -> this.migrate();
             case CHALLENGE -> this.challenge(t);
             case DEFEND, FIGHT -> this.fight(t);
+        }
+    }
+
+    // ---- 潜る ----
+
+    /** 水の中の、深い所をめざして泳ぐ。着いたら次の場所へ */
+    private void dive() {
+        if (!this.mob.getNavigation().isDone()) {
+            return;
+        }
+        BlockPos base = this.mob.blockPosition();
+        BlockPos best = null;
+        int bestY = Integer.MAX_VALUE;
+        for (int i = 0; i < 16; i++) {
+            BlockPos pos = base.offset(this.random.nextInt(21) - 10, this.random.nextInt(14) - 11, this.random.nextInt(21) - 10);
+            int y = pos.getY() + this.random.nextInt(5); // いつも一番深い所にならないように
+            if (this.lastAir != null && pos.distToCenterSqr(this.lastAir.x, pos.getY() + 0.5, this.lastAir.z) > 12 * 12 && this.surfaceAbove(pos) == null) {
+                continue; // 上がふさがった所では、息のできる場所から離れすぎない
+            }
+            if (y < bestY && this.isWater(pos) && this.isWater(pos.above()) && this.isWater(pos.above(2))) {
+                best = pos;
+                bestY = y;
+            }
+        }
+        if (best == null || !this.mob.getNavigation().moveTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, 1.1)) {
+            if (this.random.nextInt(20) == 0) {
+                this.mind.finish(); // 潜れるほど深くない
+                this.mind.needs().add(Motive.CURIOSITY, -0.3);
+            }
+        }
+    }
+
+    /** 休む。潜る動物は、岸が近ければ上がって休み、無ければ水面に浮いて休む */
+    private void rest() {
+        if (!this.species.traits().dives() || !this.mob.isInWater()) {
+            this.mob.getNavigation().stop();
+            return;
+        }
+        if (!this.mob.getNavigation().isDone() || this.mob.tickCount < this.nextShore) {
+            return;
+        }
+        this.nextShore = this.mob.tickCount + 40;
+        BlockPos base = this.mob.blockPosition();
+        for (int i = 0; i < 32; i++) {
+            BlockPos pos = base.offset(this.random.nextInt(25) - 12, this.random.nextInt(4) - 1, this.random.nextInt(25) - 12);
+            if (this.mob.level().isLoaded(pos) && this.mob.level().getBlockState(pos).isAir()
+                    && this.mob.level().getBlockState(pos.below()).isFaceSturdy(this.mob.level(), pos.below(), Direction.UP)) {
+                this.mob.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);
+                return;
+            }
+        }
+    }
+
+    private boolean isWater(BlockPos pos) {
+        return this.mob.level().isLoaded(pos) && this.mob.level().getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    /** まっすぐ上が空いていれば浮き上がり、ふさがっていれば（洞窟・氷の下）、空気のある水面まで泳ぐ */
+    private void breathe() {
+        if (!this.mob.isEyeInFluid(FluidTags.WATER)) {
+            this.mob.getNavigation().stop();
+            return;
+        }
+        if (this.surfaceAbove(this.mob.blockPosition()) != null) {
+            this.mob.getNavigation().stop();
+            Vec3 v = this.mob.getDeltaMovement();
+            // 穴の縁に体が引っかからないように、上の空いた列の真ん中へ寄せる
+            Vec3 mid = Vec3.atBottomCenterOf(this.mob.blockPosition()).subtract(this.mob.position());
+            this.mob.setDeltaMovement(v.x * 0.5 + mid.x * 0.15, Math.min(0.35, v.y + 0.05), v.z * 0.5 + mid.z * 0.15);
+        } else if (this.mob.getNavigation().isDone() || this.mob.tickCount % 40 == 0) {
+            Vec3 air = this.findAir(16);
+            if (this.lastAir != null && (air == null || this.mob.position().distanceToSqr(this.lastAir) < this.mob.position().distanceToSqr(air))) {
+                air = this.lastAir;
+            }
+            if (air != null) {
+                // 道を探せるのは 16 ブロックくらいまでなので、遠ければ 8 ブロックずつ近づく
+                Vec3 way = air.subtract(this.mob.position());
+                if (way.length() > 10 || !this.mob.getNavigation().moveTo(air.x, air.y, air.z, 1.4)) {
+                    Vec3 step = this.mob.position().add(way.normalize().scale(Math.min(8, way.length())));
+                    this.mob.getNavigation().moveTo(step.x, Math.min(step.y, this.mob.getY()), step.z, 1.4);
+                }
+            }
+        }
+    }
+
+    /** 真上の水面（一番上の水のブロック）。途中がふさがっていれば null */
+    @Nullable
+    private BlockPos surfaceAbove(BlockPos from) {
+        return BankClimb.surfaceAbove(this.mob.level(), from);
+    }
+
+    /** 今いる高さの水の、真上が空いている所を探して、その水面を返す */
+    @Nullable
+    private Vec3 findAir(int range) {
+        BlockPos base = this.mob.blockPosition();
+        for (int i = 0; i < 24; i++) {
+            BlockPos top = this.surfaceAbove(base.offset(this.random.nextInt(2 * range + 1) - range, 0, this.random.nextInt(2 * range + 1) - range));
+            if (top != null) {
+                return Vec3.atBottomCenterOf(top);
+            }
+        }
+        return null;
+    }
+
+    /** 潜る・狩りのとき以外は、顔を出して水面に浮く。泳いでいる間は、進む方を向く（見た目の体の傾きになる） */
+    private void swim() {
+        Action a = this.mind.current().action();
+        Vec3 v = this.mob.getDeltaMovement();
+        if (a != Action.DIVE && a != Action.HUNT && a != Action.FIGHT && a != Action.BREATHE) {
+            if (this.mob.isEyeInFluid(FluidTags.WATER)) {
+                v = v.add(0, 0.015, 0);
+            } else if (this.mob.getFluidHeight(FluidTags.WATER) < this.mob.getEyeHeight() - 0.08) {
+                v = v.add(0, -0.012, 0);
+            } else {
+                v = v.multiply(1, 0.6, 1);
+            }
+            this.mob.setDeltaMovement(v);
+        }
+        if (a != Action.HUNT && a != Action.FIGHT && this.mob.isEyeInFluid(FluidTags.WATER) && v.lengthSqr() > 0.0025) {
+            Vec3 to = this.mob.getEyePosition().add(v.normalize().scale(6));
+            this.mob.getLookControl().setLookAt(to.x, to.y, to.z);
+        }
+    }
+
+    /** 追いつかれそうになった魚の群れは、ぱっと散る */
+    private void spook(LivingEntity target) {
+        if (this.spookCooldown > 0 || !target.isInWater() || this.mob.distanceTo(target) > 3) {
+            return;
+        }
+        this.spookCooldown = 25 + this.random.nextInt(20);
+        for (LivingEntity fish : this.mob.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
+                e -> e.isInWater() && this.species.eats(idOf(e), e.isBaby()))) {
+            Vec3 away = fish.position().subtract(this.mob.position());
+            if (away.lengthSqr() > 1.0E-4) {
+                away = away.normalize().add(this.random.nextDouble() - 0.5, (this.random.nextDouble() - 0.5) * 0.8, this.random.nextDouble() - 0.5).normalize();
+                fish.setDeltaMovement(fish.getDeltaMovement().add(away.scale(0.35 + 0.15 * this.random.nextDouble())));
+                fish.needsSync = true;
+            }
         }
     }
 
@@ -794,6 +958,9 @@ public class EcoGoal extends Goal {
         if (target == null) {
             this.mind.finish();
             return;
+        }
+        if (this.species.traits().dives()) {
+            this.spook(target);
         }
         if (this.strike(target, HUNT_SPEED)) {
             Species s = EcoSpecies.get(idOf(target));

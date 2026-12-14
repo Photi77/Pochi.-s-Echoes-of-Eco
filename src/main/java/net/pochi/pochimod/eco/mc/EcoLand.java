@@ -166,7 +166,7 @@ public class EcoLand extends SavedData {
         RandomSource random = level.getRandom();
         for (String id : List.copyOf(h.species())) {
             int n = h.arrivals(id, count(level, center, id), countPrey(level, center, id), sure ? 0 : random.nextDouble());
-            BlockPos spot = n > 0 ? findSpot(level, center, random, EcoSpecies.get(id).traits().ambushes()) : null;
+            BlockPos spot = n > 0 ? findSpot(level, center, random, EcoSpecies.get(id).traits().ambushes() || EcoSpecies.get(id).traits().dives()) : null;
             if (spot == null) {
                 continue;
             }

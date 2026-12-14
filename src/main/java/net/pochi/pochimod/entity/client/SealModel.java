@@ -82,6 +82,7 @@ public class SealModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
+        SwimPose.apply(this.bone, this.head, state, 3.0F, 0.0F);
         ModAnimationDefinitions.SEAL_SWIM.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 1f, 1.5f);
     }
 
