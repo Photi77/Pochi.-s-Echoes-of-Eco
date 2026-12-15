@@ -10,7 +10,7 @@ config="pochimod_nutrition.mixins.json"
 
 [[mods]]
 modId="pochimod"
-version="0.0.5-26.3"
+version="0.0.6-26.3"
 displayName="Echoes of Eco"
 logoFile="EchoesofEco.png"
 credits="Pochi"

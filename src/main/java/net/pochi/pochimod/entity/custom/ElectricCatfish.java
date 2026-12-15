@@ -4,6 +4,7 @@ import net.minecraft.world.entity.ai.goal.FollowPlayerRiddenEntityGoal;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
+import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.pochi.pochimod.entity.custom.base.DolphinLikeAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -358,7 +359,8 @@ public class ElectricCatfish extends DolphinLikeAnimal {
         );
     }
 
-    public class MoveToItemGoal extends Goal {
+    /** 近くのアイテムへ泳いで行く。新しい AI（eco）でも「特技」として使う（アイテムがあるときだけ） */
+    public class MoveToItemGoal extends Goal implements EcoSkill {
         private final ElectricCatfish catfish;
         private final double speedModifier;
         private ItemEntity targetItem;
@@ -385,9 +387,34 @@ public class ElectricCatfish extends DolphinLikeAnimal {
 
         @Override
         public boolean canContinueToUse() {
-            return this.targetItem != null
-                    && this.targetItem.isAlive()
-                    && this.catfish.distanceToSqr(this.targetItem) > 4.0;
+            if (this.targetItem == null || !this.targetItem.isAlive() || this.catfish.distanceToSqr(this.targetItem) <= 4.0) {
+                // 着いたら、まだ引き寄せていない次のアイテムへ（全部集めたら終わり）
+                this.targetItem = findNearestItem();
+                if (this.targetItem != null) {
+                    this.start();
+                } else if (this.hasOrbitingItems()) {
+                    this.catfish.getNavigation().stop(); // 集め終わったら、陸へ投げるまでその場で待つ
+                    return true;
+                }
+            }
+            return this.targetItem != null;
+        }
+
+        @Override
+        public int maxSkillTicks() {
+            return THROW_INTERVAL_MAX * 3;
+        }
+
+        private boolean hasOrbitingItems() {
+            return !this.catfish.level().getEntitiesOfClass(ItemEntity.class,
+                    this.catfish.getBoundingBox().inflate(ITEM_ORBIT_RADIUS + 1.0), ItemEntity::isAlive).isEmpty();
+        }
+
+        @Override
+        public void tick() {
+            if (this.targetItem != null && this.catfish.tickCount % 20 == 0) {
+                this.start(); // アイテムも引き寄せられて動くので、ときどき道を引き直す
+            }
         }
 
         @Override
@@ -407,7 +434,8 @@ public class ElectricCatfish extends DolphinLikeAnimal {
             List<ItemEntity> items = this.catfish.level().getEntitiesOfClass(
                     ItemEntity.class,
                     this.catfish.getBoundingBox().inflate(ITEM_ATTRACT_RANGE),
-                    item -> item.isAlive() && !item.hasPickUpDelay()
+                    item -> item.isAlive() && !item.hasPickUpDelay() && item.isInWater()
+                            && this.catfish.distanceToSqr(item) > 4.0 // もう周りを回っているものは除く
             );
 
             return items.stream()
