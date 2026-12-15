@@ -65,6 +65,22 @@ public class ModBiomes {
     /** The Rainbow Forest: petrified wood on painted badlands (geo/landform/RainbowForest). Written by hand like WULINGYUAN: dry, never chosen by climate. */
     public static final ResourceKey<Biome> RAINBOW_FOREST = register("rainbow_forest");
 
+    /*
+     * Landform biomes with plants of their own (landforms "landform_vegetation", docs/BUGS.md L-16), apart for the
+     * raised rock (pillars, tops, towers) and the ground round it. Written by hand; the older ones above stay for
+     * the worlds that have them.
+     */
+    public static final ResourceKey<Biome> WULINGYUAN_PEAK = register("wulingyuan_peak");
+    public static final ResourceKey<Biome> WULINGYUAN_VALLEY = register("wulingyuan_valley");
+    public static final ResourceKey<Biome> TOWER_KARST_PEAK = register("tower_karst_peak");
+    public static final ResourceKey<Biome> TOWER_KARST_FOOT = register("tower_karst_foot");
+    public static final ResourceKey<Biome> TEPUI_TOP = register("tepui_top");
+    public static final ResourceKey<Biome> TEPUI_FOOT = register("tepui_foot");
+    public static final ResourceKey<Biome> CAPPADOCIA_ROCK = register("cappadocia_rock");
+    public static final ResourceKey<Biome> CAPPADOCIA_VALLEY = register("cappadocia_valley");
+    /** The same grass on and round the columns. */
+    public static final ResourceKey<Biome> BASALT_COAST_GRASS = register("basalt_coast_grass");
+
     /** The limestone crystal caves under volcanoes (geo/cave/CrystalCave). Written by hand: no features, never chosen by climate. The old CRYSTAL_CAVE stays for TerraBlender. */
     public static final ResourceKey<Biome> CRYSTAL_CAVERN = register("crystal_cavern");
 

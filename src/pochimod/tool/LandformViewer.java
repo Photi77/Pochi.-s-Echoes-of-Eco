@@ -48,6 +48,7 @@ public final class LandformViewer {
     private final byte[] kind;          // 0 land, 1 water, 2 rock of the landform, 3 its flat tops
     private final double[] ground;
     private final int[] capY;           // mesas: lowest Y of the cap rock
+    private final byte[] alpine;        // AlpineGround: 0 soil, 1 rock, 2 snow
     private boolean volcano;            // colours of a volcano instead of sandstone
 
     private LandformViewer(GeoWorld w, int x0, int z0, int n) {
@@ -59,6 +60,7 @@ public final class LandformViewer {
         kind = new byte[n * n];
         ground = new double[n * n];
         capY = new int[n * n];
+        alpine = new byte[n * n];
         IntStream.range(0, n).parallel().forEach(j -> {
             for (int i = 0; i < n; i++) {
                 GeoColumn c = w.column(x0 + i, z0 + j);
@@ -66,6 +68,7 @@ public final class LandformViewer {
                 LandformColumn f = c.landform();
                 int k = j * n + i;
                 ground[k] = t.terrainY();
+                alpine[k] = (byte) w.ground(x0 + i, z0 + j).ordinal();
                 double top = f != null ? f.exact() : t.kind() == TerrainColumn.Kind.LAND ? t.terrainY() : t.waterY();
                 boolean pool = f != null && !Double.isNaN(f.water());
                 h[k] = (int) Math.floor(pool ? f.water() : top);
@@ -298,6 +301,8 @@ public final class LandformViewer {
     private static final int[] BEDS = {Viewer.rgb(206, 170, 124), Viewer.rgb(190, 150, 108), Viewer.rgb(214, 186, 146),
             Viewer.rgb(176, 136, 104), Viewer.rgb(198, 160, 120), Viewer.rgb(186, 168, 144)};
 
+    private static final int[] ROCK_BEDS = {Viewer.rgb(125, 125, 122), Viewer.rgb(146, 146, 144), Viewer.rgb(110, 112, 100), Viewer.rgb(78, 78, 84)};
+
     /** Colour of block y in column k. */
     private int colour(int k, int y, boolean topFace) {
         if (kind[k] == 1) return y >= h[k] ? Viewer.rgb(58, 120, 190) : Viewer.rgb(120, 110, 90);
@@ -305,6 +310,9 @@ public final class LandformViewer {
         if (kind[k] == 5) return y <= Math.min(ground[k], h[k]) - 4 ? Viewer.rgb(128, 128, 128)
                 : Viewer.shadeRgb(CHINLE[(int) (Noise.hash01(79, Math.floorDiv(y, 2), 0) * CHINLE.length)], 0.95 + 0.08 * Noise.hash01(6, k, y));
         if (kind[k] == 7 || kind[k] == 8) return mesaColour(k, y, topFace);
+        if (kind[k] == 0 && alpine[k] == 2 && y >= h[k] - 1) return Viewer.rgb(240, 244, 248);
+        if (kind[k] == 0 && alpine[k] >= 1)
+            return Viewer.shadeRgb(ROCK_BEDS[pochimod.geo.climate.AlpineGround.bed(w.seed(), x0 + k % n, y, z0 + k / n)], 0.94 + 0.08 * Noise.hash01(6, k, y));
         if (kind[k] == 4) return pochimod.geo.climate.SaltPattern.ridge(w.seed(), x0 + k % n, z0 + k / n)
                 ? Viewer.rgb(214, 210, 200) : Viewer.rgb(242, 240, 234);
         if (volcano) return volcanoColour(k, y, topFace);

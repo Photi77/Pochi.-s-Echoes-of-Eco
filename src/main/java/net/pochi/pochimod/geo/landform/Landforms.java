@@ -12,6 +12,7 @@ import net.pochi.pochimod.geo.shape.GlacialValleys;
 import net.pochi.pochimod.geo.climate.GlacialField;
 import net.pochi.pochimod.geo.shape.Shield;
 import net.pochi.pochimod.geo.shape.FoldBelt;
+import net.pochi.pochimod.geo.shape.MountainAge;
 import net.pochi.pochimod.geo.shape.Basin;
 import net.pochi.pochimod.geo.climate.ClimateField;
 import net.pochi.pochimod.geo.shape.Craton;
@@ -36,6 +37,8 @@ public final class Landforms {
         if (config.landforms().getOrDefault(Fault.ID, Frequency.NONE) != Frequency.NONE) out.add(new Fault(new GeoMap(seeded), config.fault()));
         // fold mountains (chosen on the creation screen) and intermontane basins, before the volcanoes that stand on the ranges
         if (config.landforms().getOrDefault(FoldBelt.ID, Frequency.NONE) != Frequency.NONE) out.add(new FoldBelt(new GeoMap(seeded)));
+        // young ranges high and sharp, old ones low and round (docs/landforms/mountain_age.md)
+        if (config.landforms().getOrDefault(MountainAge.ID, Frequency.NONE) != Frequency.NONE) out.add(new MountainAge(new GeoMap(seeded)));
         Frequency bs = config.landforms().getOrDefault(Basin.ID, Frequency.NONE);
         if (bs != Frequency.NONE) out.add(new Basin(new GeoMap(seeded), bs.chance));
         Frequency f = config.landforms().getOrDefault(Stratovolcano.ID, Frequency.NONE);

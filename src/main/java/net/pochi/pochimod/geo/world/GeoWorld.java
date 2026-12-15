@@ -6,6 +6,7 @@ import net.pochi.pochimod.geo.GeoSettings;
 import net.pochi.pochimod.geo.HeightSource;
 import net.pochi.pochimod.geo.Noise;
 import net.pochi.pochimod.geo.cave.CrystalCave;
+import net.pochi.pochimod.geo.climate.AlpineGround;
 import net.pochi.pochimod.geo.climate.ClimateBiomes;
 import net.pochi.pochimod.geo.climate.ClimateField;
 import net.pochi.pochimod.geo.config.Frequency;
@@ -66,7 +67,8 @@ public final class GeoWorld {
 
     /**
      * The terrain of a world whose top is at Y `top` (docs/landforms/scale.md): above the standard one, the whole
-     * terrain is scaled up, across as much as up, so that slopes stay as they are.
+     * terrain is scaled up, across as much as up, so that slopes stay as they are; with the landforms key
+     * steep_scale (new worlds), across by less than up.
      */
     public static GeoWorld of(long seed, GeoConfig config, int top) {
         return WORLDS.computeIfAbsent(new Key(seed, config, top),
@@ -79,7 +81,8 @@ public final class GeoWorld {
     private final long seed;
     private final GeoSettings gs;                     // the terrain as it is worked out (a standard world)
     private final GeoSettings worldGs;                // ... and as the world has it: its ceiling
-    private final double k;                           // scale: 1 in a standard world
+    private final double k;                           // scale across: 1 in a standard world
+    private final double kv;                          // scale up (above the sea): 1 in a standard world
     private final double sea;
     private final HeightSource geo;
     private final RiverNetwork net;
@@ -102,8 +105,10 @@ public final class GeoWorld {
     private final boolean noSpires;
     private final boolean wetlands;
     private final boolean karstWet;
+    private final boolean landformVegetation;
     private final boolean karstPaddies;
     private final boolean swampPonds;
+    private final boolean alpineGround, rockBeds;
     private final Doline dolines;       // null unless dolines are on
     private final SeaCliff seaCliffs;   // null unless sea cliffs are on
     private final Delta deltas;   // null unless deltas are on
@@ -123,8 +128,9 @@ public final class GeoWorld {
         this.seed = seed;
         this.gs = config.geo().withSeed(seed);
         this.sea = gs.seaLevel();
-        this.k = scaleFor(top, gs);
-        this.worldGs = k == 1 ? gs : gs.withMaxY(top - 1);
+        this.kv = scaleFor(top, gs);
+        this.k = acrossFor(kv, config.landforms().getOrDefault(GeoConfig.STEEP_SCALE, Frequency.NONE));
+        this.worldGs = kv == 1 ? gs : gs.withMaxY(top - 1);
         GeoMap map = new GeoMap(gs);
         this.shapes = List.copyOf(shapes);
         this.geo = ShapedTerrain.of(map, shapes);
@@ -159,8 +165,11 @@ public final class GeoWorld {
         this.noSpires = config.landforms().getOrDefault(GeoConfig.NO_SPIRES, Frequency.NONE) != Frequency.NONE;
         this.wetlands = config.landforms().getOrDefault(GeoConfig.WETLANDS, Frequency.NONE) != Frequency.NONE;
         this.karstWet = config.landforms().getOrDefault(TowerKarst.WET, Frequency.NONE) != Frequency.NONE;
+        this.landformVegetation = config.landforms().getOrDefault(GeoConfig.LANDFORM_VEGETATION, Frequency.NONE) != Frequency.NONE;
         this.karstPaddies = karstWet && config.landforms().getOrDefault(TowerKarst.PADDIES, Frequency.NONE) != Frequency.NONE;
         this.swampPonds = config.landforms().getOrDefault(GeoConfig.SWAMP_PONDS, Frequency.NONE) != Frequency.NONE;
+        this.alpineGround = config.landforms().getOrDefault(GeoConfig.ALPINE_GROUND, Frequency.NONE) != Frequency.NONE;
+        this.rockBeds = alpineGround && config.landforms().getOrDefault(GeoConfig.ROCK_BEDS, Frequency.NONE) != Frequency.NONE;
         Frequency sc = config.landforms().getOrDefault(SeaCliff.ID, Frequency.NONE);
         this.seaCliffs = sc == Frequency.NONE ? null : new SeaCliff(map, 0.5 * sc.chance);
         Frequency dl = config.landforms().getOrDefault(Delta.ID, Frequency.NONE);
@@ -183,7 +192,7 @@ public final class GeoWorld {
     /** The crystal cave under the volcano whose foot contains (x, z), or null (also when caves are off). */
     public CrystalCave.Cave crystalCave(double x, double z) {
         // the cave is a body of blocks laid out at the standard size: not in a scaled world
-        return caves == null || k != 1 ? null : caves.cave(volcano(x, z));
+        return caves == null || kv != 1 ? null : caves.cave(volcano(x, z));
     }
 
     /** Landforms and other parts that need the climate field. */
@@ -211,17 +220,29 @@ public final class GeoWorld {
         return Math.max(1, (top - 1 - g.seaLevel()) / (double) (g.maxY() - g.seaLevel()));
     }
 
-    /** The scale: 1 in a standard world, more in a larger one (across and up alike). */
+    /**
+     * The scale across for a world scaled up by kv: kv itself, or with steep_scale kv to a power below 1, so that
+     * slopes are kv / across times as steep as in the standard world.
+     */
+    public static double acrossFor(double kv, Frequency steep) {
+        double p = steep == Frequency.RARE ? 0.8 : steep == Frequency.NORMAL ? 0.65 : steep == Frequency.COMMON ? 0.5 : 1;
+        return Math.pow(kv, p);
+    }
+
+    /** The scale across: 1 in a standard world, more in a larger one. */
     public double scale() { return k; }
+
+    /** The scale up (heights above the sea): 1 in a standard world; as much as across unless steep_scale. */
+    public double scaleUp() { return kv; }
 
     /** A distance across in the world, as the terrain is worked out (the standard size). */
     public double model(double v) { return v / k; }
 
-    /** A height of the terrain as worked out, as it stands in the world: above the sea, k times as high. */
-    public double heightUp(double y) { return y > sea ? sea + (y - sea) * k : y; }
+    /** A height of the terrain as worked out, as it stands in the world: above the sea, kv times as high. */
+    public double heightUp(double y) { return y > sea ? sea + (y - sea) * kv : y; }
 
     /** A height in the world, as the terrain is worked out. */
-    public double heightDown(double y) { return y > sea ? sea + (y - sea) / k : y; }
+    public double heightDown(double y) { return y > sea ? sea + (y - sea) / kv : y; }
     public RiverNetwork network() { return net; }
     public LandformLayer landforms() { return landforms; }
 
@@ -280,6 +301,9 @@ public final class GeoWorld {
 
     /** Whether tower karst stands in wetlands: only its towers get the tower karst biome (new worlds). */
     public boolean karstWet() { return karstWet; }
+
+    /** Whether landforms get their own plants, apart for the raised rock and the ground round it (new worlds). */
+    public boolean landformVegetation() { return landformVegetation; }
 
     /** Whether the wet plains between the towers have paddy fields (new worlds). */
     public boolean karstPaddies() { return karstPaddies; }
@@ -352,7 +376,7 @@ public final class GeoWorld {
         for (ShapeModule m : shapes)
             if (m instanceof Hotspot h)
                 for (Hotspot.Island i : h.islands(minX / k, minZ / k, maxX / k, maxZ / k))
-                    found.add(k == 1 ? i : new Hotspot.Island(i.x() * k, i.z() * k, i.radius() * k, i.floor(), heightUp(i.top()), i.age(),
+                    found.add(k == 1 && kv == 1 ? i : new Hotspot.Island(i.x() * k, i.z() * k, i.radius() * k, i.floor(), heightUp(i.top()), i.age(),
                             i.rifts(), i.seed(), i.reef(), i.ring() * k, i.shoreT()));
         return found;
     }
@@ -464,10 +488,10 @@ public final class GeoWorld {
 
     /** A volcano as it stands in the world. */
     private Stratovolcano.Cone up(Stratovolcano.Cone c) {
-        if (k == 1) return c;
-        return new Stratovolcano.Cone(c.x() * k, c.z() * k, c.radius() * k, c.height() * k, heightUp(c.level()), c.crater() * k,
-                c.craterDepth() * k, c.gullies(), c.gullyDepth() * k, c.island(), c.seed(), c.px() * k, c.pz() * k,
-                c.pRadius() * k, c.pHeight() * k, c.caldera());
+        if (k == 1 && kv == 1) return c;
+        return new Stratovolcano.Cone(c.x() * k, c.z() * k, c.radius() * k, c.height() * kv, heightUp(c.level()), c.crater() * k,
+                c.craterDepth() * kv, c.gullies(), c.gullyDepth() * kv, c.island(), c.seed(), c.px() * k, c.pz() * k,
+                c.pRadius() * k, c.pHeight() * kv, c.caldera());
     }
 
     /** Id of the landform module whose site contains (x, z), or null. */
@@ -567,6 +591,41 @@ public final class GeoWorld {
         return found;
     }
 
+    // ------------------------------------------------------------------ ground
+
+    /** Whether the ground above the snow and tree lines and on cliffs is snow or rock (new worlds). */
+    public boolean alpineGround() { return alpineGround; }
+
+    /** Whether bare rock shows beds (AlpineGround.bed). */
+    public boolean rockBeds() { return rockBeds; }
+
+    /**
+     * What the ground is at the surface of (x, z) (AlpineGround): SOIL unless alpine_ground is on and the column is dry
+     * land without a landform. The slope is read over 4 blocks of the planned ground; the warmth is the climate field's
+     * at the height of the ground, with a little noise so that the lines are not contours.
+     */
+    public AlpineGround.Ground ground(int x, int z) {
+        if (!alpineGround) return AlpineGround.Ground.SOIL;
+        GeoColumn c = column(x, z);
+        TerrainColumn t = c.terrain();
+        if (t.kind() != TerrainColumn.Kind.LAND || t.salt() || c.landform() != null) return AlpineGround.Ground.SOIL;
+        double y = t.terrainY();
+        double sx = Math.abs(column(x + 2, z).terrain().terrainY() - column(x - 2, z).terrain().terrainY());
+        double sz = Math.abs(column(x, z + 2).terrain().terrainY() - column(x, z - 2).terrain().terrainY());
+        double slope = Math.max(sx, sz) / 4;
+        return AlpineGround.of(warmthAt(x, z, y), slope);
+    }
+
+    /** The climate field's warmth at height y over (x, z), with the fringe noise of the snow and tree lines. */
+    public double warmthAt(int x, int z, double y) {
+        double mx = x / k, mz = z / k;
+        double fringe = FRINGE * Noise.fbm(seed ^ FRINGE_SALT, mx / 40.0, mz / 40.0, 3);
+        return ClimateField.seaWarmth(seed, mx, mz) - Math.max(0, heightDown(y) - sea) / 300 + fringe;
+    }
+
+    private static final double FRINGE = 0.07;
+    private static final long FRINGE_SALT = 0x414C50L;
+
     // ------------------------------------------------------------------ columns
 
     /** Column at block (x, z). Values are for the block centre. */
@@ -574,20 +633,20 @@ public final class GeoWorld {
         ColumnCache c = columns.get();
         GeoColumn col = c.get(x, z);
         if (col == null) {
-            col = k == 1 ? compute(x, z) : up(computeAt((x + 0.5) / k, (z + 0.5) / k));
+            col = k == 1 && kv == 1 ? compute(x, z) : up(computeAt((x + 0.5) / k, (z + 0.5) / k));
             c.put(x, z, col);
         }
         return col;
     }
 
     /**
-     * A column of the terrain as worked out, as it stands in a scaled world: heights above the sea k times as
-     * high, widths and distances k times as wide. (No spires are taken down: they are k blocks wide here.)
+     * A column of the terrain as worked out, as it stands in a scaled world: heights above the sea kv times as
+     * high, widths and distances k times as wide, slopes kv / k times as steep. (No spires are taken down: they are k blocks wide here.)
      */
     private GeoColumn up(GeoColumn c) {
         TerrainColumn t = c.terrain();
         TerrainColumn ut = new TerrainColumn(heightUp(t.baseY()), heightUp(t.terrainY()), heightUp(t.waterY()), t.kind(),
-                t.width() * k, t.gradient(), t.bank() * k, t.salt());
+                t.width() * k, t.gradient() * kv / k, t.bank() * k, t.salt());
         GeoSample s = c.sample();
         GeoSample us = new GeoSample(heightUp(s.y()), s.elevation(), s.crust(), s.plateId(), s.continental(), s.edgeDist() * k,
                 s.uplift(), s.rift(), s.ridge(), s.arc(), s.vx(), s.vz(), s.trench(), s.fault(), s.faultSide() * k, s.faultAngle(),

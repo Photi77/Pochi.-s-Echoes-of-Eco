@@ -86,6 +86,16 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
         landforms = Collections.unmodifiableSortedMap(new TreeMap<>(landforms));
     }
 
+    /** The same with one landforms key set (NONE removes it). */
+    public GeoConfig withLandform(String id, Frequency f) {
+        TreeMap<String, Frequency> l = new TreeMap<>(landforms);
+        if (f == Frequency.NONE) l.remove(id);
+        else l.put(id, f);
+        return new GeoConfig(geo, river, wulingyuan, stratovolcano, caldera, towerKarst, tepui, cappadocia, basaltCoast,
+                pamukkale, climate, rainbowForest, crystalCave, hotspot, trench, fault, plateAge, craton, yellowstone,
+                mesa, inselberg, doline, horstGraben, canyon, l);
+    }
+
     /**
      * One adjustable number with its allowed range. Names with a dot belong to a landform: a world
      * whose file lacks them was made before they existed, and takes the default.
@@ -351,6 +361,24 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
      * cliff up to 100 high (docs/BUGS.md L-01, docs/landforms/fixes_2026-12.md). New worlds.
      */
     public static final String SOFT_VALLEY_RIMS = "soft_valley_rims";
+    /**
+     * Landform biomes with plants of their own, one for the raised rock (pillars, tops, towers) and one for the
+     * ground round it, instead of the copies of the taiga (docs/BUGS.md L-16, docs/landforms/fixes_2026-12.md). New worlds.
+     */
+    public static final String LANDFORM_VEGETATION = "landform_vegetation";
+    /**
+     * In a world larger than the standard one, the terrain is made wider by less than it is made higher (the
+     * vertical scale to a power below 1), so that its mountains are steeper and fit in what a player sees
+     * (docs/landforms/scale.md). How much less: rare a little, common the most. New worlds.
+     */
+    public static final String STEEP_SCALE = "steep_scale";
+    /**
+     * Snow above the snow line, bare rock on steep ground above the tree line and on cliffs, from the warmth of the
+     * climate field at the height of the ground (geo/climate/AlpineGround, docs/landforms/alpine.md). New worlds.
+     */
+    public static final String ALPINE_GROUND = "alpine_ground";
+    /** Bands of stone, andesite, tuff and deepslate on the bare rock of alpine_ground (AlpineGround.bed, docs/landforms/strata.md). New worlds. */
+    public static final String ROCK_BEDS = "rock_beds";
     /** Low wet ground by rivers and lakes gets the flattest erosion band, where vanilla puts swamps and mangroves. */
     public static final String WETLANDS = "wetlands";
     /**
@@ -387,13 +415,17 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(BIOMES_FIRST, Frequency.NORMAL),
                         Map.entry(NO_SEA_BARRIER, Frequency.NORMAL), Map.entry(BEACH_NEAR_SEA, Frequency.NORMAL),
                         Map.entry(BARE_PIT_RIM, Frequency.NORMAL), Map.entry(NO_SPIRES, Frequency.NORMAL), Map.entry(SOFT_VALLEY_RIMS, Frequency.NORMAL),
+                        Map.entry(LANDFORM_VEGETATION, Frequency.NORMAL),
+                        Map.entry(STEEP_SCALE, Frequency.NORMAL),
+                        Map.entry(ALPINE_GROUND, Frequency.NORMAL),
+                        Map.entry(ROCK_BEDS, Frequency.NORMAL),
+                        Map.entry(pochimod.geo.shape.MountainAge.ID, Frequency.NORMAL),
                         Map.entry(Stratovolcano.RIM_PEAKS, Frequency.NORMAL),
                         Map.entry(pochimod.geo.landform.Pamukkale.NO_FLOAT, Frequency.NORMAL),
                         Map.entry(WETLANDS, Frequency.NORMAL), Map.entry("inselberg", Frequency.NORMAL),
                         Map.entry(pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL),
                         Map.entry(SWAMP_PONDS, Frequency.NORMAL), Map.entry("doline", Frequency.NORMAL),
                         Map.entry("horst_graben", Frequency.NORMAL),
-                        Map.entry(pochimod.geo.landform.TowerKarst.PADDIES, Frequency.NORMAL),
                         Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL),
                         Map.entry(pochimod.geo.shape.HorstGraben.LAKES, Frequency.NORMAL),
                         Map.entry("canyon", Frequency.NORMAL), Map.entry("ria", Frequency.NORMAL),

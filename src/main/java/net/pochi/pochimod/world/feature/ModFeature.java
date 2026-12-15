@@ -46,6 +46,10 @@ public class ModFeature {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<NaturalBridgeFeature>> NATURAL_BRIDGE =
             FEATURE.register("natural_bridge", () -> NaturalBridgeFeature.CODEC);
 
+    // 黄山松（武陵源の柱の上、L-16。形は geo/tree/HuangshanPine、ブロックはバニラのトウヒ）
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<net.pochi.pochimod.world.feature.tree.HuangshanPineFeature>> HUANGSHAN_PINE =
+            FEATURE.register("huangshan_pine", () -> net.pochi.pochimod.world.feature.tree.HuangshanPineFeature.CODEC);
+
     public static void register(IEventBus eventBus) {
         FEATURE.register(eventBus);
     }

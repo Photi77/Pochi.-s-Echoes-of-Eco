@@ -150,9 +150,11 @@ public final class GeoLandformPlacer {
 
     /**
      * Inside a site, dry columns get the landform's biome from a little below the ground upwards. Done
-     * after the noise step and before the surface rules, which already look at it.
+     * after the noise step and before the surface rules, which already look at it. A landform with a biome in
+     * lower (landforms "landform_vegetation") gives that one to the columns that are not raised rock.
      */
-    public static void biomes(ChunkAccess chunk, GeoWorld world, java.util.Map<String, Holder<Biome>> byModule) {
+    public static void biomes(ChunkAccess chunk, GeoWorld world, java.util.Map<String, Holder<Biome>> byModule,
+                              java.util.Map<String, Holder<Biome>> lower) {
         ChunkPos cp = chunk.getPos();
         int qx0 = QuartPos.fromBlock(cp.getMinBlockX()), qz0 = QuartPos.fromBlock(cp.getMinBlockZ());
         int[] from = new int[16];
@@ -167,7 +169,7 @@ public final class GeoLandformPlacer {
             if (TOWER_KARST.equals(id) && world.karstWet() && !tower(c)) id = null;   // the plain: a wetland, vanilla's choice
             // canyon walls: badlands, whose surface rules lay the coloured bands of terracotta
             if (id == null && c.terrain().kind() == TerrainColumn.Kind.LAND && !c.terrain().salt() && world.canyonWall(x + 0.5, z + 0.5)) id = CANYON;
-            which[i] = id == null ? null : byModule.get(id);
+            which[i] = id == null ? null : lower.containsKey(id) && !raised(c, id) ? lower.get(id) : byModule.get(id);
             boolean inside = which[i] != null;
             from[i] = inside ? QuartPos.fromBlock((int) Math.floor(c.terrain().terrainY()) - 6) : Integer.MAX_VALUE;
             any |= inside;
@@ -186,6 +188,16 @@ public final class GeoLandformPlacer {
     }
 
     private static final double TOWER_ABOVE = 4;
+
+    /**
+     * Raised rock: pillars, chimneys, towers, a tepui's top (not its talus, which rises up to 40 above the ground
+     * and is forest), for the landforms whose biome differs on the rock and round it.
+     */
+    public static boolean raised(GeoColumn c, String id) {
+        return c.landform() != null && c.landform().exact() > c.terrain().terrainY() + (TEPUI.equals(id) ? TEPUI_TOP_ABOVE : TOWER_ABOVE);
+    }
+
+    private static final double TEPUI_TOP_ABOVE = 40;
 
     /**
      * The biome stored in the chunk, read as ChunkAccess.getNoiseBiome does but without the check of a proto
@@ -324,7 +336,7 @@ public final class GeoLandformPlacer {
         double rise = m.rise(site);                                     // the site is at the standard size
         double shaleTop = world.heightUp(site.level() + Mesa.SKIRT * rise);
         int from = (int) Math.floor(ground) - 2, to = (int) Math.floor(f.exact());
-        boolean tall = f.exact() >= world.heightUp(site.level() + 0.7 * rise) - 0.5 && f.exact() - ground >= 0.5 * rise * world.scale();
+        boolean tall = f.exact() >= world.heightUp(site.level() + 0.7 * rise) - 0.5 && f.exact() - ground >= 0.5 * rise * world.scaleUp();
         long seed = world.seed();
         for (int y = from; y <= to; y++) {
             BlockState s = get(chunk, lx, y, lz);

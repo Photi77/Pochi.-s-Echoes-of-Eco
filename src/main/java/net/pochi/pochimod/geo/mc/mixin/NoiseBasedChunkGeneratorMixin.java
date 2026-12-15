@@ -25,6 +25,7 @@ import net.pochi.pochimod.geo.mc.GeoPitPlacer;
 import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
 import net.pochi.pochimod.geo.mc.GeoReefPlacer;
 import net.pochi.pochimod.geo.mc.GeoSpringPlacer;
+import net.pochi.pochimod.geo.mc.GeoAlpinePlacer;
 import net.pochi.pochimod.geo.mc.GeoPaddyPlacer;
 import net.pochi.pochimod.geo.mc.GeoSwampPlacer;
 import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
@@ -68,6 +69,7 @@ public abstract class NoiseBasedChunkGeneratorMixin {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
         if (world == null) return;
         GeoLandformPlacer.paint(chunk, world);
+        GeoAlpinePlacer.paint(chunk, world);       // snow and bare rock (landform columns are left alone)
         GeoPaddyPlacer.paddies(chunk, world);      // before the ponds, which keep away from its water and banks
         GeoSwampPlacer.ponds(chunk, world, random);
     }
