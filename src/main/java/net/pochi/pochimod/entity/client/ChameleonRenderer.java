@@ -35,7 +35,7 @@ import java.util.List;
  */
 public class ChameleonRenderer extends SimpleMobRenderer<Chameleon, ChameleonModel> {
     /** 重ねる模様の一番濃いとき（1 にするとカメレオンの模様と目が見えなくなる） */
-    private static final float MAX_CAMO = 0.8F;
+    private static final float MAX_CAMO = 0.92F;
     /** 1 tick に濃くなる・薄れる量 */
     private static final float FADE_IN = MAX_CAMO / 40, FADE_OUT = MAX_CAMO / 20;
 
@@ -49,6 +49,8 @@ public class ChameleonRenderer extends SimpleMobRenderer<Chameleon, ChameleonMod
         @Nullable Identifier camoTexture;
         int camoColor = 0xFFFFFF;
         float camoAlpha;
+        /** 舌を伸ばしている長さ（ブロック） */
+        float tongue;
     }
 
     @Override
@@ -67,6 +69,7 @@ public class ChameleonRenderer extends SimpleMobRenderer<Chameleon, ChameleonMod
             s.camoTexture = entity.camoTexture;
             s.camoColor = entity.camoColor;
             s.camoAlpha = entity.camoAmount;
+            s.tongue = entity.getTongueExtension(partialTick) * entity.tongueLength;
         }
     }
 
@@ -147,7 +150,8 @@ public class ChameleonRenderer extends SimpleMobRenderer<Chameleon, ChameleonMod
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, LivingEntityRenderState state, float yRot, float xRot) {
-            if (!(state instanceof State s) || s.camoTexture == null || s.camoAlpha < 0.01F || state.isInvisible) {
+            // 舌を伸ばしている一瞬は、模様を重ねない（舌に模様がかぶって見えなくなるので）
+            if (!(state instanceof State s) || s.camoTexture == null || s.camoAlpha < 0.01F || state.isInvisible || s.tongue > 0.02F) {
                 return;
             }
             collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityTranslucent(s.camoTexture), light,

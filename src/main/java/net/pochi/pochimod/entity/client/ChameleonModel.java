@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -64,6 +65,11 @@ public class ChameleonModel extends EntityModel<LivingEntityRenderState> {
 		.texOffs(38, 26).addBox(-1.0F, -3.0F, -8.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.0F))
 		.texOffs(36, 8).addBox(-1.0F, -2.0F, -9.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -3.0F, -7.0F));
 
+		// 舌（口の先から前へ伸びる。長さは setupAnim で zScale を変える）
+		head.addOrReplaceChild("tongue", CubeListBuilder.create().texOffs(56, 56).addBox(-0.5F, -0.5F, -1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.5F, -9.0F));
+		// 舌の先の玉（獲物にくっつく所）
+		head.addOrReplaceChild("tongue_tip", CubeListBuilder.create().texOffs(56, 56).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.5F, -9.0F));
+
 		PartDefinition ear_l = head.addOrReplaceChild("ear_l", CubeListBuilder.create(), PartPose.offset(0.0F, 3.0F, 7.0F));
 
 		PartDefinition ear_r = head.addOrReplaceChild("ear_r", CubeListBuilder.create(), PartPose.offset(0.0F, 3.0F, 7.0F));
@@ -98,6 +104,20 @@ public class ChameleonModel extends EntityModel<LivingEntityRenderState> {
 	@Override
 	public void setupAnim(LivingEntityRenderState state) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
+		// 舌：模型は 0.4 倍で描くので、1 ブロックは 16 / 0.4 = 40 ピクセル
+		ModelPart tongue = this.root().getChild("neck").getChild("head").getChild("tongue");
+		float length = state instanceof ChameleonRenderer.State s ? s.tongue : 0;
+		tongue.visible = length > 0.02F;
+		tongue.zScale = Math.max(1.0F, length * 40.0F);
+		tongue.yRot = state.yRot * Mth.DEG_TO_RAD; // 獲物の方へ（頭は動かないので、舌だけ向ける）
+		tongue.xRot = -state.xRot * Mth.DEG_TO_RAD;
+		// 先の玉は、舌の先（向きに沿って length 先）に置く
+		ModelPart tip = this.root().getChild("neck").getChild("head").getChild("tongue_tip");
+		tip.visible = tongue.visible;
+		float reach = length * 40.0F;
+		tip.x = tongue.x - reach * Mth.cos(tongue.xRot) * Mth.sin(tongue.yRot);
+		tip.y = tongue.y + reach * Mth.sin(tongue.xRot);
+		tip.z = tongue.z - reach * Mth.cos(tongue.xRot) * Mth.cos(tongue.yRot);
 
 		if((state.walkAnimationSpeed > 0.01F)) {
 			ModAnimationDefinitions.CHAMELEON_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);

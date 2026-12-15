@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
+import net.pochi.pochimod.entity.custom.base.TongueHunter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,7 +24,14 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 
-public class Chameleon extends PathfinderMob implements GeoEntity {
+public class Chameleon extends PathfinderMob implements GeoEntity, TongueHunter {
+    /** 舌を伸ばしている長さ（ブロック。0 なら引っ込めている） */
+    private static final EntityDataAccessor<Float> TONGUE_REACH =
+        SynchedEntityData.defineId(Chameleon.class, EntityDataSerializers.FLOAT);
+    private static final double TONGUE_REACH_BLOCKS = 2.5;
+    private int tongueTimer;
+    /** 最後に伸ばした舌の長さ（引っ込める間も、この長さで縮める。クライアント） */
+    public float tongueLength;
     private static final EntityDataAccessor<Boolean> IS_CAMOUFLAGED = 
         SynchedEntityData.defineId(Chameleon.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> CAMOUFLAGE_ALPHA = 
@@ -51,6 +59,7 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(TONGUE_REACH, 0.0f);
         builder.define(IS_CAMOUFLAGED, false);
         builder.define(CAMOUFLAGE_ALPHA, 1.0f);
     }
@@ -100,11 +109,16 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
             }
         }
         
-        // 舌の動き（獲物を狙う時）
-        if (this.getTarget() != null && this.distanceToSqr(this.getTarget()) < 4.0) {
-            this.tongueExtension = Math.min(this.tongueExtension + 0.1f, 1.0f);
+        // 舌の動き：伸ばすときは速く（3 tick）、引っ込めるときは少しゆっくり
+        float reach = this.entityData.get(TONGUE_REACH);
+        if (reach > 0) {
+            this.tongueLength = reach;
+            this.tongueExtension = Math.min(this.tongueExtension + 0.35f, 1.0f);
         } else {
-            this.tongueExtension = Math.max(this.tongueExtension - 0.05f, 0.0f);
+            this.tongueExtension = Math.max(this.tongueExtension - 0.2f, 0.0f);
+        }
+        if (!this.level().isClientSide() && this.tongueTimer > 0 && --this.tongueTimer == 0) {
+            this.entityData.set(TONGUE_REACH, 0.0f);
         }
     }
     
@@ -176,6 +190,17 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
         return Mth.lerp(partialTick, this.prevEyeRotationX, this.eyeRotationX);
     }
     
+    @Override
+    public double tongueReach() {
+        return TONGUE_REACH_BLOCKS;
+    }
+
+    @Override
+    public void shootTongue(double distance) {
+        this.entityData.set(TONGUE_REACH, (float) distance);
+        this.tongueTimer = 6;
+    }
+
     public float getTongueExtension(float partialTick) {
         return Mth.lerp(partialTick, this.prevTongueExtension, this.tongueExtension);
     }

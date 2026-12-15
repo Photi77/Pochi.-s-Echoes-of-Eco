@@ -42,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.pochi.pochimod.entity.custom.base.TongueHunter;
 import net.pochi.pochimod.entity.Individuality;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
@@ -97,6 +98,8 @@ public class EcoGoal extends Goal {
     private static final int ATTACK_MEMORY = 100;
     /** 走る速さの倍率。子は大人より遅い（ねらわれやすい） */
     private static final double FLEE_SPEED = 1.5, BABY_FLEE_SPEED = 1.25, HUNT_SPEED = 1.4;
+    /** 舌で捕まえる動物が、獲物の近くで忍び寄る速さ */
+    private static final double STALK_SPEED = 0.5;
     /** 子を作るときに、同じ種の数を数える範囲 */
     private static final double CROWD_RADIUS = 32;
     /** 旅立ちで、元の場所からこれだけ離れ、プレイヤーがこの距離にいなければ、いなくなる */
@@ -1133,6 +1136,9 @@ public class EcoGoal extends Goal {
 
     /** 近づいて 1 秒に 1 回たたく。攻撃力の無い動物は体当たり（押すだけ）。相手が倒れたら true */
     private boolean strike(LivingEntity target, double speed) {
+        if (this.mob instanceof TongueHunter tongue && this.species.eats(idOf(target), target.isBaby())) {
+            return this.tongueStrike(tongue, target, speed);
+        }
         this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
         this.pose(this.mob.distanceTo(target) < 3);
         if (this.flight != null && this.attackCooldown > 6 && !target.isInWater()) {
@@ -1170,6 +1176,27 @@ public class EcoGoal extends Goal {
             this.shove(target, 0.4);
         }
         this.prick(target);
+        return !target.isAlive() || target.isDeadOrDying();
+    }
+
+    /**
+     * 舌で捕まえる（カメレオン）。近くまでは普通に寄り、6 ブロックより近ければゆっくり忍び寄る。
+     * 舌の届く距離で、見通しがあれば、止まって舌を伸ばし、獲物を捕まえる（一度で捕まる）。捕まえたら true
+     */
+    private boolean tongueStrike(TongueHunter tongue, LivingEntity target, double speed) {
+        this.mob.getLookControl().setLookAt(target, 10.0F, 10.0F); // 首はゆっくり向ける
+        double dist = this.mob.getEyePosition().distanceTo(target.getBoundingBox().getCenter());
+        if (dist > tongue.tongueReach() || !this.mob.hasLineOfSight(target)) {
+            this.moveNear(target, dist < 6 ? STALK_SPEED : speed);
+            return false;
+        }
+        this.mob.getNavigation().stop();
+        if (this.attackCooldown > 0) {
+            return false;
+        }
+        this.attackCooldown = 20;
+        tongue.shootTongue(dist);
+        target.hurtServer((ServerLevel) this.mob.level(), this.mob.damageSources().mobAttack(this.mob), target.getHealth() + 1);
         return !target.isAlive() || target.isDeadOrDying();
     }
 
