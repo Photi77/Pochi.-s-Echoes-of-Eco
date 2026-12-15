@@ -1,5 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 import net.pochi.pochimod.entity.ai.AttackPose;
+import net.pochi.pochimod.entity.custom.base.AttackAnimated;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.pochi.pochimod.sound.VanillaSounds;
 
@@ -29,14 +30,13 @@ import net.pochi.pochimod.entity.ai.PorcupineAttackGoal;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.Nullable;
 
-public class Porcupine extends IdleAnimal implements AttackPose {
+public class Porcupine extends IdleAnimal implements AttackPose, AttackAnimated {
 
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.PUMPKIN, Items.MELON,Items.WHEAT, ModItems.CABBAGE_LEAF.get());
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Porcupine.class, EntityDataSerializers.BOOLEAN);
 
 
     public final AnimationState attackAnimationState = new AnimationState();
-    public int attackAnimationTimeout = 0;
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -80,6 +80,7 @@ public class Porcupine extends IdleAnimal implements AttackPose {
     }
 
     public boolean doHurtTarget(net.minecraft.server.level.ServerLevel pLevel, net.minecraft.world.entity.Entity p_32257_) {
+        pLevel.broadcastEntityEvent(this, ATTACK_EVENT); // 攻撃のモーション
         if (super.doHurtTarget(pLevel, p_32257_)) {
             if (p_32257_ instanceof LivingEntity livingEntity) {
                 this.addEffect(new MobEffectInstance(ModEffects.INV,20,0,true,false));
@@ -93,16 +94,19 @@ public class Porcupine extends IdleAnimal implements AttackPose {
     @Override
     protected void setupAnimationStates() {
         super.setupAnimationStates();
-        if(this.isAttacking() && attackAnimationTimeout <= 0) {
-            this.idleAnimationState.stop();
-            attackAnimationTimeout = 20; // Length in ticks of your animation
-            attackAnimationState.start(this.tickCount);
-        } else {
-            --this.attackAnimationTimeout;
-        }
+    }
 
-        if(!this.isAttacking()) {
-            attackAnimationState.stop();
+    @Override
+    public AnimationState attackAnimationState() {
+        return this.attackAnimationState;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == ATTACK_EVENT) {
+            this.attackAnimationState.start(this.tickCount);
+        } else {
+            super.handleEntityEvent(id);
         }
     }
 

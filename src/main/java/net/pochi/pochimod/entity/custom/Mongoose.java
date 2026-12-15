@@ -1,6 +1,7 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.pochi.pochimod.entity.ai.AttackPose;
+import net.pochi.pochimod.entity.custom.base.AttackAnimated;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,12 +27,11 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.entity.ai.MonGooseAttackGoal;
 import org.jetbrains.annotations.Nullable;
 
-public class Mongoose extends IdleAnimal implements AttackPose {
+public class Mongoose extends IdleAnimal implements AttackPose, AttackAnimated {
     private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(Mongoose.class, EntityDataSerializers.BOOLEAN);
 
 
     public final AnimationState attackAnimationState = new AnimationState();
-    public int attackAnimationTimeout = 0;
 
     public Mongoose(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
@@ -62,18 +62,27 @@ public class Mongoose extends IdleAnimal implements AttackPose {
     }
 
     @Override
+    public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
+        level.broadcastEntityEvent(this, ATTACK_EVENT); // 攻撃のモーション
+        return super.doHurtTarget(level, target);
+    }
+
+    @Override
     protected void setupAnimationStates() {
         super.setupAnimationStates();
-        if(this.isAttacking() && attackAnimationTimeout <= 0) {
-            this.idleAnimationState.stop();
-            attackAnimationTimeout = 20; // Length in ticks of your animation
-            attackAnimationState.start(this.tickCount);
-        } else {
-            --this.attackAnimationTimeout;
-        }
+    }
 
-        if(!this.isAttacking()) {
-            attackAnimationState.stop();
+    @Override
+    public AnimationState attackAnimationState() {
+        return this.attackAnimationState;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == ATTACK_EVENT) {
+            this.attackAnimationState.start(this.tickCount);
+        } else {
+            super.handleEntityEvent(id);
         }
     }
 
