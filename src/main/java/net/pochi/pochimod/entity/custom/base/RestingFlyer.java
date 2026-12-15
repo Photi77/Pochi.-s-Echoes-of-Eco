@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.pochi.pochimod.entity.ai.EcoDriven;
 
 import javax.annotation.Nullable;
 
@@ -37,7 +38,7 @@ import javax.annotation.Nullable;
  * バニラのコウモリの動きを写したもの。休んでいる間は動かず、殴られると飛び立つ。
  * アニメーションは GeckoLib で、{@link #animationPrefix()} + ".idle"（休む）／".fly"（飛ぶ）。
  */
-public abstract class RestingFlyer extends Animal implements GeoEntity {
+public abstract class RestingFlyer extends Animal implements GeoEntity, EcoDriven {
     public static final float FLAP_DEGREES_PER_TICK = 74.48451F;
     public static final int TICKS_PER_FLAP = Mth.ceil(2.4166098F);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(RestingFlyer.class, EntityDataSerializers.BYTE);
@@ -46,6 +47,8 @@ public abstract class RestingFlyer extends Animal implements GeoEntity {
     private final AnimatableInstanceCache factory = new SingletonAnimatableInstanceCache(this);
     @Nullable
     protected BlockPos targetPosition;
+    /** 新しい AI が動かしている間は、自分では飛び立ったりとまったりしない */
+    private boolean ecoDriven;
 
     protected RestingFlyer(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -159,7 +162,14 @@ public abstract class RestingFlyer extends Animal implements GeoEntity {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        this.restOrFly(level);
+        if (!this.ecoDriven) {
+            this.restOrFly(level);
+        }
+    }
+
+    @Override
+    public void setEcoDriven(boolean driven) {
+        this.ecoDriven = driven;
     }
 
     /** 下が固いブロックなら休み、ときどき飛び立つ。飛んでいるときは近くの点へふらふら向かう */

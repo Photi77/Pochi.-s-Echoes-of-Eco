@@ -51,6 +51,7 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
+import net.pochi.pochimod.entity.ai.EcoDriven;
 import net.pochi.pochimod.item.ModItems;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -61,7 +62,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
-public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrier, VibrationSystem {
+public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrier, VibrationSystem, EcoDriven {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
     @Override
     protected boolean omnidirectionalAirMover() {
@@ -158,8 +159,10 @@ public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrie
 
 
     protected void customServerAiStep(ServerLevel pLevel) {
-        this.getBrain().tick(pLevel, this);
-        LongTailTitAi.updateActivity(this);
+        if (!this.ecoDriven) {
+            this.getBrain().tick(pLevel, this);
+            LongTailTitAi.updateActivity(this);
+        }
         super.customServerAiStep(pLevel);
     }
 
@@ -344,6 +347,19 @@ public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrie
 
     public boolean canPickUpLoot() {
         return !this.isOnPickupCooldown() && this.hasItemInHand();
+    }
+
+    /** 新しい AI が動かしている間は、アレイのような脳を止める */
+    private boolean ecoDriven;
+
+    @Override
+    public void setEcoDriven(boolean driven) {
+        this.ecoDriven = driven;
+    }
+
+    @Override
+    public boolean busyWithPlayer() {
+        return this.hasItemInHand(); // アイテムを渡されて、集めているところ
     }
 
     public boolean hasItemInHand() {

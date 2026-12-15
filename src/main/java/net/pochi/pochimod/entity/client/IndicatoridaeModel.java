@@ -91,10 +91,10 @@ public class IndicatoridaeModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
-        if(state.walkAnimationSpeed > 0.5F) {
-            ModAnimationDefinitions.INDICATOR_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+        if (FlyPose.flying(state)) {
+            FlyPose.flap(ModAnimationDefinitions.INDICATOR_FLY, this.root(), state);
         } else {
-            ModAnimationDefinitions.INDICATOR_FLY.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+            ModAnimationDefinitions.INDICATOR_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
         }
     }
 

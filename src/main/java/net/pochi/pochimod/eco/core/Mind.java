@@ -36,6 +36,9 @@ public final class Mind {
     /** 息苦しさがこれを超えると、水面へ戻りたくなる */
     private static final double SHORT_OF_BREATH = 0.6;
 
+    /** 羽の疲れがこれを超えると、とまりたくなる。これより減るまで、次は飛び立たない */
+    private static final double TIRED_WINGS = 0.6, RESTED_WINGS = 0.3;
+
     private final Species species;
     private Personality personality;
     private final Needs needs = new Needs();
@@ -62,6 +65,8 @@ public final class Mind {
     private boolean inWater;
     /** 頭まで水の中にいるか */
     private boolean submerged;
+    /** 足が地面に着いていないか（飛ぶ種だけ） */
+    private boolean airborne;
     /** 獲物の足りなさ（0〜1）。最後に周りを見たときの値 */
     private double scarcity;
     private List<Advert> lastAdverts = List.of();
@@ -166,7 +171,7 @@ public final class Mind {
         // 仲間から離れると早くさみしくなる。近くにいるだけでは満たされず、一緒に過ごすと満たされる
         double social = doing == Action.GROOM && nearMate ? -1.0 / 200 : p.sociability() / (nearMate ? 3000 : 600);
         this.needs.add(Motive.SOCIAL, social * ticks);
-        double curiosity = doing == Action.WANDER || doing == Action.DIVE ? -1.0 / 400 : 1.0 / 1500;
+        double curiosity = doing == Action.WANDER || doing == Action.DIVE || doing == Action.FLY ? -1.0 / 400 : 1.0 / 1500;
         this.needs.add(Motive.CURIOSITY, curiosity * ticks);
         if (!this.baby) {
             this.needs.add(Motive.STATUS, p.aggression() / 3000 * ticks);
@@ -177,6 +182,10 @@ public final class Mind {
         }
         if (this.species.traits().dives()) {
             this.needs.add(Motive.BREATH, (this.submerged ? 1.0 / (this.species.traits().breath() * 20) : -1.0 / BREATHE_TICKS) * ticks);
+        }
+        if (this.species.traits().flies()) {
+            double full = this.species.traits().wings() * 20;
+            this.needs.add(Motive.WINGS, (this.airborne ? 1.0 / full : -1.0 / Math.min(full, 600)) * ticks);
         }
         if (!this.dread.isEmpty()) {
             this.dread.replaceAll((id, v) -> v - ticks / 240000.0);
@@ -271,6 +280,10 @@ public final class Mind {
 
     public void setSubmerged(boolean submerged) {
         this.submerged = submerged;
+    }
+
+    public void setAirborne(boolean airborne) {
+        this.airborne = airborne;
     }
 
     /** 狩りの途中で追い払われた。気持ちが戻るまで（20 秒ほど）狩りに出ない */
@@ -547,10 +560,15 @@ public final class Mind {
         }
         // 散歩（退屈。空腹なのに食べ物が見えないときは探しに歩く）
         double wander = 0.04 + 0.7 * this.urgency(Motive.CURIOSITY);
-        if (!seesFood && this.needs.hunger() > 0.3) {
+        if (!seesFood && this.needs.hunger() > 0.3 && !this.species.traits().flies()) {
             wander += (this.species.traits().ambushes() ? 0.3 : 0.8) * this.urgency(Motive.HUNGER);
         }
-        ads.add(new Advert(Action.WANDER, -1, wander));
+        if (this.species.traits().flies()) {
+            wander *= 0.6; // 飛ぶ動物は、歩き回るより飛び回る方が好き
+        }
+        if (!this.species.traits().flies() || this.species.traits().walkRange() > 0) { // 歩かない虫は「飛び回る」だけ
+            ads.add(new Advert(Action.WANDER, -1, wander));
+        }
         if (this.species.traits().dives()) {
             double breath = this.needs.get(Motive.BREATH);
             boolean breathing = this.current.action() == Action.BREATHE;
@@ -565,6 +583,22 @@ public final class Mind {
                     dive += this.urgency(Motive.HUNGER);
                 }
                 ads.add(new Advert(Action.DIVE, -1, dive));
+            }
+        }
+        if (this.species.traits().flies()) {
+            double tired = this.needs.get(Motive.WINGS);
+            boolean landing = this.current.action() == Action.PERCH;
+            if (this.airborne && (tired > TIRED_WINGS || landing || this.inWater)) {
+                // とまると決めたら、とまるまで続ける。疲れきったら、狩りもあきらめる
+                double perch = tired > 0.95 ? 3 : 4 * (tired - TIRED_WINGS);
+                ads.add(new Advert(Action.PERCH, -1, landing || this.inWater ? Math.max(0.9, perch) : perch));
+            }
+            if (safety < 0.2 && (this.current.action() == Action.FLY || tired < RESTED_WINGS)) {
+                double fly = 0.05 + 0.75 * this.urgency(Motive.CURIOSITY);
+                if (!seesFood && this.needs.hunger() > 0.3) {
+                    fly += 1.2 * this.urgency(Motive.HUNGER);
+                }
+                ads.add(new Advert(Action.FLY, -1, fly));
             }
         }
         // 休む（眠気。怖いときは休まない）

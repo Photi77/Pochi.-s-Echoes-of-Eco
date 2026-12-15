@@ -199,14 +199,12 @@ public class FolivoreModel extends EntityModel<LivingEntityRenderState> {
 	public void setupAnim(LivingEntityRenderState state) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
 		this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
-		if(state.walkAnimationSpeed > 0.01F) {
-			ModAnimationDefinitions.FOLOVORE_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-		} else {
-			ModAnimationDefinitions.FOLOVORE_FLY.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-		}
-
-		// TODO: idle animation state not available in render state
-	}
+        if (FlyPose.flying(state)) {
+            FlyPose.flap(ModAnimationDefinitions.FOLOVORE_FLY, this.root(), state);
+        } else {
+            ModAnimationDefinitions.FOLOVORE_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+        }
+    }
 
 	private void applyHeadRotation(float pNetHeadYaw, float pHeadPitch, float pAgeInTicks) {
 		pNetHeadYaw = Mth.clamp(pNetHeadYaw, -30.0F, 30.0F);

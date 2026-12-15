@@ -91,12 +91,10 @@ public class WoodPeckerModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
-        if(state.walkAnimationSpeed <= 0.01F) {
-            if((state.walkAnimationSpeed > 0.01F)) {
-                ModAnimationDefinitions.WOODPECKER_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-            }
+        if (FlyPose.flying(state)) {
+            FlyPose.flap(ModAnimationDefinitions.WOODPECKER_FLY, this.root(), state);
         } else {
-            ModAnimationDefinitions.WOODPECKER_FLY.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+            ModAnimationDefinitions.WOODPECKER_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
         }
     }
 

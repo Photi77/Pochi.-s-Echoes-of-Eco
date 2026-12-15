@@ -65,10 +65,8 @@ public class LongTailTitModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         //this.animateWalk(ModAnimationDefinitions.LONG_TAIL_FLY, state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-        if(state.walkAnimationSpeed <= 0.01F){
-            ModAnimationDefinitions.LONG_TAIL_FLY.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
-        }else {
-            // TODO: idle animation state not available in render state
+        if (FlyPose.flying(state)) {
+            FlyPose.flap(ModAnimationDefinitions.LONG_TAIL_FLY, this.root(), state);
         }
     }
 }

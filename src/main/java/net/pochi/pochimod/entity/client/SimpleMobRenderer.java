@@ -45,7 +45,15 @@ public class SimpleMobRenderer<T extends Mob, M extends EntityModel<? super Livi
 
     @Override
     public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+        return new FlyPose.State();
+    }
+
+    @Override
+    public void extractRenderState(T entity, LivingEntityRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        if (state instanceof FlyPose.State fly) {
+            fly.extract(entity);
+        }
     }
 
     @Override

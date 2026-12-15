@@ -3,9 +3,11 @@ package net.pochi.pochimod.eco.mc;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.core.BlockPos;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -46,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * 生態系の AI の試作をつなぐ所。
@@ -137,7 +140,11 @@ public final class EcoEvents {
                         .then(Commands.literal("porcupine").executes(ctx -> spawn(ctx, "porcupine")))
                         .then(Commands.literal("seal").executes(ctx -> spawnDivers(ctx, "seal", 3)))
                         .then(Commands.literal("otter").executes(ctx -> spawnDivers(ctx, "giant_otter", 4)))
-                        .then(Commands.literal("penguin").executes(ctx -> spawnDivers(ctx, "rock_penguin", 6))))
+                        .then(Commands.literal("penguin").executes(ctx -> spawnDivers(ctx, "rock_penguin", 6)))
+                        .then(Commands.argument("species", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                                        Stream.concat(GROUPS.stream(), EcoSpecies.all().stream().map(Species::id)), b))
+                                .executes(ctx -> spawnAny(ctx, StringArgumentType.getString(ctx, "species")))))
                 .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
                 .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
                 .then(Commands.literal("show").executes(EcoEvents::show))
@@ -225,6 +232,49 @@ public final class EcoEvents {
         ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + count + " 匹出しました"
                 + (Set.of("small", "deer", "wombat", "beaver").contains(scene) ? "" : "（捕食者は少し離れた所。空腹 70% にしてあります）")), true);
         return count;
+    }
+
+    /** まとめて出せる仲間分け */
+    private static final List<String> GROUPS = List.of("birds", "bugs", "walkers", "fishes");
+
+    private static boolean inGroup(Species s, String group) {
+        return switch (group) {
+            case "birds" -> s.traits().flies() && s.traits().walkRange() > 0;
+            case "bugs" -> s.traits().flies() && s.traits().walkRange() <= 0;
+            case "fishes" -> s.traits().aquatic();
+            default -> !s.traits().flies() && !s.traits().aquatic() && !s.traits().dives();
+        };
+    }
+
+    /** 種の名前なら、その種を（群れなら 5 匹、単独なら 2 匹）、仲間分けの名前なら、全部の種を 2 匹ずつ出す。水の動物は近くの水に */
+    private static int spawnAny(CommandContext<CommandSourceStack> ctx, String name) {
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 c = ctx.getSource().getPosition();
+        List<Species> list = GROUPS.contains(name) ? EcoSpecies.all().stream().filter(s -> inGroup(s, name)).toList()
+                : EcoSpecies.get(name) != null ? List.of(EcoSpecies.get(name)) : List.of();
+        if (list.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal("生態系の AI の表に無い動物です: " + name));
+            return 0;
+        }
+        BlockPos water = list.get(0).traits().aquatic() ? nearestWater(level, c) : null;
+        if (water == null && list.get(0).traits().aquatic()) {
+            ctx.getSource().sendFailure(Component.literal("24 ブロック以内に水がありません。水辺で試してください"));
+            return 0;
+        }
+        int n = 0;
+        for (Species s : list) {
+            int count = list.size() > 1 || s.group() == Species.GroupStyle.SOLITARY ? 2 : 5;
+            for (Entity e : spawnSome(level, c, s.id(), count, false, null)) {
+                if (water != null) {
+                    e.teleportTo(water.getX() + level.getRandom().nextDouble(), water.getY(), water.getZ() + level.getRandom().nextDouble());
+                }
+                pendingHunger((PathfinderMob) e, 0.5);
+                n++;
+            }
+        }
+        int made = n;
+        ctx.getSource().sendSuccess(() -> Component.literal("生態系の AI で動く動物を " + made + " 匹（" + list.size() + " 種、空腹 50%）出しました"), true);
+        return made;
     }
 
     /** 潜る動物の群れ（空腹 60%）と魚 10 匹を、近くの水に出す */

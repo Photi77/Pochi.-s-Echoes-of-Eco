@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
@@ -16,19 +17,25 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -39,6 +46,7 @@ import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
 import net.pochi.pochimod.eco.core.Advert;
 import net.pochi.pochimod.eco.core.EcoSpecies;
+import net.pochi.pochimod.eco.core.Forage;
 import net.pochi.pochimod.eco.core.Mind;
 import net.pochi.pochimod.eco.core.MindState;
 import net.pochi.pochimod.eco.core.Motive;
@@ -48,6 +56,8 @@ import net.pochi.pochimod.eco.core.Seen;
 import net.pochi.pochimod.eco.core.Species;
 import net.pochi.pochimod.entity.ai.AttackPose;
 import net.pochi.pochimod.entity.ai.BankClimb;
+import net.pochi.pochimod.entity.ai.EcoDriven;
+import net.pochi.pochimod.entity.ai.EcoFlyControl;
 import net.pochi.pochimod.entity.ai.EcoSkill;
 import net.pochi.pochimod.entity.ai.EcoSwimmer;
 
@@ -101,6 +111,11 @@ public class EcoGoal extends Goal {
     private final Species species;
     private final Mind mind;
     private final Random random;
+    /** 飛ぶ動物の体の動かし方（飛ばない動物は null） */
+    @Nullable private final EcoFlight flight;
+    /** 小さな魚の、元の移動（動いている間だけ、泳ぎの移動に差し替える） */
+    @Nullable private PathNavigation oldNavigation;
+    @Nullable private MoveControl<?> oldControl;
     private final Map<Integer, LivingEntity> seenEntities = new HashMap<>();
     private int thinkTimer;
     private int attackCooldown;
@@ -112,7 +127,7 @@ public class EcoGoal extends Goal {
     @Nullable private Vec3 leftFrom;
     @Nullable private BlockPos food;
     @Nullable private BlockPos water;
-    private int nextWaterSearch;
+    private int nextWaterSearch, nextFoodSearch;
     /** その動物ならではの特技（元の Goal をそのまま使う） */
     private final List<Goal> skills = new ArrayList<>();
     /** 今できる（または今している）特技 */
@@ -141,7 +156,8 @@ public class EcoGoal extends Goal {
         }
         this.thinkTimer = mob.getId() % THINK_INTERVAL; // 全員が同じ tick に調べないようにずらす
         // 泳ぐ動物は自分で浮くので、元の FloatGoal（JUMP）も止める
-        this.setFlags(mob instanceof EcoSwimmer ? EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP)
+        this.flight = species.traits().flies() ? new EcoFlight(mob, species.traits(), this.random) : null;
+        this.setFlags(mob instanceof EcoSwimmer || this.flight != null ? EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP)
                 : EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
 
@@ -183,7 +199,9 @@ public class EcoGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return this.mob.entityTags().contains(TAG) && this.mob.isAlive() && !this.mob.isVehicle(); // 人が乗っている間は任せる
+        return this.mob.entityTags().contains(TAG) && this.mob.isAlive() && !this.mob.isVehicle() // 人が乗っている間は任せる
+                && !(this.mob instanceof TamableAnimal t && t.isTame()) // 飼い主のいるものも
+                && !(this.mob instanceof EcoDriven d && d.busyWithPlayer());
     }
 
     @Override
@@ -201,6 +219,18 @@ public class EcoGoal extends Goal {
         ACTIVE.put(this.mob, this);
         if (this.mob instanceof EcoSwimmer swimmer) {
             swimmer.setEcoSwimming(true);
+        }
+        if (this.mob instanceof EcoDriven driven) {
+            driven.setEcoDriven(true);
+        }
+        if (this.flight != null) {
+            this.flight.start();
+        } else if (this.species.traits().aquatic() && this.species.traits().airSpeed() > 0) {
+            this.mob.getNavigation().stop();
+            this.oldNavigation = this.mob.navigation;
+            this.oldControl = this.mob.moveControl;
+            this.mob.navigation = new WaterBoundPathNavigation(this.mob, this.mob.level());
+            this.mob.moveControl = EcoFlyControl.swimming(this.mob, this.species.traits().airSpeed());
         }
         this.skills.clear();
         this.mob.goalSelector.getAvailableGoals().stream()
@@ -220,6 +250,18 @@ public class EcoGoal extends Goal {
         if (this.mob instanceof EcoSwimmer swimmer) {
             swimmer.setEcoSwimming(false);
         }
+        if (this.mob instanceof EcoDriven driven) {
+            driven.setEcoDriven(false);
+        }
+        if (this.flight != null) {
+            this.flight.stop();
+        }
+        if (this.oldNavigation != null) {
+            this.mob.navigation = this.oldNavigation;
+            this.mob.moveControl = this.oldControl;
+            this.mob.setNoGravity(false);
+            this.oldNavigation = null;
+        }
         this.setWeak(false);
     }
 
@@ -230,6 +272,9 @@ public class EcoGoal extends Goal {
         this.mind.setFed(this.mob instanceof Animal a && a.isInLove());
         this.mind.setInWater(this.mob.isInWater());
         this.mind.setSubmerged(this.mob.isEyeInFluid(FluidTags.WATER));
+        if (this.flight != null) {
+            this.mind.setAirborne(this.flight.airborne());
+        }
         this.mind.update(1, day, this.nearMate);
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
@@ -254,6 +299,9 @@ public class EcoGoal extends Goal {
             }
             boolean weak = this.mind.needs().isWeak();
             this.setWeak(weak);
+            if (this.flight != null) {
+                this.flight.setPower(weak ? 0.7 : 1);
+            }
             if (weak && this.mob instanceof Animal animal && animal.isInLove()) {
                 animal.resetLove(); // 弱っているあいだは繁殖しない
             }
@@ -265,6 +313,9 @@ public class EcoGoal extends Goal {
             }
         }
         this.act();
+        if (this.flight != null) {
+            this.flight.tick(this.action() == Action.HUNT && this.species.traits().plunges());
+        }
         if (this.species.traits().dives() && this.mob.isInWater()) {
             this.swim();
             if (this.mob.tickCount % 5 == 0 && !this.mob.isEyeInFluid(FluidTags.WATER)) {
@@ -417,8 +468,9 @@ public class EcoGoal extends Goal {
         this.survey(level);
         String me = this.species.id();
         double r = this.species.senseRadius();
-        boolean diver = this.species.traits().dives();
-        AABB box = this.mob.getBoundingBox().inflate(r, diver && this.mob.isInWater() ? r : 4, r); // 潜る動物は、水の底の方まで見る
+        boolean diver = this.species.traits().dives() || this.species.traits().aquatic();
+        // 潜る動物は、水の底の方まで、飛ぶ動物は、上も下も遠くまで見る
+        AABB box = this.mob.getBoundingBox().inflate(r, (diver && this.mob.isInWater()) || this.flight != null ? r : 4, r);
         List<LivingEntity> around = level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this.mob && e.isAlive());
         List<Seen> seen = new ArrayList<>();
         this.seenEntities.clear();
@@ -442,6 +494,8 @@ public class EcoGoal extends Goal {
                 continue;
             }
             String other = idOf(e);
+            Species otherSpecies = EcoSpecies.get(other);
+            boolean otherFlies = otherSpecies != null && otherSpecies.traits().flies();
             EcoGoal g = e instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
             Action doing = g != null ? g.action() : null;
             int doingTarget = g != null ? g.mind.current().target() : -1;
@@ -472,11 +526,20 @@ public class EcoGoal extends Goal {
                 seen.add(new Seen(id, Seen.Kind.MATE, other, d, e.isBaby(), rank, this.strengthOf(e), kin, attackedBy,
                         false, doing, doingTarget, fear, false, g != null && g.mind.readyToMate() && EcoSpecies.canPair(me, other)));
             } else if (EcoSpecies.isPredatorOf(other, me)) {
+                if (this.flight != null && !otherFlies && EcoFlight.outOfReach(this.mob, e)) {
+                    continue; // 枝の上や空にいれば、地面の天敵は怖くない
+                }
                 seen.add(new Seen(id, Seen.Kind.PREDATOR, other, d, e.isBaby(), 0, this.strengthOf(e), false, -1, false, doing, doingTarget, 0, false, false,
                         g != null && g.species.traits().ambushes() && e.isInWater()));
             } else if (this.species.eats(other, e.isBaby())) {
                 if (diver && (!e.isInWater() || !this.mob.hasLineOfSight(e))) {
                     continue; // 岩や岸の向こうの魚は見えない
+                }
+                if (this.flight == null && otherFlies && EcoFlight.outOfReach(e, this.mob)) {
+                    continue; // 飛んでいる獲物には届かない
+                }
+                if (this.flight != null && ((e.isInWater() && !this.flight.canPlunge()) || !this.mob.hasLineOfSight(e))) {
+                    continue;
                 }
                 boolean isolated = true;
                 for (LivingEntity o : around) {
@@ -509,7 +572,7 @@ public class EcoGoal extends Goal {
         // 元の標的選び（ヤマアラシ→クリーパー、ワニ→ゾンビ・プレイヤーなど）が決めた、食べないが襲う相手
         LivingEntity foe = this.mob.getTarget();
         if (foe != null && foe.isAlive() && foe != last && !EcoSpecies.sameKind(idOf(foe), me)
-                && (foe instanceof Player || EcoSpecies.get(idOf(foe)) == null)) {
+                && (foe instanceof Player || (EcoSpecies.get(idOf(foe)) == null && !this.species.eats(idOf(foe), foe.isBaby())))) {
             seen.add(new Seen(foe.getId(), Seen.Kind.FOE, idOf(foe), this.mob.distanceTo(foe), foe.isBaby(), 0, this.strengthOf(foe),
                     false, -1, false, null, -1, 0, false));
             this.seenEntities.put(foe.getId(), foe);
@@ -525,8 +588,12 @@ public class EcoGoal extends Goal {
             groupD = this.mob.position().distanceTo(this.groupCenter);
         }
         if (this.species.grazer()) {
-            if (this.food == null || !isGrass(level.getBlockState(this.food))) {
-                this.food = this.findGrass(level);
+            if (this.food == null || !this.isFood(level, this.food)) {
+                this.food = null;
+                if (this.mob.tickCount >= this.nextFoodSearch) {
+                    this.food = this.findFood(level);
+                    this.nextFoodSearch = this.mob.tickCount + (this.food == null && this.species.traits().forage() != Forage.GRASS ? 60 : 0);
+                }
             }
             if (this.food != null) {
                 seen.add(Seen.plant(Math.sqrt(this.food.distToCenterSqr(this.mob.position())), contested));
@@ -560,6 +627,85 @@ public class EcoGoal extends Goal {
 
     private static boolean isGrass(BlockState state) {
         return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS);
+    }
+
+    /** この種の食べ物か（草なら草、蜜なら花 など） */
+    private boolean isFood(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return switch (this.species.traits().forage()) {
+            case GRASS -> isGrass(state);
+            case GROUND -> isSoil(level, pos, state);
+            case NECTAR -> state.is(BlockTags.FLOWERS);
+            case LEAVES -> state.getBlock() instanceof LeavesBlock || isSoil(level, pos, state);
+            case BARK -> state.is(BlockTags.LOGS) || isSoil(level, pos, state);
+            case WATER -> level.getFluidState(pos).is(FluidTags.WATER);
+        };
+    }
+
+    /** 種や虫をついばめる地面 */
+    private static boolean isSoil(ServerLevel level, BlockPos pos, BlockState state) {
+        return (state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(BlockTags.SAND))
+                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty() && level.getFluidState(pos.above()).isEmpty();
+    }
+
+    @Nullable
+    private BlockPos findFood(ServerLevel level) {
+        Forage forage = this.species.traits().forage();
+        BlockPos base = this.mob.blockPosition();
+        switch (forage) {
+            case GRASS -> {
+                return this.findGrass(level);
+            }
+            case WATER -> {
+                // 近すぎない所を選んで、食べながら泳ぎ回る
+                for (int i = 0; i < 24 && this.mob.isInWater(); i++) {
+                    BlockPos pos = base.offset(this.random.nextInt(13) - 6, this.random.nextInt(7) - 4, this.random.nextInt(13) - 6);
+                    if (this.isWater(pos) && this.isWater(pos.above()) && pos.distSqr(base) > 6) {
+                        return pos;
+                    }
+                }
+                return null;
+            }
+            case NECTAR, LEAVES, BARK -> {
+                // 地面の動物は、口の届く高さの葉だけ
+                double reach = this.flight != null ? 64 : this.mob.getBbHeight() + 1.5;
+                BlockPos found = EcoFlight.closest(base, 9, this.flight != null ? 7 : (int) Math.ceil(reach), p -> {
+                    BlockState s = level.getBlockState(p);
+                    boolean ok = switch (forage) {
+                        case NECTAR -> s.is(BlockTags.FLOWERS);
+                        case LEAVES -> s.getBlock() instanceof LeavesBlock;
+                        default -> s.is(BlockTags.LOGS);
+                    };
+                    return ok && p.getY() - this.mob.getY() < reach && this.random.nextInt(4) == 0 && isOpen(level, p);
+                });
+                if (found != null || forage == Forage.NECTAR || (this.flight != null && this.flight.flutters())) {
+                    return found;
+                }
+            }
+            default -> { }
+        }
+        // 地面をつつく
+        BlockPos best = null;
+        for (int i = 0; i < 12; i++) {
+            BlockPos pos = base.offset(this.random.nextInt(17) - 8, 0, this.random.nextInt(17) - 8);
+            pos = this.flight != null ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).below()
+                    : pos.above(this.random.nextInt(4) - 2);
+            if (level.isLoaded(pos) && Math.abs(pos.getY() - base.getY()) < 16 && isSoil(level, pos, level.getBlockState(pos))
+                    && (best == null || pos.distSqr(base) < best.distSqr(base)) && pos.distSqr(base) > 3) {
+                best = pos;
+            }
+        }
+        return best;
+    }
+
+    /** まわりのどこかが空いていて、口が届くか */
+    private static boolean isOpen(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.values()) {
+            if (level.getBlockState(pos.relative(d)).isAir()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 近くの草を、ランダムに 24 か所見て探す（全部は調べない） */
@@ -630,10 +776,34 @@ public class EcoGoal extends Goal {
         if (action != Action.REST && action != Action.GRAZE && this.mob instanceof AbstractHorse horse && horse.isEating()) {
             horse.setEating(false); // 馬の仲間は、草を食べるしぐさの間は動けない
         }
+        boolean aquatic = this.species.traits().aquatic();
+        if (this.flight != null && this.flight.airborne() && (action == Action.WATCH || action == Action.BRACE
+                || (action == Action.WANDER && !this.flight.flutters()))) {
+            this.flight.perch(); // 空では立ち止まれないので、とまってから
+            return;
+        }
         switch (action) {
             case REST -> this.rest();
+            case FLY -> this.flight.fly(this.flyingMate());
+            case PERCH -> this.flight.perch();
             case WANDER -> {
-                if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
+                if (this.flight != null && this.flight.flutters()) {
+                    this.flight.fly(null);
+                } else if (this.flight != null) {
+                    if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
+                        Vec3 v = DefaultRandomPos.getPos(this.mob, (int) Math.min(8, this.species.traits().walkRange() + 1), 2);
+                        if (v != null) {
+                            this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
+                        }
+                    }
+                } else if (aquatic) {
+                    if (this.mob.getNavigation().isDone() && this.random.nextInt(15) == 0) {
+                        Vec3 v = BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 5);
+                        if (v != null) {
+                            this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
+                        }
+                    }
+                } else if (this.mob.getNavigation().isDone() && this.random.nextInt(40) == 0) {
                     Vec3 v = this.species.traits().dives() && this.mob.isInWater() && this.random.nextInt(5) != 0
                             ? this.findAir(10) : this.mob instanceof EcoSwimmer && this.mob.isInWater() && this.random.nextInt(4) != 0
                             ? BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 2) : DefaultRandomPos.getPos(this.mob, 10, 4);
@@ -649,9 +819,13 @@ public class EcoGoal extends Goal {
                 if (this.threatPos == null) {
                     return;
                 }
+                if (this.flight != null) {
+                    this.flight.flee(this.threatPos, this.mind.baby() ? BABY_FLEE_SPEED : FLEE_SPEED);
+                    return;
+                }
                 // 着いたら、または 1 秒ごとに、相手の今の場所から離れる先を選び直す
                 if (this.fleeTo == null || this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0) {
-                    this.fleeTo = DefaultRandomPos.getPosAway(this.mob, 16, 6, this.threatPos);
+                    this.fleeTo = aquatic ? this.swimAway(this.threatPos) : DefaultRandomPos.getPosAway(this.mob, 16, 6, this.threatPos);
                     if (this.fleeTo != null) {
                         this.mob.getNavigation().moveTo(this.fleeTo.x, this.fleeTo.y, this.fleeTo.z, this.mind.baby() ? BABY_FLEE_SPEED : FLEE_SPEED);
                     }
@@ -723,6 +897,36 @@ public class EcoGoal extends Goal {
         }
     }
 
+    /** 近くで飛び回っている仲間（いっしょに飛ぶ） */
+    @Nullable
+    private PathfinderMob flyingMate() {
+        if (this.species.group() == Species.GroupStyle.SOLITARY) {
+            return null;
+        }
+        for (LivingEntity e : this.seenEntities.values()) {
+            EcoGoal g = e instanceof PathfinderMob pm ? ACTIVE.get(pm) : null;
+            if (g != null && g.action() == Action.FLY && EcoSpecies.sameKind(g.species.id(), this.species.id())) {
+                return g.mob;
+            }
+        }
+        return null;
+    }
+
+    /** 魚が、怖い相手から離れる先 */
+    @Nullable
+    private Vec3 swimAway(Vec3 from) {
+        Vec3 best = null;
+        BlockPos base = this.mob.blockPosition();
+        for (int i = 0; i < 16; i++) {
+            BlockPos pos = base.offset(this.random.nextInt(21) - 10, this.random.nextInt(9) - 4, this.random.nextInt(21) - 10);
+            Vec3 v = Vec3.atBottomCenterOf(pos);
+            if (this.isWater(pos) && (best == null || v.distanceToSqr(from) > best.distanceToSqr(from))) {
+                best = v;
+            }
+        }
+        return best;
+    }
+
     // ---- 潜る ----
 
     /** 水の中の、深い所をめざして泳ぐ。着いたら次の場所へ */
@@ -754,6 +958,10 @@ public class EcoGoal extends Goal {
 
     /** 休む。潜る動物は、岸が近ければ上がって休み、無ければ水面に浮いて休む */
     private void rest() {
+        if (this.flight != null) {
+            this.flight.roost();
+            return;
+        }
         if (!this.species.traits().dives() || !this.mob.isInWater()) {
             this.mob.getNavigation().stop();
             return;
@@ -866,10 +1074,21 @@ public class EcoGoal extends Goal {
             return;
         }
         ServerLevel level = (ServerLevel) this.mob.level();
-        double d2 = this.food.distToCenterSqr(this.mob.position());
-        if (d2 > 2.5 * 2.5) {
+        double up = Math.max(0, this.food.getY() - this.mob.getY());
+        // 葉は、首をのばした高さまで届く
+        double d2 = this.species.traits().forage() == Forage.LEAVES && up <= this.mob.getBbHeight() + 1.5
+                ? this.food.distToCenterSqr(this.mob.getX(), this.food.getY() + 0.5, this.mob.getZ()) : this.food.distToCenterSqr(this.mob.position());
+        double reach = 2.5 + Math.max(0, this.mob.getBbWidth() - 1);
+        if (this.flight != null) {
+            if (!this.flight.reachFood(this.food)) {
+                return;
+            }
+        } else if (d2 > reach * reach) {
             if (this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0) {
-                this.mob.getNavigation().moveTo(this.food.getX() + 0.5, this.food.getY() + 1, this.food.getZ() + 0.5, 1.0);
+                double y = this.species.traits().aquatic() ? this.food.getY() : up > 1 ? this.mob.getY() : this.food.getY() + 1;
+                if (!this.mob.getNavigation().moveTo(this.food.getX() + 0.5, y, this.food.getZ() + 0.5, 1.0) && this.random.nextInt(3) == 0) {
+                    this.food = null; // 行けない所だった
+                }
             }
             return;
         }
@@ -879,11 +1098,15 @@ public class EcoGoal extends Goal {
             return; // 1 秒に 1 口
         }
         BlockState state = level.getBlockState(this.food);
-        if (!isGrass(state)) {
+        if (!this.isFood(level, this.food)) {
             this.food = null;
             return;
         }
-        if (NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent(level, this.mob)).canGrief()) {
+        if (this.species.traits().forage() != Forage.GRASS) {
+            if (this.species.traits().forage() != Forage.WATER) {
+                level.levelEvent(2001, this.food, Block.getId(state)); // ついばむしぐさ。ブロックは変わらない
+            }
+        } else if (NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent(level, this.mob)).canGrief()) {
             level.levelEvent(2001, this.food, Block.getId(state));
             level.setBlock(this.food, state.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
         }
@@ -895,9 +1118,22 @@ public class EcoGoal extends Goal {
     private boolean strike(LivingEntity target, double speed) {
         this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
         this.pose(this.mob.distanceTo(target) < 3);
+        if (this.flight != null && this.attackCooldown > 6 && !target.isInWater()) {
+            this.flight.chase(target, speed, this.attackCooldown);
+            return false;
+        }
         if (!this.canReach(target)) {
             this.leap(target);
-            this.moveNear(target, speed);
+            if (this.flight == null) {
+                this.moveNear(target, speed);
+            } else if (target.isInWater() && this.species.traits().plunges()) {
+                if (!this.flight.plunge(target)) {
+                    this.flight.endPlunge();
+                    this.mind.finish();
+                }
+            } else {
+                this.flight.chase(target, speed, 0);
+            }
             return false;
         }
         if (this.attackCooldown > 0) {
@@ -905,7 +1141,14 @@ public class EcoGoal extends Goal {
         }
         this.attackCooldown = 20;
         if (this.mob.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+            float before = target.getHealth();
             this.mob.doHurtTarget((ServerLevel) this.mob.level(), target);
+            if (target.isAlive() && target.getHealth() >= before && this.species.eats(idOf(target), target.isBaby())) {
+                // もとの攻撃の相手が限られている鳥（ミズナギドリはモンスターだけ）でも、獲物はとれる
+                target.hurtServer((ServerLevel) this.mob.level(), this.mob.damageSources().mobAttack(this.mob), (float) this.mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            }
+        } else if (this.species.eats(idOf(target), target.isBaby())) {
+            target.hurtServer((ServerLevel) this.mob.level(), this.mob.damageSources().mobAttack(this.mob), 1.0F); // 攻撃力の無い動物（カメレオン）
         } else {
             this.shove(target, 0.4);
         }
@@ -959,13 +1202,17 @@ public class EcoGoal extends Goal {
             this.mind.finish();
             return;
         }
-        if (this.species.traits().dives()) {
+        if (this.species.traits().dives() || this.species.traits().aquatic()) {
             this.spook(target);
         }
         if (this.strike(target, HUNT_SPEED)) {
             Species s = EcoSpecies.get(idOf(target));
             double meal = (s != null ? s.mealValue() : 0.3) * (target.isBaby() ? EcoSpecies.BABY_MEAL : 1.0);
+            meal *= Math.max(1, 0.5 / this.species.mealValue()); // 体の小さい動物は、小さな獲物でも満たされる
             this.mind.needs().eat(meal);
+            if (this.flight != null && this.species.traits().plunges()) {
+                this.flight.endPlunge();
+            }
             if (this.species.group() == Species.GroupStyle.PACK) {
                 this.shareMeal(target, meal);
             }
@@ -994,7 +1241,7 @@ public class EcoGoal extends Goal {
             this.leftFrom = this.mob.position();
         }
         if (this.mob.getNavigation().isDone() || this.mob.tickCount % 100 == 0) {
-            Vec3 to = DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
+            Vec3 to = this.species.traits().aquatic() ? this.swimAway(this.leftFrom) : DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
             if (to != null) {
                 this.mob.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
             }
@@ -1044,6 +1291,17 @@ public class EcoGoal extends Goal {
 
     private void giveBirth(ServerLevel level, EcoGoal other) {
         if (!(this.mob instanceof Animal me) || !(other.mob instanceof Animal partner)) {
+            // 子の姿が無い動物（サカバンバスピス・ベタ・カメレオン）は、同じ姿のまま 1 匹増える
+            int here = level.getEntitiesOfClass(PathfinderMob.class, this.mob.getBoundingBox().inflate(CROWD_RADIUS),
+                    m -> m.isAlive() && EcoSpecies.sameKind(idOf(m), this.species.id())).size();
+            if (here < this.species.crowd() && this.mob.getType().create(level, EntitySpawnReason.BREEDING) instanceof PathfinderMob young) {
+                young.snapTo(this.mob.getX(), this.mob.getY(), this.mob.getZ(), this.mob.getYRot(), 0.0F);
+                young.addTag(TAG);
+                young.addTag(PARENT_PREFIX + this.mob.getUUID());
+                young.addTag(PARENT_PREFIX + other.mob.getUUID());
+                level.addFreshEntity(young);
+                EcoLand.of(level).born(level, young);
+            }
             return;
         }
         if (me.isInLove() || partner.isInLove()) {

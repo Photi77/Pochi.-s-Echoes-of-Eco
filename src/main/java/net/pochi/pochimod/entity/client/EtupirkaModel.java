@@ -124,13 +124,11 @@ public class EtupirkaModel extends EntityModel<LivingEntityRenderState> {
     public void setupAnim(LivingEntityRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation((state.yRot - state.bodyRot), state.xRot, state.ageInTicks);
-        if(state.walkAnimationSpeed > 0.01F) {
-            ModAnimationDefinitions.ETUPIRKA_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+        if (FlyPose.flying(state)) {
+            FlyPose.flap(ModAnimationDefinitions.ETUPIRKA_FY, this.root(), state);
         } else {
-            ModAnimationDefinitions.ETUPIRKA_FY.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+            ModAnimationDefinitions.ETUPIRKA_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
         }
-
-        // TODO: idle animation state not available in render state
     }
 
     private void applyHeadRotation(float pNetHeadYaw, float pHeadPitch, float pAgeInTicks) {

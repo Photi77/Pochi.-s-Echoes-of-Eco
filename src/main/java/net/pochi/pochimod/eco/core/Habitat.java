@@ -69,7 +69,7 @@ public final class Habitat {
                 if (!s.isHunter()) {
                     d = GRAZER_GROWTH * a * (1 - a);
                 } else {
-                    double food = 0;
+                    double food = s.grazer() ? UNTRACKED_PREY : 0; // 獲物がいなくても、ほかの物を食べて暮らせる
                     for (String p : s.prey()) {
                         // 魚など、この AI で動かない獲物は記録が無いので、いつもほどほどにいるとみなす
                         food = Math.max(food, EcoSpecies.get(p) == null ? UNTRACKED_PREY : before.getOrDefault(p, 0.0));

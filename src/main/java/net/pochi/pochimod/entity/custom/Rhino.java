@@ -433,7 +433,7 @@ public class Rhino extends Animal implements PlayerRideable {
                 }
 
             } else {
-                super.travel(Vec3.ZERO);
+                super.travel(travelVector);
             }
 
             this.calculateEntityAnimation(false);
