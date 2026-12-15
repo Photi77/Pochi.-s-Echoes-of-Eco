@@ -24,18 +24,17 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 
 public class Chameleon extends PathfinderMob implements GeoEntity {
-    private static final EntityDataAccessor<String> CURRENT_BLOCK_TEXTURE = 
-        SynchedEntityData.defineId(Chameleon.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> IS_CAMOUFLAGED = 
         SynchedEntityData.defineId(Chameleon.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> CAMOUFLAGE_ALPHA = 
         SynchedEntityData.defineId(Chameleon.class, EntityDataSerializers.FLOAT);
     
-    private String currentBlockTexture = "";
-    private BlockState lastGroundBlock = Blocks.STONE.defaultBlockState();
-    private int textureCooldown = 0;
+    // 体に重ねる直下のブロックの模様（クライアントだけで使う。ChameleonRenderer が 1 tick に 1 回更新する）
+    public @org.jspecify.annotations.Nullable BlockState camoBlock;
+    public @org.jspecify.annotations.Nullable Identifier camoTexture, camoNextTexture;
+    public int camoColor = 0xFFFFFF, camoNextColor = 0xFFFFFF, camoTick = -1;
+    public float camoAmount;
     private int camouflageTimer = 0;
-    private boolean isTransitioning = false;
     
     // アニメーション用
     public float eyeRotationY = 0.0f;
@@ -52,7 +51,6 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(CURRENT_BLOCK_TEXTURE, "");
         builder.define(IS_CAMOUFLAGED, false);
         builder.define(CAMOUFLAGE_ALPHA, 1.0f);
     }
@@ -75,9 +73,7 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
         // アニメーション更新
         updateAnimations();
         
-        // テクスチャ更新（サーバー側のみ）
         if (!this.level().isClientSide()) {
-            updateCamouflageTexture();
             updateCamouflageState();
         }
     }
@@ -110,68 +106,6 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
         } else {
             this.tongueExtension = Math.max(this.tongueExtension - 0.05f, 0.0f);
         }
-    }
-    
-    private void updateCamouflageTexture() {
-        if (textureCooldown > 0) {
-            textureCooldown--;
-            return;
-        }
-        
-        // 真下のブロックを取得
-        BlockPos belowPos = this.blockPosition().below();
-        BlockState belowBlock = this.level().getBlockState(belowPos);
-        
-        // 前回と異なるブロックの場合のみ更新
-        if (!belowBlock.equals(lastGroundBlock)) {
-            this.lastGroundBlock = belowBlock;
-            updateTextureFromBlock(belowBlock);
-            textureCooldown = 10; // 0.5秒のクールダウン
-        }
-    }
-    
-    private void updateTextureFromBlock(BlockState blockState) {
-        Block block = blockState.getBlock();
-        Identifier blockRegistryName = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
-        
-        if (blockRegistryName != null) {
-            // ブロックのテクスチャパスを構築
-            String texturePath = blockRegistryName.getNamespace() + ":block/" + blockRegistryName.getPath();
-            
-            // 特定のブロックに対する特別な処理
-            texturePath = getSpecialTextureForBlock(block, blockState, texturePath);
-            
-            if (!texturePath.equals(this.currentBlockTexture)) {
-                this.currentBlockTexture = texturePath;
-                this.entityData.set(CURRENT_BLOCK_TEXTURE, texturePath);
-                this.isTransitioning = true;
-                
-                System.out.println("Chameleon adapted to: " + texturePath);
-            }
-        }
-    }
-    
-    private String getSpecialTextureForBlock(Block block, BlockState blockState, String defaultPath) {
-        // 特定のブロックに対する特別なテクスチャ処理
-        if (block == Blocks.GRASS_BLOCK) {
-            return "minecraft:block/grass_block_top";
-        } else if (block == Blocks.MYCELIUM) {
-            return "minecraft:block/mycelium_top";
-        } else if (block == Blocks.PODZOL) {
-            return "minecraft:block/podzol_top";
-        } else if (block == Blocks.FARMLAND) {
-            return "minecraft:block/farmland";
-        } else if (block == Blocks.DIRT_PATH) {
-            return "minecraft:block/dirt_path_top";
-        } else if (block.toString().contains("log")) {
-            // 原木の場合は上面テクスチャを使用
-            return defaultPath.replace("_log", "_log_top");
-        } else if (block.toString().contains("leaves")) {
-            // 葉ブロックの場合
-            return defaultPath;
-        }
-        
-        return defaultPath;
     }
     
     private void updateCamouflageState() {
@@ -212,7 +146,6 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
     @Override
     public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("CurrentBlockTexture", this.currentBlockTexture);
         compound.putBoolean("IsCamouflaged", this.entityData.get(IS_CAMOUFLAGED));
         compound.putFloat("CamouflageAlpha", this.entityData.get(CAMOUFLAGE_ALPHA));
         compound.putInt("CamouflageTimer", this.camouflageTimer);
@@ -221,18 +154,12 @@ public class Chameleon extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.currentBlockTexture = compound.getString("CurrentBlockTexture").orElse("");
-        this.entityData.set(CURRENT_BLOCK_TEXTURE, this.currentBlockTexture);
         this.entityData.set(IS_CAMOUFLAGED, compound.getBooleanOr("IsCamouflaged", false));
         this.entityData.set(CAMOUFLAGE_ALPHA, compound.getFloatOr("CamouflageAlpha", 0.0f));
         this.camouflageTimer = compound.getIntOr("CamouflageTimer", 0);
     }
     
     // 公開メソッド
-    public String getCurrentBlockTexture() {
-        return this.entityData.get(CURRENT_BLOCK_TEXTURE);
-    }
-    
     public boolean isCamouflaged() {
         return this.entityData.get(IS_CAMOUFLAGED);
     }

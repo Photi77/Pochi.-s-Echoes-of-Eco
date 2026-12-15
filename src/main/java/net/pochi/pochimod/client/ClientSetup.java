@@ -85,7 +85,7 @@ public final class ClientSetup {
         simple(event, PANGOLIN, ModModelLayers.PANGOLIN_LAYER, PangolinModel::new, "pangolin", 0.55F, 0.45F);
         simple(event, PORCUPINE, ModModelLayers.PORCUPINE_LAYER, PorcupineModel::new, "porcupine", 0.6F, 0.4F);
         simple(event, TAPIR, ModModelLayers.TAPIR_LAYER, TapirModel::new, "tapir", 0.7F, 0.75F);
-        simple(event, CHAMELEON, ModModelLayers.CHAMELEON_LAYER, ChameleonModel::new, "chameleon", 0.4F, 0.3F);
+        event.registerEntityRenderer(CHAMELEON.get(), ChameleonRenderer::new); // 直下のブロックの模様を体に重ねる
 
         simple(event, BETTA, ModModelLayers.BETTA_LAYER, BettaModel::new, "betta", 0.3F, 0.2F);
         //event.registerEntityRenderer(ALBATROSS.get(), AlbatrossRenderer::new);
