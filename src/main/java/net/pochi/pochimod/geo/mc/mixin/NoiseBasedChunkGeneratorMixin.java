@@ -1,94 +1,50 @@
 package net.pochi.pochimod.geo.mc.mixin;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.Biomes;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.ChunkTerrainBuilder;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
-import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
-import net.pochi.pochimod.geo.mc.GeoBiomes;
-import net.pochi.pochimod.geo.mc.GeoSurfaceBiomes;
-import java.util.Set;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.blending.Blender;
+import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
+import net.pochi.pochimod.geo.mc.GeoTerrainPass;
+import net.pochi.pochimod.geo.world.GeoWorld;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import net.pochi.pochimod.geo.mc.GeoCavePlacer;
-import net.pochi.pochimod.geo.mc.GeoLandformPlacer;
-import net.pochi.pochimod.geo.mc.GeoPitPlacer;
-import net.pochi.pochimod.geo.mc.GeoRandomStateAccess;
-import net.pochi.pochimod.geo.mc.GeoReefPlacer;
-import net.pochi.pochimod.geo.mc.GeoSpringPlacer;
-import net.pochi.pochimod.geo.mc.GeoAlpinePlacer;
-import net.pochi.pochimod.geo.mc.GeoPaddyPlacer;
-import net.pochi.pochimod.geo.mc.GeoSwampPlacer;
-import net.pochi.pochimod.geo.mc.GeoWaterPlacer;
-import net.pochi.pochimod.geo.world.GeoWorld;
-import net.pochi.pochimod.world.biome.ModBiomes;
 
 /**
- * Right before the surface (material) rules of each chunk: cuts landforms to their exact shape, then places water.
- * After the surface rules: colours the rock of landforms. After the carvers: repairs beds and banks.
+ * Round the filling of each chunk: see GeoTerrainPass for what is done before, on each noise column
+ * (ChunkTerrainBuilderMixin) and after.
  *
- * 26.3 does noise, surface and carvers in one step (buildTerrain); the hooks are on its private buildSurface and
- * generateCarvers, which run in the same order as the old statuses. The biomes-first hook is in ChunkGeneratorMixin.
+ * 26.4 fills a chunk in one go, column by column: noise, surface (material) rules and carvers
+ * (ChunkTerrainBuilder#fillChunk, called from the private buildTerrain). 26.3 still had its private buildSurface
+ * and generateCarvers, where the hooks were. The biomes-first hook is in ChunkGeneratorMixin.
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
 
-    @Inject(
-            method = "buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
-            at = @At("HEAD"),
+    @WrapOperation(
+            method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/NoiseSettings;)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/levelgen/ChunkTerrainBuilder;fillChunk(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/chunk/CarvingMask;)V"),
             require = 1
     )
-    private void pochimod$placeRiverWater(ChunkAccess chunk, NoiseChunk noiseChunk, RandomState random, BiomeManager biomes,
-                                          Set<Holder<Biome>> possibleBiomes, MaterialRule materialRule, CallbackInfo ci) {
+    private void pochimod$geoTerrain(ChunkTerrainBuilder builder, ChunkAccess chunk, NoiseChunk noiseChunk, CarvingMask carving,
+                                     Operation<Void> original, @Local(argsOnly = true) RandomState random) {
         GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world == null) return;
-        GeoLandformPlacer.trim(chunk, world);
-        var registry = GeoBiomes.registry();
-        if (registry == null) return;
-        if (!world.biomesFirst()) GeoSurfaceBiomes.apply(registry, chunk, world);
-        registry.get(ModBiomes.CRYSTAL_CAVERN).ifPresent(b -> GeoCavePlacer.biomes(chunk, world, b));   // needs the caves' blocks
-        GeoWaterPlacer.place(chunk, world);
-    }
-
-    @Inject(
-            method = "buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
-            at = @At("RETURN"),
-            require = 1
-    )
-    private void pochimod$paintLandforms(ChunkAccess chunk, NoiseChunk noiseChunk, RandomState random, BiomeManager biomes,
-                                         Set<Holder<Biome>> possibleBiomes, MaterialRule materialRule, CallbackInfo ci) {
-        GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world == null) return;
-        GeoLandformPlacer.paint(chunk, world);
-        GeoAlpinePlacer.paint(chunk, world);       // snow and bare rock (landform columns are left alone)
-        GeoPaddyPlacer.paddies(chunk, world);      // before the ponds, which keep away from its water and banks
-        GeoSwampPlacer.ponds(chunk, world, random);
-    }
-
-    @Inject(
-            method = "generateCarvers(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V",
-            at = @At("RETURN"),
-            require = 1
-    )
-    private void pochimod$repairWater(ChunkAccess chunk, Blender blender, NoiseChunk noiseChunk, RandomState random,
-                                      BiomeManager biomes, WorldGenRegion carverBiomeRegion, MaterialRule materialRule,
-                                      CallbackInfo ci) {
-        GeoWorld world = ((GeoRandomStateAccess) (Object) random).pochimod$geo();
-        if (world == null) return;
-        GeoWaterPlacer.repair(chunk, world);
-        GeoLandformPlacer.refillPools(chunk, world);
-        GeoCavePlacer.carve(chunk, world);
-        GeoReefPlacer.paint(chunk, world);          // after the carvers, which cut the sea floor too
-        GeoSpringPlacer.paint(chunk, world);
-        GeoPitPlacer.paint(chunk, world);
+        if (world == null) {
+            original.call(builder, chunk, noiseChunk, carving);
+            return;
+        }
+        GeoTerrainPass.begin(chunk, world);
+        try {
+            original.call(builder, chunk, noiseChunk, carving);
+        } finally {
+            GeoTerrainPass.end();
+        }
+        GeoTerrainPass.after(chunk, world, random, noiseChunk, carving);
     }
 }

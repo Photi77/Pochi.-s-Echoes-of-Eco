@@ -104,48 +104,46 @@ public final class GeoLandformPlacer {
 
     private GeoLandformPlacer() {}
 
-    public static void trim(ChunkAccess chunk, GeoWorld world) {
-        ChunkPos cp = chunk.getPos();
-        int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
-        for (int lz = 0; lz < 16; lz++)
-            for (int lx = 0; lx < 16; lx++) {
-                int x = x0 + lx, z = z0 + lz;
-                GeoColumn c = world.column(x, z);
-                double envelope = 0, plain = 0, top = Double.NEGATIVE_INFINITY;
-                int ax = Math.floorDiv(x, 4) * 4, az = Math.floorDiv(z, 4) * 4;
-                double fx = (x - ax) / 4.0, fz = (z - az) / 4.0;
-                for (int k = 0; k < 4; k++) {
-                    GeoColumn q = world.column(ax + 4 * (k & 1), az + 4 * (k >> 1));
-                    double w = ((k & 1) == 0 ? 1 - fx : fx) * ((k >> 1) == 0 ? 1 - fz : fz);
-                    envelope += w * q.terrainY();
-                    plain += w * q.terrain().terrainY();
-                    top = Math.max(top, q.terrainY());
-                }
-                LandformColumn f = c.landform();
-                if (c.terrain().salt()) { flat(chunk, lx, lz, c.terrain(), top); continue; }
-                if (f == null && envelope <= plain + 0.01) continue;       // nothing of a landform reaches here
+    /**
+     * Cuts a column of the landforms to their exact shape (and fills what the noise step left short of it).
+     * 26.4: done on the noise column, right before the surface rules read it (see GeoCells).
+     */
+    public static void trim(GeoCells cells, GeoWorld world, int x, int z) {
+        GeoColumn c = world.column(x, z);
+        double envelope = 0, plain = 0, top = Double.NEGATIVE_INFINITY;
+        int ax = Math.floorDiv(x, 4) * 4, az = Math.floorDiv(z, 4) * 4;
+        double fx = (x - ax) / 4.0, fz = (z - az) / 4.0;
+        for (int k = 0; k < 4; k++) {
+            GeoColumn q = world.column(ax + 4 * (k & 1), az + 4 * (k >> 1));
+            double w = ((k & 1) == 0 ? 1 - fx : fx) * ((k >> 1) == 0 ? 1 - fz : fz);
+            envelope += w * q.terrainY();
+            plain += w * q.terrain().terrainY();
+            top = Math.max(top, q.terrainY());
+        }
+        LandformColumn f = c.landform();
+        if (c.terrain().salt()) { flat(cells, c.terrain(), top); return; }
+        if (f == null && envelope <= plain + 0.01) return;       // nothing of a landform reaches here
 
-                TerrainColumn t = c.terrain();
-                double keep = f != null && f.exact() > t.terrainY() ? f.exact() : Math.max(t.terrainY(), plain);
-                if (t.kind() != TerrainColumn.Kind.LAND) keep = Math.max(keep, t.waterY());
-                int from = (int) Math.floor(keep) + 1, to = (int) Math.ceil(top) + SLACK;
-                // travertine terraces stand on steep slopes, where the noise step can fall a few blocks short
-                // even of the plain ground beside them: fill from a little lower
-                boolean travertine = f != null && PAMUKKALE.equals(f.module());
-                if (f != null && f.exact() > t.terrainY() || travertine)
-                    for (int y = (int) Math.floor(t.terrainY()) + (travertine ? -4 : 1); y < from; y++) {
-                        BlockState s = get(chunk, lx, y, lz);
-                        // the noise step can fall short of a low envelope, and may leave water or caves in the rock
-                        if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) set(chunk, lx, y, lz, STONE);
-                    }
-                for (int y = from; y <= to; y++) {
-                    BlockState s = get(chunk, lx, y, lz);
-                    if (s != null && !s.isAir()) set(chunk, lx, y, lz, AIR);
-                }
-                // a pool: its walls and the pools beside it are checked to be as high as the water (McSimTest 9)
-                if (f != null && !Double.isNaN(f.water()))
-                    for (int y = from; y <= (int) Math.floor(f.water()); y++) set(chunk, lx, y, lz, WATER);
+        TerrainColumn t = c.terrain();
+        double keep = f != null && f.exact() > t.terrainY() ? f.exact() : Math.max(t.terrainY(), plain);
+        if (t.kind() != TerrainColumn.Kind.LAND) keep = Math.max(keep, t.waterY());
+        int from = (int) Math.floor(keep) + 1, to = (int) Math.ceil(top) + SLACK;
+        // travertine terraces stand on steep slopes, where the noise step can fall a few blocks short
+        // even of the plain ground beside them: fill from a little lower
+        boolean travertine = f != null && PAMUKKALE.equals(f.module());
+        if (f != null && f.exact() > t.terrainY() || travertine)
+            for (int y = (int) Math.floor(t.terrainY()) + (travertine ? -4 : 1); y < from; y++) {
+                BlockState s = cells.get(y);
+                // the noise step can fall short of a low envelope, and may leave water or caves in the rock
+                if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) cells.set(y, STONE);
             }
+        for (int y = from; y <= to; y++) {
+            BlockState s = cells.get(y);
+            if (s != null && !s.isAir()) cells.set(y, AIR);
+        }
+        // a pool: its walls and the pools beside it are checked to be as high as the water (McSimTest 9)
+        if (f != null && !Double.isNaN(f.water()))
+            for (int y = from; y <= (int) Math.floor(f.water()); y++) cells.set(y, WATER);
     }
 
     /**
@@ -264,15 +262,15 @@ public final class GeoLandformPlacer {
      * A salt flat is exactly level: the noise step may leave its edge a block short or let the shore spill
      * a block over it. Stone up to the flat, air above.
      */
-    private static void flat(ChunkAccess chunk, int lx, int lz, TerrainColumn t, double top) {
+    private static void flat(GeoCells cells, TerrainColumn t, double top) {
         int y0 = (int) Math.floor(t.terrainY());
         for (int y = y0 - CRUST - 1; y <= y0; y++) {
-            BlockState s = get(chunk, lx, y, lz);
-            if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) set(chunk, lx, y, lz, STONE);
+            BlockState s = cells.get(y);
+            if (s != null && (s.isAir() || !s.getFluidState().isEmpty())) cells.set(y, STONE);
         }
         for (int y = y0 + 1; y <= Math.max(y0 + 2, (int) Math.ceil(top)) + SLACK; y++) {
-            BlockState s = get(chunk, lx, y, lz);
-            if (s != null && !s.isAir()) set(chunk, lx, y, lz, AIR);
+            BlockState s = cells.get(y);
+            if (s != null && !s.isAir()) cells.set(y, AIR);
         }
     }
 

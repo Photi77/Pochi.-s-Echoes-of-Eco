@@ -1,4 +1,4 @@
-// 26.3	2026-12-09T21:46:15.3277445	pochimod-global/Registries for reloadable
+// 26.4	2026-12-16T00:54:08.5228825	pochimod-global/Registries for Reloadable (pochimod[0]): [pochimod]
 b197a3359f611a7a71b1188f0d451bab16d2d092 data/pochimod/advancement/recipes/building_blocks/almond_planks.json
 82ef7f55b16542b754ac9688da14836d1ee1c30b data/pochimod/advancement/recipes/building_blocks/almond_wood.json
 b06533e601635af4f5c402698ec3dcedaea9baa2 data/pochimod/advancement/recipes/building_blocks/banana_planks.json
@@ -334,7 +334,6 @@ c8545742c2e9efe8127f6755837bb4f0f6ff22e1 data/pochimod/loot_table/blocks/banana_
 c78bbd041a696d884f090a1af07ac0d6e68f824e data/pochimod/loot_table/blocks/banana_wood.json
 ca01ac0bd15f4642cbe0ae7607edbcb17d2da339 data/pochimod/loot_table/blocks/basil.json
 f59cc02bb8b8a8002e24fa7dbf773a079365ca2d data/pochimod/loot_table/blocks/bauxite_ore.json
-2a66c4923e7dd6e6962b5595e86b28e09c58868d data/pochimod/loot_table/blocks/bfurnace_block.json
 d3bfb2dd377f20078a203f29f4bdf068f1c8a67a data/pochimod/loot_table/blocks/black_diamond_block.json
 ef78670b95d2a2a6088d3df426d76448d8a0559c data/pochimod/loot_table/blocks/black_diamond_cluster.json
 be2b403b5cded434770730d0a9e671680b7b0d5b data/pochimod/loot_table/blocks/blue_berry_bush.json
@@ -449,7 +448,6 @@ b085703a2b69f009e096d6bf51c964b0d3da1300 data/pochimod/loot_table/blocks/deepsla
 3b606ad61414c79ccda0f7529ade837f05182390 data/pochimod/loot_table/blocks/deepslate_magunesium_ore.json
 78b11825c896dc86ccb1b53d9b4c34007cf91d98 data/pochimod/loot_table/blocks/deepslate_titanium_ore.json
 8cb715546fbc5f970bbd7aca3ebbbcf2e9f7392b data/pochimod/loot_table/blocks/deepslate_vanadium_ore.json
-64c24a2d39fdc97d4082c82911690c78e0510579 data/pochimod/loot_table/blocks/distiller_block.json
 92281de8bf53e03efdafbd81e5054b2d83c28e06 data/pochimod/loot_table/blocks/durian_door.json
 ee5f4d968d5c7d5acc6d724d533d53faee75d44f data/pochimod/loot_table/blocks/durian_fence.json
 bd7c302765d779c3805720d9a5460de1f590ea20 data/pochimod/loot_table/blocks/durian_fence_gate.json
@@ -468,7 +466,6 @@ bc58e6c46af4de6102bebcb5fc77939eb0be72ba data/pochimod/loot_table/blocks/eggplan
 6d9cc6a0151dafd9ac38ba2d1c746ff6e9737c6a data/pochimod/loot_table/blocks/euclase_cluster.json
 42c86499f94272c42debe9f3e555cd067f02540f data/pochimod/loot_table/blocks/fluorite_block.json
 52a506009a3cafa5476f914af41829aafb00f2f8 data/pochimod/loot_table/blocks/fluorite_ore.json
-f8a171c582fbe71c19c53ed528feebaa1e69b309 data/pochimod/loot_table/blocks/frypan_block.json
 ebca8b8c4e7af11c889b3e13fe4d6e3c52c77765 data/pochimod/loot_table/blocks/ginger.json
 c13065e957d6e15d5b05ef5fcd4a39e74520aaf9 data/pochimod/loot_table/blocks/goshenite_block.json
 10056ead32fdfd1119a6bc586fd9ba45e29cd2f9 data/pochimod/loot_table/blocks/goshenite_cluster.json
@@ -539,7 +536,6 @@ d0d9012fd262c6eb6829d105b32fd12ff336e722 data/pochimod/loot_table/blocks/medium_
 026878ae275fd2062a4125c7256d2ad117a9a737 data/pochimod/loot_table/blocks/medium_rutile_bud.json
 9e755578620e0dea51d31ca1e60d1d2d041032ff data/pochimod/loot_table/blocks/medium_yellow_diamond_bud.json
 a9ea99a51c066706626e1e9f5eaf86524c54c68c data/pochimod/loot_table/blocks/mint.json
-6db52e3ee02bd36e643d41843f03d110a6449f3d data/pochimod/loot_table/blocks/mixer_block.json
 f5ae3801d1f0ecef5f6b698f7de6ed6a706ae801 data/pochimod/loot_table/blocks/morganite_block.json
 0e4395ccfd51b5fdac130da418de38564fcc4175 data/pochimod/loot_table/blocks/morganite_cluster.json
 bc1d575848b11936bd1eb86c0540280b567bf563 data/pochimod/loot_table/blocks/musk_coffee_block.json
@@ -594,7 +590,6 @@ ad532d7c4362dc3a803ea635d0eb040f8e6e7d90 data/pochimod/loot_table/blocks/plum_tr
 92e666ea5cdbde771e00a4d8e230eb10bd03294c data/pochimod/loot_table/blocks/rose.json
 aa61f9a160227bf798e7f3a7430d905d617e6aaa data/pochimod/loot_table/blocks/rutile_block.json
 16bd8eb590096eb846bf3395906a220f37a25642 data/pochimod/loot_table/blocks/rutile_cluster.json
-0a0c5254d0a7f681fc701791405bc74dde6f26fd data/pochimod/loot_table/blocks/sakedaru_block.json
 f0d48b859eeaef71790820bc4ad182f7b6c9e1a5 data/pochimod/loot_table/blocks/salt_block.json
 c89766a0d8961944c54d22ac9ad5c38ee9dcbaa3 data/pochimod/loot_table/blocks/sanitary_block.json
 ab2c735b756fe4ed22506e713e2b4015a2c87089 data/pochimod/loot_table/blocks/seed_jungle.json
