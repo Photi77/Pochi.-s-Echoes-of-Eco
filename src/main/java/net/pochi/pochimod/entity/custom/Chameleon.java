@@ -1,20 +1,14 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.pochi.pochimod.entity.custom.base.TongueHunter;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
@@ -67,12 +61,6 @@ public class Chameleon extends PathfinderMob implements GeoEntity, TongueHunter 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.4D));
-        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.0D, 1.2D));
-        this.goalSelector.addGoal(4, new ChameleonStalkGoal(this, 1.0D));
-        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
-        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
     
     @Override
@@ -216,63 +204,4 @@ public class Chameleon extends PathfinderMob implements GeoEntity, TongueHunter 
     }
 
     // カスタムAIゴール
-    static class ChameleonStalkGoal extends Goal {
-        private final Chameleon chameleon;
-        private final double speedModifier;
-        private LivingEntity target;
-        private int stalkTime;
-        
-        public ChameleonStalkGoal(Chameleon chameleon, double speedModifier) {
-            this.chameleon = chameleon;
-            this.speedModifier = speedModifier;
-        }
-        
-        @Override
-        public boolean canUse() {
-            this.target = this.chameleon.level().getNearestPlayer(this.chameleon, 10.0);
-            return this.target != null && !this.chameleon.isCamouflaged();
-        }
-        
-        @Override
-        public void start() {
-            this.stalkTime = 0;
-        }
-        
-        @Override
-        public void tick() {
-            this.stalkTime++;
-            
-            if (this.target != null) {
-                double distance = this.chameleon.distanceToSqr(this.target);
-                
-                if (distance > 16.0) {
-                    // 遠すぎる場合は近づく
-                    this.chameleon.getNavigation().moveTo(this.target, this.speedModifier);
-                } else if (distance < 4.0) {
-                    // 近すぎる場合は離れる
-                    this.chameleon.getNavigation().moveTo(
-                        this.chameleon.getX() - (this.target.getX() - this.chameleon.getX()),
-                        this.chameleon.getY(),
-                        this.chameleon.getZ() - (this.target.getZ() - this.chameleon.getZ()),
-                        this.speedModifier
-                    );
-                } else {
-                    // 適度な距離でじっと見つめる
-                    this.chameleon.getLookControl().setLookAt(this.target);
-                    this.chameleon.getNavigation().stop();
-                }
-                
-                // 一定時間後にカモフラージュモードに入る
-                if (this.stalkTime > 100 && this.chameleon.random.nextFloat() < 0.02f) {
-                    this.chameleon.getNavigation().stop();
-                }
-            }
-        }
-        
-        @Override
-        public boolean canContinueToUse() {
-            return this.target != null && this.target.isAlive() && 
-                   this.chameleon.distanceToSqr(this.target) < 144.0; // 12ブロック以内
-        }
-    }
 }

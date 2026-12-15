@@ -12,10 +12,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +22,6 @@ import net.pochi.pochimod.entity.ModEntityTypes;
 
 import javax.annotation.Nullable;
 import java.util.*;
-import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
 public class UralOwl extends FlappingBird implements EcoPerchFavor {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
@@ -61,14 +58,7 @@ public class UralOwl extends FlappingBird implements EcoPerchFavor {
 
 
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D));
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new TreePerchWanderGoal(this, 1.2D));
-        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(5, new OwlPatrolGoal(this, 1.0D)); // 周辺を巡回
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
-        this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        //this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0D, 3.0F, 7.0F));
     }
 
 
@@ -549,74 +539,5 @@ public class UralOwl extends FlappingBird implements EcoPerchFavor {
 
 
     // 苗木の近くを巡回するAI
-    public static class OwlPatrolGoal extends Goal {
-        private final UralOwl owl;
-        private final double speedModifier;
-        private BlockPos targetPos;
-        private int searchCooldown = 0;
-
-        public OwlPatrolGoal(UralOwl owl, double speedModifier) {
-            this.owl = owl;
-            this.speedModifier = speedModifier;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.searchCooldown > 0) {
-                this.searchCooldown--;
-                return false;
-            }
-
-            this.searchCooldown = 100; // 5秒ごとに検索
-            this.targetPos = findNearbySapling();
-            return this.targetPos != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return this.targetPos != null &&
-                    !this.owl.getNavigation().isDone() &&
-                    this.owl.blockPosition().distSqr(this.targetPos) > 4.0;
-        }
-
-        @Override
-        public void start() {
-            if (this.targetPos != null) {
-                this.owl.getNavigation().moveTo(
-                        this.targetPos.getX(),
-                        this.targetPos.getY(),
-                        this.targetPos.getZ(),
-                        this.speedModifier
-                );
-            }
-        }
-
-        @Override
-        public void stop() {
-            this.targetPos = null;
-            this.owl.getNavigation().stop();
-        }
-
-        private BlockPos findNearbySapling() {
-            BlockPos owlPos = this.owl.blockPosition();
-            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-
-            for (int attempt = 0; attempt < 10; attempt++) {
-                int x = owlPos.getX() + this.owl.getRandom().nextInt(17) - 8;
-                int y = owlPos.getY() + this.owl.getRandom().nextInt(5) - 2;
-                int z = owlPos.getZ() + this.owl.getRandom().nextInt(17) - 8;
-
-                mutablePos.set(x, y, z);
-                BlockState state = this.owl.level().getBlockState(mutablePos);
-
-                if (state.getBlock() instanceof SaplingBlock) {
-                    return mutablePos.immutable();
-                }
-            }
-
-            return null;
-        }
-    }
 
 }

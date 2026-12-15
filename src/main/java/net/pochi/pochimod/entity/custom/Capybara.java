@@ -19,7 +19,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.item.ModItems;
@@ -42,15 +41,6 @@ public class Capybara extends WalkingAnimal {
 
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.25D));
-        this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.CARROT_ON_A_STICK), false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, FOOD_ITEMS, false));
-        this.goalSelector.addGoal(5, new StayNearWaterGoal(this, 1.0D, 10));
-        this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
     public Capybara(EntityType<? extends Animal> p_27557_, Level p_27558_) {
@@ -493,82 +483,5 @@ public class Capybara extends WalkingAnimal {
     // 水辺に留まるカスタムゴール
     // ========================================
 
-    public static class StayNearWaterGoal extends Goal {
-        private final PathfinderMob mob;
-        private final double speedModifier;
-        private final int searchRange;
-        private BlockPos targetPos;
-
-        public StayNearWaterGoal(PathfinderMob mob, double speedModifier, int searchRange) {
-            this.mob = mob;
-            this.speedModifier = speedModifier;
-            this.searchRange = searchRange;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (isNearWater(this.mob.blockPosition())) {
-                return false;
-            }
-            this.targetPos = findNearestWater();
-            return this.targetPos != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return this.targetPos != null && !isNearWater(this.mob.blockPosition());
-        }
-
-        @Override
-        public void start() {
-            if (this.targetPos != null) {
-                this.mob.getNavigation().moveTo(
-                        this.targetPos.getX(),
-                        this.targetPos.getY(),
-                        this.targetPos.getZ(),
-                        this.speedModifier
-                );
-            }
-        }
-
-        private boolean isNearWater(BlockPos pos) {
-            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-            for (int x = -2; x <= 2; x++) {
-                for (int z = -2; z <= 2; z++) {
-                    for (int y = -1; y <= 1; y++) {
-                        mutablePos.set(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
-                        if (this.mob.level().getBlockState(mutablePos).is(Blocks.WATER)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
-        }
-
-        private BlockPos findNearestWater() {
-            BlockPos center = this.mob.blockPosition();
-            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-
-            for (int range = 1; range <= this.searchRange; range++) {
-                for (int x = -range; x <= range; x++) {
-                    for (int z = -range; z <= range; z++) {
-                        mutablePos.set(center.getX() + x, center.getY(), center.getZ() + z);
-                        BlockPos surfacePos = this.mob.level().getHeightmapPos(
-                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                mutablePos
-                        );
-
-                        if (this.mob.level().getBlockState(surfacePos).is(Blocks.WATER) ||
-                                this.mob.level().getBlockState(surfacePos.below()).is(Blocks.WATER)) {
-                            return surfacePos;
-                        }
-                    }
-                }
-            }
-            return null;
-        }
-    }
 
 }

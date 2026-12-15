@@ -83,7 +83,6 @@ eco/core（Minecraft 無し）                 eco/mc（薄い層）
 | `/eco days <1〜60>` | 今いる土地の豊かさだけを進める（動物や時刻は進まない） |
 | `/eco arrive` | 外から来る動物を、確率を待たずに今決める（数の条件はそのまま） |
 | `/eco status` | 半径 32 の種ごとの行動の数 |
-| `/eco on` / `/eco off` | 半径 32 の表の動物を新しい AI に切り替える／戻す |
 
 ## 確かめたこと（専用サーバー 26.3、ac1、上空の草の囲い）
 
@@ -407,8 +406,18 @@ eco/core（Minecraft 無し）                 eco/mc（薄い層）
 ## 自然にスポーンした動物も新しい AI に（2026-12-15、ユーザーの決定）
 
 表（`EcoSpecies`）にある Mod の動物は、ワールドに入ると必ずタグ `eco` が付き、新しい AI で動く（自然スポーン・スポーンエッグ・/summon・前から保存されていた個体も）。プレイできる出来なら、このまま元の AI を廃止していく予定。
-- 元の AI と比べたい個体は `/eco off`（周り 32 ブロック）。印 `eco_off` が付き、読み込み直しても元の AI のまま。`/eco on` で印を外して新しい AI に戻す
-- 試験スクリプトで元の AI の個体を出すときは、Tags に `eco_off` を入れる
+- （元の AI を消したので、`/eco off`・`/eco on` と印 `eco_off` はなくした。下の節）
+
+## 元の AI を消した（2026-12-15、ユーザーの決定）
+
+元の AI と新しい AI の両方が入った状態は、ブランチ `mc/26.3-original-ai`（c7a6dfd）に残してある。`mc/26.3` では表の動物の元の Goal を消した。
+- 消したもの：散歩・パニック・繁殖・好物について行く（TemptGoal）・親について行く・プレイヤーを見る・近接攻撃・やり返す相手選び（HurtByTargetGoal）など。使われなくなった `MonGooseAttackGoal`・`PorcupineAttackGoal`・`EtupirkaJump` と、内側のクラス（カメレオンの `ChameleonStalkGoal`、フクロウの `OwlPatrolGoal`、カピバラの `StayNearWaterGoal`、ビーバー・オオカワウソ・ペンギンの `TurtleTravelGoal`）も消した
+- 残したもの：特技（`EcoSkill` の Goal と `Forages`・`ForageBlockGoal`）、水に浮く `FloatGoal`、襲う相手の決め方（targetSelector の `NearestAttackableTargetGoal`。新しい AI が「食べないが襲う相手」として受け取る）、シカの `RunAroundLikeCrazyGoal`（なつかせるとき）
+- 親クラスから受け継ぐ Goal（アザラシ＝カメ、ツキノワグマ＝ホッキョクグマ、ミバエ＝ハチ、サカバン＝魚、水の動物の `DolphinLikeAnimal`）は、ワールドに入ったときに `EcoEvents.onJoin` で外す（特技・`FloatGoal`・`RunAroundLikeCrazyGoal` 以外。標的選びは `NearestAttackableTargetGoal` だけ残すので、ツキノワグマの「子のそばのプレイヤーを襲う」やミバエ（ハチ）の怒りもなくなる）
+- シマエナガは飼えるので（飼われると元の AI の「座る」「ついて行く」で動く）、元の Goal を残した
+- 好物を持ったプレイヤーについて行く動きは、新しい行動 `TEMPTED`（好物について行く）として作った。好物を手に持った人が 10 ブロック以内にいると、怖がらずについて行く（お腹がすいているほど強い）。好物かどうかは各動物の `isFood`
+- `/eco off` で元の AI に戻していた個体も、読み込むと新しい AI になる
+- `GoblinShark`・`Albatross`・`Crow`・`Kingfisher` など、表にない動物は元の AI のまま
 
 ## 生まれたときの空腹と自然スポーン（2026-12-15、ユーザーの決定）
 

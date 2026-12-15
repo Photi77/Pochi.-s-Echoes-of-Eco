@@ -18,12 +18,10 @@ import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
-import net.pochi.pochimod.entity.ai.EtupirkaJump;
 import net.pochi.pochimod.entity.ai.SwimmingFlyingControl;
 
 import javax.annotation.Nullable;
@@ -63,12 +61,6 @@ public class Etupirka extends Turtle {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(2, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0D, Ingredient.of(Items.WHEAT), false));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomFlyingGoal(this, 1.2D));
-        this.goalSelector.addGoal(2, new RandomSwimmingGoal(this, 1.0D,20));
-        this.goalSelector.addGoal(3,new MeleeAttackGoal(this,1.D,false));
-        this.goalSelector.addGoal(5, new EtupirkaJump(this, 30));
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, AbstractFish.class, false));
     }
 

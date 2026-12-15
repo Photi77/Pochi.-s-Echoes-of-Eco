@@ -1,7 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.monster.spider.Spider;
@@ -27,7 +26,6 @@ public class Dragonfly extends RestingFlyer {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Spider.class, false));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Butterfly.class, false));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Cicada.class, false));

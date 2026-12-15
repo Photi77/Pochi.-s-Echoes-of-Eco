@@ -453,6 +453,12 @@ public final class Mind {
                         ads.add(new Advert(Action.SKILL, s.id(), (this.current.action() == Action.SKILL ? 0.85 : 0.65)));
                     }
                 }
+                case TEMPTER -> {
+                    // 好物を持ったプレイヤー。怖い相手がいなければ、満腹でも少しはつられる
+                    if (safety < 0.2) {
+                        ads.add(new Advert(Action.TEMPTED, s.id(), (0.6 + 0.6 * this.hungerDrive()) * near(s.dist())));
+                    }
+                }
                 case MEAL_SKILL -> {
                     // 食事の代わり。草より好きで、始めたら食べ終わるまで続ける
                     seesFood = true;

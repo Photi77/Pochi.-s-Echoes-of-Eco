@@ -43,7 +43,9 @@ public enum Action {
     /** 水に入ってくつろぐ */
     BATHE("水浴び"),
     /** 攻撃してきた相手にやり返す */
-    FIGHT("反撃");
+    FIGHT("反撃"),
+    /** 好物を持ったプレイヤーについて行く（お腹がすいているほど強く） */
+    TEMPTED("好物について行く");
 
     private final String label;
 

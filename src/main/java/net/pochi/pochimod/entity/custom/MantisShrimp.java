@@ -1,10 +1,6 @@
 package net.pochi.pochimod.entity.custom;
 import net.pochi.pochimod.entity.custom.base.AttackAnimated;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
-import net.minecraft.world.entity.ai.goal.FollowPlayerRiddenEntityGoal;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,7 +19,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -37,7 +32,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.pochi.pochimod.entity.ModEntityTypes;
-import net.pochi.pochimod.entity.ai.MantisShrimpAttackGoal;
 
 import javax.annotation.Nullable;
 
@@ -103,15 +97,6 @@ public class MantisShrimp extends IdleAnimal implements AttackAnimated {
     }
 
     protected void registerGoals() {
-        //this.goalSelector.addGoal(0, new BreathAirGoal(this));
-        this.goalSelector.addGoal(0, new TryFindLiquidGoal(this, FluidTags.WATER));
-        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(5, new MantisShrimpAttackGoal(this, 1.0D, true));
-        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        this.goalSelector.addGoal(6, new MeleeAttackGoal(this, (double)1.2F, true));
-        this.goalSelector.addGoal(8, new FollowPlayerRiddenEntityGoal(this, AbstractBoat.class));
-        this.targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers());
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Drowned.class, false));
     }
 

@@ -80,16 +80,14 @@ import java.util.WeakHashMap;
  * 生態系の AI と Minecraft をつなぐ薄い層。判断は {@link Mind}（Minecraft に依存しない）に任せ、
  * ここでは周りを調べて {@link Seen} の一覧を作ることと、選ばれた行動をバニラの移動で動かすことだけをする。
  *
- * <p>試作なので、タグ {@link #TAG}（"eco"）が付いた個体だけで動く。動いている間は MOVE と LOOK を持つので、
- * その動物のもとの Goal（散歩・繁殖・親について行くなど）は止まる。ただし {@link EcoSkill} の付いた特技の Goal は、
- * 「特技」という行動として元のまま使う。元の標的選び（targetSelector）も動いていて、襲う相手として受け取る。
+ * <p>タグ {@link #TAG}（"eco"）が付いた個体で動く。表にある動物の元の Goal（散歩・繁殖・親について行くなど）は消してあり、
+ * {@link EcoSkill} の付いた特技の Goal だけが「特技」という行動として残る。水に浮く FloatGoal も残す。
+ * 元の標的選び（targetSelector の NearestAttackableTargetGoal）は残していて、襲う相手として受け取る。
  * 性格・順位・欲求は {@link EcoData} で保存する。親子のつながりはタグ {@link #PARENT_PREFIX}＋親の UUID で保存される。
  */
 public class EcoGoal extends Goal {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG = "eco";
-    /** /eco off で元の AI に戻した個体の印（ワールドに入るたびに新しい AI にするのを止める） */
-    public static final String OFF_TAG = "eco_off";
     /** 子に付けるタグ（後ろに親の UUID）。親子のつながりはこれで覚える */
     public static final String PARENT_PREFIX = "eco_parent_";
     /** 周りを調べて行動を決め直す間隔（tick） */
@@ -98,6 +96,8 @@ public class EcoGoal extends Goal {
     private static final int ATTACK_MEMORY = 100;
     /** 走る速さの倍率。子は大人より遅い（ねらわれやすい） */
     private static final double FLEE_SPEED = 1.5, BABY_FLEE_SPEED = 1.25, HUNT_SPEED = 1.4;
+    /** 好物を持ったプレイヤーに気づく距離（バニラの TemptGoal と同じ 10 ブロック） */
+    private static final double TEMPT_RANGE = 10;
     /** 舌で捕まえる動物が、獲物の近くで忍び寄る速さ */
     private static final double STALK_SPEED = 0.5;
     /** 子を作るときに、同じ種の数を数える範囲 */
@@ -494,6 +494,12 @@ public class EcoGoal extends Goal {
             }
             int id = e.getId();
             if (e instanceof Player player) {
+                if (!player.isSpectator() && d <= TEMPT_RANGE && this.mob instanceof Animal animal
+                        && (animal.isFood(player.getMainHandItem()) || animal.isFood(player.getOffhandItem()))) {
+                    seen.add(Seen.tempter(id, d)); // 好物を持っている人は怖くない
+                    this.seenEntities.put(id, e);
+                    continue;
+                }
                 if (!(this.mob instanceof AbstractHorse h && h.isTamed()) && !player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown()) {
                     seen.add(new Seen(id, Seen.Kind.PLAYER, "", d, false, 0, this.strengthOf(e), false, -1, false, null, -1, 0, false));
                     this.seenEntities.put(id, e);
@@ -869,6 +875,17 @@ public class EcoGoal extends Goal {
                 } else {
                     this.mob.getNavigation().stop();
                     this.mob.getLookControl().setLookAt(t, 30.0F, 30.0F);
+                }
+            }
+            case TEMPTED -> {
+                if (t == null) {
+                    return;
+                }
+                this.mob.getLookControl().setLookAt(t, 30.0F, 30.0F);
+                if (this.mob.distanceTo(t) > 2.5) {
+                    this.moveNear(t, 1.1);
+                } else {
+                    this.mob.getNavigation().stop();
                 }
             }
             case GRAZE -> this.graze();

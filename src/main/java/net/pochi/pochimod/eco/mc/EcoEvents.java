@@ -43,6 +43,11 @@ import net.pochi.pochimod.eco.core.Personality;
 import net.pochi.pochimod.eco.core.Species;
 
 import java.util.ArrayList;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.RunAroundLikeCrazyGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.pochi.pochimod.entity.ai.EcoSkill;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -55,7 +60,7 @@ import java.util.stream.Stream;
  * 生態系の AI の試作をつなぐ所。
  * <ul>
  *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足し、タグ "eco" を付けて新しい AI で動かす
- *       （自然にスポーンした動物も。/eco off で戻した個体だけは元の AI のまま）</li>
+ *       （自然にスポーンした動物も。元の Minecraft の AI は外す。飼われる動物（シマエナガ）だけは元の Goal を残す）</li>
  *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
  *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・land・arrive・days・status・inspect・dam</li>
  * </ul>
@@ -73,10 +78,16 @@ public final class EcoEvents {
         }
         Species s = EcoSpecies.get(EcoGoal.idOf(mob));
         if (s != null && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(PochiMod.MOD_ID)) {
-            mob.goalSelector.addGoal(0, new EcoGoal(mob, s));
-            if (!mob.entityTags().contains(EcoGoal.OFF_TAG)) {
-                mob.addTag(EcoGoal.TAG);
+            if (!(mob instanceof TamableAnimal)) {
+                // 親クラス（カメ・ホッキョクグマ・ハチ・魚など）から受け継いだ元の Goal も外す。
+                // 残すのは特技（EcoSkill）、水に浮く FloatGoal、シカをなつかせるときの RunAroundLikeCrazyGoal だけ
+                mob.goalSelector.removeAllGoals(g -> !(g instanceof EcoSkill) && !(g instanceof FloatGoal) && !(g instanceof RunAroundLikeCrazyGoal));
+                // 標的選びは、襲う相手を決める NearestAttackableTargetGoal だけ残す（新しい AI が「食べないが襲う相手」として受け取る）
+                mob.targetSelector.removeAllGoals(g -> g.getClass() != NearestAttackableTargetGoal.class);
             }
+            mob.goalSelector.addGoal(0, new EcoGoal(mob, s));
+            mob.removeTag("eco_off"); // 前に /eco off で元の AI に戻した個体も、新しい AI にする
+            mob.addTag(EcoGoal.TAG);
         }
     }
 
@@ -150,8 +161,6 @@ public final class EcoEvents {
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
                                         Stream.concat(GROUPS.stream(), EcoSpecies.all().stream().map(Species::id)), b))
                                 .executes(ctx -> spawnAny(ctx, StringArgumentType.getString(ctx, "species")))))
-                .then(Commands.literal("on").executes(ctx -> tag(ctx, true)))
-                .then(Commands.literal("off").executes(ctx -> tag(ctx, false)))
                 .then(Commands.literal("show").executes(EcoEvents::show))
                 .then(Commands.literal("hunger")
                         .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -376,25 +385,6 @@ public final class EcoEvents {
         Vec3 c = ctx.getSource().getPosition();
         return level.getEntitiesOfClass(PathfinderMob.class, new AABB(c, c).inflate(RADIUS),
                 m -> EcoSpecies.get(EcoGoal.idOf(m)) != null);
-    }
-
-    private static int tag(CommandContext<CommandSourceStack> ctx, boolean on) {
-        List<PathfinderMob> list = around(ctx);
-        for (PathfinderMob m : list) {
-            if (on) {
-                m.addTag(EcoGoal.TAG);
-                m.removeTag(EcoGoal.OFF_TAG);
-            } else {
-                m.removeTag(EcoGoal.TAG);
-                m.addTag(EcoGoal.OFF_TAG);
-                if (EcoGoal.showState) {
-                    m.setCustomName(null);
-                    m.setCustomNameVisible(false);
-                }
-            }
-        }
-        ctx.getSource().sendSuccess(() -> Component.literal((on ? "生態系の AI に切り替えました: " : "もとの AI に戻しました: ") + list.size() + " 匹"), true);
-        return list.size();
     }
 
     private static int show(CommandContext<CommandSourceStack> ctx) {

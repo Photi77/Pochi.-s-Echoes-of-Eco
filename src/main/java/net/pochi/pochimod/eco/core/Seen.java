@@ -54,7 +54,9 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
         /** 今すぐできる、食事でもある特技 */
         MEAL_SKILL,
         /** 最近自分を攻撃してきた相手 */
-        ATTACKER
+        ATTACKER,
+        /** 好物を手に持っているプレイヤー（怖がらず、ついて行く） */
+        TEMPTER
     }
 
     public static Seen plant(double dist, boolean contested) {
@@ -63,6 +65,10 @@ public record Seen(int id, Kind kind, String species, double dist, boolean baby,
 
     public static Seen water(double dist) {
         return new Seen(-1, Kind.WATER, "", dist, false, 0, 0, false, -1, false, null, -1, 0, false);
+    }
+
+    public static Seen tempter(int id, double dist) {
+        return new Seen(id, Kind.TEMPTER, "", dist, false, 0, 0, false, -1, false, null, -1, 0, false);
     }
 
     public static Seen skill(boolean meal) {
