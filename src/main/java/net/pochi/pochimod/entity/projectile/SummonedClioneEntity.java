@@ -227,7 +227,7 @@ public class SummonedClioneEntity extends PathfinderMob {
         this.level().playSound(
                 null,
                 this.getX(), this.getY(), this.getZ(),
-                SoundEvents.SNOW_BREAK,
+                SoundEvents.SNOW.breakSound().orElseThrow().value(),
                 SoundSource.NEUTRAL,
                 0.5F,
                 1.5F

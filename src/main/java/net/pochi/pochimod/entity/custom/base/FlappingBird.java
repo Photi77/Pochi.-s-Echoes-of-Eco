@@ -35,7 +35,7 @@ public abstract class FlappingBird extends IdleAnimal {
         this.moveControl = new FlyingMoveControl(this, 10, false);
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
     }
 
     @Override
@@ -67,7 +67,7 @@ public abstract class FlappingBird extends IdleAnimal {
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
         this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
+        this.flapSpeed = Math.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround() && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
@@ -113,7 +113,7 @@ public abstract class FlappingBird extends IdleAnimal {
     }
 
     @Override
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
+    protected void checkFallDamage(boolean pOnGround, BlockState pState, BlockPos pPos) {
     }
 
     @Override

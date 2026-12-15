@@ -27,7 +27,7 @@ public class SoilNutrientHelper {
     public static void set(Level level, BlockPos pos, String key, float value) {
         SoilDataCapability.get(level, pos).ifPresent(data -> {
             // posを渡していなかった
-            data.setValue(pos, key, Mth.clamp(value, MIN, MAX));
+            data.setValue(pos, key, Math.clamp(value, MIN, MAX));
             data.setDirty();
         });
     }

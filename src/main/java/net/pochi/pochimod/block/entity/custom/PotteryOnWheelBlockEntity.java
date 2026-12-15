@@ -265,7 +265,7 @@ public class PotteryOnWheelBlockEntity extends BlockEntity {
 
     // クライアント同期
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
         return saveCustomOnly(registries);
     }
 

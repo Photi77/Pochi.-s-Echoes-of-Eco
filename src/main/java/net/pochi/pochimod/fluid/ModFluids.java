@@ -1,107 +1,77 @@
 package net.pochi.pochimod.fluid;
 
-import net.minecraft.world.level.material.FlowingFluid;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.item.ModItems;
 
+/**
+ * 液体。26.4 から水源と流れが 1 つの液体になった（FluidType も無くなり、性質は Fluid.Properties に入る）。
+ * 26.3 までの flowing_* は登録しない。見た目は client.ModClientExtensions。
+ */
 public class ModFluids {
     public static final DeferredRegister<Fluid> FLUIDS =
             DeferredRegister.create(Registries.FLUID, PochiMod.MOD_ID);
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_CLEAN = FLUIDS.register("clean_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.CLEAN_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_CLEAN = FLUIDS.register("flowing_clean",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.CLEAN_FLUID_PROPERTIES));
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_CLEAN =
+            fluid("clean_fluid", 1, ModBlocks.CLEAN_WATER_BLOCK, ModItems.FILTERED_WATER_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_WHISKEY =
+            fluid("whiskey_fluid", 1, ModBlocks.WHISKEY_BLOCK, ModItems.WHISKEY_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_MAPLE =
+            fluid("maple_fluid", 1, ModBlocks.MAPLE_BLOCK, ModItems.MAPLE_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_SAKE =
+            fluid("sake_fluid", 1, ModBlocks.SAKE_BLOCK, ModItems.SAKE_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_WINE =
+            fluid("wine_fluid", 1, ModBlocks.WINE_BLOCK, ModItems.WINE_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_WHITE_WINE =
+            fluid("white_wine_fluid", 1, ModBlocks.WHITE_WINE_BLOCK, ModItems.WHITE_WINE_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_MASH =
+            fluid("mash_fluid", 5, ModBlocks.MASH_BLOCK, ModItems.MASH_BUCKET);
+    public static final DeferredHolder<Fluid, PochiFluid> SOURCE_YEAST =
+            fluid("yeast_fluid", 5, ModBlocks.YEAST_BLOCK, ModItems.YEAST_BUCKET);
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_WHISKEY = FLUIDS.register("whiskey_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.WHISKEY_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_WHISKEY = FLUIDS.register("flowing_whiskey",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.WHISKEY_FLUID_PROPERTIES));
+    /** 26.3 までの slopeFindDistance(2) は全部同じ。levelDecreasePerBlock だけ液体ごとに違う */
+    private static DeferredHolder<Fluid, PochiFluid> fluid(String name, int dropOff,
+                                                           Supplier<? extends LiquidBlock> block,
+                                                           DeferredHolder<Item, Item> bucket) {
+        return FLUIDS.register(name, () -> new PochiFluid(
+                Fluid.Properties.of()
+                        .bucketItem(bucket.key())
+                        .soundEvent(SoundEvents.BUCKET_FILL)
+                        .drag(0.8F),
+                block, 2, dropOff));
+    }
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_MAPLE = FLUIDS.register("maple_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.MAPLE_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_MAPLE = FLUIDS.register("flowing_maple_water",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.MAPLE_FLUID_PROPERTIES));
+    public static class PochiFluid extends BaseFlowingFluid {
+        private final int slopeFindDistance;
+        private final int dropOff;
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_SAKE = FLUIDS.register("sake_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.SAKE_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_SAKE = FLUIDS.register("flowing_sake",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.SAKE_FLUID_PROPERTIES));
+        public PochiFluid(Fluid.Properties properties, Supplier<? extends LiquidBlock> block, int slopeFindDistance, int dropOff) {
+            super(properties, block);
+            this.slopeFindDistance = slopeFindDistance;
+            this.dropOff = dropOff;
+        }
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_WINE = FLUIDS.register("wine_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.WINE_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_WINE = FLUIDS.register("flowing_wine",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.WINE_FLUID_PROPERTIES));
+        @Override
+        protected int getSlopeFindDistance(LevelReader level) {
+            return slopeFindDistance;
+        }
 
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_WHITE_WINE = FLUIDS.register("white_wine_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.WHITE_WINE_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_WHITE_WINE = FLUIDS.register("flowing_white_wine",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.WHITE_WINE_FLUID_PROPERTIES));
-
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_MASH = FLUIDS.register("mash_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.MASH_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_MASH = FLUIDS.register("flowing_mash",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.MASH_FLUID_PROPERTIES));
-
-    public static final DeferredHolder<Fluid, FlowingFluid> SOURCE_YEAST = FLUIDS.register("yeast_fluid",
-            () -> new BaseFlowingFluid.Source(ModFluids.YEAST_FLUID_PROPERTIES));
-    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_YEAST = FLUIDS.register("flowing_yeast",
-            () -> new BaseFlowingFluid.Flowing(ModFluids.YEAST_FLUID_PROPERTIES));
-
-
-
-
-
-
-    public static final BaseFlowingFluid.Properties CLEAN_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.CLEAN_FLUID_TYPE, SOURCE_CLEAN, FLOWING_CLEAN)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.CLEAN_WATER_BLOCK)
-            .bucket(ModItems.FILTERED_WATER_BUCKET);
-
-    public static final BaseFlowingFluid.Properties WHISKEY_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.WHISKEY_FLUID_TYPE, SOURCE_WHISKEY, FLOWING_WHISKEY)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.WHISKEY_BLOCK)
-            .bucket(ModItems.WHISKEY_BUCKET);
-
-    public static final BaseFlowingFluid.Properties MAPLE_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.MAPLE_FLUID_TYPE, SOURCE_MAPLE, FLOWING_MAPLE)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.MAPLE_BLOCK)
-            .bucket(ModItems.MAPLE_BUCKET);
-
-    public static final BaseFlowingFluid.Properties SAKE_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.SAKE_FLUID_TYPE, SOURCE_SAKE, FLOWING_SAKE)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.SAKE_BLOCK)
-            .bucket(ModItems.SAKE_BUCKET);
-
-    public static final BaseFlowingFluid.Properties WINE_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.WINE_FLUID_TYPE, SOURCE_WINE, FLOWING_WINE)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.WINE_BLOCK)
-            .bucket(ModItems.WINE_BUCKET);
-
-    public static final BaseFlowingFluid.Properties WHITE_WINE_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.WHITE_WINE_FLUID_TYPE, SOURCE_WHITE_WINE, FLOWING_WHITE_WINE)
-            .slopeFindDistance(2).levelDecreasePerBlock(1).block(ModBlocks.WHITE_WINE_BLOCK)
-            .bucket(ModItems.WHITE_WINE_BUCKET);
-
-    public static final BaseFlowingFluid.Properties MASH_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.MASH_FLUID_TYPE, SOURCE_MASH, FLOWING_MASH)
-            .slopeFindDistance(2).levelDecreasePerBlock(5).block(ModBlocks.MASH_BLOCK)
-            .bucket(ModItems.MASH_BUCKET);
-
-    public static final BaseFlowingFluid.Properties YEAST_FLUID_PROPERTIES = new BaseFlowingFluid.Properties(
-            ModFluidTypes.YEAST_FLUID_TYPE, SOURCE_YEAST, FLOWING_YEAST)
-            .slopeFindDistance(2).levelDecreasePerBlock(5).block(ModBlocks.YEAST_BLOCK)
-            .bucket(ModItems.YEAST_BUCKET);
-
-
-
+        @Override
+        protected int getDropOff(LevelReader level) {
+            return dropOff;
+        }
+    }
 
     public static void register(IEventBus eventBus) {
         FLUIDS.register(eventBus);

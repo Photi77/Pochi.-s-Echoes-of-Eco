@@ -63,7 +63,7 @@ public class Beaver extends Turtle{
     }
 
     public void addLogs(int n) {
-        this.logs = Mth.clamp(this.logs + n, 0, MAX_LOGS);
+        this.logs = Math.clamp(this.logs + n, 0, MAX_LOGS);
     }
 
     /** 作りかけのダムが近くにあり、原木が足りないか */

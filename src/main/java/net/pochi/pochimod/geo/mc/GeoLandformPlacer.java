@@ -175,11 +175,12 @@ public final class GeoLandformPlacer {
             any |= inside;
         }
         if (!any) return;
-        BiomeResolver keep = (qx, qy, qz) -> {
-            int i = (qx - qx0) + 4 * (qz - qz0);
-            return qy >= from[i] ? which[i] : storedBiome(chunk, qx, qy, qz);
+        // 26.4: the resolver is asked per block (biomes are stored per block); the choice stays per quart
+        BiomeResolver keep = (x, y, z) -> {
+            int i = (QuartPos.fromBlock(x) - qx0) + 4 * (QuartPos.fromBlock(z) - qz0);
+            return QuartPos.fromBlock(y) >= from[i] ? which[i] : storedBiome(chunk, x, y, z);
         };
-        chunk.fillBiomesFromNoise(keep);
+        chunk.fillBiomes(keep);
     }
 
     /** A column of a karst tower (not the plain between them), for worlds where the plain is a wetland. */
@@ -200,13 +201,13 @@ public final class GeoLandformPlacer {
     private static final double TEPUI_TOP_ABOVE = 40;
 
     /**
-     * The biome stored in the chunk, read as ChunkAccess.getNoiseBiome does but without the check of a proto
-     * chunk that its biome step is over: with "biomes_first" the biomes are changed at the end of that step.
+     * The biome stored in the chunk at a block (26.4 stores biomes per block), read as ChunkAccess.getBiome does but
+     * without any check of a proto chunk that its biome step is over: with "biomes_first" the biomes are changed at
+     * the end of that step.
      */
-    public static Holder<Biome> storedBiome(ChunkAccess chunk, int qx, int qy, int qz) {
-        int min = QuartPos.fromBlock(chunk.getMinY());
-        int y = net.minecraft.util.Mth.clamp(qy, min, min + QuartPos.fromBlock(chunk.getHeight()) - 1);
-        return chunk.getSection(chunk.getSectionIndex(QuartPos.toBlock(y))).getNoiseBiome(qx & 3, y & 3, qz & 3);
+    public static Holder<Biome> storedBiome(ChunkAccess chunk, int x, int y, int z) {
+        int cy = Math.clamp(y, chunk.getMinY(), chunk.getMaxY());
+        return chunk.getSection(chunk.getSectionIndex(cy)).getBiome(x & 15, cy & 15, z & 15);
     }
 
     /**
@@ -221,11 +222,11 @@ public final class GeoLandformPlacer {
             any |= seen.contains(old);
         }
         if (!any) return;
-        BiomeResolver swap = (qx, qy, qz) -> {
-            Holder<Biome> b = storedBiome(chunk, qx, qy, qz);
+        BiomeResolver swap = (x, y, z) -> {
+            Holder<Biome> b = storedBiome(chunk, x, y, z);
             return b.equals(old) ? jungle : b;
         };
-        chunk.fillBiomesFromNoise(swap);
+        chunk.fillBiomes(swap);
     }
 
     public static void paint(ChunkAccess chunk, GeoWorld world) {

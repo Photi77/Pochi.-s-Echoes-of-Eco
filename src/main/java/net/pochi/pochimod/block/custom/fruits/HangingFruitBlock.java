@@ -102,7 +102,7 @@ public class HangingFruitBlock extends SaplingBlock {
     }
 
     public FluidState getFluidState(BlockState p_221494_) {
-        return p_221494_.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(p_221494_);
+        return p_221494_.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(p_221494_);
     }
 
     /**

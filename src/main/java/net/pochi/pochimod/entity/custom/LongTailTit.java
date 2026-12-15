@@ -111,7 +111,7 @@ public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrie
         this.dynamicVibrationListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
+        this.setPathfindingMalus(PathType.AVOID_IN_AIR, -1.0F);
     }
 
     // 26.1 から脳は Provider を定数に持ち、保存した記憶（Brain.Packed）から作る（バニラのアレイと同じ）
@@ -228,7 +228,7 @@ public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrie
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
         this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
+        this.flapSpeed = Math.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround() && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
@@ -247,7 +247,7 @@ public class LongTailTit extends ShoulderRidingEntity implements InventoryCarrie
         return false;
     }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
+    protected void checkFallDamage(boolean pOnGround, BlockState pState, BlockPos pPos) {
     }
 
     @Nullable

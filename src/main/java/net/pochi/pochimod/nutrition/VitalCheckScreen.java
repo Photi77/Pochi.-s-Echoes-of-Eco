@@ -61,7 +61,8 @@ public class VitalCheckScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();   // 26.4: マウスの位置は GuiGraphicsExtractor が持つ
         // 背景（暗くする・ぼかす）は 1.21.6 以降 Screen#renderWithTooltipAndSubtitles が
         // render の前に描く。ここで renderBackground を呼ぶとぼかしが二重になり、
         // "Can only blur once per frame" で落ちる。
@@ -83,7 +84,7 @@ public class VitalCheckScreen extends Screen {
         renderNutritionBars(guiGraphics);
 
         // ボタンなどのウィジェット
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         // ホバーテキスト（ツールチップ）
         renderTooltips(guiGraphics, mouseX, mouseY);

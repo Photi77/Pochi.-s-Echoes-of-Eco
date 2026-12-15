@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class MapleTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_maple", WeightedList.of(ModConfiguredFeatures.MAPLE_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.MAPLE_KEY);
+        WeightedList.of(ModConfiguredFeatures.MAPLE_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.MAPLE_KEY);
 }

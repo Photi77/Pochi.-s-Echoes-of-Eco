@@ -56,15 +56,15 @@ public final class GeoReefPlacer {
             any |= zone[i] != 0;
         }
         if (!any) return;
-        BiomeResolver swap = (qx, qy, qz) -> {
-            Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, qx, qy, qz);
-            int k = zone[(qx - qx0) + 4 * (qz - qz0)];
+        BiomeResolver swap = (x, y, z) -> {   // 26.4: asked per block; the zone stays per quart
+            Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, x, y, z);
+            int k = zone[(QuartPos.fromBlock(x) - qx0) + 4 * (QuartPos.fromBlock(z) - qz0)];
             if (k == 0 || !b.is(BiomeTags.IS_OCEAN) || b.is(Biomes.WARM_OCEAN)) return b;
             if (k == 2) return warm;
             if (b.is(Biomes.LUKEWARM_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN)) return b;
             return b.is(BiomeTags.IS_DEEP_OCEAN) ? deepLukewarm : lukewarm;
         };
-        chunk.fillBiomesFromNoise(swap);
+        chunk.fillBiomes(swap);
     }
 
     public static void paint(ChunkAccess chunk, GeoWorld world) {

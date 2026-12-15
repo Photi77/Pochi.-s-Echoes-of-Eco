@@ -189,7 +189,7 @@ public class StoneLowPeackFeature implements Feature {
     }
 
     private double signedDistanceCircle(int p_225089_, int p_225090_, BlockPos p_225091_, int p_225092_, RandomSource p_225093_) {
-        float f = 10.0F * Mth.clamp(p_225093_.nextFloat(), 0.2F, 0.8F) / (float)p_225092_;
+        float f = 10.0F * Math.clamp(p_225093_.nextFloat(), 0.2F, 0.8F) / (float)p_225092_;
         return (double)f + Math.pow((double)(p_225089_ - p_225091_.getX()), 2.0D) + Math.pow((double)(p_225090_ - p_225091_.getZ()), 2.0D) - Math.pow((double)p_225092_, 2.0D);
     }
 

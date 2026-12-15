@@ -8,8 +8,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.networking.packet.SoilDataClientCache;
@@ -31,9 +31,9 @@ public final class SoilClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiLayerEvent.Post event) {
+    public static void onRenderGui(RenderHudLayerEvent.Post event) {
         // レイヤーごとに呼ばれるので、1回だけ描く
-        if (!event.getName().equals(VanillaGuiLayers.HOTBAR)) return;
+        if (!event.getName().equals(VanillaHudLayers.HOTBAR)) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit)) return;

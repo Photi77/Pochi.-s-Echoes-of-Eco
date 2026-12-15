@@ -5,7 +5,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pochi.pochimod.PochiMod;
@@ -17,7 +17,7 @@ public class ModMenuTypes {
    //public static final DeferredHolder<MenuType<?>, MenuType<AlbatrossInventoryMenu>> ALBATROSS_INVENTORY =
    //        registerMenuType(AlbatrossInventoryMenu::new, "albatross_menu");
 
-    private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> registerMenuType(IContainerFactory<T> factory,
+    private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> registerMenuType(ExtendedMenuSupplier<T> factory,
                                                                                                   String name) {
         return MENUS.register(name, () -> IMenuTypeExtension.create(factory));
     }

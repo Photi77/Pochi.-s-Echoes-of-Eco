@@ -6,7 +6,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
+import net.minecraft.client.gui.screens.worldselection.PresetEditor;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.geo.mc.GeoConfigStore;
@@ -16,9 +18,11 @@ import net.pochi.pochimod.geo.mc.GeoConfigStore;
 public final class GeoClientEvents {
     private GeoClientEvents() {}
 
+    /** 26.4: preset editors are a client registry, named after the world preset */
     @SubscribeEvent
-    public static void presetEditors(RegisterPresetEditorsEvent event) {
-        event.register(WorldPresets.NORMAL, (parent, context) -> new GeoSettingsScreen(parent));
+    public static void presetEditors(RegisterEvent event) {
+        event.register(NeoForgeClientRegistries.Keys.WORLD_PRESET_EDITOR, WorldPresets.NORMAL.identifier(),
+                () -> (PresetEditor) (parent, context) -> new GeoSettingsScreen(parent));
     }
 
     /** Back on the world list or the title screen: the creation screen was left without making a world. */

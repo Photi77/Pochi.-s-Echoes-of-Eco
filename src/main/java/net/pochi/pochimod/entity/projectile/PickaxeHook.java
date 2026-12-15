@@ -38,7 +38,7 @@ public class PickaxeHook extends FishingHook {
         this.setPos(d0, d1, d2);
         this.setYRot(f1);
         this.setXRot(f);
-        Vec3 vec3 = new Vec3((double)(-f3), (double)Mth.clamp(-(f5 / f4), -5.0F, 5.0F), (double)(-f2));
+        Vec3 vec3 = new Vec3((double)(-f3), (double)Math.clamp(-(f5 / f4), -5.0F, 5.0F), (double)(-f2));
         double d3 = vec3.length();
         vec3 = vec3.multiply(0.6D / d3 + this.random.triangle(0.5D, 0.0103365D), 0.6D / d3 + this.random.triangle(0.5D, 0.0103365D), 0.6D / d3 + this.random.triangle(0.5D, 0.0103365D));
         this.setDeltaMovement(vec3);

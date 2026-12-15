@@ -123,13 +123,21 @@ public final class GeoCavePlacer {
         int x0 = cp.getMinBlockX(), z0 = cp.getMinBlockZ();
         CrystalCave.Cave c = world.crystalCave(x0 + 8, z0 + 8);
         if (c == null || x0 + 15 < c.minX() || x0 > c.maxX() || z0 + 15 < c.minZ() || z0 > c.maxZ()) return;
-        BiomeResolver keep = (qx, qy, qz) -> {
-            int x = QuartPos.toBlock(qx) + 2, y = QuartPos.toBlock(qy) + 2, z = QuartPos.toBlock(qz) + 2;
-            boolean open = CrystalCave.open(c, x, y, z);
-            for (int k = 0; k < 8 && !open; k++) open = CrystalCave.open(c, x - 1 + 2 * (k & 1), y - 1 + (k & 2), z - 1 + (k >> 1 & 2));
-            return open ? cave : chunk.getNoiseBiome(qx, qy, qz);
+        // 26.4: the resolver is asked per block; whether a quart is open is still decided per quart, once
+        int qMinY = QuartPos.fromBlock(chunk.getMinY());
+        byte[] memo = new byte[16 * QuartPos.fromBlock(chunk.getHeight())];   // 0 unknown, 1 closed, 2 open
+        BiomeResolver keep = (bx, by, bz) -> {
+            int qx = QuartPos.fromBlock(bx), qy = QuartPos.fromBlock(by), qz = QuartPos.fromBlock(bz);
+            int m = ((qy - qMinY) * 4 + (qz & 3)) * 4 + (qx & 3);
+            if (memo[m] == 0) {
+                int x = QuartPos.toBlock(qx) + 2, y = QuartPos.toBlock(qy) + 2, z = QuartPos.toBlock(qz) + 2;
+                boolean open = CrystalCave.open(c, x, y, z);
+                for (int k = 0; k < 8 && !open; k++) open = CrystalCave.open(c, x - 1 + 2 * (k & 1), y - 1 + (k & 2), z - 1 + (k >> 1 & 2));
+                memo[m] = (byte) (open ? 2 : 1);
+            }
+            return memo[m] == 2 ? cave : GeoLandformPlacer.storedBiome(chunk, bx, by, bz);
         };
-        chunk.fillBiomesFromNoise(keep);
+        chunk.fillBiomes(keep);
     }
 
     private static BlockState get(ChunkAccess chunk, int lx, int y, int lz) {

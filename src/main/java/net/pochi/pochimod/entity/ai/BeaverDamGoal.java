@@ -145,7 +145,8 @@ public class BeaverDamGoal extends Goal implements EcoSkill {
                 this.beaver.addLogs(-1);
             }
             level.setBlock(pos, state, 3);
-            level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.NEUTRAL, 1.0F, 0.8F);
+            state.getSounds(level, pos, this.beaver).placeSound()
+                    .ifPresent(s -> level.playSound(null, pos, s.value(), SoundSource.NEUTRAL, 1.0F, 0.8F));
             BeaverDams.of(level).worked(this.plan);
             this.placed++;
         }

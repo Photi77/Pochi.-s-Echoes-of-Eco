@@ -1,7 +1,6 @@
 package net.pochi.pochimod.geo.mc;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -80,7 +79,7 @@ public final class GeoSwampPlacer {
                 int top = top(chunk, lx, lz, plan[k]);
                 if (top == Integer.MIN_VALUE || top < p || top - p > DIG) continue;
                 int x = x0 + lx, z = z0 + lz;
-                Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
+                Holder<Biome> b = GeoLandformPlacer.storedBiome(chunk, x, top, z);
                 if (!b.is(Biomes.SWAMP) && !b.is(Biomes.MANGROVE_SWAMP)) continue;
                 pool[lz * 16 + lx] = p;
                 tops[lz * 16 + lx] = top;

@@ -7,7 +7,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -143,7 +143,7 @@ public final class EcoEvents {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("eco")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("spawn")
                         .executes(ctx -> spawn(ctx, "all"))
                         .then(Commands.literal("herd").executes(ctx -> spawn(ctx, "herd")))
@@ -158,7 +158,7 @@ public final class EcoEvents {
                         .then(Commands.literal("otter").executes(ctx -> spawnDivers(ctx, "giant_otter", 4)))
                         .then(Commands.literal("penguin").executes(ctx -> spawnDivers(ctx, "rock_penguin", 6)))
                         .then(Commands.argument("species", StringArgumentType.word())
-                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                                .suggests((ctx, b) -> SuggestionContext.suggest(
                                         Stream.concat(GROUPS.stream(), EcoSpecies.all().stream().map(Species::id)), b))
                                 .executes(ctx -> spawnAny(ctx, StringArgumentType.getString(ctx, "species")))))
                 .then(Commands.literal("show").executes(EcoEvents::show))

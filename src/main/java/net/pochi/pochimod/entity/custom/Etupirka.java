@@ -73,7 +73,7 @@ public class Etupirka extends Turtle {
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
         this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
+        this.flapSpeed = Math.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround() && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
@@ -91,7 +91,7 @@ public class Etupirka extends Turtle {
         return false;
     }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
+    protected void checkFallDamage(boolean pOnGround, BlockState pState, BlockPos pPos) {
     }
 
     protected boolean isFlapping() {
@@ -189,7 +189,7 @@ public class Etupirka extends Turtle {
     //                    double d4 = Math.sqrt(d0 * d0 + d2 * d2);
     //                    if (Math.abs(d1) > (double) 1.0E-5F || Math.abs(d4) > (double) 1.0E-5F) {
     //                        float f3 = -((float) (Mth.atan2(d1, d4) * (double) (180F / (float) Math.PI)));
-    //                        f3 = Mth.clamp(Mth.wrapDegrees(f3), (float) (-this.maxTurnX), (float) this.maxTurnX);
+    //                        f3 = Math.clamp(Mth.wrapDegrees(f3), (float) (-this.maxTurnX), (float) this.maxTurnX);
     //                        Etupirka.this.setXRot(this.rotlerp(Etupirka.this.getXRot(), f3, 5.0F));
     //                    }
 //
@@ -251,7 +251,7 @@ public class Etupirka extends Turtle {
     //    }
 //
     //    private static float getTurningSpeedFactor(float p_249853_) {
-    //        return 1.0F - Mth.clamp((p_249853_ - 10.0F) / 50.0F, 0.0F, 1.0F);
+    //        return 1.0F - Math.clamp((p_249853_ - 10.0F) / 50.0F, 0.0F, 1.0F);
     //    }
     //}
 }

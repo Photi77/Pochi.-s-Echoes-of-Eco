@@ -275,8 +275,8 @@ public class Rhino extends Animal implements PlayerRideable {
         serverLevel.levelEvent(2001, pos, Block.getId(state));
 
         // 破壊音
-        SoundType soundType = state.getSoundType();
-        this.playSound(soundType.getBreakSound(), 0.8F, 0.8F);
+        state.getSounds(serverLevel, pos, this).breakSound()
+                .ifPresent(s -> this.playSound(s.value(), 0.8F, 0.8F));
     }
 
     private boolean canDestroyBlock(BlockState state, BlockPos pos) {

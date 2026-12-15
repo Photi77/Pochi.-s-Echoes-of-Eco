@@ -63,7 +63,7 @@ public class FiredPotteryItem extends Item {
 
                     // サウンド
                     level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+                            SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
                     // メッセージ表示
                     player.sendOverlayMessage(Component.translatable("item.yourmod.pottery.shattered")
@@ -128,7 +128,7 @@ public class FiredPotteryItem extends Item {
 
             // 破片パーティクル
             level.sendParticles(
-                    ParticleTypes.ITEM_SNOWBALL,
+                    new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.Items.SNOWBALL),
                     player.getX() + xOffset,
                     player.getY() + yOffset + 0.5,
                     player.getZ() + zOffset,

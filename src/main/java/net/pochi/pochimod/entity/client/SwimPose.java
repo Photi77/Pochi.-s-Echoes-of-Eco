@@ -18,7 +18,7 @@ final class SwimPose {
         if (!state.isInWater) {
             return;
         }
-        float angle = (base + Mth.clamp(state.xRot, -50.0F, 50.0F)) * Mth.DEG_TO_RAD;
+        float angle = (base + Math.clamp(state.xRot, -50.0F, 50.0F)) * Mth.DEG_TO_RAD;
         body.xRot += angle;
         body.y -= middle * (1.0F - Mth.cos(angle));
         body.z += middle * Mth.sin(angle);

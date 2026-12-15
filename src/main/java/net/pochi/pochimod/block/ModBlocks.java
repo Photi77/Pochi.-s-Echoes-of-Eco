@@ -6,6 +6,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -38,7 +39,7 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.FIRE)
                             .strength(0.5F)
-                            .sound(SoundType.STONE)
+                            .sound(BlockSoundSets.STONE)
                             .lightLevel((state) -> 15)
                             .noOcclusion());
 
@@ -70,7 +71,7 @@ public class ModBlocks {
     /** セレナイト（石膏の結晶）：水晶洞窟の巨大な結晶（geo/cave/CrystalCave）。ガラスのように向こうが透ける */
     public static final DeferredHolder<Block, TransparentBlock> SELENITE = registryBlock("selenite",
             TransparentBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
+            () -> BlockBehaviour.Properties.of().strength(1.5f).sound(BlockSoundSets.AMETHYST_BLOCK).requiresCorrectToolForDrops()
                     .noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, box) -> false));
 
@@ -471,7 +472,7 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(2.0f)
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .noOcclusion());
 
     public static final DeferredHolder<Block, Block> POTTERY_ON_WHEEL = BLOCKS.registerBlock("pottery_on_wheel",
@@ -479,7 +480,7 @@ public class ModBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.CLAY)
                     .strength(0.5f)
-                    .sound(SoundType.GRAVEL)
+                    .sound(BlockSoundSets.GRAVEL)
                     .noOcclusion());
 
     //僕が創造する世界で
@@ -500,20 +501,20 @@ public class ModBlocks {
     /** 右クリックで収穫できる茂み */
     private static DeferredHolder<Block, Block> bush(String name, Supplier<? extends ItemLike> harvest) {
         return registryBlock(name, props -> new HarvestBushBlock(props, harvest),
-                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA).randomTicks().strength(0.2F, 3.0F).sound(BlockSoundSets.WOOD).noOcclusion());
     }
 
     /** 葉にぶら下がる実 */
     private static DeferredHolder<Block, Block> hangingFruit(String name, Supplier<TreeGrower> grower, Supplier<? extends ItemLike> fruit, WoodSet wood) {
         return BLOCKS.registerBlock(name, props -> new HangingFruitBlock(props, grower.get(), fruit, wood.leaves()),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_PROPAGULE).noCollision().randomTicks().instabreak()
-                        .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
+                        .sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
     }
 
     /** 幹の横に付く実 */
     private static DeferredHolder<Block, Block> wallFruit(String name, WoodSet wood) {
         return BLOCKS.registerBlock(name, props -> new WallFruitBlock(props, wood.wood()),
-                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COCOA).randomTicks().strength(0.2F, 3.0F).sound(BlockSoundSets.WOOD).noOcclusion());
     }
 
     /** 中身の入った大釜 */

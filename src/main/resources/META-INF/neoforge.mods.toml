@@ -13,7 +13,7 @@ config="pochimod_entity.mixins.json"
 
 [[mods]]
 modId="pochimod"
-version="0.0.6-26.3"
+version="0.0.6-26.4"
 displayName="Echoes of Eco"
 iconFile="EchoesofEco.png"
 credits="Pochi"
@@ -25,14 +25,14 @@ Echoes of Eco - A nature and ecology focused mod for Minecraft.
 [[dependencies.pochimod]]
     modId="neoforge"
     type="required"
-    versionRange="[26.3,)"
+    versionRange="[26.4,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.pochimod]]
     modId="minecraft"
     type="required"
-    versionRange="[26.3,26.4)"
+    versionRange="[26.4,26.5)"
     ordering="NONE"
     side="BOTH"
 

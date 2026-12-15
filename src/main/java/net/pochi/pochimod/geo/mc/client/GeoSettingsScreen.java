@@ -7,8 +7,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -35,7 +35,6 @@ import java.util.concurrent.Future;
  * type. "Done" leaves the choice in GeoConfigStore as pending; the world written next takes it into its geo.json.
  */
 public class GeoSettingsScreen extends Screen {
-    private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("pochimod", "geo_preview");
     private static final int PREVIEW_PIXELS = 200;
     private static final double PREVIEW_SCALE = 160;          // blocks a pixel: 32000 blocks across
     private static final int ROW = 22;
@@ -53,7 +52,9 @@ public class GeoSettingsScreen extends Screen {
     private int page;                                          // 0 numbers, 1 landforms
     private GeoWorldSize size;                                 // the size of the world (its height and scale)
 
-    private DynamicTexture texture;
+    /** 26.4 から DynamicTexture が無いので、GPU のテクスチャを直接持ち、画面で blit する（TextureManager には登録しない） */
+    private TextureResources texture;
+    private NativeImage image;
     private Future<?> job;
     private int generation;
     private boolean previewReady;
@@ -200,8 +201,10 @@ public class GeoSettingsScreen extends Screen {
     public void removed() {
         if (job != null) job.cancel(true);
         if (texture != null) {
-            minecraft.getTextureManager().release(PREVIEW);
+            texture.close();
+            image.close();
             texture = null;
+            image = null;
         }
         super.removed();
     }
@@ -225,24 +228,21 @@ public class GeoSettingsScreen extends Screen {
 
     private void show(int gen, int[] px) {
         if (gen != generation || minecraft.gui.screen() != this) return;
-        if (texture == null) {
-            texture = new DynamicTexture(() -> "pochimod geo preview", new NativeImage(PREVIEW_PIXELS, PREVIEW_PIXELS, false));
-            minecraft.getTextureManager().register(PREVIEW, texture);
-        }
-        NativeImage img = texture.getPixels();
+        if (image == null) image = new NativeImage(PREVIEW_PIXELS, PREVIEW_PIXELS, false);
         for (int j = 0; j < PREVIEW_PIXELS; j++)
-            for (int i = 0; i < PREVIEW_PIXELS; i++) img.setPixel(i, j, px[j * PREVIEW_PIXELS + i]);
-        texture.upload();
+            for (int i = 0; i < PREVIEW_PIXELS; i++) image.setPixel(i, j, px[j * PREVIEW_PIXELS + i]);
+        if (texture == null) texture = TextureResources.from2dImage(() -> "pochimod geo preview", image);
+        else image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture());
         previewReady = true;
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.extractRenderState(g, mouseX, mouseY, partial);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
         g.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
         int size = previewSize(), px = width - size - 10, py = 32;
         g.fill(px - 1, py - 1, px + size + 1, py + size + 1, 0xFF000000);
-        if (previewReady) g.blit(RenderPipelines.GUI_TEXTURED, PREVIEW, px, py, 0f, 0f, size, size, size, size);
+        if (previewReady) g.blit(texture.textureView(), texture.sampler(), px, py, px + size, py + size, 0f, 1f, 0f, 1f);
         else g.centeredText(font, "計算中…", px + size / 2, py + size / 2 - 4, 0xFFAAAAAA);
         g.text(font, String.format(Locale.ROOT, "%.0f ブロック四方（川とランドフォームは無し）", PREVIEW_PIXELS * PREVIEW_SCALE),
                 px, py + size + 4, 0xFFAAAAAA);

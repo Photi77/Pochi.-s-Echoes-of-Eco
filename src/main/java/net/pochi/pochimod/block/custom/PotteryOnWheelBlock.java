@@ -119,7 +119,7 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
                 return InteractionResult.SUCCESS;
             } else if (heldItem.isEmpty()) {
                 potteryBE.finishShaping();
-                level.playSound(null, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, SoundEvents.MUD.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 player.sendOverlayMessage(Component.translatable("message.yourmod.pottery.drying_started"));
                 return InteractionResult.SUCCESS;
             }
@@ -129,9 +129,9 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
         if (currentState == PotteryState.GLAZEABLE) {
             DyeColor dye = heldItem.get(DataComponents.DYE);   // 26.1 から染料の色は DYE コンポーネント
             if (dye != null) {
-                int color = dye.getFireworkColor();
+                int color = net.minecraft.world.item.component.FireworkExplosion.defaultFireworkTint(dye);
                 potteryBE.setGlazeColor(color);
-                level.playSound(null, pos, SoundEvents.HONEY_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
+                level.playSound(null, pos, SoundEvents.HONEY_BLOCK.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.2F);
                 if (!player.getAbilities().instabuild) {
                     heldItem.shrink(1);
                 }
@@ -147,7 +147,7 @@ public class PotteryOnWheelBlock extends Block implements EntityBlock {
     }
 
     private void playShapingSound(Level level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.GRAVEL_HIT, SoundSource.BLOCKS, 0.5F, 1.5F);
+        level.playSound(null, pos, SoundEvents.GRAVEL.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.5F, 1.5F);
     }
 
     private void displayDetailedInfo(Player player, PotteryOnWheelBlockEntity be) {

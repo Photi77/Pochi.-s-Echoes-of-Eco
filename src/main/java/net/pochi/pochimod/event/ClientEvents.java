@@ -7,7 +7,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.client.renderer.MineralItemRenderer;
@@ -88,7 +88,7 @@ public class ClientEvents {
 
 
         @SubscribeEvent
-        public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        public static void registerHudLayers(RegisterHudLayersEvent event) {
             event.registerAboveAll(
                     net.minecraft.resources.Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "vital_hud"),
                     new VitalHudOverlay()
@@ -151,12 +151,13 @@ public class ClientEvents {
             );
         }
 
-        /** mineral_color tint source を登録（MOD バスのみで動作） */
+        /** mineral_color tint source を登録（26.4 からクライアントのレジストリ ITEM_TINT_SOURCE_TYPE） */
         @SubscribeEvent
-        public static void registerItemTintSources(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) {
+        public static void registerItemTintSources(net.neoforged.neoforge.registries.RegisterEvent event) {
             event.register(
+                net.minecraft.client.core.registries.ClientRegistries.ITEM_TINT_SOURCE_TYPE,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(PochiMod.MOD_ID, "mineral_color"),
-                MineralTintSource.CODEC
+                () -> MineralTintSource.CODEC
             );
         }
 

@@ -10,7 +10,7 @@ import net.pochi.pochimod.item.ModItems;
 
 public abstract class ModLangProvider extends LanguageProvider {
     public ModLangProvider(PackOutput output, String locale) {
-        super(output, PochiMod.MOD_ID, locale);
+        super(output, locale);
     }
     
     public static class ModLangJP extends ModLangProvider {

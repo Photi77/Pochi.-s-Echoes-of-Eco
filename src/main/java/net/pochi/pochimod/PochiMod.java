@@ -18,7 +18,6 @@ import net.pochi.pochimod.effect.ModEffects;
 import net.pochi.pochimod.enchantment.ModEnchantments;
 import net.pochi.pochimod.entity.ModEntityTypes;
 import net.pochi.pochimod.ferm.CropNutrientRegistry;
-import net.pochi.pochimod.fluid.ModFluidTypes;
 import net.pochi.pochimod.fluid.ModFluids;
 import net.pochi.pochimod.geo.mc.GeoRegistration;
 import net.pochi.pochimod.item.ModCreativeModeTabs;
@@ -62,7 +61,6 @@ public class PochiMod {
         ModEffects.register(modEventBus);
         ModSounds.register(modEventBus);
         ModFluids.register(modEventBus);
-        ModFluidTypes.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModTreeDecoratorType.register(modEventBus);
         ModTrunkPlacerTypes.register(modEventBus);

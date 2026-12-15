@@ -89,6 +89,6 @@ public class SwimmingFlyingControl extends MoveControl {
     }
 
     private static float getTurningSpeedFactor(float p_249853_) {
-        return 1.0F - Mth.clamp((p_249853_ - 10.0F) / 50.0F, 0.0F, 1.0F);
+        return 1.0F - Math.clamp((p_249853_ - 10.0F) / 50.0F, 0.0F, 1.0F);
     }
 }

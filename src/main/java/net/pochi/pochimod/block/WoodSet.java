@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -78,7 +78,7 @@ public final class WoodSet {
         Supplier<? extends Block> fruit = builder.hangingFruit;
         if (fruit != null) {
             this.leaves = block(name + "_leaves", props -> new FruitLeavesBlock(props, fruit),
-                    () -> Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
+                    () -> Properties.ofFullCopy(Blocks.OAK_LEAVES).strength(0.2F).randomTicks().sound(BlockSoundSets.GRASS).noOcclusion());
         } else {
             this.leaves = block(name + "_leaves", FlammableLeavesBlock::new, () -> Properties.ofFullCopy(Blocks.OAK_LEAVES));
         }
@@ -91,11 +91,11 @@ public final class WoodSet {
         this.fence = block(name + "_fence", FenceBlock::new, () -> Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2f));
         this.fenceGate = block(name + "_fence_gate", props -> new FenceGateBlock(WoodType.OAK, props),
                 () -> Properties.ofFullCopy(builder.vanillaGateAndPlate ? Blocks.OAK_FENCE_GATE : Blocks.OAK_PLANKS).strength(2.0F, 3.0F));
-        this.pressurePlate = block(name + "_pressure_plate", props -> new PressurePlateBlock(BlockSetType.OAK, props),
+        this.pressurePlate = block(name + "_pressure_plate", props -> new PressurePlateBlock(BlockSetType.DEFAULT_WOOD, props),
                 () -> Properties.ofFullCopy(builder.vanillaGateAndPlate ? Blocks.OAK_PRESSURE_PLATE : Blocks.OAK_PLANKS).noCollision().strength(0.5F));
-        this.door = block(name + "_door", props -> new DoorBlock(BlockSetType.OAK, props),
+        this.door = block(name + "_door", props -> new DoorBlock(BlockSetType.DEFAULT_WOOD, props),
                 () -> Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never));
-        this.trapdoor = block(name + "_trapdoor", props -> new TrapDoorBlock(BlockSetType.OAK, props),
+        this.trapdoor = block(name + "_trapdoor", props -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, props),
                 () -> Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never));
 
         ALL.add(this);

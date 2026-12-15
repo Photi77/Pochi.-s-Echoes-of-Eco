@@ -60,8 +60,8 @@ public class YakusugiTrunkPlacer extends TrunkPlacer {
         for (int y = 0; y < height; y++) {
             // 3ブロックごとに蛇行（±2 以内に制限）
             if (y % 3 == 0 && y > 0) {
-                driftX = Mth.clamp(driftX + (random.nextInt(3) - 1), -2, 2);
-                driftZ = Mth.clamp(driftZ + (random.nextInt(3) - 1), -2, 2);
+                driftX = Math.clamp(driftX + (random.nextInt(3) - 1), -2, 2);
+                driftZ = Math.clamp(driftZ + (random.nextInt(3) - 1), -2, 2);
             }
 
             // 高さによる幹の太さ変化（先細り）

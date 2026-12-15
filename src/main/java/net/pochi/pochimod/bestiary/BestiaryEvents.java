@@ -115,7 +115,7 @@ public final class BestiaryEvents {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("bestiary")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("unlockall").executes(BestiaryEvents::unlockAll))
                 .then(Commands.literal("reset").executes(BestiaryEvents::reset)));
     }

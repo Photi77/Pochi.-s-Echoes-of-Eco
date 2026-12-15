@@ -152,7 +152,7 @@ public class IceProjectileEntity extends ThrowableItemProjectile {
         this.level().playSound(
                 null,
                 this.getX(), this.getY(), this.getZ(),
-                SoundEvents.GLASS_BREAK,
+                SoundEvents.GLASS.breakSound().orElseThrow().value(),
                 SoundSource.PLAYERS,
                 0.5F,
                 1.2F + this.random.nextFloat() * 0.4F

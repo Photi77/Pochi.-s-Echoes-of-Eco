@@ -13,7 +13,15 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.entity.ModBlockEntities;
 import net.pochi.pochimod.block.entity.client.PotteryOnWheelRenderer;
@@ -39,8 +47,31 @@ public final class ClientSetup {
         event.enqueueWork(ModItemProperties::addCustomItemProperties);
     }
 
+    /**
+     * 26.4 から描画の登録はクライアントのレジストリ（ClientRegistries.ENTITY_RENDERER など）になった。
+     * 下の登録の書き方はそのままにして、Renderers がレジストリに渡す。
+     */
     @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    public static void onRegister(RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)
+                || event.getRegistryKey().equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
+            registerRenderers(new Renderers(event));
+        }
+    }
+
+    /** 26.3 までの EntityRenderersEvent.RegisterRenderers と同じ呼び方で、クライアントのレジストリに登録する */
+    private record Renderers(RegisterEvent event) {
+        <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+            event.register(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
+        }
+
+        <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+                BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
+            event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), () -> provider);
+        }
+    }
+
+    private static void registerRenderers(Renderers event) {
         event.registerEntityRenderer(SPARROW.get(), SparrowRenderer::new);
         simple(event, DEER, ModModelLayers.DEER_LAYER, DeerModel::new, "deer", 0.65F, 0.7F);
         simple(event, DOE, ModModelLayers.DOE_LAYER, DoeModel::new, "doe", 0.6F, 0.65F);
@@ -136,7 +167,7 @@ public final class ClientSetup {
      * scale は大人のモデルの倍率（バニラの動物の大きさに合わせる）、shadowRadius は大人の影の半径。子供はどちらも自動で半分になる
      */
     private static <T extends Mob, M extends EntityModel<? super LivingEntityRenderState>> void simple(
-            EntityRenderersEvent.RegisterRenderers event, Supplier<EntityType<T>> type, ModelLayerLocation layer, Function<ModelPart, M> model, String texture,
+            Renderers event, Supplier<EntityType<T>> type, ModelLayerLocation layer, Function<ModelPart, M> model, String texture,
             float scale, float shadowRadius) {
         event.registerEntityRenderer(type.get(), SimpleMobRenderer.provider(layer, model, texture, scale, shadowRadius));
     }

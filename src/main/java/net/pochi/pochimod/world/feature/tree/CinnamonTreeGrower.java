@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class CinnamonTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_cinnamon", WeightedList.of(ModConfiguredFeatures.CINNAMON_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.CINNAMON_KEY);
+        WeightedList.of(ModConfiguredFeatures.CINNAMON_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.CINNAMON_KEY);
 }

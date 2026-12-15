@@ -8,7 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -79,7 +79,7 @@ public final class GeoCommand {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("geo")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("info")
                         .executes(ctx -> info(ctx, here(ctx)))
                         .then(Commands.argument("pos", ColumnPosArgument.columnPos())
@@ -88,7 +88,7 @@ public final class GeoCommand {
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .suggests((ctx, b) -> {
                                     GeoWorld w = geo(ctx.getSource().getLevel());
-                                    return SharedSuggestionProvider.suggest(w == null ? List.of() : locatable(w), b);
+                                    return SuggestionContext.suggest(w == null ? List.of() : locatable(w), b);
                                 })
                                 .executes(ctx -> locate(ctx, StringArgumentType.getString(ctx, "id"))))));
     }

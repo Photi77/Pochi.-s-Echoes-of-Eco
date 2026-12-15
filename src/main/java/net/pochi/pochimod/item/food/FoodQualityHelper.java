@@ -17,14 +17,14 @@ public class FoodQualityHelper {
         if (cd == null) return DEFAULT_QUALITY;
         CompoundTag tag = cd.copyTag();
         if (!tag.contains(NBT_KEY)) return DEFAULT_QUALITY;
-        return Mth.clamp(tag.getFloatOr(NBT_KEY, DEFAULT_QUALITY), MIN_QUALITY, MAX_QUALITY);
+        return Math.clamp(tag.getFloatOr(NBT_KEY, DEFAULT_QUALITY), MIN_QUALITY, MAX_QUALITY);
     }
 
     public static void setQuality(ItemStack stack, float quality) {
         CompoundTag tag = stack.has(DataComponents.CUSTOM_DATA)
                 ? stack.get(DataComponents.CUSTOM_DATA).copyTag()
                 : new CompoundTag();
-        tag.putFloat(NBT_KEY, Mth.clamp(quality, MIN_QUALITY, MAX_QUALITY));
+        tag.putFloat(NBT_KEY, Math.clamp(quality, MIN_QUALITY, MAX_QUALITY));
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 

@@ -1,9 +1,8 @@
 package net.pochi.pochimod.nutrition;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.minecraft.world.entity.player.Player;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.config.VitalConfig;
@@ -23,7 +22,7 @@ import net.pochi.pochimod.vital.VitalDeficiencyEffects.Level;
  *   欠乏ライン (黄色) : 値 30 の位置 ← この左側はデバフ発生
  *   過剰ライン (橙色) : 値 120 の位置 ← この右側はデバフ発生
  */
-public class VitalHudOverlay implements GuiLayer {
+public class VitalHudOverlay implements HudLayer {
 
     private static final int BAR_WIDTH   = 80;
     private static final int BAR_HEIGHT  = 8;
@@ -45,7 +44,7 @@ public class VitalHudOverlay implements GuiLayer {
     private static final int TEXT_COLOR = 0xFFFFFFFF;
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor guiGraphics) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
 

@@ -3,7 +3,7 @@ package net.pochi.pochimod.bestiary.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -103,8 +103,8 @@ public class BestiaryScreen extends Screen {
     }
 
     private void updateButtons() {
-        if (backButton != null) backButton.visible = page > 0;
-        if (forwardButton != null) forwardButton.visible = page < pageCount() - 1;
+        if (backButton != null) backButton.setVisible(page > 0);
+        if (forwardButton != null) forwardButton.setVisible(page < pageCount() - 1);
     }
 
     private BestiaryData data() {
@@ -175,7 +175,8 @@ public class BestiaryScreen extends Screen {
     // ---- 描画 ----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();   // 26.4: マウスの位置は GuiGraphicsExtractor が持つ
         // 背景のぼかしは render の前に描かれる（VitalCheckScreen と同じ。ここで renderBackground を呼ばない）
         renderBook(g);
 
@@ -194,7 +195,7 @@ public class BestiaryScreen extends Screen {
         g.text(this.font, pageText, left + BOOK_WIDTH / 2 - this.font.width(pageText) / 2,
                 top + BOOK_HEIGHT - 14, COLOR_MUTED, false);
 
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
     }
 
     private void renderBook(GuiGraphicsExtractor g) {
@@ -313,8 +314,9 @@ public class BestiaryScreen extends Screen {
         int scale = (int) Math.min(innerH * 0.8F / h, innerW * 0.8F / w);
         scale = Math.clamp(scale, 6, 70);
         try {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, boxX1 + 4, boxY1 + 4, boxX2 - 4, boxY2 - 4,
-                    scale, 0.0625F, mouseX, mouseY, living);
+            // 26.4: マウスの位置は g から取られる
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(g, boxX1 + 4, boxY1 + 4, boxX2 - 4, boxY2 - 4,
+                    scale, 0.0625F, living);
         } catch (RuntimeException e) {
             // 描けない動物があっても、図鑑は閉じずに文字で知らせる
             PochiMod.LOGGER.warn("図鑑で {} を描けませんでした", entry.id(), e);

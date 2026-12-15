@@ -102,7 +102,7 @@ public class Cassowary extends Animal{
         return false;
     }
 
-    protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
+    protected void checkFallDamage(boolean pOnGround, BlockState pState, BlockPos pPos) {
     }
 
 }

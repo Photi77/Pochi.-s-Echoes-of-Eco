@@ -145,7 +145,7 @@ public class EcoFlyControl extends MoveControl<Mob> {
             this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yaw, 25.0F));
             this.mob.setYBodyRot(this.mob.getYRot());
             float pitch = (float) -(Mth.atan2(v.y, v.horizontalDistance()) * Mth.RAD_TO_DEG);
-            this.mob.setXRot(this.rotlerp(this.mob.getXRot(), Mth.clamp(pitch, -50, 50), 10.0F));
+            this.mob.setXRot(this.rotlerp(this.mob.getXRot(), Math.clamp(pitch, -50, 50), 10.0F));
         }
     }
 }

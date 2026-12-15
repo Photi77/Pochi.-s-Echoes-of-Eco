@@ -382,7 +382,7 @@ public class EcoGoal extends Goal {
         boolean tooLong = this.mob.tickCount - this.skillSince > ((EcoSkill) this.skill).maxSkillTicks();
         if (tooLong || (even && !this.skill.canContinueToUse())) {
             // 長い特技（シカが木の皮を剥ぐなど）のあとは、同じくらい休む（木の前から動かなくならないように）
-            this.endSkill(Mth.clamp(this.mob.tickCount - this.skillSince, 100, 2400));
+            this.endSkill(Math.clamp(this.mob.tickCount - this.skillSince, 100, 2400));
             this.mind.finish();
         } else if (even || this.skill.requiresUpdateEveryTick()) {
             int done = ((EcoSkill) this.skill).timesDone();

@@ -30,7 +30,7 @@ public class PottersWheelBlock extends Block{
         // 粘土ブロックを持っている場合、轆轤の上に陶器ブロックを設置
         if (heldItem.is(Items.CLAY) && aboveState.isAir()) {
             level.setBlock(above, ModBlocks.POTTERY_ON_WHEEL.get().defaultBlockState(), 3);
-            level.playSound(null, above, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, above, SoundEvents.MUD.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 
             if (!player.getAbilities().instabuild) {
                 heldItem.shrink(1);

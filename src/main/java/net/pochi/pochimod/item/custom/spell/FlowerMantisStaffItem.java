@@ -267,7 +267,7 @@ public class FlowerMantisStaffItem extends Item {
         level.playSound(
                 null,
                 flowerCenter.x, flowerCenter.y, flowerCenter.z,
-                SoundEvents.FLOWERING_AZALEA_BREAK,
+                SoundEvents.FLOWERING_AZALEA.breakSound().orElseThrow().value(),
                 SoundSource.BLOCKS,
                 0.3F,
                 1.5F + level.getRandom().nextFloat() * 0.5F

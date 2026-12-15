@@ -330,7 +330,7 @@ public class Capybara extends WalkingAnimal {
         // たまに泡柱
         if (this.isInWater() && this.random.nextInt(10) == 0) {
             level.addParticle(
-                    ParticleTypes.BUBBLE_COLUMN_UP,
+                    net.minecraft.core.particles.BubbleColumnUpParticleOptions.HALF_POP,
                     this.getX(),
                     this.getY(),
                     this.getZ(),

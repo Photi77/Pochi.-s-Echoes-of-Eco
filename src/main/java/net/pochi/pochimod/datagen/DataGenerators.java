@@ -1,16 +1,15 @@
 package net.pochi.pochimod.datagen;
 
 
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.pochi.pochimod.PochiMod;
-
-import java.util.Set;
+import net.pochi.pochimod.world.biome.ModBiomes;
+import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
+import net.pochi.pochimod.world.feature.ModPlacedFeatures;
 
 /**
  * データ生成。{@code gradlew runClientData} で、言語、レシピ、ルートテーブル、地形をすべて生成する。
@@ -23,15 +22,20 @@ public class DataGenerators {
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
+        event.addProvider(ModLangProvider.ModLangJP::new);
+        event.addProvider(ModLangProvider.ModLangUS::new);
+    }
 
-        generator.addProvider(true, new ModLangProvider.ModLangJP(packOutput));
-        generator.addProvider(true, new ModLangProvider.ModLangUS(packOutput));
-        // 26.3 から地物・バイオームは「ワールド」、ルートテーブル・レシピ・進捗は「リロード可能」なデータパックレジストリ
-        event.getDefaultPackGenerator().createWorldRegistryObjects(ModWorldGenProvider.BUILDER, Set.of(PochiMod.MOD_ID));
-        event.getDefaultPackGenerator().createReloadableRegistryObjects(new RegistrySetBuilder()
+    /**
+     * データパックレジストリの中身。26.4 からワールド（地物・バイオーム）とリロード可能（ルートテーブル・レシピ・進捗）の
+     * 区別は NeoForge がするので、まとめてここで渡す。--mod に指定した MOD の分だけが書き出される。
+     */
+    @SubscribeEvent
+    public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
+        event.add(Registries.FEATURE, ModConfiguredFeatures::bootstrap)
+                .add(Registries.BIOME, ModBiomes::bootstrap)
+                .add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap)
                 .add(Registries.LOOT_TABLE, ModLootTableProvider.create())
-                .add(ModRecipeProvider.create()), Set.of(PochiMod.MOD_ID));
+                .add(ModRecipeProvider.create());
     }
 }

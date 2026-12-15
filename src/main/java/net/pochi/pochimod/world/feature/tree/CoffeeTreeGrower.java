@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class CoffeeTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_coffee", WeightedList.of(ModConfiguredFeatures.COFFEE_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.COFFEE_KEY);
+        WeightedList.of(ModConfiguredFeatures.COFFEE_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.COFFEE_KEY);
 }

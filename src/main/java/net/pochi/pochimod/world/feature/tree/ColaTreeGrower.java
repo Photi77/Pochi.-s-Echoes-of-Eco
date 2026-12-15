@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class ColaTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_cola", WeightedList.of(ModConfiguredFeatures.COLA_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.COLA_KEY);
+        WeightedList.of(ModConfiguredFeatures.COLA_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.COLA_KEY);
 }

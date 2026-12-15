@@ -18,8 +18,8 @@ public class ModFluidInteractions extends LiquidBlock {
 
     @Override
     public void neighborChanged(BlockState p_54709_, Level p_54710_, BlockPos p_54711_, Block p_54712_, Orientation p_54713_, boolean p_54714_) {
-        FluidInteractionRegistry.addInteraction(Fluids.LAVA.getFluidType(),new FluidInteractionRegistry.InteractionInformation(
-                Fluids.WATER.getFluidType(),
+        FluidInteractionRegistry.addInteraction(Fluids.LAVA,new FluidInteractionRegistry.InteractionInformation(
+                Fluids.WATER,
                 fluidState -> fluidState.isSource() ? Blocks.PUMPKIN.defaultBlockState() : Blocks.PUMPKIN.defaultBlockState()
         ));
         super.neighborChanged(p_54709_, p_54710_, p_54711_, p_54712_, p_54713_, p_54714_);

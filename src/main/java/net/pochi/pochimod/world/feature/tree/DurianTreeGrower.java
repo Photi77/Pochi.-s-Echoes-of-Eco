@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class DurianTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_durian", WeightedList.of(ModConfiguredFeatures.DURIAN_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.DURIAN_KEY);
+        WeightedList.of(ModConfiguredFeatures.DURIAN_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.DURIAN_KEY);
 }

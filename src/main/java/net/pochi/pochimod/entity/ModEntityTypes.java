@@ -524,8 +524,7 @@ public class ModEntityTypes {
             ENTITY_TYPES.register("hook_arrow",
                     key -> EntityType.Builder.<HookArrow>of(HookArrow::new, MobCategory.MISC)
                             .sized(0.5f, 0.5f)
-                            .setTrackingRange(100)
-                            .setShouldReceiveVelocityUpdates(true)
+                            .clientTrackingRange(100)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<net.pochi.pochimod.entity.projectile.WebHookProjectile>> WEB_HOOK =
@@ -533,8 +532,7 @@ public class ModEntityTypes {
                     key -> EntityType.Builder.<net.pochi.pochimod.entity.projectile.WebHookProjectile>of(
                                     net.pochi.pochimod.entity.projectile.WebHookProjectile::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
-                            .setTrackingRange(128)
-                            .setShouldReceiveVelocityUpdates(true)
+                            .clientTrackingRange(128)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     //public static final DeferredHolder<EntityType<?>, EntityType<CreateTntEntity>> CREATE_TNT =
@@ -561,16 +559,14 @@ public class ModEntityTypes {
             ENTITY_TYPES.register("delta_block_o",
                     key -> EntityType.Builder.<DeltaMovementBlockEntity>of(DeltaMovementBlockEntity::new, MobCategory.MISC)
                             .sized(0.5f, 0.5f)
-                            .setTrackingRange(100)
-                            .setShouldReceiveVelocityUpdates(true)
+                            .clientTrackingRange(100)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlockArrowEntity>> BLOCK_ARROW =
             ENTITY_TYPES.register("block_arrow",
                     key -> EntityType.Builder.<BlockArrowEntity>of(BlockArrowEntity::new, MobCategory.MISC)
                             .sized(0.5f, 0.5f)
-                            .setTrackingRange(100)
-                            .setShouldReceiveVelocityUpdates(true)
+                            .clientTrackingRange(100)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<PickaxeHook>> PICKAXE_HOOK =

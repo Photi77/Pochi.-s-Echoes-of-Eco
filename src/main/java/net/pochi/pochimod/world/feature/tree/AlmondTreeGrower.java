@@ -7,5 +7,5 @@ import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 
 public class AlmondTreeGrower {
     public static final TreeGrower INSTANCE = new TreeGrower(
-        "pochimod_almond", WeightedList.of(ModConfiguredFeatures.ALMOND_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.ALMOND_KEY);
+        WeightedList.of(ModConfiguredFeatures.ALMOND_KEY), WeightedList.of(), WeightedList.of(), ModConfiguredFeatures.ALMOND_KEY);
 }
