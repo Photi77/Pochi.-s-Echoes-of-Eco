@@ -54,7 +54,8 @@ import java.util.stream.Stream;
 /**
  * 生態系の AI の試作をつなぐ所。
  * <ul>
- *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足す（動くのはタグ "eco" が付いた個体だけ）</li>
+ *   <li>表（{@link EcoSpecies}）にある動物がワールドに入ったら {@link EcoGoal} を足し、タグ "eco" を付けて新しい AI で動かす
+ *       （自然にスポーンした動物も。/eco off で戻した個体だけは元の AI のまま）</li>
  *   <li>繁殖で生まれた子に、親のタグ（親子のつながり）を付ける</li>
  *   <li>/eco コマンド（OP のみ）：spawn・on・off・show・hunger・breed・grow・land・arrive・days・status・inspect・dam</li>
  * </ul>
@@ -73,6 +74,9 @@ public final class EcoEvents {
         Species s = EcoSpecies.get(EcoGoal.idOf(mob));
         if (s != null && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(PochiMod.MOD_ID)) {
             mob.goalSelector.addGoal(0, new EcoGoal(mob, s));
+            if (!mob.entityTags().contains(EcoGoal.OFF_TAG)) {
+                mob.addTag(EcoGoal.TAG);
+            }
         }
     }
 
@@ -379,8 +383,10 @@ public final class EcoEvents {
         for (PathfinderMob m : list) {
             if (on) {
                 m.addTag(EcoGoal.TAG);
+                m.removeTag(EcoGoal.OFF_TAG);
             } else {
                 m.removeTag(EcoGoal.TAG);
+                m.addTag(EcoGoal.OFF_TAG);
                 if (EcoGoal.showState) {
                     m.setCustomName(null);
                     m.setCustomNameVisible(false);

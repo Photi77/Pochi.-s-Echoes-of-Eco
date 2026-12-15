@@ -87,6 +87,8 @@ import java.util.WeakHashMap;
 public class EcoGoal extends Goal {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG = "eco";
+    /** /eco off で元の AI に戻した個体の印（ワールドに入るたびに新しい AI にするのを止める） */
+    public static final String OFF_TAG = "eco_off";
     /** 子に付けるタグ（後ろに親の UUID）。親子のつながりはこれで覚える */
     public static final String PARENT_PREFIX = "eco_parent_";
     /** 周りを調べて行動を決め直す間隔（tick） */
