@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "minecraft:river",
+  "spawners": {
+    "type": "pochimod:platypus",
+    "weight": 20,
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "minecraft:jungle",
+  "spawners": {
+    "type": "pochimod:cassowary",
+    "weight": 20,
+    "count": 1
+  }
+}

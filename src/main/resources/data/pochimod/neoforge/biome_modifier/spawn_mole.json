@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:forest"
+  ],
+  "spawners": {
+    "type": "pochimod:mole",
+    "weight": 20,
+    "count": 1
+  }
+}

@@ -77,7 +77,7 @@ public final class Mind {
         this.random = random;
         this.personality = species.temper().vary(random);
         this.rank = baby ? 0.05 * random.nextDouble() : 0.2 + 0.4 * random.nextDouble() + 0.3 * this.personality.aggression();
-        this.needs.set(Motive.HUNGER, 0.2 + 0.3 * random.nextDouble());
+        this.needs.set(Motive.HUNGER, 0); // 生まれたとき（自然スポーンも）は満腹から（ユーザーの決定）
         this.needs.set(Motive.ENERGY, 0.3 * random.nextDouble());
         this.needs.set(Motive.SOCIAL, 0.2 * random.nextDouble());
         this.needs.set(Motive.CURIOSITY, 0.3 * random.nextDouble());

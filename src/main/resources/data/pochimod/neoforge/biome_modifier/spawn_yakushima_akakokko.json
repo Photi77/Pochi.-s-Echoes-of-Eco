@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "minecraft:old_growth_spruce_taiga",
+  "spawners": {
+    "type": "pochimod:yakushima_akakokko",
+    "weight": 20,
+    "count": 1
+  }
+}

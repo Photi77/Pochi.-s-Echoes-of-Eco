@@ -1,6 +1,9 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "pochimod:guyana_biome",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle"
+  ],
   "spawners": {
     "type": "pochimod:guyana_rupicola",
     "weight": 30,
