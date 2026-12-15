@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.pochi.pochimod.entity.Individuality;
 import net.pochi.pochimod.eco.core.Forage;
 import net.pochi.pochimod.eco.core.Traits;
 import net.pochi.pochimod.entity.ai.BankClimb;
@@ -64,7 +65,7 @@ final class EcoFlight {
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
         nav.setRequiredPathLength(32);
-        this.control = new EcoFlyControl(this.mob, this.traits.airSpeed(), this.traits.walkRange());
+        this.control = new EcoFlyControl(this.mob, this.traits.airSpeed() * Individuality.speedFactor(this.mob), this.traits.walkRange());
         this.mob.navigation = nav;
         this.mob.moveControl = this.control;
     }

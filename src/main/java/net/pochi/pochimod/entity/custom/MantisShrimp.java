@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.custom.base.AttackAnimated;
 import net.pochi.pochimod.entity.custom.base.IdleAnimal;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.ai.goal.FollowPlayerRiddenEntityGoal;
@@ -40,7 +41,7 @@ import net.pochi.pochimod.entity.ai.MantisShrimpAttackGoal;
 
 import javax.annotation.Nullable;
 
-public class MantisShrimp extends IdleAnimal {
+public class MantisShrimp extends IdleAnimal implements AttackAnimated {
 
     public int eggTime = this.random.nextInt(6000) + 600;
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL = SynchedEntityData.defineId(MantisShrimp.class, EntityDataSerializers.INT);
@@ -51,7 +52,6 @@ public class MantisShrimp extends IdleAnimal {
     protected final GroundPathNavigation groundNavigation;
 
     public final AnimationState attackAnimationState = new AnimationState();
-    public int attackAnimationTimeout = 0;
     public MantisShrimp(EntityType<? extends Animal> p_30341_, Level p_30342_) {
         super(p_30341_, p_30342_);
         //this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
@@ -115,11 +115,15 @@ public class MantisShrimp extends IdleAnimal {
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, Drowned.class, false));
     }
 
+    /** 海底を歩く（浮かび上がらない） */
     protected PathNavigation createNavigation(Level p_28362_) {
-        return new WaterBoundPathNavigation(this, p_28362_);
+        GroundPathNavigation nav = new GroundPathNavigation(this, p_28362_);
+        nav.setCanFloat(false);
+        return nav;
     }
 
     public boolean doHurtTarget(net.minecraft.server.level.ServerLevel pLevel, net.minecraft.world.entity.Entity p_28319_) {
+        pLevel.broadcastEntityEvent(this, ATTACK_EVENT); // パンチの動き
         boolean flag = p_28319_.hurtServer(pLevel, this.damageSources().mobAttack(this), (float)((int)this.getAttributeValue(Attributes.ATTACK_DAMAGE)));
         if (flag) {
             this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
@@ -156,17 +160,11 @@ public class MantisShrimp extends IdleAnimal {
     @Override
     protected void setupAnimationStates() {
         super.setupAnimationStates();
-        if(this.isAttacking() && attackAnimationTimeout <= 0) {
-            this.idleAnimationState.stop();
-            attackAnimationTimeout = 20; // Length in ticks of your animation
-            attackAnimationState.start(this.tickCount);
-        } else {
-            --this.attackAnimationTimeout;
-        }
+    }
 
-        if(!this.isAttacking()) {
-            attackAnimationState.stop();
-        }
+    @Override
+    public AnimationState attackAnimationState() {
+        return this.attackAnimationState;
     }
 
     public void setAttacking(boolean attacking) {
@@ -180,7 +178,9 @@ public class MantisShrimp extends IdleAnimal {
 
 
     public void handleEntityEvent(byte p_28324_) {
-        if (p_28324_ == 38) {
+        if (p_28324_ == ATTACK_EVENT) {
+            this.attackAnimationState.start(this.tickCount);
+        } else if (p_28324_ == 38) {
             this.addParticlesAroundSelf(ParticleTypes.HAPPY_VILLAGER);
         } else {
             super.handleEntityEvent(p_28324_);
@@ -237,14 +237,16 @@ public class MantisShrimp extends IdleAnimal {
         return SoundEvents.DOLPHIN_SWIM;
     }
 
+    /** 水の中では泳がずに沈み、底を歩く。段差にぶつかったら登る */
     public void travel(Vec3 p_28383_) {
         if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), p_28383_);
+            Vec3 v = this.getDeltaMovement();
+            double up = this.horizontalCollision ? 0.15 : (v.y - 0.03) * 0.8;
+            this.setDeltaMovement(v.x, up, v.z);
             this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-            if (this.getTarget() == null) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.005D, 0.0D));
-            }
+            Vec3 after = this.getDeltaMovement();
+            this.setDeltaMovement(after.x * 0.55, after.y, after.z * 0.55);
         } else {
             super.travel(p_28383_);
         }

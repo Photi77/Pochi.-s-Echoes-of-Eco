@@ -15,6 +15,7 @@ import net.pochi.pochimod.entity.custom.DirtGolem;
 import net.pochi.pochimod.entity.projectile.DecoyTailEntity;
 import net.pochi.pochimod.entity.projectile.SummonedClioneEntity;
 
+import java.util.Map;
 import java.util.function.Supplier;
 
 import static net.minecraft.world.entity.ai.attributes.Attributes.*;
@@ -28,11 +29,32 @@ import static net.pochi.pochimod.entity.ModEntityTypes.*;
  * パンダ HP20 攻撃6、ホッキョクグマ HP30 攻撃6、ホグリン HP40 攻撃6、ラヴェジャー HP100 攻撃12。
  * 速さ（MOVEMENT_SPEED）は陸の動物で 0.15（遅い）〜 0.35（とても速い）。
  * 飛ぶ速さ（FLYING_SPEED）は鳥ごとの飛び方の処理に合わせてあるので、変えるときは飛び方を見て確かめる。
+ *
+ * <p>ここの値は種の基準。個体ごとに {@link #SPEED_SPREAD} の幅でずれる（{@link Individuality}）。
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class ModEntityAttributes {
 
     private ModEntityAttributes() {}
+
+    /**
+     * 足の速さの個体差。基準の ±この割合までずれる（0.1 なら 0.9〜1.1 倍、真ん中ほど多い）。0 で個体差なし。
+     * 陸・水の速さと飛ぶ速さの両方に効く。すでにいる個体の幅は変わらない（変えたら出し直して確かめる）。
+     */
+    public static final double SPEED_SPREAD = 0.1;
+
+    /** 種ごとに幅を変えるときはここに書く。例：{@code Map.entry(DEER, 0.15)} */
+    private static final Map<Supplier<? extends EntityType<?>>, Double> SPEED_SPREAD_OF = Map.ofEntries(
+    );
+
+    public static double speedSpread(EntityType<?> type) {
+        for (Map.Entry<Supplier<? extends EntityType<?>>, Double> e : SPEED_SPREAD_OF.entrySet()) {
+            if (e.getKey().get() == type) {
+                return e.getValue();
+            }
+        }
+        return SPEED_SPREAD;
+    }
 
     /** 動物の基本（体力と歩く速さ）。TemptGoal が TEMPT_RANGE を読むので Animal 用の属性から作る */
     private static AttributeSupplier.Builder base(double health, double speed) {

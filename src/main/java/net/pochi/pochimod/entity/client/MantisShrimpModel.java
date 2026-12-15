@@ -175,7 +175,7 @@ public class MantisShrimpModel extends EntityModel<LivingEntityRenderState> {
         } else {
             // TODO: idle animation state not available in render state
         }
-        // TODO: attack animation state not available in render state
+        FlyPose.attack(ModAnimationDefinitions.MANTIS_SHRIMP_ATTACH, this.root(), state);
     }
 
     private void applyHeadRotation(float pNetHeadYaw, float pHeadPitch, float pAgeInTicks) {

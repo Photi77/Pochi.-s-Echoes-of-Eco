@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -41,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.pochi.pochimod.entity.Individuality;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
@@ -230,7 +232,7 @@ public class EcoGoal extends Goal {
             this.oldNavigation = this.mob.navigation;
             this.oldControl = this.mob.moveControl;
             this.mob.navigation = new WaterBoundPathNavigation(this.mob, this.mob.level());
-            this.mob.moveControl = EcoFlyControl.swimming(this.mob, this.species.traits().airSpeed());
+            this.mob.moveControl = EcoFlyControl.swimming(this.mob, this.species.traits().airSpeed() * Individuality.speedFactor(this.mob));
         }
         this.skills.clear();
         this.mob.goalSelector.getAvailableGoals().stream()
@@ -798,7 +800,7 @@ public class EcoGoal extends Goal {
                     }
                 } else if (aquatic) {
                     if (this.mob.getNavigation().isDone() && this.random.nextInt(15) == 0) {
-                        Vec3 v = BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 5);
+                        Vec3 v = this.toBottom(BehaviorUtils.getRandomSwimmablePos(this.mob, 10, 5));
                         if (v != null) {
                             this.mob.getNavigation().moveTo(v.x, v.y, v.z, 1.0);
                         }
@@ -981,6 +983,19 @@ public class EcoGoal extends Goal {
         }
     }
 
+    /** 海底を歩く動物（地上の道探しを使う水の動物）なら、行き先を真下の水の底に下ろす */
+    @Nullable
+    private Vec3 toBottom(@Nullable Vec3 v) {
+        if (v == null || !(this.mob.getNavigation() instanceof GroundPathNavigation)) {
+            return v;
+        }
+        BlockPos pos = BlockPos.containing(v);
+        for (int i = 0; i < 24 && this.isWater(pos.below()); i++) {
+            pos = pos.below();
+        }
+        return Vec3.atBottomCenterOf(pos);
+    }
+
     private boolean isWater(BlockPos pos) {
         return this.mob.level().isLoaded(pos) && this.mob.level().getFluidState(pos).is(FluidTags.WATER);
     }
@@ -1085,7 +1100,7 @@ public class EcoGoal extends Goal {
             }
         } else if (d2 > reach * reach) {
             if (this.mob.getNavigation().isDone() || this.mob.tickCount % 20 == 0) {
-                double y = this.species.traits().aquatic() ? this.food.getY() : up > 1 ? this.mob.getY() : this.food.getY() + 1;
+                double y = this.species.traits().aquatic() ? this.toBottom(Vec3.atBottomCenterOf(this.food)).y : up > 1 ? this.mob.getY() : this.food.getY() + 1;
                 if (!this.mob.getNavigation().moveTo(this.food.getX() + 0.5, y, this.food.getZ() + 0.5, 1.0) && this.random.nextInt(3) == 0) {
                     this.food = null; // 行けない所だった
                 }
@@ -1241,7 +1256,7 @@ public class EcoGoal extends Goal {
             this.leftFrom = this.mob.position();
         }
         if (this.mob.getNavigation().isDone() || this.mob.tickCount % 100 == 0) {
-            Vec3 to = this.species.traits().aquatic() ? this.swimAway(this.leftFrom) : DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
+            Vec3 to = this.species.traits().aquatic() ? this.toBottom(this.swimAway(this.leftFrom)) : DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
             if (to != null) {
                 this.mob.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
             }
