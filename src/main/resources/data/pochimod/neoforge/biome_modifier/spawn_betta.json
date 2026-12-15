@@ -3,7 +3,7 @@
   "biomes": "minecraft:swamp",
   "spawners": {
     "type": "pochimod:betta",
-    "weight": 20,
+    "weight": 40,
     "count": 1
   }
 }
