@@ -144,6 +144,11 @@ public final class ModSpawnPlacements {
         }
     }
 
+    /** 水の中に出る種類か（チャンクを作るときの出現を、ブロックの真ん中で調べるのに使う。NaturalSpawnerMixin） */
+    public static boolean isAquatic(EntityType<?> type) {
+        return AQUATIC.contains(type);
+    }
+
     private static <T extends Mob> void inWater(RegisterSpawnPlacementsEvent event, Supplier<EntityType<T>> type, Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> rule) {
         AQUATIC.add(type.get());
         event.register(type.get(), SpawnPlacementTypes.IN_WATER, heightmap, rule,
