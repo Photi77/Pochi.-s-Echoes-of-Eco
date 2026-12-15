@@ -100,7 +100,7 @@ public class ChameleonModel extends EntityModel<LivingEntityRenderState> {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
 
 		if((state.walkAnimationSpeed > 0.01F)) {
-			ModAnimationDefinitions.ANT_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
+			ModAnimationDefinitions.CHAMELEON_WALK.bake(this.root()).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2f, 2.5f);
 		} else {
 			//// TODO: idle animation state not available in render state
 		}
