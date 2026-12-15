@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.pochi.pochimod.entity.ai.EcoPerchFavor;
 import net.pochi.pochimod.entity.Individuality;
 import net.pochi.pochimod.eco.core.Forage;
 import net.pochi.pochimod.eco.core.Traits;
@@ -133,6 +134,7 @@ final class EcoFlight {
     /** flock は、いっしょに飛んでいる仲間（いなければ null） */
     void fly(@Nullable PathfinderMob flock) {
         this.control.takeOff(10);
+        this.perch = null; // 次にとまるときは、その時いる所から選び直す
         if (!this.mob.getNavigation().isDone() || this.mob.tickCount < this.nextSearch) {
             return;
         }
@@ -294,8 +296,13 @@ final class EcoFlight {
         }
         Perch best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
+        BlockPos favored = this.mob instanceof EcoPerchFavor f ? f.favoredSpot() : null;
+        int favorRange = favored != null ? ((EcoPerchFavor) this.mob).favoredRange() : 0;
         for (int i = 0; i < 14; i++) {
-            int x = base.getX() + this.random.nextInt(21) - 10, z = base.getZ() + this.random.nextInt(21) - 10;
+            // 近くにとまりたい場所があれば、半分はその周りから探す
+            BlockPos around = favored != null && i % 2 == 1 ? favored : base;
+            int r = around == base ? 10 : favorRange;
+            int x = around.getX() + this.random.nextInt(2 * r + 1) - r, z = around.getZ() + this.random.nextInt(2 * r + 1) - r;
             BlockPos pos = this.topOf(x, z, base.getY() + 6, base.getY() - 16);
             if (pos == null) {
                 continue;
@@ -307,6 +314,9 @@ final class EcoFlight {
             }
             double top = flower ? 0.55 : s.getCollisionShape(level, pos).max(Direction.Axis.Y);
             double score = (isBranch(s) ? 8 : flower ? 10 : 0) + 0.4 * (pos.getY() - base.getY()) - 0.6 * Math.sqrt(pos.distSqr(base)) + 3 * this.random.nextDouble();
+            if (favored != null && Math.sqrt(pos.distSqr(favored)) <= favorRange) {
+                score += 6 + 0.6 * Math.sqrt(pos.distSqr(base)); // 遠くても、この場所の近くを選ぶ（遠さで減る分を戻す）
+            }
             if (score > bestScore) {
                 bestScore = score;
                 best = new Perch(new Vec3(x + 0.5, pos.getY() + top, z + 0.5), pos);
@@ -374,6 +384,20 @@ final class EcoFlight {
         if (this.mob.onGround() && this.mob.getY() - from.y > 4 && this.mob.position().distanceTo(from) > 5) {
             return; // もう手の届かない所にいる
         }
+        this.flyAway(from, speed);
+    }
+
+    /** 旅立つ：もといた所から離れる方へ、飛び続ける */
+    void leave(Vec3 from) {
+        if (!this.mob.getNavigation().isDone()) {
+            this.control.takeOff(10);
+            return;
+        }
+        this.flyAway(from, 1.1);
+    }
+
+    private void flyAway(Vec3 from, double speed) {
+        this.perch = null;
         if (this.mob.tickCount < this.nextSearch) {
             return;
         }

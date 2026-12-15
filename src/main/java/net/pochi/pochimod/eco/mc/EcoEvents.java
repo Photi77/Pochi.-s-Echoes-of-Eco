@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.pochi.pochimod.entity.ai.EcoPerchFavor;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.attachment.ModAttachments;
 import net.pochi.pochimod.eco.core.Action;
@@ -546,6 +547,10 @@ public final class EcoEvents {
         sb.append("\n広告（点の高い順）:");
         for (Advert a : mind.lastAdverts()) {
             sb.append(' ').append(a.action().label()).append(String.format("%.2f", a.score()));
+        }
+        if (mob instanceof EcoPerchFavor f && f.favoredSpot() != null) {
+            BlockPos spot = f.favoredSpot();
+            sb.append("\nとまりたい場所: ").append(spot.getX()).append(' ').append(spot.getY()).append(' ').append(spot.getZ());
         }
         String text = sb.toString();
         ctx.getSource().sendSuccess(() -> Component.literal(text), false);

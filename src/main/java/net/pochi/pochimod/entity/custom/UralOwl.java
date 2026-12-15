@@ -1,4 +1,5 @@
 package net.pochi.pochimod.entity.custom;
+import net.pochi.pochimod.entity.ai.EcoPerchFavor;
 import net.pochi.pochimod.entity.custom.base.FlappingBird;
 import net.minecraft.world.level.block.BonemealSource;
 
@@ -25,7 +26,7 @@ import javax.annotation.Nullable;
 import java.util.*;
 import net.pochi.pochimod.entity.ai.TreePerchWanderGoal;
 
-public class UralOwl extends FlappingBird {
+public class UralOwl extends FlappingBird implements EcoPerchFavor {
     /** 26.2 で FlyingAnimal が無くなった代わり（空中で上下にも同じように動く）。 */
 
 
@@ -40,6 +41,13 @@ public class UralOwl extends FlappingBird {
     private final Set<BlockPos> recentlyGrownSaplings = new HashSet<>();
     private static final int GROWN_MEMORY_TIME = 1200; // 60秒間は同じ苗木を成長させない
     private final Map<BlockPos, Integer> grownSaplingTimers = new HashMap<>();
+
+    // 新しい AI でとまる場所を選ぶときの、育てたい苗木（見回りの代わり）
+    @Nullable
+    private BlockPos favoredPlant;
+    private int favoredCheckTimer = 0;
+    private int favoredSearchPhase = 0;
+    private static final int FAVOR_SEARCH_RANGE = 24;
 
     // パーティクル用
     @Nullable
@@ -110,6 +118,12 @@ public class UralOwl extends FlappingBird {
 
             // 記録された苗木のタイマーを更新
             updateGrownSaplingsMemory();
+
+            // 育てたい苗木を覚えておく（新しい AI は、その近くの木にとまる）
+            if (++this.favoredCheckTimer >= 100) {
+                this.favoredCheckTimer = 0;
+                updateFavoredPlant();
+            }
 
             // 定期的に苗木を成長させる
             if (this.growthTimer >= GROWTH_CHECK_INTERVAL) {
@@ -198,6 +212,46 @@ public class UralOwl extends FlappingBird {
     }
 
 
+
+    @Override
+    @Nullable
+    public BlockPos favoredSpot() {
+        return this.favoredPlant;
+    }
+
+    @Override
+    public int favoredRange() {
+        return GROWTH_RANGE - 2; // 育てる範囲に、少し余裕を持たせる
+    }
+
+    /** 覚えている苗木がまだ育てられるか確かめ、無ければ周りの縦の列の 16 分の 1 を調べる（16 回で全部を見終わる） */
+    private void updateFavoredPlant() {
+        if (this.favoredPlant != null && (!this.level().isLoaded(this.favoredPlant)
+                || !isGrowablePlant(this.level().getBlockState(this.favoredPlant), this.favoredPlant)
+                || this.favoredPlant.distSqr(this.blockPosition()) > 48 * 48)) {
+            this.favoredPlant = null;
+        }
+        if (this.favoredPlant != null) {
+            return;
+        }
+        BlockPos base = this.blockPosition();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int side = 2 * FAVOR_SEARCH_RANGE + 1;
+        this.favoredSearchPhase = (this.favoredSearchPhase + 1) % 16;
+        for (int i = this.favoredSearchPhase; i < side * side; i += 16) {
+            int x = base.getX() + i % side - FAVOR_SEARCH_RANGE;
+            int z = base.getZ() + i / side - FAVOR_SEARCH_RANGE;
+            if (!this.level().isLoaded(pos.set(x, base.getY(), z))) {
+                continue;
+            }
+            for (int y = base.getY() + 6; y >= base.getY() - 16; y--) {
+                if (isGrowablePlant(this.level().getBlockState(pos.setY(y)), pos)) {
+                    this.favoredPlant = pos.immutable();
+                    return;
+                }
+            }
+        }
+    }
 
     private void updateGrownSaplingsMemory() {
         // 時間経過で記憶を削除

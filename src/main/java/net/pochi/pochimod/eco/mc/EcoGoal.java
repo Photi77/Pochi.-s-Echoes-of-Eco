@@ -1255,7 +1255,9 @@ public class EcoGoal extends Goal {
         if (this.leftFrom == null) {
             this.leftFrom = this.mob.position();
         }
-        if (this.mob.getNavigation().isDone() || this.mob.tickCount % 100 == 0) {
+        if (this.flight != null) {
+            this.flight.leave(this.leftFrom); // 飛ぶ動物は飛んで行く（歩く行き先では動けない）
+        } else if (this.mob.getNavigation().isDone() || this.mob.tickCount % 100 == 0) {
             Vec3 to = this.species.traits().aquatic() ? this.toBottom(this.swimAway(this.leftFrom)) : DefaultRandomPos.getPosAway(this.mob, 16, 6, this.leftFrom);
             if (to != null) {
                 this.mob.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
