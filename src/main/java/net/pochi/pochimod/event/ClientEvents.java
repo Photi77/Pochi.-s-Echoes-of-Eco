@@ -9,7 +9,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.client.renderer.MineralItemRenderer;
 import net.pochi.pochimod.client.renderer.MineralTintSource;
@@ -17,7 +16,6 @@ import net.pochi.pochimod.entity.custom.Rhino;
 import net.pochi.pochimod.networking.ModMessages;
 import net.pochi.pochimod.networking.packet.RhinoChargePacket;
 import net.pochi.pochimod.nutrition.VitalHudOverlay;
-import net.pochi.pochimod.screen.*;
 import net.pochi.pochimod.util.KeyBinding;
 
 
@@ -59,15 +57,6 @@ public class ClientEvents {
     @EventBusSubscriber(modid = PochiMod.MOD_ID, value = Dist.CLIENT)
     public static class ClientModBusEvents {
 
-        @SubscribeEvent
-        public static void registerScreens(RegisterMenuScreensEvent event) {
-            event.register(ModMenuTypes.BFURNACE_MENU.get(), BFurnaceScreen::new);
-            event.register(ModMenuTypes.DISTILLER_MENU.get(), DistillerScreen::new);
-            event.register(ModMenuTypes.SAKEDARU_MENU.get(), SakeDaruScreen::new);
-            event.register(ModMenuTypes.FRYPAN_MENU.get(), FrypanScreen::new);
-            event.register(ModMenuTypes.MIXER_MENU.get(), MixerScreen::new);
-
-        }
         /**
          * 繧｢繧､繝・Β繧ｫ繝ｩ繝ｼ繝上Φ繝峨Λ繝ｼ逋ｻ骭ｲ
          * mineral_chunk縺ｮ蜍慕噪逹濶ｲ繧偵％縺薙〒逋ｻ骭ｲ

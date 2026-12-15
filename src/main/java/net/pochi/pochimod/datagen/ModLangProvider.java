@@ -544,11 +544,6 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModItems.VANADIUM_ALLOY_ARMOR.leggings().get(), "バナジウム合金のレギンス");
             this.add(ModItems.VANADIUM_ALLOY_ARMOR.boots().get(), "バナジウム合金のブーツ");
 
-            this.add(ModBlocks.BFURNACE_BLOCK.get(), "高炉");
-            this.add(ModBlocks.DISTILLER_BLOCK.get(), "蒸留機");
-            this.add(ModBlocks.SAKE_DARU_BLOCK.get(), "醸造樽");
-            this.add(ModBlocks.MIXER_BLOCK.get(), "ミキサー");
-            this.add(ModBlocks.FRYPAN_BLOCK.get(), "フライパン");
 
             this.add(ModBlocks.PAMMUKALE_BLOCK.get(), "パムッカレの石");
             this.add(ModBlocks.SALT_BLOCK.get(), "塩");
@@ -1102,11 +1097,6 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModItems.VANADIUM_ALLOY_ARMOR.leggings().get(), "Vanadium Alloy Leggings");
             this.add(ModItems.VANADIUM_ALLOY_ARMOR.boots().get(), "Vanadium Alloy Boots");
 
-            this.add(ModBlocks.BFURNACE_BLOCK.get(), "Blast Furnace");
-            this.add(ModBlocks.DISTILLER_BLOCK.get(), "Distiller");
-            this.add(ModBlocks.SAKE_DARU_BLOCK.get(), "Aging Barrel");
-            this.add(ModBlocks.MIXER_BLOCK.get(), "Mixer");
-            this.add(ModBlocks.FRYPAN_BLOCK.get(), "Pan");
 
             this.add(ModItems.SPARROW_SPAWN_EGG.get(), "Sparrow Spawn Egg");
             this.add(ModItems.DEER_SPAWN_EGG.get(), "Deer Spawn Egg");

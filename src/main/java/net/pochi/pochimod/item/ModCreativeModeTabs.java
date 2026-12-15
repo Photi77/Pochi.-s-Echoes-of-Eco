@@ -30,8 +30,6 @@ public class ModCreativeModeTabs {
             CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.STAINLESS_TOOLS.pickaxe().get())).title(Component.literal("Pochi Tools")).build());
     public static DeferredHolder<CreativeModeTab, CreativeModeTab> POCHI_ARMOR = CREATIVE_MODE_TABS.register( "pochi_armor",() ->
             CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.STAINLESS_ARMOR.helmet().get())).title(Component.literal("Pochi Armors")).build());
-    public static DeferredHolder<CreativeModeTab, CreativeModeTab> POCHI_CRAFT = CREATIVE_MODE_TABS.register( "pochi_craft",() ->
-            CreativeModeTab.builder().icon(() -> new ItemStack(ModBlocks.BFURNACE_BLOCK.get())).title(Component.literal("Pochi Craft")).build());
     public static DeferredHolder<CreativeModeTab, CreativeModeTab> POCHI_ENTITY = CREATIVE_MODE_TABS.register( "pochi_entity",() ->
             CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.SPARROW_SPAWN_EGG.get())).title(Component.literal("Pochi Entities")).build());
     public static DeferredHolder<CreativeModeTab, CreativeModeTab> POCHI_SPELL = CREATIVE_MODE_TABS.register( "pochi_spell",() ->

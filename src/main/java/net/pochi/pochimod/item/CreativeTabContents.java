@@ -25,7 +25,6 @@ public final class CreativeTabContents {
             Map.entry(ModCreativeModeTabs.POCHI_BUCKET, CreativeTabContents::buckets),
             Map.entry(ModCreativeModeTabs.POCHI_TOOL, CreativeTabContents::tools),
             Map.entry(ModCreativeModeTabs.POCHI_ARMOR, CreativeTabContents::armors),
-            Map.entry(ModCreativeModeTabs.POCHI_CRAFT, CreativeTabContents::crafts),
             Map.entry(ModCreativeModeTabs.POCHI_ENTITY, CreativeTabContents::entities),
             Map.entry(ModCreativeModeTabs.POCHI_SPELL, CreativeTabContents::spells)
     );
@@ -261,14 +260,6 @@ public final class CreativeTabContents {
         event.accept(ModItems.ANCIENT_LIZARD_HELMET.get());
         event.accept(ModItems.LEOPARD_GECKO_TAIL_BELT.get());
         event.accept(ModItems.EMU_BOOTS.get());
-    }
-
-    private static void crafts(BuildCreativeModeTabContentsEvent event) {
-        event.accept(ModBlocks.BFURNACE_BLOCK.get());
-        event.accept(ModBlocks.DISTILLER_BLOCK.get());
-        event.accept(ModBlocks.SAKE_DARU_BLOCK.get());
-        event.accept(ModBlocks.MIXER_BLOCK.get());
-        event.accept(ModBlocks.FRYPAN_BLOCK.get());
     }
 
     private static void entities(BuildCreativeModeTabContentsEvent event) {

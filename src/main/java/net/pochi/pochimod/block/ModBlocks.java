@@ -269,32 +269,6 @@ public class ModBlocks {
     public static final DeferredHolder<Block, Block> CROP_GOLD = crop("crop_gold", () -> Items.RAW_GOLD);
     public static final DeferredHolder<Block, Block> CROP_EMERALD = crop("crop_emerald", () -> Items.EMERALD);
 
-    //作業台
-    public static final DeferredHolder<Block, Block> BFURNACE_BLOCK = registryBlock("bfurnace_block",
-            BFurnaceBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(4f)
-                    .requiresCorrectToolForDrops().noOcclusion());
-
-    public static final DeferredHolder<Block, Block> DISTILLER_BLOCK = registryBlock("distiller_block",
-            DistillerBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(4f)
-                    .noOcclusion());
-
-    public static final DeferredHolder<Block, Block> SAKE_DARU_BLOCK = registryBlock("sakedaru_block",
-            SakeDaruBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(4f)
-                    .noOcclusion());
-
-    public static final DeferredHolder<Block, Block> MIXER_BLOCK = registryBlock("mixer_block",
-            MixerBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1f)
-                    .noOcclusion());
-
-    public static final DeferredHolder<Block, Block> FRYPAN_BLOCK = registryBlock("frypan_block",
-            FryPanBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1f)
-                    .noOcclusion());
-
     /* ---- 木（原木、葉、苗木、建材の一式）。木を足すときはここに1つ足す ---- */
 
     public static final WoodSet CABERNET_SAUVIGNON = WoodSet.builder("cabernet_sauvignon", () -> SauviconTreeGrower.INSTANCE)

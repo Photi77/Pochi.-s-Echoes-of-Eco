@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "pochimod:magunesium_ingot",
+  "addition": "pochimod:aluminium_ingot",
+  "result": {
+    "id": "pochimod:electron"
+  }
+}

@@ -193,11 +193,6 @@ public class ModBlockLootTables extends BlockLootSubProvider {
                         .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.EGGPLANT_SEEDS.get())))
                         .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.CHILI_PEPPER_SEEDS.get())))));
 
-        dropSelf(ModBlocks.BFURNACE_BLOCK.get());
-        dropSelf(ModBlocks.DISTILLER_BLOCK.get());
-        dropSelf(ModBlocks.SAKE_DARU_BLOCK.get());
-        dropSelf(ModBlocks.MIXER_BLOCK.get());
-        dropSelf(ModBlocks.FRYPAN_BLOCK.get());
 
         hangingFruit(ModBlocks.GRAPE_BLOCK.get(), ModItems.GRAPE.get());
 

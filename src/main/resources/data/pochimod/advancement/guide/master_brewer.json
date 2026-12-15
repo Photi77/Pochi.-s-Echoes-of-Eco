@@ -2,7 +2,7 @@
   "parent": "pochimod:guide/sake",
   "display": {
     "icon": {
-      "id": "pochimod:sakedaru_block",
+      "id": "pochimod:bottle_of_sake",
       "count": 1
     },
     "title": {

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:iron_ingot",
+  "addition": "pochimod:chromite_ingot",
+  "result": {
+    "id": "pochimod:stainless"
+  }
+}

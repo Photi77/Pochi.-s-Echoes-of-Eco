@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "pochimod:row_rice",
+  "addition": "pochimod:filtered_water",
+  "result": {
+    "id": "pochimod:rice"
+  }
+}

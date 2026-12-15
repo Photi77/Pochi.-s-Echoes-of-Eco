@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "pochimod:bfurnace_block",
     "pochimod:chromite_ore",
     "pochimod:deepslate_chromite_ore",
     "pochimod:netherrack_chromite_ore",
@@ -24,7 +23,6 @@
     "pochimod:stainless_block",
     "pochimod:fluorite_block",
     "pochimod:alunite_block",
-    "pochimod:bfurnace_block",
     "pochimod:sanitary_block",
     "pochimod:pammukale_block"
 

@@ -38,7 +38,6 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // minecraft:mineable/pickaxe
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(keys(
-                        ModBlocks.BFURNACE_BLOCK.get(),
                         ModBlocks.CHROMITE_ORE.get(), ModBlocks.DEEPSLATE_CHROMITE_ORE.get(), ModBlocks.NETHERRACK_CHROMITE_ORE.get(),
                         ModBlocks.FLUORITE_ORE.get(), ModBlocks.DEEPSLATE_FLUORITE_ORE.get(), ModBlocks.NETHERRACK_FLUORITE_ORE.get(),
                         ModBlocks.ALUNITE_ORE.get(), ModBlocks.DEEPSLATE_ALUNITE_ORE.get(), ModBlocks.NETHERRACK_ALUNITE_ORE.get(),
@@ -79,7 +78,6 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // minecraft:needs_stone_tool
         tag(BlockTags.NEEDS_STONE_TOOL)
                 .add(keys(
-                        ModBlocks.BFURNACE_BLOCK.get(),
                         ModBlocks.CHROMITE_ORE.get(), ModBlocks.DEEPSLATE_CHROMITE_ORE.get(), ModBlocks.NETHERRACK_CHROMITE_ORE.get(),
                         ModBlocks.FLUORITE_ORE.get(), ModBlocks.DEEPSLATE_FLUORITE_ORE.get(), ModBlocks.NETHERRACK_FLUORITE_ORE.get(),
                         ModBlocks.ALUNITE_ORE.get(), ModBlocks.DEEPSLATE_ALUNITE_ORE.get(), ModBlocks.NETHERRACK_ALUNITE_ORE.get(),

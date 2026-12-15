@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "pochimod:vanadium_ingot",
+  "addition": "pochimod:chromite_ingot",
+  "result": {
+    "id": "pochimod:vanadium_alloy"
+  }
+}

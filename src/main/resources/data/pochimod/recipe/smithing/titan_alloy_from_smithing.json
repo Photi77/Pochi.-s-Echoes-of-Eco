@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "pochimod:aluminium_ingot",
+  "addition": "pochimod:titanium_ingot",
+  "result": {
+    "id": "pochimod:titan_alloy"
+  }
+}
