@@ -1,7 +1,9 @@
 package net.pochi.pochimod.command;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -25,20 +27,19 @@ public class SoilDebugCommand {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 Commands.literal("soil")
-                        .requires(source -> true)
                         .then(Commands.literal("set")
-                                .then(Commands.argument("nutrient", StringArgumentType.word())
-                                        .suggests((ctx, builder) -> {
+                                .then(Commands.argument("nutrient", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
                                             builder.suggest("n");
                                             builder.suggest("p");
                                             builder.suggest("k");
                                             builder.suggest("all");
                                             return builder.buildFuture();
-                                        })
-                                        .then(Commands.argument("value", FloatArgumentType.floatArg(0f, 1f))
+                                        }))
+                                        .then(Commands.argument("value", FloatArgument.floatArg(0f, 1f))
                                                 .executes(ctx -> setSoil(ctx,
-                                                        StringArgumentType.getString(ctx, "nutrient"),
-                                                        FloatArgumentType.getFloat(ctx, "value"))))))
+                                                        StringArgument.getString(ctx, "nutrient"),
+                                                        FloatArgument.getFloat(ctx, "value"))))))
                         .then(Commands.literal("get")
                                 .executes(SoilDebugCommand::getSoil))
         );

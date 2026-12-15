@@ -104,12 +104,13 @@ public final class GeoFieldFunction {
 
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume volume) {
-            int index = 0;
+            // 26.4 orders the buffer X, then Z, then Y (26.3: Z, then X); so go by the volume's own index
             for (int z = 0; z < volume.sizeZ(); z++) {
                 int blockZ = volume.blockZ(z);
                 for (int x = 0; x < volume.sizeX(); x++) {
                     float v = (float) value(world, field, volume.blockX(x), blockZ);
-                    for (int y = 0; y < volume.sizeY(); y++) out.set(index++, v);
+                    int index = volume.indexUnchecked(x, 0, z);
+                    for (int y = 0; y < volume.sizeY(); y++) out.set(index + y, v);
                 }
             }
         }

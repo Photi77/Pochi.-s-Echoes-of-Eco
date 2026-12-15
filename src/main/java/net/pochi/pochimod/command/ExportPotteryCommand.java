@@ -13,7 +13,6 @@ public class ExportPotteryCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("exportpottery")
-                .requires(source -> true)
                 .executes(ExportPotteryCommand::execute));
     }
 

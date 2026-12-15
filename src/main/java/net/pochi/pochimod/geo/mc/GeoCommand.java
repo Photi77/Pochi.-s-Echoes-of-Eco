@@ -1,6 +1,8 @@
 package net.pochi.pochimod.geo.mc;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.logging.LogUtils;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -85,12 +87,12 @@ public final class GeoCommand {
                         .then(Commands.argument("pos", ColumnPosArgument.columnPos())
                                 .executes(ctx -> info(ctx, ColumnPosArgument.getColumnPos(ctx, "pos")))))
                 .then(Commands.literal("locate")
-                        .then(Commands.argument("id", StringArgumentType.word())
-                                .suggests((ctx, b) -> {
-                                    GeoWorld w = geo(ctx.getSource().getLevel());
+                        .then(Commands.argument("id", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> {
+                                    GeoWorld w = geo(server.overworld());
                                     return SuggestionContext.suggest(w == null ? List.of() : locatable(w), b);
-                                })
-                                .executes(ctx -> locate(ctx, StringArgumentType.getString(ctx, "id"))))));
+                                }))
+                                .executes(ctx -> locate(ctx, StringArgument.getString(ctx, "id"))))));
     }
 
     private static GeoWorld geo(ServerLevel level) {

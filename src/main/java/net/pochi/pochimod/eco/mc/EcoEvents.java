@@ -1,9 +1,11 @@
 package net.pochi.pochimod.eco.mc;
 
+import net.minecraft.commands.suggestions.SuggestionProviders;
+
 import net.minecraft.tags.FluidTags;
 import net.minecraft.core.BlockPos;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -157,21 +159,21 @@ public final class EcoEvents {
                         .then(Commands.literal("seal").executes(ctx -> spawnDivers(ctx, "seal", 3)))
                         .then(Commands.literal("otter").executes(ctx -> spawnDivers(ctx, "giant_otter", 4)))
                         .then(Commands.literal("penguin").executes(ctx -> spawnDivers(ctx, "rock_penguin", 6)))
-                        .then(Commands.argument("species", StringArgumentType.word())
-                                .suggests((ctx, b) -> SuggestionContext.suggest(
-                                        Stream.concat(GROUPS.stream(), EcoSpecies.all().stream().map(Species::id)), b))
-                                .executes(ctx -> spawnAny(ctx, StringArgumentType.getString(ctx, "species")))))
+                        .then(Commands.argument("species", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(
+                                        Stream.concat(GROUPS.stream(), EcoSpecies.all().stream().map(Species::id)), b)))
+                                .executes(ctx -> spawnAny(ctx, StringArgument.getString(ctx, "species")))))
                 .then(Commands.literal("show").executes(EcoEvents::show))
                 .then(Commands.literal("hunger")
-                        .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
-                                .executes(ctx -> hunger(ctx, IntegerArgumentType.getInteger(ctx, "percent")))))
+                        .then(Commands.argument("percent", IntegerArgument.integer(0, 100))
+                                .executes(ctx -> hunger(ctx, IntegerArgument.getInteger(ctx, "percent")))))
                 .then(Commands.literal("breed").executes(EcoEvents::breed))
                 .then(Commands.literal("grow").executes(EcoEvents::grow))
                 .then(Commands.literal("land").executes(EcoEvents::land))
                 .then(Commands.literal("arrive").executes(EcoEvents::arrive))
                 .then(Commands.literal("days")
-                        .then(Commands.argument("days", IntegerArgumentType.integer(1, 60))
-                                .executes(ctx -> days(ctx, IntegerArgumentType.getInteger(ctx, "days")))))
+                        .then(Commands.argument("days", IntegerArgument.integer(1, 60))
+                                .executes(ctx -> days(ctx, IntegerArgument.getInteger(ctx, "days")))))
                 .then(Commands.literal("status").executes(EcoEvents::status))
                 .then(Commands.literal("dam").executes(EcoEvents::dam))
                 .then(Commands.literal("inspect").executes(EcoEvents::inspect)));

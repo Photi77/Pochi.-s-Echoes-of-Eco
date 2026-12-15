@@ -82,12 +82,13 @@ public final class GeoClimateFunction {
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume volume) {
             vanilla.sampleVolume(context, out, volume);
-            int index = 0;
+            // 26.4 orders the buffer X, then Z, then Y (26.3: Z, then X); so go by the volume's own index
             for (int z = 0; z < volume.sizeZ(); z++) {
                 int blockZ = volume.blockZ(z);
                 for (int x = 0; x < volume.sizeX(); x++) {
                     int blockX = volume.blockX(x);
-                    for (int y = 0; y < volume.sizeY(); y++, index++) out.set(index, mix(blockX, blockZ, out.get(index)));
+                    int index = volume.indexUnchecked(x, 0, z);
+                    for (int y = 0; y < volume.sizeY(); y++) out.set(index + y, mix(blockX, blockZ, out.get(index + y)));
                 }
             }
         }
