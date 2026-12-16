@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "pochimod:tepui",
+    "pochimod:tepui_top",
+    "pochimod:tepui_foot",
+    "pochimod:wulingyuan",
+    "pochimod:wulingyuan_peak",
+    "pochimod:wulingyuan_valley"
+  ]
+}

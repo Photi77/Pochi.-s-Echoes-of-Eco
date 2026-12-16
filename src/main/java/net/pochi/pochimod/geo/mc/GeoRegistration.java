@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -26,6 +27,8 @@ public final class GeoRegistration {
             GeoConfigStore.load(event.getServer());
             GeoBiomes.capture(event.getServer());
         });
+        // server and client each have their own Biome objects, so both mark theirs (not only shouldUpdateStaticData)
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> GeoBiomeChill.bind(event.getRegistries()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             GeoWorld.clearAll();
             GeoConfigStore.unload();
