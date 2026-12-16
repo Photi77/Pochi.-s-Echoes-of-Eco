@@ -243,12 +243,16 @@ public final class GeoLandformPlacer {
                 if (f != null && RAINBOW_FOREST.equals(f.module())) { painted(chunk, lx, lz, x, z, c, f, world); continue; }
                 if (f != null && MESA.equals(f.module())) { mesa(chunk, lx, lz, x, z, c, f, world); continue; }
                 if (f != null && INSELBERG.equals(f.module())) { inselberg(chunk, lx, lz, x, z, c, f, seed); continue; }
-                if (f == null || f.exact() <= c.terrain().terrainY() + 1) continue;
-                int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact());
+                // the Giant's Causeway is bare rock: every column, low or high and even one flush with the ground,
+                // is basalt to the top, with no grass, dirt, sand or gravel on it
+                boolean bare = f != null && BASALT_COAST.equals(f.module());
+                if (f == null || f.exact() <= c.terrain().terrainY() + (bare ? 0.5 : 1)) continue;
+                int from = (int) Math.floor(c.terrain().terrainY()) - 2, to = (int) Math.floor(f.exact()) + (bare ? 1 : 0);
                 for (int y = from; y <= to; y++) {
                     BlockState s = get(chunk, lx, y, lz);
-                    boolean bare = BASALT_COAST.equals(f.module()) && to - from < 16;   // low columns: no grass on top
-                    if (s == null || !(s.is(BlockTags.BASE_STONE_OVERWORLD) || bare && s.is(BlockTags.DIRT))) continue;
+                    if (s == null || !(s.is(BlockTags.BASE_STONE_OVERWORLD)
+                            // SUBSTRATE_OVERWORLD: dirt, grass blocks, mud and moss (DIRT no longer has the grass block)
+                            || bare && (s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)))) continue;
                     boolean cap = CAPPADOCIA.equals(f.module()) && to - from > 10 && y > to - 3;
                     set(chunk, lx, y, lz, cap ? CAP[(int) (Noise.hash01(seed + 64, x * 31L + z, y) * CAP.length)]
                             : bed(TOWER_KARST.equals(f.module()) ? LIMESTONE : TEPUI.equals(f.module()) ? TEPUI_BEDS
