@@ -4,6 +4,7 @@
   "package": "net.pochi.pochimod.geo.mc.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BiomeMixin",
     "ChunkGeneratorMixin",
     "ChunkTerrainBuilderMixin",
     "MultiNoiseBiomeSourceMixin",
