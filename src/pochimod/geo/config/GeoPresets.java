@@ -48,7 +48,7 @@ public final class GeoPresets {
 
     public record Entry(String id, String label, Kind kind) {}
 
-    /** In the order shown. Entries of GeoConfig.defaults() not listed here (no_zhangjia) keep their default. */
+    /** In the order shown. Entries of GeoConfig.defaults() not listed here keep their default. */
     public static final List<Entry> LANDFORMS = List.of(
             new Entry("stratovolcano", "成層火山", Kind.FREQUENCY),
             new Entry("caldera", "カルデラ（火山の一部）", Kind.FREQUENCY),

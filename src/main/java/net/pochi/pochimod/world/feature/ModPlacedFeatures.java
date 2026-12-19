@@ -77,17 +77,6 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> LARGE_BASALT_COLUMN = createKey("large_basalt_column");
     public static final ResourceKey<PlacedFeature> SMALL_BASALT_COLUMN = createKey("small_basalt_column");
 
-    public static final ResourceKey<PlacedFeature> OBSIDIAN_PILLAR = createKey("obsidian_pillar");
-    public static final ResourceKey<PlacedFeature> STONE_PECK = createKey("stone_peck");
-    public static final ResourceKey<PlacedFeature> POINTY_ROCK = createKey("pointy_rock");
-    public static final ResourceKey<PlacedFeature> LAKE_PAMUKALE_SURFACE = createKey("lake_pamukale_surface");
-    public static final ResourceKey<PlacedFeature> GUYANA_LAND = createKey("guyana_land");
-    public static final ResourceKey<PlacedFeature> GUYANA_LAKE = createKey("guyana_lake");
-    public static final ResourceKey<PlacedFeature> STONE_PILLAR_PLACED = createKey("stone_pillar_placed");
-    public static final ResourceKey<PlacedFeature> NATURAL_BRIDGE_PLACED = createKey("natural_bridge_placed");
-
-    public static final ResourceKey<PlacedFeature> TENSHI_LAND = createKey("tenshi_land");
-
     public static final ResourceKey<PlacedFeature> CINNABAR_GEODE = createKey("cinnabar_geode_p");
     public static final ResourceKey<PlacedFeature> BLACK_DIAMOND_GEODE = createKey("black_diamond_geode_p");
     public static final ResourceKey<PlacedFeature> YELLOW_DIAMOND_GEODE = createKey("yellow_diamond_geode_p");
@@ -102,15 +91,6 @@ public class ModPlacedFeatures {
 
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         HolderGetter<Feature> configuredFeatures = context.lookup(Registries.FEATURE);
-        Holder<Feature> holder = configuredFeatures.getOrThrow(ModConfiguredFeatures.CALCITE_PILLAR_KEY);
-        Holder<Feature> holder1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.LOW_PECK_KEY);
-        Holder<Feature> holder2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.POINTY_ROCK_KEY);
-        Holder<Feature> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PAMUKALE_LAKE_KEY);
-        Holder<Feature> holder4 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAND);
-        Holder<Feature> holder5 = configuredFeatures.getOrThrow(ModConfiguredFeatures.GUYANA_LAKE);
-        Holder<Feature> holder6 = configuredFeatures.getOrThrow(ModConfiguredFeatures.TENSHI_LAND);
-        Holder<Feature> holder7 = configuredFeatures.getOrThrow(ModConfiguredFeatures.STONE_PILLAR_CONFIGURED);
-        Holder<Feature> holder8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.NATURAL_BRIDGE_CONFIGURED);
         Holder<Feature> geode1 = configuredFeatures.getOrThrow(ModConfiguredFeatures.CINNABAR_GEODE);
         Holder<Feature> geode2 = configuredFeatures.getOrThrow(ModConfiguredFeatures.BLACK_DIAMOND_GEODE);
         Holder<Feature> geode3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.YELLOW_DIAMOND_GEODE);
@@ -121,18 +101,6 @@ public class ModPlacedFeatures {
         Holder<Feature> geode8 = configuredFeatures.getOrThrow(ModConfiguredFeatures.EUCLASE_GEODE);
         Holder<Feature> geode9 = configuredFeatures.getOrThrow(ModConfiguredFeatures.ALEXANDRITE_GEODE);
         Holder<Feature> geode10 = configuredFeatures.getOrThrow(ModConfiguredFeatures.PHOSPHOPHYLITE_GEODE);
-        //Holder<Feature> holder3 = configuredFeatures.getOrThrow(ModConfiguredFeatures.JUNGLE_PILLAR);
-        PlacementUtils.register(context, OBSIDIAN_PILLAR, holder, CountPlacement.of(2), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
-        PlacementUtils.register(context, STONE_PECK, holder1, CountPlacement.of(20), InSquarePlacement.spread(), BiomeFilter.biome());
-        PlacementUtils.register(context, POINTY_ROCK, holder2, CountPlacement.of(2), InSquarePlacement.spread(), BiomeFilter.biome());
-        PlacementUtils.register(context, LAKE_PAMUKALE_SURFACE, holder3, CountPlacement.of(255), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, BiomeFilter.biome());
-        PlacementUtils.register(context, GUYANA_LAND, holder4, CountPlacement.of(10),InSquarePlacement.spread(), BiomeFilter.biome());
-        PlacementUtils.register(context, GUYANA_LAKE, holder5, CountPlacement.of(1), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, BiomeFilter.biome());
-        PlacementUtils.register(context, TENSHI_LAND, holder6, CountPlacement.of(1), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, BiomeFilter.biome());
-        PlacementUtils.register(context, STONE_PILLAR_PLACED, holder7, CountPlacement.of(1), InSquarePlacement.spread(),  BiomeFilter.biome());
-        PlacementUtils.register(context, NATURAL_BRIDGE_PLACED, holder8, CountPlacement.of(8), InSquarePlacement.spread(),  BiomeFilter.biome());
-        //PlacementUtils.register(context, STONE_PILLAR, holder3, CountPlacement.of(2), InSquarePlacement.spread(), BiomeFilter.biome());
-
 
         register(context,SAUVICON_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SAUVICON_KEY),
                 VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), ModBlocks.CABERNET_SAUVIGNON.sapling().get()));

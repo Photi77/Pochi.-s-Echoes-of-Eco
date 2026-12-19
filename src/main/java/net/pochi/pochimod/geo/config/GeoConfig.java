@@ -65,9 +65,7 @@ import java.util.function.Function;
  * @param horstGraben the fault blocks of continental rifts
  * @param canyon    canyons cut through raised dry plateaus (Grand Canyon)
  * @param landforms module id -> how often. A module that is not listed is off, so that landforms added
- *                  by a later version do not appear in the middle of an existing world. One entry is not a
- *                  landform: "no_zhangjia" (any frequency but none) means jungles are not replaced by the old
- *                  zhangjia_biome, whose part the Wulingyuan has taken over.
+ *                  by a later version do not appear in the middle of an existing world.
  */
 public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings wulingyuan,
                         StratovolcanoSettings stratovolcano, CalderaSettings caldera,
@@ -329,8 +327,6 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
             canyon("width", 200, 1200, CanyonSettings::width),
             canyon("aridity", 0.3, 0.95, CanyonSettings::aridity));
 
-    /** See landforms. */
-    public static final String NO_ZHANGJIA = "no_zhangjia";
     /** See landforms: the sea round coral reefs is a warm ocean, with a lukewarm one round it. */
     public static final String REEF_SEA = "reef_sea";
     /** See landforms: the lake in the pit crater of the youngest hotspot island is lava (Kilauea). */
@@ -405,7 +401,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry("caldera", Frequency.NORMAL), Map.entry("tower_karst", Frequency.NORMAL), Map.entry("tepui", Frequency.NORMAL),
                         Map.entry("cappadocia", Frequency.NORMAL), Map.entry("basalt_coast", Frequency.NORMAL), Map.entry("pamukkale", Frequency.NORMAL),
                         Map.entry("salt_flat", Frequency.NORMAL), Map.entry("rainbow_forest", Frequency.NORMAL),
-                        Map.entry("crystal_cave", Frequency.NORMAL), Map.entry(NO_ZHANGJIA, Frequency.NORMAL),
+                        Map.entry("crystal_cave", Frequency.NORMAL),
                         Map.entry("hotspot", Frequency.NORMAL), Map.entry("trench", Frequency.NORMAL),
                         Map.entry("fault", Frequency.NORMAL), Map.entry("plate_age", Frequency.NORMAL),
                         Map.entry("craton", Frequency.NORMAL), Map.entry("atoll", Frequency.NORMAL),

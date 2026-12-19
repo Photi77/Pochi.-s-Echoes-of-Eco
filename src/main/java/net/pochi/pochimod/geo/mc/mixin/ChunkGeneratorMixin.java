@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * New worlds (landforms "biomes_first"): the biomes of landforms, reefs and the retired zhangjia biome are
+ * New worlds (landforms "biomes_first"): the biomes of landforms and reefs are
  * set as soon as the chunk has its biomes. The surface rules of a chunk also read the biomes of its
  * neighbours; set only before each chunk's own surface, those were still the vanilla ones at chunk borders.
  *

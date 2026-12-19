@@ -22,7 +22,7 @@ public final class GeoSurfaceBiomes {
         lower.put(id, d.get());
     }
 
-    /** The biomes that follow the terrain at the surface: landforms, reef seas, the retired zhangjia biome. */
+    /** The biomes that follow the terrain at the surface: landforms and reef seas. */
     public static void apply(HolderLookup.RegistryLookup<Biome> registry, ChunkAccess chunk, GeoWorld world) {
         java.util.Map<String, Holder<Biome>> byModule = new java.util.HashMap<>();
         registry.get(ModBiomes.WULINGYUAN).ifPresent(b -> byModule.put(GeoLandformPlacer.WULINGYUAN, b));
@@ -51,11 +51,6 @@ public final class GeoSurfaceBiomes {
             var deep = registry.get(Biomes.DEEP_LUKEWARM_OCEAN);
             if (warm.isPresent() && luke.isPresent() && deep.isPresent())
                 GeoReefPlacer.biomes(chunk, world, warm.get(), luke.get(), deep.get());
-        }
-        if (world.noZhangjia()) {
-            var old = registry.get(ModBiomes.ZHANGJAI_BIOME);
-            var jungle = registry.get(Biomes.JUNGLE);
-            if (old.isPresent() && jungle.isPresent()) GeoLandformPlacer.retire(chunk, old.get(), jungle.get());
         }
     }
 }

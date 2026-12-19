@@ -7,7 +7,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.pochi.pochimod.PochiMod;
-import net.pochi.pochimod.world.biome.ModBiomes;
 import net.pochi.pochimod.world.feature.ModConfiguredFeatures;
 import net.pochi.pochimod.world.feature.ModPlacedFeatures;
 
@@ -27,13 +26,12 @@ public class DataGenerators {
     }
 
     /**
-     * データパックレジストリの中身。26.4 からワールド（地物・バイオーム）とリロード可能（ルートテーブル・レシピ・進捗）の
-     * 区別は NeoForge がするので、まとめてここで渡す。--mod に指定した MOD の分だけが書き出される。
+     * データパックレジストリの中身。26.4 からワールド（地物・配置）とリロード可能（ルートテーブル・レシピ・進捗）の
+     * 区別は NeoForge がするので、まとめてここで渡す。--mod に指定した MOD の分だけが書き出される。バイオームは src/main/resources に手で書く（ModBiomes）。
      */
     @SubscribeEvent
     public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
         event.add(Registries.FEATURE, ModConfiguredFeatures::bootstrap)
-                .add(Registries.BIOME, ModBiomes::bootstrap)
                 .add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap)
                 .add(Registries.LOOT_TABLE, ModLootTableProvider.create())
                 .add(ModRecipeProvider.create());
