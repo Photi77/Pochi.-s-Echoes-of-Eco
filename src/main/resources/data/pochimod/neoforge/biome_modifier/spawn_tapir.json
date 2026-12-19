@@ -1,7 +1,6 @@
 {
   "type": "neoforge:add_spawns",
   "biomes": [
-    "pochimod:zhangjia_biome",
     "minecraft:jungle",
     "minecraft:sparse_jungle",
     "minecraft:bamboo_jungle"

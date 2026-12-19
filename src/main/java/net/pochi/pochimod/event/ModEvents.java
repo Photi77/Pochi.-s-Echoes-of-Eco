@@ -9,13 +9,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.pochi.pochimod.PochiMod;
@@ -24,7 +21,6 @@ import net.pochi.pochimod.effect.ModEffects;
 import net.pochi.pochimod.entity.custom.*;
 import net.pochi.pochimod.item.ModItems;
 import net.pochi.pochimod.world.biome.ModBiomes;
-import net.pochi.pochimod.world.biome.chunkgen.CalderaSurfaceBuilder;
 
 import java.util.List;
 import java.util.Random;
@@ -33,37 +29,6 @@ public class ModEvents {
 
     @EventBusSubscriber(modid = PochiMod.MOD_ID)
     public static class ForgeEvents {
-
-        private static final CalderaSurfaceBuilder surfaceBuilder = new CalderaSurfaceBuilder();
-
-        @SubscribeEvent
-        public static void onChunkSave(ChunkDataEvent.Save event) {
-            ChunkAccess chunk = event.getChunk();
-            ChunkPos chunkPos = chunk.getPos();
-
-            // 蛻晏屓逕滓・譎ゅ・縺ｿ蜃ｦ逅・ｼ医ち繧ｰ縺ｧ邂｡逅・ｼ・
-            if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x(), chunkPos.z())) {
-                return;
-            }
-
-            // 繧ｫ繝ｫ繝・Λ繝舌う繧ｪ繝ｼ繝繝√ぉ繝・け
-            BlockPos centerPos = chunkPos.getWorldPosition().offset(8, 64, 8);
-            if (event.getLevel().getBiome(centerPos).is(ModBiomes.CALDERA_BIOME)) {
-
-                // 繧ｫ繧ｹ繧ｿ繝繧ｿ繧ｰ縺ｧ蜃ｦ逅・ｸ医∩縺九メ繧ｧ繝・け
-                if (!event.getLevel().getChunkSource().hasChunk(chunkPos.x(), chunkPos.z())) {
-
-                    // 蝨ｰ蠖｢逕滓・
-                    surfaceBuilder.buildSurfaceForChunk(chunk, chunkPos.x(), chunkPos.z());
-
-                    // 蜃ｦ逅・ｸ医∩繝槭・繧ｯ
-                    //event.getData().putBoolean("caldera_generated", true); // removed in 1.21.11
-
-                    System.out.println("Generated Caldera terrain for chunk: " + chunkPos);
-                }
-            }
-        }
-
 
         @SubscribeEvent
         public static void tonbo(LivingDeathEvent event){
@@ -146,7 +111,7 @@ public class ModEvents {
             if (!(event.getEntity() instanceof Axolotl axolotl)) return;
            Level level = axolotl.level();
            {
-               if(level.getBiome(axolotl.getOnPos()).is(ModBiomes.PAMUKKALE_BIOME)){
+               if(level.getBiome(axolotl.getOnPos()).is(ModBiomes.PAMUKKALE)){
                    axolotl.setAirSupply(6000);
                }
            }

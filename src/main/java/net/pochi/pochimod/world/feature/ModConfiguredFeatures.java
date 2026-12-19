@@ -27,8 +27,6 @@ import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BlockStateProviders;
-import net.pochi.pochimod.world.feature.config.StateConfig;
-import net.pochi.pochimod.world.feature.misk.*;
 import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
@@ -43,7 +41,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.block.ModBlocks;
 import net.pochi.pochimod.block.custom.fruits.*;
-import net.pochi.pochimod.world.feature.config.PointyRockConfig;
 import net.pochi.pochimod.world.feature.treedecorators.AlmondDecorator;
 import net.pochi.pochimod.world.feature.treedecorators.CoffeeDecorator;
 import net.pochi.pochimod.world.feature.treedecorators.ColaDecorator;
@@ -127,20 +124,6 @@ public class ModConfiguredFeatures {
 
     public static final ResourceKey<Feature> SEED_SAVANNA_KEY = registerKey("seed_savanna_key");
 
-    public static final ResourceKey<Feature> CALCITE_PILLAR_KEY = registerKey("calcite_pillar");
-    public static final ResourceKey<Feature> LOW_PECK_KEY = registerKey("low_peck");
-    public static final ResourceKey<Feature> POINTY_ROCK_KEY = registerKey("pointy_rock");
-    public static final ResourceKey<Feature> PAMUKALE_LAKE_KEY = registerKey("pamukale_lake");
-    public static final ResourceKey<Feature> GUYANA_LAND = registerKey("guyana_land");
-    public static final ResourceKey<Feature> TENSHI_LAND = registerKey("tenshi_land");
-    public static final ResourceKey<Feature> GUYANA_LAKE = registerKey("guyana_lake");
-
-    //public static final ResourceKey<Feature> JUNGLE_PILLAR = registerKey("jungle_pillar");
-
-    public static final ResourceKey<Feature> STONE_PILLAR_CONFIGURED = registerKey("stone_pillar_configured");
-
-    public static final ResourceKey<Feature> NATURAL_BRIDGE_CONFIGURED = registerKey("natural_bridge_configured");
-
     public static final ResourceKey<Feature> CINNABAR_GEODE = registerKey("cinnabar_geode");
     public static final ResourceKey<Feature> BLACK_DIAMOND_GEODE = registerKey("black_diamond_geode");
     public static final ResourceKey<Feature> YELLOW_DIAMOND_GEODE = registerKey("yellow_diamond_geode");
@@ -210,24 +193,6 @@ public class ModConfiguredFeatures {
     public static void bootstrap(BootstrapContext<Feature> context) {
         HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
         Holder<BlockStateProvider> belowTrunk = context.lookup(Registries.BLOCK_STATE_PROVIDER).getOrThrow(BlockStateProviders.SOIL_BENEATH_TREE);
-        context.register(CALCITE_PILLAR_KEY, CalciteSpikeFeature.INSTANCE);
-        context.register(GUYANA_LAND, HighPlatformFeature.INSTANCE);
-        context.register(TENSHI_LAND, MtTenchiFeature.INSTANCE);
-        context.register(LOW_PECK_KEY, new StoneLowPeackFeature(new StateConfig(Blocks.BASALT.defaultBlockState())));
-        context.register(PAMUKALE_LAKE_KEY, new PamukaleLakeFeature(new PamukaleLakeFeature.Configuration(BlockStateProvider.of(Blocks.WATER.defaultBlockState()), BlockStateProvider.of(ModBlocks.PAMMUKALE_BLOCK.get().defaultBlockState()))));
-        context.register(GUYANA_LAKE, new GuyanaLakeFeature(new StateConfig(Blocks.MUD.defaultBlockState())));
-        context.register(STONE_PILLAR_CONFIGURED, StonePillarFeature.INSTANCE);
-        context.register(NATURAL_BRIDGE_CONFIGURED, NaturalBridgeFeature.INSTANCE);
-
-        context.register(POINTY_ROCK_KEY, new PointyRockFeature(new PointyRockConfig.Builder().setBlock(new WeightedStateProvider(WeightedList.<BlockState>builder()
-                        .add(Blocks.SANDSTONE.defaultBlockState(), 3)
-                        .add(Blocks.SMOOTH_BASALT.defaultBlockState(), 2))
-                )
-                .setSeed(85)
-                .build()));
-
-        //register(context,GUYANA_LAND,Feature.RANDOM_SELECTOR, new RandomFeatureConfiguration(nre));
-
         //カベルネソービニヨン
         context.register(SAUVICON_KEY, new TreeFeature.Builder(
                 BlockStateProvider.of(ModBlocks.CABERNET_SAUVIGNON.log().get()),
