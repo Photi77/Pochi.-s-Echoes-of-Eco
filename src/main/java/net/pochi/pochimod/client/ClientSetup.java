@@ -89,6 +89,12 @@ public final class ClientSetup {
 
         simple(event, BETTA, ModModelLayers.BETTA_LAYER, BettaModel::new, "betta", 0.3F, 0.2F);
         //event.registerEntityRenderer(ALBATROSS.get(), AlbatrossRenderer::new);
+        event.registerEntityRenderer(FLAMINGO.get(), FlamingoRenderer::new);
+        event.registerEntityRenderer(OCTOPUS.get(), OctopusRenderer::new);   // 擬態で半透明になる
+        event.registerEntityRenderer(WOBBEGONG.get(), WobbegongRenderer::new); // 擬態で半透明になる
+        event.registerEntityRenderer(YAKUSHIMA_AKAKOKKO.get(), YakushimaAkakokkoRenderer::new);
+        event.registerEntityRenderer(YAKUSHIMA_DEER.get(), YakushimaDeerRenderer::new);
+        event.registerEntityRenderer(YAKUSHIMA_MOUSE.get(), YakushimaMouseRenderer::new);
         simple(event, IBERIAN_PIG, ModModelLayers.IBERIAN_PIG_LAYER, IberianPigModel::new, "iberian_pig", 1F, 0.6F);
         simple(event, EMU, ModModelLayers.EMU_LAYER, EmuModel::new, "emu", 1.15F, 0.6F);
         simple(event, CAPYBARA, ModModelLayers.CAPYBARA_LAYER, CapybaraModel::new, "capybara", 0.9F, 0.5F);

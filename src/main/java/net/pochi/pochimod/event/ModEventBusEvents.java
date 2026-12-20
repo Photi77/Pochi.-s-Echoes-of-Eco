@@ -76,5 +76,11 @@ public class ModEventBusEvents {
         event.registerLayerDefinition(ModModelLayers.CROCODILE_LAYER, CrocodileModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.RHINO_LAYER, RhinoModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.SQUIRREL_LAYER, SquirrelModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.OCTOPUS_LAYER, OctopusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.WOBBEGONG_LAYER, WobbegongModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.YAKUSHIMA_AKAKOKKO_LAYER, YakushimaAkakokkoModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.YAKUSHIMA_DEER_LAYER, YakushimaDeerModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.YAKUSHIMA_MOUSE_LAYER, YakushimaMouseModel::createBodyLayer);
     }
 }
