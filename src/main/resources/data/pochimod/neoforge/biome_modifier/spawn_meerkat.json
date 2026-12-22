@@ -1,6 +1,10 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "minecraft:badlands",
+  "biomes": [
+    "minecraft:badlands",
+    "minecraft:desert",
+    "minecraft:savanna"
+  ],
   "spawners": {
     "type": "pochimod:meerkat",
     "weight": 30,

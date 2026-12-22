@@ -42,6 +42,12 @@ public class Betta extends PathfinderMob {
         super(entityType, level);
     }
 
+    /** プレイヤーが離れても消えない（CREATURE なので、消えると補充されない） */
+    @Override
+    public boolean removeWhenFarAway(double distSqr) {
+        return false;
+    }
+
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
