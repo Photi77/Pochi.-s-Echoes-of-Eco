@@ -28,6 +28,12 @@ public class Sakaban extends AbstractSchoolingFish implements GeoEntity {
         super((EntityType<? extends AbstractSchoolingFish>) entityType, level);
     }
 
+    /** バニラの魚と違い、プレイヤーが離れても消えない（CREATURE なので、消えると補充されない） */
+    @Override
+    public boolean removeWhenFarAway(double distSqr) {
+        return false;
+    }
+
     public int getMaxSchoolSize() {
         return 5;
     }

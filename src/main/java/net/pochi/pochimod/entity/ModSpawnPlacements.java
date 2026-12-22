@@ -9,7 +9,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -42,7 +41,7 @@ public final class ModSpawnPlacements {
         onGround(event, DRAGONFLY, Animal::checkAnimalSpawnRules);
         onGround(event, BUTTERFLY, Animal::checkAnimalSpawnRules);
         onGround(event, LONG_TIT, Animal::checkAnimalSpawnRules);
-        onGround(event, HERMIT_CRAB, Animal::checkAnimalSpawnRules);
+        onGround(event, HERMIT_CRAB, ModSpawnPlacements::anyGround); // 砂浜の砂の上にも出る
         onGround(event, MINI_HIPO, Animal::checkAnimalSpawnRules);
         onGround(event, MONGOOSE, Animal::checkAnimalSpawnRules);
         onGround(event, ANT, Animal::checkAnimalSpawnRules);
@@ -60,8 +59,8 @@ public final class ModSpawnPlacements {
         onGround(event, BEAVER, Animal::checkAnimalSpawnRules);
         onGround(event, KIWI, Animal::checkAnimalSpawnRules);
         onGround(event, SKUNK, Animal::checkAnimalSpawnRules);
-        onGround(event, ROCK_PENGUIN, Goat::checkGoatSpawnRules);
-        onGround(event, SOOTY_SHEARWATER, Goat::checkGoatSpawnRules);
+        onGround(event, ROCK_PENGUIN, ModSpawnPlacements::anyGround); // 岩の海岸と砂浜
+        onGround(event, SOOTY_SHEARWATER, ModSpawnPlacements::anyGround); // 岩の海岸と砂浜
         onGround(event, QUOKKA, Animal::checkAnimalSpawnRules);
         onGround(event, WOOD_PECKER, Animal::checkAnimalSpawnRules);
         onGround(event, IBERIAN_PIG, ModSpawnPlacements::anyGround);
@@ -73,7 +72,7 @@ public final class ModSpawnPlacements {
         onGround(event, FLOWER_MANTIS, Animal::checkAnimalSpawnRules);
         onGround(event, ANCIENT_LIZARD, ModSpawnPlacements::anyGround);
         onGround(event, URAL_OWL, Animal::checkAnimalSpawnRules);
-        onGround(event, LEOPARD_GECKO, ModSpawnPlacements::caveGround); // 繁茂した洞窟
+        onGround(event, LEOPARD_GECKO, ModSpawnPlacements::anyGround); // 砂漠・乾いたサバンナの地面
         onGround(event, CROCODILE, Animal::checkAnimalSpawnRules);
         onGround(event, RHINO, Animal::checkAnimalSpawnRules);
         onGround(event, SQUIRREL, ModSpawnPlacements::anyGround);
@@ -110,11 +109,6 @@ public final class ModSpawnPlacements {
     private static boolean anyGround(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         return Mob.checkMobSpawnRules(type, level, reason, pos, random)
                 && (EntitySpawnReason.ignoresLightRequirements(reason) || level.getRawBrightness(pos, 0) > 8);
-    }
-
-    /** どんな地面でも出る。暗くてもよい（洞窟に住む動物） */
-    private static boolean caveGround(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-        return Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     /** 水の中に出る（その位置が水。チャンクを作るときは水面に出る） */

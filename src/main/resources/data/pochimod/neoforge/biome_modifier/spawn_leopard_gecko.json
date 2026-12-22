@@ -1,6 +1,9 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "minecraft:lush_caves",
+  "biomes": [
+    "minecraft:desert",
+    "minecraft:windswept_savanna"
+  ],
   "spawners": {
     "type": "pochimod:leopard_gecko",
     "weight": 20,
