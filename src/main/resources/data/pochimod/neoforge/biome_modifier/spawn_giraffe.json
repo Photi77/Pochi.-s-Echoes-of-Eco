@@ -6,7 +6,7 @@
   ],
   "spawners": {
     "type": "pochimod:giraffe",
-    "weight": 30,
+    "weight": 90,
     "count": 1
   }
 }
