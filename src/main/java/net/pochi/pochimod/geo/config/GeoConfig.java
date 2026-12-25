@@ -384,6 +384,11 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
     public static final String CLIMATE_OWN_QUANTILES = "climate_own_quantiles";
     /** Swamps and mangroves get their pools at any height, not only at Y62 as vanilla's surface rules put them. */
     public static final String SWAMP_PONDS = "swamp_ponds";
+    /**
+     * The biomes in the same shares as in vanilla: every multi-noise value is our own quantity put onto vanilla's spread
+     * (geo/climate/VanillaShares, docs/landforms/biome_shares.md). Rivers, the coast and the sea still follow the terrain. New worlds.
+     */
+    public static final String VANILLA_BIOME_SHARES = "vanilla_biome_shares";
 
     /**
      * New worlds. The mesa (Monument Valley) is not among them since 2026-12-07: the vanilla badlands were found
@@ -422,7 +427,7 @@ public record GeoConfig(GeoSettings geo, RiverSettings river, WulingyuanSettings
                         Map.entry(net.pochi.pochimod.geo.landform.TowerKarst.WET, Frequency.NORMAL),
                         Map.entry(SWAMP_PONDS, Frequency.NORMAL), Map.entry("doline", Frequency.NORMAL),
                         Map.entry("horst_graben", Frequency.NORMAL),
-                        Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL),
+                        Map.entry(CLIMATE_OWN_QUANTILES, Frequency.NORMAL), Map.entry(VANILLA_BIOME_SHARES, Frequency.NORMAL),
                         Map.entry(net.pochi.pochimod.geo.shape.HorstGraben.LAKES, Frequency.NORMAL),
                         Map.entry("canyon", Frequency.NORMAL), Map.entry("ria", Frequency.NORMAL),
                         Map.entry("shield_volcano", Frequency.NORMAL), Map.entry("sea_cliff", Frequency.NORMAL),

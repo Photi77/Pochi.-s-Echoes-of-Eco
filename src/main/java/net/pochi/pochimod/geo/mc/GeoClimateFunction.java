@@ -88,7 +88,13 @@ public final class GeoClimateFunction {
                 for (int x = 0; x < volume.sizeX(); x++) {
                     int blockX = volume.blockX(x);
                     int index = volume.indexUnchecked(x, 0, z);
-                    for (int y = 0; y < volume.sizeY(); y++) out.set(index + y, mix(blockX, blockZ, out.get(index + y)));
+                    // the vanilla noise is flat (2D), so a column mostly repeats one value: mix it once
+                    float last = Float.NaN, mixed = 0;
+                    for (int y = 0; y < volume.sizeY(); y++) {
+                        float v = out.get(index + y);
+                        if (v != last) { last = v; mixed = mix(blockX, blockZ, v); }
+                        out.set(index + y, mixed);
+                    }
                 }
             }
         }

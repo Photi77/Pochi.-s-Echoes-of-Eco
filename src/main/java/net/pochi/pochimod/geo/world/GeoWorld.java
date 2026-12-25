@@ -9,6 +9,7 @@ import net.pochi.pochimod.geo.cave.CrystalCave;
 import net.pochi.pochimod.geo.climate.AlpineGround;
 import net.pochi.pochimod.geo.climate.ClimateBiomes;
 import net.pochi.pochimod.geo.climate.ClimateField;
+import net.pochi.pochimod.geo.climate.VanillaShares;
 import net.pochi.pochimod.geo.config.Frequency;
 import net.pochi.pochimod.geo.config.GeoConfig;
 import net.pochi.pochimod.geo.landform.LandformColumn;
@@ -96,6 +97,7 @@ public final class GeoWorld {
     private final boolean pitLava;
     private final boolean climateBiomes;
     private final ClimateBiomes biomes;              // null unless climateBiomes
+    private final VanillaShares shares;              // null unless vanilla_biome_shares
     private final boolean noSiteStructures;
     private final boolean biomesFirst;
     private final boolean noSeaBarrier;
@@ -118,6 +120,7 @@ public final class GeoWorld {
     private final ConcurrentLinkedQueue<Long> regionOrder = new ConcurrentLinkedQueue<>();
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
     private final ThreadLocal<ColumnCache> rawColumns = ThreadLocal.withInitial(ColumnCache::new);
+    private final ThreadLocal<ClimateCache> climateCache = ThreadLocal.withInitial(ClimateCache::new);
 
     public GeoWorld(long seed, GeoConfig config, List<ShapeModule> shapes, List<LandformModule> modules) {
         this(seed, config, shapes, modules, STANDARD_TOP);
@@ -155,6 +158,9 @@ public final class GeoWorld {
         this.biomes = !climateBiomes ? null
                 : config.landforms().getOrDefault(GeoConfig.CLIMATE_OWN_QUANTILES, Frequency.NONE) != Frequency.NONE
                 ? ClimateBiomes.of(climate, map, gs.seaLevel()) : ClimateBiomes.SEED_777;
+        // the biome parameters spread as in vanilla (new worlds, docs/landforms/biome_shares.md)
+        this.shares = climate != null && config.landforms().getOrDefault(GeoConfig.VANILLA_BIOME_SHARES, Frequency.NONE) != Frequency.NONE
+                ? VanillaShares.of(seed, geo, climate, gs.seaLevel(), gs.landRelief()) : null;   // the shaped ground, as the columns have it
         this.noSiteStructures = config.landforms().getOrDefault(GeoConfig.NO_SITE_STRUCTURES, Frequency.NONE) != Frequency.NONE;
         this.biomesFirst = config.landforms().getOrDefault(GeoConfig.BIOMES_FIRST, Frequency.NONE) != Frequency.NONE;
         this.noSeaBarrier = config.landforms().getOrDefault(GeoConfig.NO_SEA_BARRIER, Frequency.NONE) != Frequency.NONE;
@@ -193,7 +199,7 @@ public final class GeoWorld {
 
     /** Landforms and other parts that need the climate field. */
     private static final List<String> CLIMATE_USERS = List.of("salt_flat", "rainbow_forest", "mesa", "inselberg",
-            GeoConfig.CLIMATE_BIOMES, TowerKarst.WET);
+            GeoConfig.CLIMATE_BIOMES, TowerKarst.WET, GeoConfig.VANILLA_BIOME_SHARES);
 
     public static final String SALT_FLAT = "salt_flat";
     private static final String WULINGYUAN = "wulingyuan";
@@ -315,12 +321,44 @@ public final class GeoWorld {
 
     /** Multi-noise temperature: the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeTemperature(int x, int z, double vanilla) {
+        if (shares != null) {
+            ClimateCache cache = climateCache.get();
+            int i = ClimateCache.slot(x, z, 0);
+            if (cache.hit(i, x, z, vanilla)) return cache.out[i];
+            GeoColumn c = column(x, z);
+            double w = climate.warmth(x / k, z / k);
+            double t = c.terrain().kind() == TerrainColumn.Kind.OCEAN ? shares.seaTemperature(w, vanilla)
+                    : shares.temperature(w, c.sample().crust(), mountainOf(c), vanilla);
+            cache.put(i, x, z, vanilla, t);
+            return t;
+        }
         return climateBiomes ? biomes.temperature(climate, x / k, z / k, vanilla) : vanilla;
     }
 
     /** Multi-noise vegetation (humidity): the vanilla noise, or the climate field mixed in (ClimateBiomes). */
     public double biomeVegetation(int x, int z, double vanilla) {
+        if (shares != null) {
+            ClimateCache cache = climateCache.get();
+            int i = ClimateCache.slot(x, z, 1);
+            if (cache.hit(i, x, z, vanilla)) return cache.out[i];
+            GeoColumn c = column(x, z);
+            double h = c.terrain().kind() == TerrainColumn.Kind.OCEAN ? shares.seaVegetation(vanilla)
+                    : shares.vegetation(climate.aridity(x / k, z / k), climate.warmth(x / k, z / k), c.sample().crust(), mountainOf(c), vanilla);
+            cache.put(i, x, z, vanilla, h);
+            return h;
+        }
         return climateBiomes ? biomes.vegetation(climate, x / k, z / k, vanilla) : vanilla;
+    }
+
+    /** The biome parameters spread as in vanilla, or null (for /geo and the tools). */
+    public VanillaShares vanillaShares() { return shares; }
+
+    /**
+     * How mountainous a column of the world is (VanillaShares.mountain), from the ground before rivers as worked out:
+     * as VanillaShares measures it, so that its parts taken out of the crust and the climate are the right size.
+     */
+    public double mountainOf(GeoColumn c) {
+        return VanillaShares.mountain(c.sample().uplift(), heightDown(c.sample().y()), gs.seaLevel(), gs.landRelief());
     }
 
     /** See Hotspot.inPit: whether (x, z) lies in the pit crater of a young hotspot island. */
@@ -799,7 +837,8 @@ public final class GeoWorld {
         if (seaCliffs != null) t = seaCliffs(t, cx, cz);
         if (deltas != null) t = deltas(t, cx, cz);
         if (sandBars != null && t.kind() == TerrainColumn.Kind.OCEAN) t = sandBars(t, cx, cz);
-        return new GeoColumn(t, s, landforms.column(cx, cz, t), continents(t, s, cx, cz), erosion(t, s, cx, cz), ridges(t, s, cx, cz));
+        double c = continents(t, s, cx, cz);
+        return new GeoColumn(t, s, landforms.column(cx, cz, t), c, erosion(t, s, cx, cz, c), ridges(t, s, cx, cz));
     }
 
     private RiverField region(int x, int z) {
@@ -824,6 +863,9 @@ public final class GeoWorld {
 
     /** Ocean depth -> deep/ocean continentalness; land -> coast..far inland by crust. */
     private double continents(TerrainColumn t, GeoSample s, double cx, double cz) {
+        // vanilla's mushroom fields want continentalness below -1.05, which the sea floor never reaches: some
+        // hotspot islands, far out at sea, are mushroom islands instead (vanilla_biome_shares)
+        if (shares != null && !s.continental() && mushroomIsland(t, cx, cz)) return MUSHROOM_C;
         if (t.kind() == TerrainColumn.Kind.OCEAN) {
             double depth = clamp((gs.seaLevel() - t.terrainY()) / gs.oceanDepth(), 0, 1);
             return -0.2 - 0.85 * Math.sqrt(depth);                 // -0.2 (shallow) .. -1.05 (deep)
@@ -836,7 +878,35 @@ public final class GeoWorld {
         if (beachNearSea && c < -0.11) c = Math.max(c, -0.16 + 0.1 * Noise.smoothstep(SHORE_NEAR, SHORE_FAR, seaDistance(cx, cz)));
         // the land of a delta is a plain or a marsh, not a beach (only its edge along the sea is)
         if (deltas != null && c < -0.10 && deltas.onLand(cx, cz)) c = -0.10;
+        // inland: vanilla's spread, by the crust (the coast stays as the shore makes it)
+        if (shares != null && c >= COAST_END)
+            c = shares.continents(s.crust(), VanillaShares.mountain(s.uplift(), s.y(), gs.seaLevel(), gs.landRelief()));
         return c;
+    }
+
+    /** Continentalness of a mushroom island: inside vanilla's mushroom fields (-1.2 .. -1.05). */
+    private static final double MUSHROOM_C = -1.12;
+    /** Water round a mushroom island shallower than this (blocks) is still the mushroom fields, as in vanilla. */
+    private static final double MUSHROOM_SHALLOW = 16;
+
+    /**
+     * Whether (x, z) is on a mushroom island or in the shallow water round it: the second island of each hotspot
+     * chain, if it stands above the sea (a little older and lower than the young one at the plume). They cover about
+     * vanilla's share, half a percent of the sea (docs/landforms/biome_shares.md).
+     */
+    private boolean mushroomIsland(TerrainColumn t, double x, double z) {
+        if (t.kind() == TerrainColumn.Kind.OCEAN && gs.seaLevel() - t.terrainY() > MUSHROOM_SHALLOW) return false;
+        for (ShapeModule m : shapes) {
+            if (!(m instanceof Hotspot h)) continue;
+            Hotspot.Island best = null;
+            double bestT = 1;                                  // the island whose foot this lies deepest in
+            for (Hotspot.Island i : h.islandsNear(x, z)) {
+                double d = Math.hypot(x - i.x(), z - i.z()) / i.radius();
+                if (d < bestT) { bestT = d; best = i; }
+            }
+            if (best != null) return best.age() == 1 && best.shoreT() > 0;
+        }
+        return false;
     }
 
     /** Low land this near the sea (blocks) is coast; from SHORE_FAR on it is inland. */
@@ -856,10 +926,20 @@ public final class GeoWorld {
         return best;
     }
 
+    /** Below this continentalness the land is coast (vanilla's coast band ends here). */
+    private static final double COAST_END = -0.11;
+
     /** Mountains (tectonic uplift or high ground) -> low erosion; plains -> high erosion. */
-    private double erosion(TerrainColumn t, GeoSample s, double x, double z) {
-        double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
-        double e = clamp(0.55 - 1.5 * Math.max(s.uplift(), h * 1.6), -1, 0.9);
+    private double erosion(TerrainColumn t, GeoSample s, double x, double z, double continents) {
+        double e;
+        if (shares != null) {
+            if (t.kind() == TerrainColumn.Kind.LAND && continents < COAST_END) return VanillaShares.coastErosion(shoreRise(x, z));
+            // the ground before rivers, as for the crust and the climate: so the erosion stays apart from them
+            e = shares.erosion(VanillaShares.mountain(s.uplift(), s.y(), gs.seaLevel(), gs.landRelief()), x, z);
+        } else {
+            double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
+            e = clamp(0.55 - 1.5 * Math.max(s.uplift(), h * 1.6), -1, 0.9);
+        }
         // the land above never reaches vanilla's flattest band (erosion > 0.55), the only one with swamps and
         // mangroves: low, wet ground by rivers and lakes is put into it, in patches (new worlds, docs/landforms/climate.md)
         if (wetlands && wetland(t, x, z)) e = Math.max(e, WET_EROSION);
@@ -869,6 +949,18 @@ public final class GeoWorld {
     }
 
     private static final double WET_EROSION = 0.7;
+
+    /** How high the ground rises within SHORE_RISE_REACH behind a coast column (blocks above the sea, before rivers). */
+    private double shoreRise(double x, double z) {
+        double d = SHORE_RISE_REACH, top = Math.max(Math.max(geo.sample(x + d, z).y(), geo.sample(x - d, z).y()),
+                Math.max(geo.sample(x, z + d).y(), geo.sample(x, z - d).y()));
+        return Math.max(0, top - gs.seaLevel());
+    }
+
+    private static final double SHORE_RISE_REACH = 24;
+
+    /** shoreRise at block (x, z) of the world (for /geo and the tools). */
+    public double shoreRiseAt(int x, int z) { return shoreRise((x + 0.5) / k, (z + 0.5) / k); }
     private static final long WET_SALT = 0x57455453L;
 
     /** Low, wet ground, in patches; more of it near rivers and lakes. */
@@ -880,10 +972,12 @@ public final class GeoWorld {
         double near = 1 - Noise.smoothstep(WET_NEAR * 0.5, WET_NEAR, t.bank());
         double moist = climate == null ? 0.6 : 1 - Noise.smoothstep(0.35, 0.65, climate.aridity(x, z));
         double patch = Noise.fbm(seed ^ WET_SALT, x / 600.0, z / 600.0, 3);
-        return low * moist * (0.45 + 0.55 * near) > 0.3 && patch > WET_PATCH - 0.25 * near;
+        return low * moist * (0.45 + 0.55 * near) > 0.3 && patch > (shares != null ? WET_PATCH_SHARES : WET_PATCH) - 0.25 * near;
     }
 
     private static final double WET_ABOVE = 18, WET_NEAR = 64, WET_PATCH = -0.1;
+    /** With vanilla_biome_shares: fewer patches, so that wetlands are vanilla's share of E6 (3.5 % of the land inland). */
+    private static final double WET_PATCH_SHARES = 0.05;
 
     /** |weirdness| grows with height (peaks near 2/3); 0 in river channels -> river biomes. */
     private double ridges(TerrainColumn t, GeoSample s, double x, double z) {
@@ -891,12 +985,37 @@ public final class GeoWorld {
         double h = clamp((t.terrainY() - gs.seaLevel()) / gs.landRelief(), 0, 1);
         double mag = 0.12 + 0.55 * clamp(h * 1.6 + s.uplift() * 0.3, 0, 1);
         double sign = Noise.fbm(sVariant, x / 1500.0, z / 1500.0, 2) >= 0 ? 1 : -1;
+        if (shares != null) return shares.ridges(sign, x, z);
         return sign * mag;
     }
 
     private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
 
     // ------------------------------------------------------------------ cache
+
+    /**
+     * The biome temperature and humidity of the last columns (vanilla_biome_shares): the biomes are sampled at every
+     * height of a column with the same value, and working it out takes a few microseconds.
+     */
+    private static final class ClimateCache {
+        private static final int SIZE = 1 << 10;
+        private final int[] xs = new int[SIZE], zs = new int[SIZE];
+        private final double[] in = new double[SIZE], out = new double[SIZE];
+        private final boolean[] used = new boolean[SIZE];
+
+        static int slot(int x, int z, int field) {
+            int h = x * 0x9E3779B1 ^ z * 0x85EBCA77;
+            return (((h ^ (h >>> 15)) & (SIZE / 2 - 1)) << 1) | field;
+        }
+
+        boolean hit(int i, int x, int z, double vanilla) {
+            return used[i] && xs[i] == x && zs[i] == z && in[i] == vanilla;
+        }
+
+        void put(int i, int x, int z, double vanilla, double value) {
+            used[i] = true; xs[i] = x; zs[i] = z; in[i] = vanilla; out[i] = value;
+        }
+    }
 
     /** Direct-mapped per-thread cache: cheap, no allocation on hits, old entries simply overwritten. */
     private static final class ColumnCache {

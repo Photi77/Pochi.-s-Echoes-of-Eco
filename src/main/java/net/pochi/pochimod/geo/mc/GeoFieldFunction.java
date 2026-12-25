@@ -36,9 +36,10 @@ public final class GeoFieldFunction {
         TERRAIN_Y("terrain_y", -64, 2032),
         SURFACE_Y("surface_y", -64, 2032),
         GROUND_Y("ground_y", -64, 2032),
-        CONTINENTS("continents", -1.2, 1.0),
-        EROSION("erosion", -1.0, 1.0),
-        RIDGES("ridges", -1.0, 1.0);
+        // vanilla_biome_shares spreads them as vanilla's noises are spread, a little past +-1 (VanillaShares tables)
+        CONTINENTS("continents", -1.2, 1.4),
+        EROSION("erosion", -1.5, 1.5),
+        RIDGES("ridges", -1.6, 1.6);
 
         public final String id;
         final double min, max;
