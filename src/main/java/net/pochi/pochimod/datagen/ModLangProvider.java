@@ -613,7 +613,8 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModEntityTypes.PORCUPINE.get(), "ヤマアラシ");
             this.add(ModEntityTypes.TAPIR.get(), "バク");
 
-            this.add("entity.pochimod.hermit_crab.cannot_carry", "このヤドカリはそのブロックを背負えない（背負えるブロックは殻の色で決まる）");
+            this.add("entity.pochimod.hermit_crab.cannot_carry", "このヤドカリはそのブロックを背負えない（望遠鏡でのぞくと背負えるブロックがわかる）");
+            this.add("entity.pochimod.hermit_crab.carriable", "背負える：%s");
 
             // 動物図鑑とガイドの実績
             BestiaryLang.addJapanese(this::add);
@@ -1145,7 +1146,8 @@ public abstract class ModLangProvider extends LanguageProvider {
             this.add(ModEntityTypes.TAPIR.get(), "バク");
 
             // 動物図鑑とガイドの実績
-            this.add("entity.pochimod.hermit_crab.cannot_carry", "This hermit crab can't carry that block (its shell color decides what it can carry)");
+            this.add("entity.pochimod.hermit_crab.cannot_carry", "This hermit crab can't carry that block (look at it through a spyglass to see what it can carry)");
+            this.add("entity.pochimod.hermit_crab.carriable", "Can carry: %s");
 
             BestiaryLang.addEnglish(this::add);
         }

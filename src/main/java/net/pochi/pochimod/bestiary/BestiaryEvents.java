@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.pochi.pochimod.PochiMod;
 import net.pochi.pochimod.advancement.ModCriteriaTriggers;
 import net.pochi.pochimod.attachment.ModAttachments;
+import net.pochi.pochimod.entity.custom.HermitCrab;
 import net.pochi.pochimod.item.ModItems;
 
 import java.util.Optional;
@@ -33,6 +34,7 @@ import java.util.Optional;
  * <p>
  * 図鑑をオフハンドに持ち、望遠鏡をのぞいて動物を見ると、その動物が図鑑に載る。
  * サーバーで数 tick ごとに視線の先を調べる。ブロックに隠れた動物は見えない（水は透ける）。
+ * ヤドカリをのぞいたときは、図鑑がなくても背負えるブロックをアクションバーに出す。
  */
 @EventBusSubscriber(modid = PochiMod.MOD_ID)
 public final class BestiaryEvents {
@@ -51,13 +53,20 @@ public final class BestiaryEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % SCAN_INTERVAL != 0) return;
         if (!player.isScoping()) return;
-        if (!player.getOffhandItem().is(ModItems.BESTIARY.get())) return;
 
         LivingEntity target = findLookedAt(player);
         if (target == null) return;
 
-        BestiaryEntry entry = BestiaryRegistry.find(target.getType());
-        if (entry != null) discover(player, entry);
+        if (player.getOffhandItem().is(ModItems.BESTIARY.get())) {
+            BestiaryEntry entry = BestiaryRegistry.find(target.getType());
+            // 登録できた tick は「図鑑に登録した」を見せたいので、下の表示で上書きしない
+            if (entry != null && discover(player, entry)) return;
+        }
+
+        // ヤドカリは、図鑑がなくても望遠鏡でのぞくと背負えるブロックがわかる
+        if (target instanceof HermitCrab crab) {
+            player.sendOverlayMessage(crab.carriableInfo());
+        }
     }
 
     /** ログインしたとき、実績を今の登録数で調べ直す（図鑑に動物が増えた・減ったとき用） */
